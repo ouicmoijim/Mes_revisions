@@ -225,10 +225,11 @@ document.querySelectorAll('.mcq').forEach(q=>{
     opts.forEach(o=>{if(o.hasAttribute('data-ok'))o.classList.add('ok');else if(o===sel)o.classList.add('miss');o.classList.remove('sel');});};
   q.querySelector('.rst').onclick=()=>{q.classList.remove('done');opts.forEach(o=>o.classList.remove('sel','ok','miss'));};
 });
-function num(v){v=v.trim().toLowerCase().replace(/\s|_/g,'');if(!v)return NaN;return v.startsWith('0x')?parseInt(v.slice(2),16):(/^[0-9]+$/.test(v)?parseInt(v,10):NaN);}
+function num(v){v=v.trim().toLowerCase().replace(/\s|_|%/g,'');if(!v)return NaN;return v.startsWith('0x')?parseInt(v.slice(2),16):(/^-?[0-9]+$/.test(v)?parseInt(v,10):NaN);}
+function same(a,b){const x=num(a),y=num(b);if(!isNaN(y))return x===y;return a.replace(/\s/g,'')===b.replace(/\s/g,'');}
 document.querySelectorAll('.fill').forEach(f=>{
   const inp=f.querySelector('input');
-  const check=()=>{const ok=num(inp.value)===num(inp.dataset.ans);f.classList.add('done');inp.classList.toggle('ok',ok);f.classList.toggle('wrong',!ok);};
+  const check=()=>{const ok=same(inp.value,inp.dataset.ans);f.classList.add('done');inp.classList.toggle('ok',ok);f.classList.toggle('wrong',!ok);};
   f.querySelector('.chk').onclick=check;
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
   f.querySelector('.rst').onclick=()=>{inp.value='';f.classList.remove('done','wrong');inp.classList.remove('ok');};

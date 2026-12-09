@@ -24,3 +24,4 @@ Release/
 # Contenu du cours (prof, chargé de labo) : gardé en local seulement, le dépôt est public
 2_documents_du_prof/
 3_projet_pacman/
+__pycache__/
