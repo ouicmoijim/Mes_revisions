@@ -15,6 +15,7 @@ Quand je donne une nouvelle préférence dans un cours, l'ajouter dans le `CLAUD
 - **J'apprends en agissant, pas par cœur.** J'ai du mal à retenir une information isolée ; je retiens quand je comprends la **logique**. Il faut donc expliquer le *pourquoi* de chaque règle, et me faire retrouver les règles plutôt que de me les faire apprendre.
 - **Je me questionne constamment.** Le document doit me poser des questions tout le temps : avant l'explication (pour m'intriguer), pendant (pour vérifier), après (pour appliquer). Lire passivement ne marche pas pour moi.
 - **Je dois être super interactif** : choix de réponses, glisser-déposer, relier, calculer, simulateurs, pas à pas. **Au moins 3 interactions par section.**
+- **Peu de texte dans les synthèses** : je trouve vite qu'il y a « trop de texte ». Pour les résumés et la feuille de notes : **mots clés et formules**, **cartes mentales / schémas**, recettes en **chaînes de flèches** (ex. « mode → pile → SP − 0x20 → offsets »), pas de phrases.
 - **Je me perds facilement** : il faut toujours me dire où je suis, à quoi sert ce que j'apprends et où ça mène (voir « Repères »).
 - **J'ai beaucoup de difficultés avec les abréviations** : chaque sigle doit être expliqué à sa première apparition (voir section 4).
 - Je pars souvent **de zéro** (cours manqués) : un document est un **apprentissage**, pas une simple révision. Chaque notion est expliquée avant les exercices.
