@@ -9,6 +9,8 @@
     --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
     --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
     --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -94,14 +96,126 @@
   .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .big span { color: var(--quiet); }
   @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
 </style>
 </head>
-<body>
+<body data-checks="ele3312-convertisseurs-checks">
 <main>
 
 <div class="toolbar">
-  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
-  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <button onclick="resetAll()">Recommencer toutes les questions</button>
+  <button onclick="toggleAll(true)">Ouvrir les solutions détaillées</button>
+  <button onclick="toggleAll(false)">Les fermer</button>
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 5/7 · DAC / ADC / DMA <span id="cur"></span></span>
 </div>
 
@@ -162,6 +276,17 @@
 <div class="task"><strong>Tu dois être capable de :</strong> calculer la tension de sortie d'un DAC 12 bits à 3,3 V pour D = 2048, la valeur de 1 LSB et l'erreur maximale.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
 
+<div class="ix mcq first">
+  <p class="ix-q">Un DAC de 2 bits a 4 codes possibles (00, 01, 10, 11) et V<sub>ref</sub> = 3 V. Si 00 donne 0 V et 11 donne exactement 3 V, que donne 01 ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>1 V</button>
+    <button class="opt">0,75 V</button>
+    <button class="opt">1,5 V</button>
+  </div>
+  <div class="fb">De 0 à 3 V, il y a 3 « marches » entre les 4 codes : 1 LSB = 3 / 3 = 1 V. D'où la formule du cours : <strong>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1)</strong>. Le dénominateur est 2<sup>N</sup> − 1 (le nombre de marches), pas 2<sup>N</sup> (le nombre de codes).</div>
+</div>
+
+
 <p>Un <strong>DAC</strong> (Digital-to-Analog Converter, CNA en français) reçoit un nombre de N bits et produit une tension. Le STM32F446 a un DAC de <strong>12 bits</strong> (valeurs 0 à 4095) sur les broches PA4 (canal 1) et PA5 (canal 2).</p>
 
 <div class="box key">
@@ -187,11 +312,47 @@
 <details><summary>Solution</summary>D = 1 / 0,01 = 100 exactement → V = 1,00 V, erreur nulle. Pour 1,004 V, on aurait D = 100,4 → arrondi à 100 → erreur de 4 mV (&lt; ½ LSB = 5 mV).</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un DAC de N bits découpe V<sub>ref</sub> en 2<sup>N</sup> − 1 marches égales (le code maximal, 255, donne V<sub>ref</sub>). Une marche (1 LSB) vaut 2,55 / 255 = 10 mV, donc le code est D = V / LSB = 1 V / 10 mV = 100. Comme 100 est entier, la tension produite est exactement 1 V. Si le quotient n'est pas entier, on arrondit, et l'erreur vaut au plus ½ LSB (ici 5 mV).</div></details></div>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Change N, V<sub>ref</sub> et D. Trouve le code du « silence » de Pac-Man (milieu, environ 1,65 V à 3,3 V) et la valeur d'un LSB en 12 bits.</p>
+  <div class="lab" data-w="dac"></div>
+  <div class="out dac-out"></div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">DAC 8 bits, V<sub>ref</sub> = 2,55 V. On veut 1 V.</p>
+  <div class="fields">
+    <span>1 LSB (mV)</span><span><input class="blank" data-ans="10"></span>
+    <span>Code D arrondi</span><span><input class="blank" data-ans="100"></span>
+    <span>Code D si on tronque 1,005 V / 10 mV</span><span><input class="blank" data-ans="100"></span>
+    <span>Erreur maximale avec arrondi (LSB)</span><span><input class="blank" data-ans="0.5|1/2"></span>
+  </div>
+  <div class="fb">2,55 / 255 = 10 mV. 1 V / 10 mV = 100 exactement. Pour 1,005 V : 100,5 → tronqué à 100 (on perd presque 1 LSB au pire). Avec un arrondi au plus proche, on n'est jamais à plus d'une demi-marche : ½ LSB.</div>
+</div>
+<div class="ix grid" data-opts="½ LSB|1 LSB">
+  <p class="ix-q">Erreur maximale de quantification ?</p>
+  <ul class="src">
+    <li data-a="0">On arrondit D au plus proche</li>
+    <li data-a="1">On tronque D (<code>static_cast&lt;uint32_t&gt;</code>)</li>
+  </ul>
+  <div class="fb">Arrondir : on choisit la marche la plus proche, donc on est au pire à mi-chemin. Tronquer : on prend toujours la marche du dessous, on peut être juste sous la suivante, donc presque 1 LSB.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s2">2. Comment un DAC est construit</h2>
 <p class="goal"><strong>But :</strong> avoir une idée de ce qu'il y a dans un DAC (moins prioritaire pour l'examen).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer le principe d'un DAC à résistances pondérées et pourquoi on ajoute un buffer à la sortie.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un DAC 4 bits additionne des courants, un par bit. Le bit 3 doit compter 8 fois plus que le bit 0. Comment choisir les résistances (I = V / R) ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>R pour le bit 0, R/2 pour le bit 1, R/4 pour le bit 2, R/8 pour le bit 3.</button>
+    <button class="opt">8R pour le bit 3 et R pour le bit 0.</button>
+    <button class="opt">La même résistance pour tous.</button>
+  </div>
+  <div class="fb">Un courant 8 fois plus grand demande une résistance 8 fois plus petite. C'est le DAC à résistances pondérées. Problème : en 12 bits, il faudrait des résistances précises de R à R/2048. Le réseau R-2R règle ça avec deux valeurs seulement.</div>
+</div>
+
 
 <h3>DAC à résistances pondérées (binary-weighted)</h3>
 <svg viewBox="0 0 620 230" role="img" aria-label="DAC à résistances pondérées">
@@ -216,11 +377,41 @@
 <h3>L'effet de charge et le buffer de sortie</h3>
 <p>Le DAC a une résistance de sortie R<sub>DAC</sub>. Si on y branche une charge R<sub>LOAD</sub> (un écouteur), on obtient un diviseur de tension : V<sub>OUT</sub> = V<sub>désirée</sub> × R<sub>LOAD</sub> / (R<sub>DAC</sub> + R<sub>LOAD</sub>), donc une tension trop basse. Le <strong>buffer de sortie</strong> (un ampli-op suiveur intégré, activable dans la config du DAC) supprime cet effet : V<sub>OUT</sub> ≈ V<sub>désirée</sub>.</p>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">DAC pondéré : V = V<sub>ref</sub> × (R<sub>ref</sub>/R) × (8·D3 + 4·D2 + 2·D1 + D0). V<sub>ref</sub> = 1 V, R<sub>ref</sub> = R.</p>
+  <div class="fields">
+    <span>Code 1010 : V (volts)</span><span><input class="blank" data-ans="10"></span>
+    <span>Code 0011 : V (volts)</span><span><input class="blank" data-ans="3"></span>
+  </div>
+  <div class="fb">1010 = 8 + 2 = 10 → 10 V. 0011 = 2 + 1 = 3 → 3 V. Chaque bit à 1 ajoute son poids (son courant), l'ampli-op fait la somme.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">On branche un écouteur (R<sub>LOAD</sub>) directement sur la sortie du DAC, qui a une résistance interne R<sub>DAC</sub>. Que se passe-t-il ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un diviseur de tension : V<sub>out</sub> = V × R<sub>LOAD</sub> / (R<sub>DAC</sub> + R<sub>LOAD</sub>), donc trop bas. Le buffer de sortie corrige ça.</button>
+    <button class="opt">Rien, la tension reste la même.</button>
+    <button class="opt">La tension double.</button>
+  </div>
+  <div class="fb">C'est l'<strong>effet de charge</strong>. Le buffer de sortie intégré (un ampli-op suiveur, activable dans la config du DAC) a une résistance de sortie très faible : la tension ne s'effondre plus.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s3">3. Le DMA : déplacer des données sans le CPU</h2>
 <p class="goal"><strong>But :</strong> comprendre pourquoi on a besoin du DMA et ce qu'il faut lui dire (source, destination, nombre, mode).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> donner les 4 informations à fournir au DMA (source, destination, nombre, mode) et expliquer le mode circulaire.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Pour jouer du son à 40 kHz, on doit écrire un nombre dans le DAC toutes les 25 µs. Le faire dans une interruption à chaque fois, c'est 40 000 interruptions par seconde. Quelle meilleure idée ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un circuit dédié qui copie tout seul les données de la RAM vers le DAC, sans le CPU (le DMA).</button>
+    <button class="opt">Écrire les 40 000 valeurs d'un coup.</button>
+    <button class="opt">Réduire la qualité à 1 kHz.</button>
+  </div>
+  <div class="fb">Le <strong>DMA</strong> (Direct Memory Access) : le CPU le configure une fois (source, destination, nombre, options), puis chaque requête du périphérique déclenche une copie matérielle. Le CPU est libre.</div>
+</div>
+
 
 <p><strong>Le problème.</strong> Pour jouer du son à 40 kHz, il faut écrire un nouvel échantillon dans le DAC toutes les 25 µs. Si le CPU le fait lui-même (une interruption par échantillon), il est interrompu 40 000 fois par seconde juste pour copier un nombre de la RAM vers un registre. C'est du gaspillage.</p>
 
@@ -249,11 +440,51 @@
   Le même mécanisme sert au DAC (labo 4), à l'UART (labo 5 : réception et émission configurées dans Pac-Man, voir le document sur la communication), à l'ADC (le cours montre « ADC déclenché par timer + DMA ») et au SPI de l'écran.
 </div>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque registre du DMA à ce qu'il contient pour le son de Pac-Man.</p>
+  <ul class="src">
+    <li><span>CPAR (adresse périphérique)</span><span>Registre de données du DAC (DHR12R1)</span></li>
+    <li><span>CMAR (adresse mémoire)</span><span>Le tableau buffer en RAM</span></li>
+    <li><span>CNDTR (nombre de données)</span><span>512</span></li>
+    <li><span>CCR (configuration)</span><span>Mémoire → périphérique, circulaire, Word</span></li>
+  </ul>
+  <div class="fb">P = Peripheral, M = Memory, NDT = Number of Data to Transfer, CCR = Channel Configuration Register (à ne pas confondre avec le CCR d'un timer).</div>
+</div>
+<div class="ix grid" data-opts="Oui|Non">
+  <p class="ix-q">Pour le son, faut-il incrémenter l'adresse… ?</p>
+  <ul class="src">
+    <li data-a="0">… en mémoire (dans le tableau buffer)</li>
+    <li data-a="1">… du périphérique (registre du DAC)</li>
+  </ul>
+  <div class="fb">On parcourt le tableau, échantillon après échantillon, mais on écrit toujours dans le même registre du DAC. Pour une réception UART en DMA, ce serait l'inverse : on lit toujours le même registre et on avance dans le tableau de destination.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Que fait le mode <strong>circulaire</strong> du DMA ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Arrivé au bout du tableau, il recommence au début automatiquement, sans intervention du CPU.</button>
+    <button class="opt">Il lit le tableau à l'envers.</button>
+    <button class="opt">Il s'arrête et attend le CPU.</button>
+  </div>
+  <div class="fb">CNDTR se recharge et l'adresse revient au début. Pour un son continu, c'est indispensable. Combiné aux interruptions half transfer et transfer complete, il permet le double buffer.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s4">4. La chaîne audio : TIM4 → DAC ← DMA</h2>
 <p class="goal"><strong>But :</strong> suivre le trajet d'un échantillon sonore dans Pac-Man, du tableau en mémoire jusqu'au haut-parleur.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> décrire le trajet d'un échantillon : TIM4 (TRGO à 40 kHz) → DAC ← DMA circulaire ← buffer en RAM.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le DMA attend une requête du DAC, et le DAC doit convertir exactement toutes les 25 µs. Qui donne ce rythme ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un timer (TIM4) dont l'update event sort sur un signal matériel (TRGO) relié au DAC.</button>
+    <button class="opt">Le CPU dans une boucle.</button>
+    <button class="opt">Le DMA lui-même.</button>
+  </div>
+  <div class="fb">TIM4 (PSC = 83, ARR = 24) déborde à 40 kHz. Configuré avec TRGO = update, il envoie une impulsion matérielle au DAC, qui convertit puis demande la donnée suivante au DMA. Aucune instruction du CPU.</div>
+</div>
+
 
 <div class="diagram">
   <div class="blk">TIM4<br><small>update event à 40 kHz</small></div><span class="arrow">→ TRGO →</span>
@@ -279,11 +510,44 @@
 HAL_TIM_Base_Start(htim);                                                       <span class="cm">// lance TIM4 (sans interruption !)</span></code></pre>
 <p><code>DAC_ALIGN_12B_R</code> : la valeur de 12 bits est alignée à droite (bits 11..0) dans le mot. On utilise <code>HAL_TIM_Base_Start</code> et non <code>_IT</code> : on n'a pas besoin d'interruption du timer, seulement de son signal TRGO.</p>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre un cycle de la chaîne audio.</p>
+  <ul class="src">
+    <li>TIM4 déborde (update event) toutes les 25 µs</li>
+    <li>Le signal TRGO part vers le DAC</li>
+    <li>Le DAC convertit la valeur de DHR en tension sur PA4</li>
+    <li>Le DAC envoie une requête DMA</li>
+    <li>Le DMA copie le prochain échantillon du buffer dans DHR</li>
+  </ul>
+  <div class="fb">Timer → déclenchement → conversion → requête → copie de la donnée suivante, prête pour le prochain TRGO. Une boucle entièrement matérielle.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi Pac-Man lance-t-il TIM4 avec <code>HAL_TIM_Base_Start</code> et non <code>HAL_TIM_Base_Start_IT</code> ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>On n'a besoin que du signal TRGO, pas d'une interruption : _IT interromprait le CPU 40 000 fois par seconde pour rien.</button>
+    <button class="opt">_IT n'existe pas pour TIM4.</button>
+    <button class="opt">Par erreur.</button>
+  </div>
+  <div class="fb">Le TRGO est produit dès que le timer tourne, interruption ou non. Activer l'interruption ajouterait exactement le coût que le DMA cherche à éviter.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s5">5. Le double buffer et la LUT (code de Pac-Man)</h2>
 <p class="goal"><strong>But :</strong> comprendre comment Pac-Man change de note sans couper le son : double buffer, table de sinus, phase.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer quelle moitié du buffer chaque callback remplit et calculer l'incrément de phase pour une note de 440 Hz à 40 kHz.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le DMA rejoue le buffer en boucle. Pour changer de note, il faut réécrire les échantillons… pendant que le DMA les lit. Quel problème, et quelle idée ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>On risque d'écrire là où le DMA lit. On coupe le buffer en deux moitiés : on remplit celle que le DMA ne lit pas.</button>
+    <button class="opt">Aucun problème.</button>
+    <button class="opt">Arrêter le DMA à chaque note.</button>
+  </div>
+  <div class="fb">C'est le <strong>double buffer</strong> (ping-pong). Interruption half transfer → le DMA lit la 2e moitié, on remplit la 1re. Transfer complete → le DMA est revenu au début, on remplit la 2e.</div>
+</div>
+
 
 <h3>Pourquoi un double buffer ?</h3>
 <p>En mode circulaire, le DMA rejoue le même tableau sans fin. Si on veut <strong>changer de note</strong>, il faut modifier les échantillons… pendant que le DMA les lit. La solution (« ping-pong ») : un tableau de taille 2K vu comme deux moitiés de K.</p>
@@ -353,11 +617,59 @@ HAL_TIM_Base_Start(htim);                                                       
 <details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le DMA copie une case de la mémoire vers le registre du DAC à chaque déclenchement ; la taille d'une case doit correspondre à la taille de transfert configurée. Dans Pac-Man, le DMA est réglé en <em>Word</em> (32 bits) des deux côtés, donc chaque élément du tableau doit faire 32 bits. Le registre DHR12R1 est de toute façon un registre de 32 bits dont seuls les 12 bits du bas servent. Le type du tableau suit donc la configuration du DMA, pas la résolution du DAC.</div></details></div>
 
+
+
+<div class="ix grid" data-opts="1re moitié [0..255]|2e moitié [256..511]">
+  <p class="ix-q">Dans chaque callback, quelle moitié le CPU remplit-il ?</p>
+  <ul class="src">
+    <li data-a="0"><code>HAL_DAC_ConvHalfCpltCallbackCh1</code> (half transfer)</li>
+    <li data-a="1"><code>HAL_DAC_ConvCpltCallbackCh1</code> (transfer complete)</li>
+  </ul>
+  <div class="fb">On remplit toujours la moitié que le DMA vient de <em>finir</em> de lire. Half : la 1re vient d'être jouée, le DMA passe à la 2e. Complete : la 2e vient d'être jouée, le DMA repart au début.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Pac-Man : HALF_SIZE = 256, f<sub>e</sub> = 40 kHz.</p>
+  <div class="fields">
+    <span>Durée d'une moitié (ms)</span><span><input class="blank" data-ans="6.4"></span>
+    <span>Callbacks par seconde</span><span><input class="blank" data-ans="156.25"></span>
+  </div>
+  <div class="fb">256 / 40 000 = 6,4 ms : le CPU a ce temps pour calculer 256 échantillons. Deux callbacks par tour de 512 : 40 000 / 256 = 156,25 par seconde, au lieu de 40 000 interruptions.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">LUT de N = 256 échantillons d'un sinus. p[n+1] = p[n] + N·f/f<sub>e</sub>. Pour f = 440 Hz à f<sub>e</sub> = 40 kHz, de combien la phase avance-t-elle à chaque échantillon ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>256 × 440 / 40 000 ≈ 2,82 cases</button>
+    <button class="opt">1 case</button>
+    <button class="opt">440 cases</button>
+  </div>
+  <div class="fb">Pour faire f tours de table par seconde avec f<sub>e</sub> échantillons par seconde, il faut avancer de N·f/f<sub>e</sub> cases par échantillon. On lit LUT[⌊p⌋ mod N]. Une note plus aiguë = un pas plus grand.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi ne remet-on jamais la phase p à 0 quand on change de note ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Pour éviter un saut brusque du signal (discontinuité), qu'on entendrait comme un « clic ».</button>
+    <button class="opt">Pour économiser un calcul.</button>
+    <button class="opt">Parce que le DMA l'interdit.</button>
+  </div>
+  <div class="fb">Si la sinusoïde était au sommet et qu'on recommence à 0, la tension saute d'un coup. En continuant depuis la phase courante avec un nouveau pas, la forme d'onde reste continue : c'est la continuité de phase.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s6">6. L'ADC : de la tension au nombre</h2>
 <p class="goal"><strong>But :</strong> calculer le nombre que donne un ADC pour une tension, et connaître la règle de Nyquist.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> calculer le code d'un ADC 12 bits pour 1,65 V à Vref = 3,3 V, et la fréquence d'échantillonnage minimale selon Nyquist.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un ADC fait l'inverse du DAC. ADC 10 bits, V<sub>ref</sub> = 5 V, V<sub>in</sub> = 1 V. Quel code, à peu près ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>205 (1/5 de 1023)</button>
+    <button class="opt">1</button>
+    <button class="opt">512</button>
+    <button class="opt">1023</button>
+  </div>
+  <div class="fb">On inverse la formule du DAC : D = round((2<sup>N</sup> − 1) × V<sub>in</sub> / V<sub>ref</sub>) = round(1023 / 5) = round(204,6) = 205 = 0xCD. L'erreur maximale est ± ½ LSB.</div>
+</div>
+
 
 <p>Un <strong>ADC</strong> (CAN) fait l'inverse : il échantillonne une tension et la transforme en nombre de N bits. Trois caractéristiques : la <strong>résolution</strong> (N bits), l'<strong>erreur de quantification</strong>, la <strong>fréquence d'échantillonnage</strong>.</p>
 
@@ -384,11 +696,41 @@ HAL_TIM_Base_Start(htim);                                                       
 uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</span> { <span class="kw">return</span> (raw * 100) / maxValue; }  <span class="cm">// maxValue = 4096</span></code></pre>
 <p>La résolution est lue dans le registre : <code>(hadc-&gt;Instance-&gt;CR1 &gt;&gt; 24) &amp; 0x3</code> (champ RES : 00 = 12 bits, 01 = 10, 10 = 8, 11 = 6 bits ; le code du projet écrit 4 pour le cas 11, ce qui est une petite erreur sans conséquence ici). Puis <code>Combat::run</code> fait <code>sound-&gt;setAmplitude(volume)</code>.</p>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Convention du cours (2<sup>N</sup> − 1).</p>
+  <div class="fields">
+    <span>ADC 12 bits, V<sub>ref</sub> = 3,3 V, V<sub>in</sub> = 1,65 V : D</span><span><input class="blank" data-ans="2048|2047"></span>
+    <span>ADC 3 bits sur 5 V : erreur max (V, 3 décimales)</span><span><input class="blank" data-ans="0.357"></span>
+  </div>
+  <div class="fb">4095 × 1,65 / 3,3 = 2047,5 → arrondi 2048 (2047 accepté selon l'arrondi). 3 bits : 1 LSB = 5 / 7 ≈ 0,714 V ; erreur max ½ LSB ≈ 0,357 V.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">On veut numériser un son qui contient des fréquences jusqu'à 15 kHz. Quelle fréquence d'échantillonnage minimale ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>30 kHz (2 × 15 kHz, théorème de Nyquist)</button>
+    <button class="opt">15 kHz</button>
+    <button class="opt">7,5 kHz</button>
+  </div>
+  <div class="fb">Il faut au moins 2 échantillons par période de la plus haute fréquence : f<sub>e</sub> ≥ 2 f. Sinon, repliement (aliasing) : une fréquence trop haute apparaît comme une fausse fréquence plus basse.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s7">7. L'ADC à approximations successives (SAR)</h2>
 <p class="goal"><strong>But :</strong> savoir dérouler à la main une conversion par approximations successives (bit par bit).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dérouler à la main les 5 étapes d'une conversion SAR de 5 bits (Vref = 4 V, Vin = 2,7 V).</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Jeu : je pense à un nombre entre 0 et 31. Tu peux seulement demander « est-ce ≥ X ? ». Combien de questions te faut-il au minimum, à coup sûr ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>5 (on coupe l'intervalle en deux à chaque fois : 32 → 16 → 8 → 4 → 2 → 1)</button>
+    <button class="opt">31</button>
+    <button class="opt">16</button>
+  </div>
+  <div class="fb">C'est exactement l'ADC à <strong>approximations successives</strong> (SAR) : une recherche binaire. Chaque question décide d'un bit, du poids fort au poids faible : N bits → N cycles. La « question » est posée par un comparateur entre V<sub>in</sub> et un DAC interne.</div>
+</div>
+
 
 <div class="diagram">
   <div class="blk">V<sub>in</sub></div><span class="arrow">→</span>
@@ -417,11 +759,49 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
   Chaque bit vaut une puissance de 2 fois le LSB. Avec V<sub>ref</sub>/2<sup>N</sup> comme LSB : le bit de poids fort vaut V<sub>ref</sub>/2, le suivant V<sub>ref</sub>/4, etc. Additionne au fur et à mesure.
 </div>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Observe la recherche binaire. Mets 3,267 V, V<sub>ref</sub> = 4 V, 5 bits (la Q6 de la section 9), puis essaie d'autres valeurs.</p>
+  <div class="lab" data-w="sar"></div>
+  <div class="out sar-out"></div>
+</div>
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre une conversion SAR.</p>
+  <ul class="src">
+    <li>Fermer l'interrupteur : le condensateur se charge vers V<sub>in</sub> (échantillonnage)</li>
+    <li>Ouvrir l'interrupteur : la tension est bloquée</li>
+    <li>Mettre le bit de poids fort à 1 et comparer la tension du DAC interne</li>
+    <li>Garder ou remettre le bit à 0, puis passer au bit suivant</li>
+    <li>Après N cycles, le code final est prêt (EOC)</li>
+  </ul>
+  <div class="fb">Échantillonneur-bloqueur d'abord (il fige V<sub>in</sub> pour que la recherche compare toujours la même tension), puis N cycles de recherche binaire.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi le temps d'échantillonnage doit-il être assez long ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le condensateur se charge en V<sub>in</sub>(1 − e<sup>−t/RC</sup>) : il faut attendre qu'il soit à moins de ½ LSB de V<sub>in</sub>.</button>
+    <button class="opt">Pour laisser le CPU finir son instruction.</button>
+    <button class="opt">Il n'a pas d'importance.</button>
+  </div>
+  <div class="fb">Une charge RC n'est jamais instantanée. Trop court, la tension bloquée est plus basse que V<sub>in</sub> : la conversion est fausse. Plus la source a une forte résistance, plus il faut de cycles d'échantillonnage (registres SMPR).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s8">8. Temps de conversion et modes de l'ADC</h2>
 <p class="goal"><strong>But :</strong> calculer la vitesse maximale d'un ADC et reconnaître ses différents modes.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> calculer la fréquence maximale d'un ADC (ex. 16 MHz / 4 / (9 + 10) ≈ 0,21 MHz) et reconnaître les modes scan, continu, injecté.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un ADC 12 bits passe 4 cycles à échantillonner, puis convertit (1 cycle par bit). Combien de cycles par conversion ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>16</button>
+    <button class="opt">12</button>
+    <button class="opt">48</button>
+  </div>
+  <div class="fb">Les deux étapes se suivent, donc leurs durées <strong>s'additionnent</strong> : 4 + 12 = 16 cycles. À 16 MHz, 1 µs par conversion. Multiplier (4 × 12) est le piège classique.</div>
+</div>
+
 
 <div class="box key">
   <strong>Temps total</strong>
@@ -429,10 +809,13 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 </div>
 <p>Exemple du cours : f<sub>ADC</sub> = 16 MHz, 4 cycles d'échantillonnage. 12 bits : 4 + 12 = 16 cycles = 1 µs. 6 bits : 4 + 6 = 10 cycles = 0,625 µs. La résolution se paie en vitesse.</p>
 
-<div class="q"><h4>Question du guide de révision (ancien examen). HSI à 16 MHz, prescaler /4, sample time de 9 cycles, précision de 10 bits. Fréquence d'échantillonnage maximale ?</h4>
-<ol class="choices"><li>16 MHz</li><li>16 MHz/4 = 4 MHz</li><li>16 MHz/4/9 = 0,44 MHz</li><li>16 MHz/4/10 = 0,4 MHz</li><li>16 MHz/4/9/10 = 0,044 MHz</li><li>16 MHz/4/19 = 0,21 MHz</li><li>Aucune de ces réponses</li></ol>
-<details class="hint"><summary>Indice</summary>Les cycles d'échantillonnage et de conversion s'<em>additionnent</em>.</details>
-<details><summary>Réponse</summary><strong>F.</strong> f<sub>ADC</sub> = 16/4 = 4 MHz ; une conversion = 9 + 10 = 19 cycles → 4 MHz / 19 ≈ 0,21 MHz. Les pièges : C et D oublient une des deux étapes, E multiplie au lieu d'additionner.</details></div>
+<div class="ix mcq">
+  <p class="ix-q">Question du guide de révision (ancien examen). HSI à 16 MHz, prescaler /4, sample time de 9 cycles, précision de 10 bits. Fréquence d'échantillonnage maximale ?</p>
+  
+  <div class="opts"><button class="opt">16 MHz</button><button class="opt">16 MHz/4 = 4 MHz</button><button class="opt">16 MHz/4/9 = 0,44 MHz</button><button class="opt">16 MHz/4/10 = 0,4 MHz</button><button class="opt">16 MHz/4/9/10 = 0,044 MHz</button><button class="opt" data-ok>16 MHz/4/19 = 0,21 MHz</button><button class="opt">Aucune de ces réponses</button></div>
+  <details class="hint"><summary>Indice</summary>Les cycles d'échantillonnage et de conversion s'<em>additionnent</em>.</details>
+  <div class="fb"><strong>F.</strong> f<sub>ADC</sub> = 16/4 = 4 MHz ; une conversion = 9 + 10 = 19 cycles → 4 MHz / 19 ≈ 0,21 MHz. Les pièges : C et D oublient une des deux étapes, E multiplie au lieu d'additionner.</div>
+</div>
 
 <h3>Les modes (à reconnaître dans un QCM)</h3>
 <table>
@@ -450,11 +833,43 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 <details><summary>Solution</summary>3 + 12 = 15 cycles → 21 MHz / 15 = <strong>1,4 MHz</strong>, soit 0,71 µs par conversion. Bien plus que nécessaire pour un potentiomètre lu 50 fois par seconde.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une conversion se fait en deux temps : échantillonner (charger le condensateur, ici 3 cycles), puis convertir par recherche binaire, à raison d'un cycle par bit (12 cycles). Il faut donc 3 + 12 = 15 cycles d'horloge ADC par conversion. La fréquence maximale est f<sub>ADC</sub> / cycles = 21 MHz / 15 = 1,4 MHz. (Les 21 MHz viennent de PCLK2 = 84 MHz divisé par 4.)</div></details></div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Calcule la fréquence d'échantillonnage maximale (en kHz).</p>
+  <div class="fields">
+    <span>f<sub>ADC</sub> = 4 MHz, 9 cycles, 10 bits</span><span><input class="blank" data-ans="210.5|210.53|210"></span>
+    <span>f<sub>ADC</sub> = 16 MHz, 4 cycles, 6 bits</span><span><input class="blank" data-ans="1600"></span>
+  </div>
+  <div class="fb">4 MHz / (9 + 10) = 4000 / 19 ≈ 210,5 kHz (la question du guide : 0,21 MHz). 16 MHz / (4 + 6) = 1,6 MHz = 1600 kHz. Moins de bits = plus rapide.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque mode de l'ADC à sa signification.</p>
+  <ul class="src">
+    <li><span>Scan</span><span>Convertit une séquence de canaux l'un après l'autre</span></li>
+    <li><span>Continu</span><span>Redémarre automatiquement après chaque conversion</span></li>
+    <li><span>Injected</span><span>Groupe prioritaire qui interrompt le groupe regular</span></li>
+    <li><span>Analog watchdog</span><span>Alerte si la valeur sort d'une plage</span></li>
+    <li><span>Polling (Pac-Man)</span><span>Start, PollForConversion, GetValue</span></li>
+  </ul>
+  <div class="fb">Pac-Man utilise le plus simple : un canal (IN8, le potentiomètre), une conversion à la demande, et une attente active de la fin (polling).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s9">9. Question no 6 d'un ancien examen (5 points, maximum 15 minutes)</h2>
 <p class="goal"><strong>But :</strong> refaire seul une vraie question d'ancien examen sur l'ADC.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> refaire la Q6 de l'ancien examen sur l'ADC en moins de 15 minutes.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">5 bits, V<sub>ref</sub> = 4 V, mais 4 V correspondrait au code 32 (non représentable). Que vaut 1 LSB ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>4 / 32 = 0,125 V</button>
+    <button class="opt">4 / 31 ≈ 0,129 V</button>
+    <button class="opt">4 / 5 = 0,8 V</button>
+  </div>
+  <div class="fb">L'énoncé impose l'autre convention : V<sub>ref</sub> ↔ 2<sup>N</sup>, donc LSB = V<sub>ref</sub> / 2<sup>N</sup>. Toujours lire l'énoncé : il dit quelle convention utiliser.</div>
+</div>
+
 <div class="q">
 <p>Un convertisseur analogique-numérique par approximations successives a <strong>5 bits</strong> et une tension de référence <strong>V<sub>ref</sub> = 4 V</strong>. On considère toutefois que la tension 4 V correspondrait à la valeur 32 (2<sup>5</sup>, non représentable), de sorte que la valeur binaire 11111 <strong>ne représente pas</strong> une tension de 4 V. On demande :</p>
 <ol type="a">
@@ -507,6 +922,26 @@ d) La recherche binaire garde toujours le code juste en dessous de V<sub>in</sub
 e) <strong>Oui.</strong> Le SAR fait 1 bit par cycle : 5 cycles à 10 MHz = 0,5 µs de conversion. T<sub>total</sub> = 1,5 + 0,5 = 2 µs → <strong>f<sub>e,max</sub> = 500 kHz</strong>. (Hypothèse à écrire : un bit par cycle d'horloge, pas de temps mort entre deux conversions.)</details>
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Réponds aux parties de la Q6.</p>
+  <div class="fields">
+    <span>a) Tension de 11111 (V)</span><span><input class="blank" data-ans="3.875"></span>
+    <span>c) Code final pour 3,267 V (binaire)</span><span><input class="blank" data-ans="11010|0b11010|26"></span>
+    <span>d) Erreur maximale (V)</span><span><input class="blank" data-ans="0.0625|0.125"></span>
+  </div>
+  <div class="fb">a) 31 × 0,125 = 3,875 V. c) 2 (garde) → 3 (garde) → 3,5 (rejette) → 3,25 (garde) → 3,375 (rejette) : 11010 = 26 → 3,25 V. d) La recherche binaire garde toujours le code juste en dessous de V<sub>in</sub> (troncature) : erreur maximale ≈ 1 LSB = 0,125 V. Si l'énoncé supposait un arrondi, ce serait ½ LSB = 0,0625 V : à l'examen, écris la convention que tu utilises.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">e) Horloge 10 MHz, acquisition 1,5 µs. Peut-on calculer la fréquence d'échantillonnage maximale ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Oui : 1,5 µs + 5 cycles × 0,1 µs = 2 µs, soit 500 kHz.</button>
+    <button class="opt">Non, il manque le nombre de cycles de conversion.</button>
+    <button class="opt">Oui : 10 MHz / 5 = 2 MHz.</button>
+  </div>
+  <div class="fb">Le SAR fait 1 cycle par bit : 5 bits = 5 cycles = 0,5 µs à 10 MHz. Total = échantillonnage + conversion = 2 µs → 500 kHz. Encore l'addition des deux étapes.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
@@ -514,49 +949,93 @@ e) <strong>Oui.</strong> Le SAR fait 1 bit par cycle : 5 cycles à 10 MHz = 0,5 
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
-<div class="q"><h4>A1. DAC de 10 bits, V<sub>ref</sub> = 3,069 V. Tension pour D = 512 (convention du cours) ?</h4>
-<ol class="choices"><li>1,5345 V</li><li>1,536 V</li><li>1,5 V</li><li>3 mV</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> 1 LSB = 3,069 / 1023 = 3 mV ; 512 × 3 mV = 1,536 V.</details></div>
+<div class="ix mcq" data-label="A1">
+  <p class="ix-q">DAC de 10 bits, V<sub>ref</sub> = 3,069 V. Tension pour D = 512 (convention du cours) ?</p>
+  
+  <div class="opts"><button class="opt">1,5345 V</button><button class="opt" data-ok>1,536 V</button><button class="opt">1,5 V</button><button class="opt">3 mV</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> 1 LSB = 3,069 / 1023 = 3 mV ; 512 × 3 mV = 1,536 V.</div>
+</div>
 
-<div class="q"><h4>A2. Un DAC dont on <em>tronque</em> la valeur à convertir a une erreur maximale de :</h4>
-<ol class="choices"><li>½ LSB</li><li>1 LSB</li><li>2 LSB</li><li>V<sub>ref</sub>/2</li><li>0</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> (Arrondi : ½ LSB.)</details></div>
+<div class="ix mcq" data-label="A2">
+  <p class="ix-q">Un DAC dont on <em>tronque</em> la valeur à convertir a une erreur maximale de :</p>
+  
+  <div class="opts"><button class="opt">½ LSB</button><button class="opt" data-ok>1 LSB</button><button class="opt">2 LSB</button><button class="opt">V<sub>ref</sub>/2</button><button class="opt">0</button></div>
+  
+  <div class="fb"><strong>B.</strong> (Arrondi : ½ LSB.)</div>
+</div>
 
-<div class="q"><h4>A3. Dans la chaîne audio de Pac-Man, qui déclenche chaque conversion du DAC ?</h4>
-<ol class="choices"><li>Le CPU, dans une interruption de TIM4</li><li>Le signal TRGO de TIM4, produit à chaque update event</li><li>Le DMA, à la fin de chaque transfert</li><li>Le SysTick</li><li>La callback <code>HAL_DAC_ConvCpltCallbackCh1</code></li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> C'est un déclenchement matériel ; aucune interruption de TIM4 n'est activée (<code>HAL_TIM_Base_Start</code> sans _IT).</details></div>
+<div class="ix mcq" data-label="A3">
+  <p class="ix-q">Dans la chaîne audio de Pac-Man, qui déclenche chaque conversion du DAC ?</p>
+  
+  <div class="opts"><button class="opt">Le CPU, dans une interruption de TIM4</button><button class="opt" data-ok>Le signal TRGO de TIM4, produit à chaque update event</button><button class="opt">Le DMA, à la fin de chaque transfert</button><button class="opt">Le SysTick</button><button class="opt">La callback <code>HAL_DAC_ConvCpltCallbackCh1</code></button></div>
+  
+  <div class="fb"><strong>B.</strong> C'est un déclenchement matériel ; aucune interruption de TIM4 n'est activée (<code>HAL_TIM_Base_Start</code> sans _IT).</div>
+</div>
 
-<div class="q"><h4>A4. Le DMA du DAC est en mode circulaire, 512 échantillons, f<sub>e</sub> = 40 kHz. Fréquence des appels à <code>fillHalf</code> ?</h4>
-<ol class="choices"><li>40 kHz</li><li>78,125 Hz</li><li>156,25 Hz</li><li>512 Hz</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Deux appels (half + complete) par tour de 512 échantillons : 40 000 / 512 × 2 = 156,25 Hz (un toutes les 6,4 ms).</details></div>
+<div class="ix mcq" data-label="A4">
+  <p class="ix-q">Le DMA du DAC est en mode circulaire, 512 échantillons, f<sub>e</sub> = 40 kHz. Fréquence des appels à <code>fillHalf</code> ?</p>
+  
+  <div class="opts"><button class="opt">40 kHz</button><button class="opt">78,125 Hz</button><button class="opt" data-ok>156,25 Hz</button><button class="opt">512 Hz</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>C.</strong> Deux appels (half + complete) par tour de 512 échantillons : 40 000 / 512 × 2 = 156,25 Hz (un toutes les 6,4 ms).</div>
+</div>
 
-<div class="q"><h4>A5. Pourquoi ne remet-on jamais <code>phase</code> à 0 quand on change de note ?</h4>
-<ol class="choices"><li>Pour économiser du temps de calcul</li><li>Pour éviter une discontinuité du signal (un « clic »)</li><li>Parce que la LUT serait sinon recalculée</li><li>Pour respecter Nyquist</li><li>Toutes ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Continuité de phase : le nouveau sinus démarre là où l'ancien s'est arrêté.</details></div>
+<div class="ix mcq" data-label="A5">
+  <p class="ix-q">Pourquoi ne remet-on jamais <code>phase</code> à 0 quand on change de note ?</p>
+  
+  <div class="opts"><button class="opt">Pour économiser du temps de calcul</button><button class="opt" data-ok>Pour éviter une discontinuité du signal (un « clic »)</button><button class="opt">Parce que la LUT serait sinon recalculée</button><button class="opt">Pour respecter Nyquist</button><button class="opt">Toutes ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> Continuité de phase : le nouveau sinus démarre là où l'ancien s'est arrêté.</div>
+</div>
 
-<div class="q"><h4>A6. LUT de 256 points, f<sub>e</sub> = 32 kHz. Incrément de phase pour 1 kHz ?</h4>
-<ol class="choices"><li>4</li><li>8</li><li>32</li><li>0,125</li><li>256</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> 256 × 1000 / 32 000 = 8 cases par échantillon (32 échantillons par période).</details></div>
+<div class="ix mcq" data-label="A6">
+  <p class="ix-q">LUT de 256 points, f<sub>e</sub> = 32 kHz. Incrément de phase pour 1 kHz ?</p>
+  
+  <div class="opts"><button class="opt">4</button><button class="opt" data-ok>8</button><button class="opt">32</button><button class="opt">0,125</button><button class="opt">256</button></div>
+  
+  <div class="fb"><strong>B.</strong> 256 × 1000 / 32 000 = 8 cases par échantillon (32 échantillons par période).</div>
+</div>
 
-<div class="q"><h4>A7. Avec f<sub>e</sub> = 40 kHz, quelle est la plus haute fréquence qu'on peut produire correctement ?</h4>
-<ol class="choices"><li>40 kHz</li><li>80 kHz</li><li>20 kHz</li><li>10 kHz</li><li>Aucune limite avec une LUT</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Nyquist : f ≤ f<sub>e</sub>/2. C'est la limite <code>maxFreq</code> de <code>setFrequency</code>.</details></div>
+<div class="ix mcq" data-label="A7">
+  <p class="ix-q">Avec f<sub>e</sub> = 40 kHz, quelle est la plus haute fréquence qu'on peut produire correctement ?</p>
+  
+  <div class="opts"><button class="opt">40 kHz</button><button class="opt">80 kHz</button><button class="opt" data-ok>20 kHz</button><button class="opt">10 kHz</button><button class="opt">Aucune limite avec une LUT</button></div>
+  
+  <div class="fb"><strong>C.</strong> Nyquist : f ≤ f<sub>e</sub>/2. C'est la limite <code>maxFreq</code> de <code>setFrequency</code>.</div>
+</div>
 
-<div class="q"><h4>A8. Un ADC SAR de 12 bits a besoin de combien de cycles de <em>conversion</em> (sans l'échantillonnage) ?</h4>
-<ol class="choices"><li>1</li><li>4</li><li>12</li><li>4096</li><li>Cela dépend de V<sub>in</sub></li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Un bit par cycle, indépendamment de V<sub>in</sub> (contrairement à un ADC « à rampe » qui pourrait en prendre jusqu'à 4096).</details></div>
+<div class="ix mcq" data-label="A8">
+  <p class="ix-q">Un ADC SAR de 12 bits a besoin de combien de cycles de <em>conversion</em> (sans l'échantillonnage) ?</p>
+  
+  <div class="opts"><button class="opt">1</button><button class="opt">4</button><button class="opt" data-ok>12</button><button class="opt">4096</button><button class="opt">Cela dépend de V<sub>in</sub></button></div>
+  
+  <div class="fb"><strong>C.</strong> Un bit par cycle, indépendamment de V<sub>in</sub> (contrairement à un ADC « à rampe » qui pourrait en prendre jusqu'à 4096).</div>
+</div>
 
-<div class="q"><h4>A9. Le temps d'échantillonnage d'un ADC doit être assez long pour que :</h4>
-<ol class="choices"><li>Le condensateur se charge à ½ LSB près de V<sub>in</sub></li><li>Le DMA ait fini son transfert</li><li>Le CPU ait lu le registre DR</li><li>Le signal ait fait une période complète</li><li>Toutes ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> V<sub>C</sub>(t) = V<sub>in</sub>(1 − e<sup>−t/RC</sup>) doit être à moins de ½ LSB de V<sub>in</sub>.</details></div>
+<div class="ix mcq" data-label="A9">
+  <p class="ix-q">Le temps d'échantillonnage d'un ADC doit être assez long pour que :</p>
+  
+  <div class="opts"><button class="opt" data-ok>Le condensateur se charge à ½ LSB près de V<sub>in</sub></button><button class="opt">Le DMA ait fini son transfert</button><button class="opt">Le CPU ait lu le registre DR</button><button class="opt">Le signal ait fait une période complète</button><button class="opt">Toutes ces réponses</button></div>
+  
+  <div class="fb"><strong>A.</strong> V<sub>C</sub>(t) = V<sub>in</sub>(1 − e<sup>−t/RC</sup>) doit être à moins de ½ LSB de V<sub>in</sub>.</div>
+</div>
 
-<div class="q"><h4>A10. Registre du DMA qui contient le nombre de données restant à transférer :</h4>
-<ol class="choices"><li>CPAR</li><li>CMAR</li><li>CNDTR</li><li>CCR</li><li>DHR</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> En mode circulaire, il est rechargé automatiquement quand il atteint 0.</details></div>
+<div class="ix mcq" data-label="A10">
+  <p class="ix-q">Registre du DMA qui contient le nombre de données restant à transférer :</p>
+  
+  <div class="opts"><button class="opt">CPAR</button><button class="opt">CMAR</button><button class="opt" data-ok>CNDTR</button><button class="opt">CCR</button><button class="opt">DHR</button></div>
+  
+  <div class="fb"><strong>C.</strong> En mode circulaire, il est rechargé automatiquement quand il atteint 0.</div>
+</div>
 
-<div class="q"><h4>A11. Pac-Man lit le potentiomètre avec <code>HAL_ADC_Start</code> puis <code>HAL_ADC_PollForConversion</code>. C'est :</h4>
-<ol class="choices"><li>Une lecture par interruption</li><li>Une lecture par DMA</li><li>Une lecture bloquante (polling)</li><li>Une conversion continue</li><li>Une conversion injectée</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Le CPU attend la fin de la conversion (≈ 0,7 µs ici, donc sans conséquence).</details></div>
+<div class="ix mcq" data-label="A11">
+  <p class="ix-q">Pac-Man lit le potentiomètre avec <code>HAL_ADC_Start</code> puis <code>HAL_ADC_PollForConversion</code>. C'est :</p>
+  
+  <div class="opts"><button class="opt">Une lecture par interruption</button><button class="opt">Une lecture par DMA</button><button class="opt" data-ok>Une lecture bloquante (polling)</button><button class="opt">Une conversion continue</button><button class="opt">Une conversion injectée</button></div>
+  
+  <div class="fb"><strong>C.</strong> Le CPU attend la fin de la conversion (≈ 0,7 µs ici, donc sans conséquence).</div>
+</div>
 
 <h3>Partie B : questions développées</h3>
 
@@ -597,17 +1076,56 @@ c) 4 + 4 = 8 cycles → 8 MHz / 8 = <strong>1 MHz</strong>.</details>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
-<div class="q"><h4>C1. Pourquoi utiliser le DMA plutôt qu'une interruption par échantillon pour alimenter le DAC ?</h4>
-<details><summary>Réponse type</summary>À 40 kHz, une interruption par échantillon interromprait le CPU 40 000 fois par seconde, chaque fois avec le coût de l'empilement et du dépilement, juste pour copier un mot. Le DMA fait ces copies en matériel au rythme des requêtes du DAC ; le CPU n'est averti que deux fois par tour de buffer (half et complete) pour préparer de nouveaux échantillons.</details></div>
+<div class="ix write" data-label="C1">
+  <p class="ix-q">Pourquoi utiliser le DMA plutôt qu'une interruption par échantillon pour alimenter le DAC ?</p>
+  <div class="fb">À 40 kHz, une interruption par échantillon interromprait le CPU 40 000 fois par seconde, chaque fois avec le coût de l'empilement et du dépilement, juste pour copier un mot. Le DMA fait ces copies en matériel au rythme des requêtes du DAC ; le CPU n'est averti que deux fois par tour de buffer (half et complete) pour préparer de nouveaux échantillons.</div>
+</div>
 
-<div class="q"><h4>C2. À quoi sert le double buffer dans la génération du son ?</h4>
-<details><summary>Réponse type</summary>Il permet de modifier le signal sans arrêter le DMA : pendant que le DMA lit une moitié du tableau, le CPU remplit l'autre moitié avec les échantillons suivants. Les interruptions half-transfer et transfer-complete indiquent quelle moitié vient d'être libérée, ce qui donne un flux continu d'échantillons vers le DAC.</details></div>
+<div class="ix write" data-label="C2">
+  <p class="ix-q">À quoi sert le double buffer dans la génération du son ?</p>
+  <div class="fb">Il permet de modifier le signal sans arrêter le DMA : pendant que le DMA lit une moitié du tableau, le CPU remplit l'autre moitié avec les échantillons suivants. Les interruptions half-transfer et transfer-complete indiquent quelle moitié vient d'être libérée, ce qui donne un flux continu d'échantillons vers le DAC.</div>
+</div>
 
+
+
+<div class="ix sort" data-buckets="Argument valable|Hors sujet">
+  <p class="ix-q">« Pourquoi le DMA plutôt qu'une interruption par échantillon pour le DAC ? » Classe ces arguments.</p>
+  <ul class="src">
+    <li data-b="0">40 000 interruptions par seconde, chacune avec 8 registres empilés et dépilés</li>
+    <li data-b="0">Le DMA copie en matériel ; le CPU n'est averti que 2 fois par tour</li>
+    <li data-b="0">La cadence ne dépend pas de la latence des autres interruptions</li>
+    <li data-b="1">Le DMA produit un son plus fort</li>
+    <li data-b="1">Le DMA augmente la résolution du DAC</li>
+  </ul>
+  <div class="fb">Le DMA ne change ni le volume ni la résolution : il change la charge sur le CPU et la régularité. Une bonne réponse cite ces mécanismes.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
 <p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
+
+<div class="ix fill" data-label="Complète">
+  <p class="ix-q">Retrouve les formules par la logique.</p>
+  <div class="fields">
+    <span>DAC : V = V<sub>ref</sub> × D / (2<sup>N</sup> − ?)</span><span><input class="blank" data-ans="1"></span>
+    <span>SAR : cycles de conversion pour N bits</span><span><input class="blank" data-ans="N"></span>
+    <span>T<sub>ADC</sub> = T<sub>sampling</sub> ? T<sub>conversion</sub> (opération)</span><span><input class="blank" data-ans="+"></span>
+    <span>Nyquist : f<sub>e</sub> ≥ ? × f</span><span><input class="blank" data-ans="2"></span>
+  </div>
+  <div class="fb">2<sup>N</sup> − 1 marches entre 0 et V<sub>ref</sub> ; un cycle par bit ; les étapes s'additionnent ; deux échantillons par période.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque élément de la chaîne audio à son réglage dans Pac-Man.</p>
+  <ul class="src">
+    <li><span>TIM4</span><span>PSC 83, ARR 24 → 40 kHz, TRGO = update</span></li>
+    <li><span>DMA</span><span>Circulaire, Word, mémoire → périphérique</span></li>
+    <li><span>Buffer</span><span>512 échantillons = 2 moitiés de 256</span></li>
+    <li><span>DAC</span><span>12 bits, aligné à droite, silence = 2048</span></li>
+  </ul>
+  <div class="fb">Chaque réglage découle d'un besoin : 40 kHz pour couvrir l'audible (Nyquist), circulaire pour un son continu, deux moitiés pour modifier sans conflit, 2048 = milieu de 0..4095.</div>
+</div>
+
 <div class="sheet">
 <pre><code>DAC : V = Vref·D/(2^N−1) ; LSB = Vref/(2^N−1) ; erreur ½ LSB (arrondi), 1 LSB (troncature)
 DAC pondéré : V = Vref·(Rref/R)·Σ Di·2^i ; charge → buffer de sortie ; 12 bits, milieu 2048
@@ -636,25 +1154,718 @@ ADC Pac-Man : ADC1 IN8 (potentiomètre → volume), 12 bits, polling, f_ADC = 21
 
 </main>
 <script>
-  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
-  const KEY = 'ele3312-convertisseurs-checks';
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          if (answers.some(a => same(i.value, a))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace('−', '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a) {
+    v = norm(v); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  document.querySelectorAll('ul.check input').forEach(cb => {
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
     cb.checked = !!saved[cb.id];
     cb.closest('li').classList.toggle('done', cb.checked);
-    cb.addEventListener('change', () => {
-      saved[cb.id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(saved));
-      cb.closest('li').classList.toggle('done', cb.checked);
-    });
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
   });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
 
-  (function(){
-    const cur = document.getElementById('cur');
-    const hs = [...document.querySelectorAll('h2[id]')];
-    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
-    document.addEventListener('scroll', upd, {passive:true}); upd();
-  })();
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 </script>
 </body>
 </html>

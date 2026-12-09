@@ -9,6 +9,8 @@
     --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
     --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
     --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -94,14 +96,126 @@
   .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .big span { color: var(--quiet); }
   @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
 </style>
 </head>
-<body>
+<body data-checks="ele3312-labos-checks">
 <main>
 
 <div class="toolbar">
-  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
-  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <button onclick="resetAll()">Recommencer toutes les questions</button>
+  <button onclick="toggleAll(true)">Ouvrir les solutions détaillées</button>
+  <button onclick="toggleAll(false)">Les fermer</button>
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 7/7 · Pac-Man et labos <span id="cur"></span></span>
 </div>
 
@@ -168,6 +282,17 @@
 <div class="task"><strong>Tu dois être capable de :</strong> nommer les fichiers à lire dans Pac-Man (main.c, cpp_main.cpp, Game.cpp, drivers) et ceux qu'on peut ignorer (HAL, Graphics).</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
 
+<div class="ix mcq first">
+  <p class="ix-q">Le projet Pac-Man contient des milliers de lignes, dont une grande partie générée automatiquement (HAL, CubeMX, graphismes). Quelle stratégie de lecture est la plus efficace pour l'examen ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Suivre le chemin d'exécution (reset → main → cpp_main → Game::run) et lire les pilotes, en ignorant la HAL et les graphismes.</button>
+    <button class="opt">Tout lire dans l'ordre alphabétique des fichiers.</button>
+    <button class="opt">Lire seulement la HAL, car c'est elle qui parle au matériel.</button>
+  </div>
+  <div class="fb">L'examen porte sur la compréhension du code écrit à la main : les sections USER CODE de main.c, Game.cpp et les pilotes (un par périphérique). La HAL est du code de ST qu'on utilise sans le lire.</div>
+</div>
+
+
 <table>
 <tr><th>Fichier</th><th>Lignes</th><th>Contenu</th><th>À lire ?</th></tr>
 <tr><td class="mono">Core/Src/main.c</td><td>952</td><td>Généré par CubeMX. Seules les sections <code>USER CODE</code> sont écrites à la main : variables de flags, appel de <code>cpp_main</code>, <code>HAL_SYSTICK_Callback</code>, redirection de <code>printf</code>.</td><td><span class="pill" style="color:var(--good)">les USER CODE</span></td></tr>
@@ -182,11 +307,47 @@
 <tr><td class="mono">Game/Graphics/*, assets.h, drivers/vendor/*, stm32f4xx_hal_msp.c, system_stm32f4xx.c, Drivers/</td><td>≈ 6000</td><td>Dessin des sprites, images, pilotes d'écran et du MPU-6050, configuration bas niveau, HAL.</td><td><span class="pill" style="color:var(--bad)">non</span></td></tr>
 </table>
 
+
+
+<div class="ix sort" data-buckets="À lire|À ignorer (ou survoler)">
+  <p class="ix-q">Classe ces fichiers.</p>
+  <ul class="src">
+    <li data-b="0">Game/Game.cpp (boucle principale)</li>
+    <li data-b="0">drivers/keypad.cpp, sound.cpp, uart.cpp…</li>
+    <li data-b="0">Inc/drivers/ring_buffer.h</li>
+    <li data-b="0">Les sections USER CODE de main.c</li>
+    <li data-b="1">Drivers/ (HAL de ST)</li>
+    <li data-b="1">Graphics/ et assets.h</li>
+    <li data-b="1">drivers/vendor/ (pilote de l'écran)</li>
+  </ul>
+  <div class="fb">On lit ce qui a été écrit pour le projet et qui illustre la matière du cours. Ce qui vient de ST ou d'un fournisseur, et les images, n'apportent rien pour l'examen.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque fichier à son contenu.</p>
+  <ul class="src">
+    <li><span>startup_stm32f446retx.s</span><span>Table des vecteurs et Reset_Handler</span></li>
+    <li><span>stm32f4xx_it.c</span><span>Les XXX_IRQHandler qui appellent la HAL</span></li>
+    <li><span>cpp_main.cpp</span><span>Le pont C → C++ : crée Game et le lance</span></li>
+    <li><span>protocol.h</span><span>Format des messages UART entre les cartes</span></li>
+  </ul>
+  <div class="fb">Chaque fichier correspond à une étape ou à un thème : démarrage et vecteurs (thème 1), pont C/C++ (thème 3), protocole (thème 6).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s2">2. Du reset à <code>cpp_main</code></h2>
 <p class="goal"><strong>But :</strong> comprendre comment le programme démarre, du reset jusqu'au code du jeu en C++ (thèmes 1 et 3).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> décrire le chemin d'exécution : Reset_Handler → main → cpp_main → Game::run, en disant ce qui est fait à chaque étape.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">À la mise sous tension, avant même main(), le processeur doit savoir où est la pile et où commencer. Où trouve-t-il ces deux informations ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Aux adresses 0x0 (valeur initiale du SP) et 0x4 (adresse de Reset_Handler) : le début de la table des vecteurs.</button>
+    <button class="opt">Dans main.c.</button>
+    <button class="opt">Dans un registre spécial réglé en usine.</button>
+  </div>
+  <div class="fb">C'est le thème 1 : le matériel charge SP depuis 0x0, puis PC depuis 0x4, et exécute Reset_Handler (en assembleur), qui prépare la mémoire et finit par appeler main.</div>
+</div>
+
 
 <ol class="steps">
   <li><strong>Reset</strong> : le processeur lit le mot à l'adresse 0x0 (valeur initiale du SP, <code>_estack</code>) puis le mot à 0x4 (adresse de <code>Reset_Handler</code>), et saute (thème 1).</li>
@@ -225,11 +386,54 @@ Game game;                                       <span class="cm">// objet globa
 }</code></pre>
 <p><strong>Pourquoi tout ça ?</strong> <code>main.c</code> est régénéré par CubeMX et doit rester en C. Le jeu est écrit en C++ (classes). Pour que le linker trouve <code>cpp_main</code> appelée depuis le C, son nom ne doit pas être « manglé » : d'où <code>extern "C"</code> (thème 3). La macro <code>__cplusplus</code> n'est définie que par le compilateur C++, ce qui permet d'inclure le même en-tête des deux côtés. La struct <code>peripheral_handles</code> évite de rendre les variables globales <code>htim2</code>, <code>huart5</code>… visibles partout : chaque pilote reçoit seulement le handle dont il a besoin (<code>sound.setup(handles-&gt;hdac, handles-&gt;htim_dac, 84000000UL)</code>, etc.).</p>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre le démarrage de Pac-Man.</p>
+  <ul class="src">
+    <li>Le processeur lit SP (0x0) et Reset_Handler (0x4)</li>
+    <li>Reset_Handler copie .data en RAM et met .bss à zéro</li>
+    <li>__libc_init_array exécute les constructeurs des objets C++ globaux</li>
+    <li>main() : HAL_Init, SystemClock_Config (84 MHz), MX_xxx_Init</li>
+    <li>USER CODE 2 : démarrage de la capture, struct des handles</li>
+    <li>cpp_main(&amp;handles) : setup des pilotes puis Game::run()</li>
+  </ul>
+  <div class="fb">Du plus bas niveau au plus haut : vecteurs, mémoire, constructeurs, initialisation de la HAL et des périphériques, code utilisateur, puis le jeu en C++ qui ne revient jamais.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi les pilotes ont-ils une méthode <code>setup()</code> séparée du constructeur ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les constructeurs des objets globaux s'exécutent avant main(), donc avant MX_xxx_Init : les périphériques ne sont pas encore prêts.</button>
+    <button class="opt">Parce que le C++ interdit les constructeurs sur microcontrôleur.</button>
+    <button class="opt">Pour économiser de la mémoire.</button>
+  </div>
+  <div class="fb">Au moment du constructeur, l'horloge et les périphériques ne sont pas configurés. Le vrai travail (démarrer le DMA, la capture…) est donc fait dans setup(), appelé depuis cpp_main, après les initialisations de CubeMX.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q"><code>cpp_main.h</code> contient <code>extern "C"</code> entouré de <code>#ifdef __cplusplus</code>. Pourquoi ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Pour que main.c (en C) puisse appeler cpp_main défini en C++ sans name mangling ; le #ifdef cache extern "C" au compilateur C, qui ne le connaît pas.</button>
+    <button class="opt">Pour accélérer la fonction.</button>
+    <button class="opt">Pour la placer en RAM.</button>
+  </div>
+  <div class="fb">Le même en-tête est lu par le compilateur C (main.c) et le compilateur C++ (cpp_main.cpp). Le symbole doit être « cpp_main » des deux côtés.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s3">3. L'architecture en couches</h2>
 <p class="goal"><strong>But :</strong> voir qui parle à qui : le jeu, les pilotes, la HAL et le matériel, et quel pilote utilise quel périphérique.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque pilote (clavier, son, distance, UART, ADC, LED, mouvement), quel périphérique il utilise et avec quel thème du cours il est lié.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le code du jeu (Menu, Combat…) n'appelle jamais directement <code>HAL_I2C_Mem_Read</code> : il appelle <code>input-&gt;update()</code>. Quel avantage ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le jeu ne dépend pas des détails du matériel : chaque pilote cache son périphérique derrière quelques méthodes simples.</button>
+    <button class="opt">C'est plus rapide.</button>
+    <button class="opt">C'est obligatoire en C++.</button>
+  </div>
+  <div class="fb">Architecture en couches : jeu → pilotes (une classe par périphérique) → HAL → matériel. On peut changer de capteur en ne modifiant qu'un pilote.</div>
+</div>
+
 
 <div class="diagram" style="flex-direction:column;align-items:stretch">
   <div class="blk">main.c (C, CubeMX) → <code>cpp_main()</code> → objet <code>Game</code></div>
@@ -254,11 +458,49 @@ Game game;                                       <span class="cm">// objet globa
 <tr><td>(main.c)</td><td>USART2</td><td><code>printf</code> → <code>__io_putchar</code> → <code>HAL_UART_Transmit</code></td><td>débogage</td><td>UART</td></tr>
 </table>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque pilote à son périphérique.</p>
+  <ul class="src">
+    <li><span>Keypad</span><span>GPIOC (ODR / IDR)</span></li>
+    <li><span>Motion</span><span>I2C3 (MPU-6050)</span></li>
+    <li><span>Sound</span><span>DAC + TIM4 + DMA</span></li>
+    <li><span>Distance</span><span>TIM2 (capture + PWM)</span></li>
+    <li><span>Adc</span><span>ADC1 canal 8 (potentiomètre)</span></li>
+    <li><span>RgbLed</span><span>TIM1 PWM CH2-4</span></li>
+    <li><span>Uart</span><span>UART5 (IT + buffer circulaire)</span></li>
+  </ul>
+  <div class="fb">Ce tableau résume tout le cours : chaque pilote illustre un thème (GPIO, I2C, DAC/DMA, timers, ADC, PWM, UART).</div>
+</div>
+<div class="ix grid" data-opts="Thème 1 Interruptions|Thème 4 Timers|Thème 5 DAC/ADC/DMA|Thème 6 Communication">
+  <p class="ix-q">À quel thème du cours se rattache chaque pilote ?</p>
+  <ul class="src">
+    <li data-a="1">Distance (ultrason)</li>
+    <li data-a="2">Sound</li>
+    <li data-a="3">Motion</li>
+    <li data-a="0">Le patron flag levé dans HAL_SYSTICK_Callback</li>
+    <li data-a="2">Adc</li>
+    <li data-a="3">Uart</li>
+  </ul>
+  <div class="fb">Distance = capture et PWM (timers). Sound et Adc = convertisseurs. Motion (I2C) et Uart = communication. Le SysTick qui lève des flags = interruptions.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s4">4. La boucle principale <code>Game::run</code></h2>
 <p class="goal"><strong>But :</strong> comprendre le cœur du programme : la boucle infinie qui fait tourner le jeu (thème 1 : flags du SysTick).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer comment Game::run se cadence avec les flags volatile levés par le SysTick et calculer le nombre d'images par seconde.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">La boucle de Game::run tourne sans arrêt. Le jeu doit pourtant afficher exactement 50 images par seconde. Comment fait-elle ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Elle teste game_delay_flag (levé toutes les 20 ms par le SysTick) ; elle ne fait l'image que si le flag est à 1, puis le remet à 0.</button>
+    <button class="opt">Elle appelle HAL_Delay(20) à chaque tour.</button>
+    <button class="opt">Elle compte les tours de boucle.</button>
+  </div>
+  <div class="fb">Patron « flag levé dans l'ISR, traitement dans le main ». Entre deux images, la boucle continue de lire les messages UART aussi vite que possible : HAL_Delay bloquerait tout.</div>
+</div>
+
 
 <h3>La machine à états du jeu</h3>
 <svg viewBox="0 0 660 190" role="img" aria-label="Machine à états du jeu">
@@ -330,11 +572,54 @@ Game game;                                       <span class="cm">// objet globa
 <details><summary>Solution</summary>20 ms par image → <strong>50 images/s</strong>. 4 lignes × 2 ms = <strong>8 ms</strong> par balayage complet. Le <code>printf</code> envoie 6 caractères × 10 bits / 115 200 ≈ 0,52 ms <em>bloquantes dans une interruption</em> qui revient toutes les 1 ms : plus de la moitié du temps CPU serait perdue et la boucle du jeu ralentirait fortement (si le message dépasse 1 ms, des ticks seraient même manqués). C'est l'exemple du labo 3 : <strong>jamais de printf long dans une ISR</strong>.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">La callback est appelée toutes les 1 ms ; un compteur qui déclenche une action tous les N appels donne donc une période de N ms. 20 ms par image → 1000 / 20 = 50 images/s. Le clavier passe à la ligne suivante toutes les 2 ms et il y a 4 lignes : 8 ms par balayage. Pour le <code>printf</code>, on calcule son temps d'envoi (6 caractères × 10 bits / 115 200 ≈ 0,5 ms) et on le compare à la période de l'interruption (1 ms) : il occuperait la moitié du CPU.</div></details></div>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre les étapes d'un tour de Game::run.</p>
+  <ul class="src">
+    <li>① Lire tous les messages UART reçus et les distribuer selon leur type</li>
+    <li>② Entrées du joueur (clavier toutes les 2 ms au menu, distance en combat)</li>
+    <li>③ Si game_delay_flag : le remettre à 0 et faire une image de la phase courante</li>
+    <li>④ Changer de phase si nécessaire (machine à états)</li>
+  </ul>
+  <div class="fb">On traite d'abord ce qui vient de l'extérieur (messages, entrées), puis on calcule et dessine l'image si c'est le moment, puis on fait évoluer l'état du jeu.</div>
+</div>
+<div class="ix grid" data-opts="Menu|Labyrinth|Combat|VictoryScreen">
+  <p class="ix-q">Machine à états : vers quel état passe-t-on ?</p>
+  <ul class="src">
+    <li data-a="1">Depuis Menu, quand les deux joueurs ont choisi</li>
+    <li data-a="2">Depuis Labyrinth, quand Pac-Man et le fantôme se rencontrent</li>
+    <li data-a="3">Depuis Combat, quand la barre est remplie</li>
+    <li data-a="1">Depuis VictoryScreen, après 5 s, s'il reste des vies</li>
+    <li data-a="0">Depuis VictoryScreen, après 5 s, si un joueur a 0 vie</li>
+  </ul>
+  <div class="fb">Menu → Labyrinthe → Combat → Victoire, puis retour au labyrinthe (restart) ou au menu si la partie est finie. Le délai de 5 s vient de victory_screen_delay, décrémenté par le SysTick.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Rythmes de Pac-Man (SysTick à 1 ms).</p>
+  <div class="fields">
+    <span>GAME_DELAY_COUNT = 20 : images par seconde</span><span><input class="blank" data-ans="50"></span>
+    <span>KEYPAD_DELAY_COUNT = 2 : lignes de clavier par seconde</span><span><input class="blank" data-ans="500"></span>
+    <span>Temps pour balayer les 4 lignes (ms)</span><span><input class="blank" data-ans="8"></span>
+  </div>
+  <div class="fb">1000 / 20 = 50 images/s. Une ligne toutes les 2 ms = 500 lignes/s ; 4 lignes × 2 ms = 8 ms pour tout le clavier.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s5">5. Le patron « callback HAL → objet C++ »</h2>
 <p class="goal"><strong>But :</strong> comprendre le mécanisme qui relie une interruption de la HAL (en C) à un objet C++ : il revient dans tous les pilotes.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer le rôle de extern "C" et du pointeur statique activeX = this dans un callback HAL, et ce qui se passe si on retire extern "C".</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">La HAL (écrite en C) appelle <code>HAL_UART_RxCpltCallback(huart)</code> quand un octet arrive. Les données sont dans un objet C++ <code>Uart</code>. Quel est le problème ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Une fonction C n'a pas de this : elle ne sait pas quel objet Uart utiliser.</button>
+    <button class="opt">La HAL ne peut pas appeler de fonction.</button>
+    <button class="opt">Aucun problème.</button>
+  </div>
+  <div class="fb">Solution de Pac-Man : un pointeur statique <code>activeUart</code>, rempli dans setup (<code>activeUart = this</code>). Le callback, déclaré <code>extern "C"</code>, « rebondit » vers <code>activeUart-&gt;onRxComplete(huart)</code>.</div>
+</div>
+
 
 <p>C'est le point qui pose le plus de difficultés, et il revient dans <strong>tous</strong> les pilotes qui utilisent des interruptions. Le problème : la HAL (en C) appelle une fonction de rappel C, par exemple <code>HAL_UART_RxCpltCallback(huart)</code>. Mais nos données sont dans un <em>objet</em> C++ (le buffer circulaire de l'objet <code>Uart</code>), et une fonction C n'a pas de <code>this</code>.</p>
 
@@ -365,11 +650,58 @@ Game game;                                       <span class="cm">// objet globa
 <details><summary>Solution</summary>Le projet <strong>compile et se lie sans erreur</strong>, mais la fonction C++ s'appelle maintenant (par exemple) <code>_Z26HAL_TIM_IC_CaptureCallbackP17TIM_HandleTypeDef</code>. La HAL appelle le symbole C <code>HAL_TIM_IC_CaptureCallback</code>, qui est alors sa propre version <code>__weak</code> vide. Résultat : <code>onCapture</code> n'est jamais appelée, <code>echoReadyFlag</code> reste à 0, la distance ne change jamais et le joueur ne peut plus bouger son indicateur pendant le combat. Ce genre de bug silencieux est typique d'une question d'examen. (Si on ne le retirait que dans le .cpp, la déclaration <code>extern "C"</code> de distance.h suffirait : en C++, une fonction garde la liaison de sa première déclaration.)</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">En C++, le compilateur « décore » les noms de fonctions (name mangling) ; <code>extern "C"</code> garde le nom brut. La HAL, écrite en C, appelle le nom brut <code>HAL_TIM_IC_CaptureCallback</code>, et elle en fournit une version <code>__weak</code> vide, utilisée si personne d'autre ne définit ce nom. Sans <code>extern "C"</code>, ta fonction porte un autre nom (décoré) : pas de conflit, donc pas d'erreur, mais la HAL appelle la version vide. Résultat : ça compile, mais le capteur semble mort.</div></details></div>
 
+
+
+<div class="ix order" data-mono>
+  <p class="ix-q">Remets dans l'ordre les morceaux du patron (fichier uart.cpp).</p>
+  <ul class="src">
+    <li>static Uart *activeUart = nullptr;</li>
+    <li>extern "C" void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {</li>
+    <li>  if (activeUart) activeUart->onRxComplete(huart);</li>
+    <li>}</li>
+    <li>void Uart::setup(UART_HandleTypeDef *h) { activeUart = this; … }</li>
+  </ul>
+  <div class="fb">① Le pointeur statique (visible dans ce fichier seulement). ② Le callback avec un nom C, qui remplace la version __weak de la HAL. ③ Le rebond vers la méthode. ④ Le setup qui mémorise l'objet.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque callback à la méthode vers laquelle il rebondit.</p>
+  <ul class="src">
+    <li><span><code>HAL_TIM_IC_CaptureCallback</code></span><span><code>Distance::onCapture</code></span></li>
+    <li><span><code>HAL_UART_RxCpltCallback</code></span><span><code>Uart::onRxComplete</code></span></li>
+    <li><span><code>HAL_DAC_ConvHalfCpltCallbackCh1</code></span><span><code>Sound::fillHalf(0)</code></span></li>
+    <li><span><code>HAL_DAC_ConvCpltCallbackCh1</code></span><span><code>Sound::fillHalf(1)</code></span></li>
+    <li><span><code>HAL_SYSTICK_Callback</code></span><span>Aucune : reste en C, lève des flags</span></li>
+  </ul>
+  <div class="fb">Même patron partout. Seul le SysTick reste en C dans main.c : il ne touche à aucun objet, il ne fait que gérer des compteurs et des flags.</div>
+</div>
+<div class="ix order">
+  <p class="ix-q">Chaîne complète quand un octet arrive sur UART5.</p>
+  <ul class="src">
+    <li>Le matériel lève RXNE ; l'IRQ UART5 devient pendante</li>
+    <li>Vecteur UART5_IRQHandler (stm32f4xx_it.c)</li>
+    <li>HAL_UART_IRQHandler lit l'octet dans rxByte</li>
+    <li>HAL_UART_RxCpltCallback (extern "C")</li>
+    <li>Uart::onRxComplete : range l'octet dans le RingBuffer et relance Receive_IT</li>
+    <li>Plus tard, Game::run appelle uart.poll(msg)</li>
+  </ul>
+  <div class="fb">Matériel → vecteur → HAL → callback C → méthode C++ (courte) → traitement différé dans la boucle principale. C'est la synthèse des thèmes 1, 3 et 6.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s6">6. Le clavier matriciel (labo 3)</h2>
 <p class="goal"><strong>But :</strong> comprendre comment le clavier est lu ligne par ligne (labo 3, GPIO).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dérouler update() du clavier sur 4 appels et donner keysPressed et la touche détectée.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">16 touches, mais seulement 8 broches. Les touches sont à l'intersection de 4 lignes et 4 colonnes. Comment savoir quelle touche est enfoncée ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Mettre une seule ligne à 0 à la fois et lire les colonnes : une colonne à 0 indique la touche (ligne active, colonne).</button>
+    <button class="opt">Lire les 8 broches en même temps.</button>
+    <button class="opt">Mettre toutes les lignes à 1.</button>
+  </div>
+  <div class="fb">C'est le balayage. Les colonnes ont une pull-up (elles lisent 1 au repos). Une touche relie la colonne à la ligne active, tirée à 0 : la colonne lit 0.</div>
+</div>
+
 
 <h3>Le matériel</h3>
 <p>16 touches mais seulement 8 broches : 4 <strong>lignes</strong> (ROW1-4 = PC4, PC5, PC6, PC8) et 4 <strong>colonnes</strong> (COL1-4 = PC0 à PC3). Une touche relie une ligne à une colonne.</p>
@@ -439,11 +771,50 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 <code>getFirstKeyPressed()</code> trouve le bit 6 → <strong>KeyCode::SIX (0x40)</strong>. Les décalages successifs rangent la ligne 4 dans les bits 15-12 et la ligne 1 dans les bits 3-0, ce qui correspond au tableau.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Chaque appel de <code>update()</code> fait trois choses : décaler <code>keysPressed</code> de 4 bits vers la gauche, lire les 4 colonnes de la ligne sélectionnée (un 0 = touche appuyée, d'où le <code>~</code>), puis sélectionner la ligne suivante (4 → 3 → 2 → 1). La touche 6 est en ligne 2, colonne 3 : seule la lecture de la ligne 2 donne un bit à 1 (0100). Au 4e appel, ce groupe est décalé de 4 bits vers la gauche → 0x0040, c'est-à-dire le bit 6 = touche 6.</div></details></div>
 
+
+
+<div class="ix grid" data-opts="Sortie open-drain|Entrée avec pull-up">
+  <p class="ix-q">Configuration des broches du clavier.</p>
+  <ul class="src">
+    <li data-a="0">Lignes ROW1-4 (PC4, PC5, PC6, PC8)</li>
+    <li data-a="1">Colonnes COL1-4 (PC0 à PC3)</li>
+  </ul>
+  <div class="fb">On pilote les lignes et on lit les colonnes. Open-drain sur les lignes : une ligne inactive flotte au lieu d'être forcée à 1. Pull-up sur les colonnes : elles lisent 1 tant que rien ne les tire à 0.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi les lignes sont-elles en open-drain et non en push-pull ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Si deux touches de la même colonne sont enfoncées, deux lignes sont reliées : en push-pull, une ligne à 0 et une à 1 feraient un court-circuit.</button>
+    <button class="opt">Pour lire plus vite.</button>
+    <button class="opt">Pour éviter les touches fantômes.</button>
+  </div>
+  <div class="fb">En open-drain, les lignes inactives ne forcent rien : aucun court-circuit possible. Les touches fantômes (3 touches en coin de rectangle) restent possibles : open-drain ne les règle pas.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Codes des touches (bit = 4 × ligne + colonne, en partant de 0).</p>
+  <div class="fields">
+    <span>Touche 1 (ligne 0, colonne 0)</span><span><input class="blank" data-ans="0x0001|1"></span>
+    <span>Touche 6 (ligne 1, colonne 2)</span><span><input class="blank" data-ans="0x0040|64"></span>
+    <span>Touche 8 (ligne 2, colonne 1)</span><span><input class="blank" data-ans="0x0200|512"></span>
+  </div>
+  <div class="fb">Chaque touche a un bit dans keysPressed. Touche 6 : bit 4 × 1 + 2 = 6 → 0x0040. Touche 8 : bit 4 × 2 + 1 = 9 → 0x0200. isKeyPressed fait un ET avec ce masque.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s7">7. Les quatre phases du jeu (ce qu'il faut savoir de chacune)</h2>
 <p class="goal"><strong>But :</strong> savoir ce que fait chaque phase du jeu et quels périphériques elle utilise (thèmes 4, 5, 6).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque phase du jeu, quels périphériques sont utilisés et comment (ex. le combat utilise l'ultrason et l'UART).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Dans le labyrinthe, le joueur incline la carte. Quel capteur donne l'inclinaison, et par quel bus ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>L'accéléromètre MPU-6050, par I2C (lecture de 14 octets).</button>
+    <button class="opt">Le capteur à ultrason, par timer.</button>
+    <button class="opt">Le potentiomètre, par l'ADC.</button>
+  </div>
+  <div class="fb">La gravité se répartit sur les axes x et y selon l'inclinaison. Motion::update lit les registres du MPU à partir de 0x3B ; le jeu avance d'un pixel dans la direction de l'axe le plus incliné (avec une zone morte sous 0,1 g).</div>
+</div>
+
 
 <h3>Menu (clavier, LED RGB, UART)</h3>
 <ul>
@@ -477,11 +848,50 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 <details><summary>Solution</summary>Δt = 2 × 15 / 0,034 ≈ 882 µs = <strong>882 ticks</strong> (1 µs par tick). playerPos = ceil(15 × 10 − 30) = <strong>120</strong> : le milieu de l'écran (240 px).</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le son fait l'aller-retour entre le capteur et la main : il parcourt 2 × 15 = 30 cm. À 0,034 cm/µs, cela prend 30 / 0,034 ≈ 882 µs. TIM2 compte à 1 MHz (84 MHz / (83 + 1)), donc 1 tick = 1 µs → 882 ticks. Il reste à appliquer la formule du code : playerPos = ceil(15 × 10 − 30) = 120.</div></details></div>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque phase aux périphériques qu'elle utilise.</p>
+  <ul class="src">
+    <li><span>Menu</span><span>Clavier, LED RGB, UART</span></li>
+    <li><span>Labyrinthe</span><span>Accéléromètre I2C, UART</span></li>
+    <li><span>Combat</span><span>Ultrason, son (DAC), ADC (volume), UART</span></li>
+    <li><span>VictoryScreen</span><span>Écran, délai de 5 s par le SysTick</span></li>
+  </ul>
+  <div class="fb">Chaque phase met en scène des thèmes différents ; l'UART les relie toutes (synchronisation des deux cartes).</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Menu : <code>uint16_t step = -2;</code> puis <code>x += step;</code> avec x de type uint16_t. Que se passe-t-il ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>step vaut 65 534, mais x + 65 534 modulo 65 536 = x − 2 : le curseur recule bien de 2.</button>
+    <button class="opt">x devient énorme : bogue.</button>
+    <button class="opt">Erreur de compilation.</button>
+  </div>
+  <div class="fb">L'arithmétique non signée est modulo 2<sup>16</sup> : ajouter 2<sup>16</sup> − 2 revient à soustraire 2. C'est le complément à 2 vu de l'intra.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">La lecture I2C de 14 octets à 100 kHz est bloquante. Estimation : environ 20 octets sur le bus (adresse, registre, données) × 9 bits.</p>
+  <div class="fields">
+    <span>Durée approximative (ms)</span><span><input class="blank" data-ans="1.8|1.5|2"></span>
+  </div>
+  <div class="fb">≈ 20 × 9 = 180 bits ; à 100 kbit/s, ≈ 1,8 ms (le document donne environ 1,5 ms). C'est peu par rapport aux 20 ms d'une image, mais le CPU ne fait rien d'autre pendant ce temps.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s8">8. Les classes Pac-Man vues en assembleur (lien avec le thème 3)</h2>
 <p class="goal"><strong>But :</strong> faire le lien avec le thème 3 : disposition mémoire et traduction en assembleur de classes du projet.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> donner la disposition mémoire d'une classe de Pac-Man et traduire une de ses méthodes courtes en assembleur.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">La classe Keypad a <code>static constexpr uint32_t numKeys = 16;</code>. Cet attribut prend-il de la place dans chaque objet Keypad ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Non : un membre static n'est pas stocké dans l'objet.</button>
+    <button class="opt">Oui, 4 octets.</button>
+    <button class="opt">Oui, 16 octets.</button>
+  </div>
+  <div class="fb">Thème 3 : seuls les attributs non statiques sont dans l'objet. Un static constexpr est une constante connue à la compilation.</div>
+</div>
+
 <p>L'examen peut combiner les deux sujets : « voici une classe du projet, donnez sa disposition en mémoire / traduisez une méthode ».</p>
 
 <div class="q">
@@ -544,11 +954,51 @@ fin:
     BX    LR</code></pre></details>
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Keypad : <code>GPIO_TypeDef *gpio; uint32_t keysPressed; uint32_t currentRow; bool keyPressDetected;</code></p>
+  <div class="fields">
+    <span>Décalage de keysPressed</span><span><input class="blank" data-ans="4"></span>
+    <span>Décalage de currentRow</span><span><input class="blank" data-ans="8"></span>
+    <span>Décalage de keyPressDetected</span><span><input class="blank" data-ans="12"></span>
+    <span>sizeof(Keypad)</span><span><input class="blank" data-ans="16"></span>
+  </div>
+  <div class="fb">Pointeur (4) à 0, puis deux uint32 à 4 et 8, le bool à 12 ; 13 octets arrondis au multiple de 4 (alignement maximal) : 16.</div>
+</div>
+<div class="ix order" data-mono>
+  <p class="ix-q">Traduis <code>bool isKeyPressed(KeyCode code) const</code> (this en R0, code en R1). Un bloc est un piège.</p>
+  <ul class="src">
+    <li>LDRB  R2, [R0, #12]</li>
+    <li>CBZ   R2, faux</li>
+    <li>LDR   R2, [R0, #4]</li>
+    <li>ANDS  R1, R1, R2</li>
+    <li>ITE   NE</li>
+    <li>MOVNE R0, #1</li>
+    <li>MOVEQ R0, #0</li>
+    <li>BX    LR</li>
+    <li>faux: MOVS R0, #0</li>
+    <li>BX    LR</li>
+  </ul>
+  <ul class="extra"><li>LDR   R2, [R0, #12]</li></ul>
+  <div class="fb">bool sur 1 octet → LDRB (un LDR lirait 4 octets, dont du padding). Si keyPressDetected est faux, retourner 0. Sinon, ET entre le masque et keysPressed (ANDS met à jour le flag Z), puis un bloc ITE NE : 1 si le résultat est non nul, 0 sinon. Pas de PUSH : aucune autre fonction n'est appelée et seuls R0-R2 servent. Le symbole est _ZNK6Keypad12isKeyPressedE7KeyCode (K = méthode const).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s9">9. Le projet Snake : les techniques à connaître</h2>
 <p class="goal"><strong>But :</strong> connaître les techniques du projet Snake : buffer circulaire, directions, accéléromètre, multijoueur.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> mettre à jour head et tail du buffer circulaire de Snake et calculer la direction opposée avec (dir + 2) % 4.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le serpent avance d'une case. Décaler tout le tableau du corps d'une position coûte n copies. Quelle idée évite ça ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un buffer circulaire : on avance seulement deux indices (head et tail) modulo maxLength.</button>
+    <button class="opt">Utiliser un tableau plus petit.</button>
+    <button class="opt">Redessiner tout l'écran.</button>
+  </div>
+  <div class="fb">La tête avance d'une case, la queue aussi : deux indices changent, rien n'est copié. O(1) au lieu de O(n), et seulement 3 tuiles à redessiner sur l'écran SPI.</div>
+</div>
+
 <p>Snake est le projet que tu as construit pendant les labos 3 à 5, en réutilisant les pilotes de Pac-Man. L'examen porte sur les <strong>techniques</strong> utilisées.</p>
 
 <h3>Labo 3 : le serpent dans un buffer circulaire</h3>
@@ -589,11 +1039,50 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 <details><summary>Solution</summary>Étape 1 (sans fruit) : tail = 4, head = 7 → longueur 4 (cases 4, 5, 6, 7). Étape 2 (fruit) : tail reste à 4, head = (7 + 1) % 8 = <strong>0</strong> → cases 4, 5, 6, 7, 0 → longueur (0 − 4 + 8) % 8 + 1 = <strong>5</strong>. L'indice head a fait le tour du tableau grâce au modulo.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">head désigne la tête et tail la queue ; avancer, c'est donner une case de plus à la tête (head + 1). Sans fruit, la queue avance aussi (tail + 1), donc la longueur ne change pas ; avec un fruit, la queue reste en place, donc le serpent grandit d'une case. Le <code>% maxLength</code> ramène l'indice à 0 après 7 : le tableau est circulaire. Dans la formule de la longueur, le <code>+ maxLength</code> évite un résultat négatif quand head a fait le tour et se retrouve « avant » tail.</div></details></div>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Fais avancer le serpent avec et sans fruit. Observe head, tail et le retour à 0 après la case 7.</p>
+  <div class="lab" data-w="ring"></div>
+  <div class="out ring-out"></div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">enum Direction { Right = 0, Down = 1, Left = 2, Up = 3 } ; opposée = (dir + 2) % 4.</p>
+  <div class="fields">
+    <span>Opposée de Down (1)</span><span><input class="blank" data-ans="3"></span>
+    <span>Opposée de Up (3)</span><span><input class="blank" data-ans="1"></span>
+    <span>maxLength = 8, head = 7 : nouvelle tête</span><span><input class="blank" data-ans="0"></span>
+  </div>
+  <div class="fb">Les directions sont rangées dans le sens horaire : l'opposée est à deux crans. (1 + 2) % 4 = 3 (Up) ; (3 + 2) % 4 = 1 (Down). (7 + 1) % 8 = 0 : le buffer fait le tour.</div>
+</div>
+<div class="ix sort" data-buckets="Labo 3|Labo 4|Labo 5">
+  <p class="ix-q">Dans quel labo chaque technique a-t-elle été ajoutée au Snake ?</p>
+  <ul class="src">
+    <li data-b="0">Clavier matriciel et touches 2/4/6/8</li>
+    <li data-b="0">Buffer circulaire du corps</li>
+    <li data-b="1">Contrôle par l'accéléromètre (I2C)</li>
+    <li data-b="1">Mélodie d'au moins 20 notes (DAC + DMA)</li>
+    <li data-b="2">Multijoueur par UART</li>
+    <li data-b="2">Ultrason, ADC et LED RGB en PWM</li>
+  </ul>
+  <div class="fb">Labo 3 : GPIO, clavier, SysTick. Labo 4 : I2C et son. Labo 5 : UART, ADC, PWM, capture.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s10">10. Théorie du labo 3 : GPIO et memory-mapped I/O</h2>
 <p class="goal"><strong>But :</strong> comprendre comment le CPU accède aux périphériques par des adresses mémoire, et configurer un GPIO (labo 3).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> configurer une broche GPIO au niveau des registres (MODER, OTYPER, PUPDR) et lire IDR.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">En C, <code>GPIOC-&gt;ODR = 0x10;</code> allume une broche. Pourtant, pour le processeur, ce n'est qu'une écriture en mémoire. Comment est-ce possible ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les registres des périphériques ont des adresses : un décodeur envoie l'écriture au GPIO au lieu de la RAM (memory-mapped I/O).</button>
+    <button class="opt">Le processeur a une instruction spéciale pour les GPIO.</button>
+    <button class="opt">La HAL intercepte l'écriture.</button>
+  </div>
+  <div class="fb">Tout est une adresse : flash à 0x0800 0000, SRAM à 0x2000 0000, périphériques à partir de 0x4000 0000. GPIOC est une struct C placée à 0x4002 0800 ; ODR est à l'offset 0x14.</div>
+</div>
+
 
 <p>Le processeur ne fait que des lectures et écritures à des adresses. Un <strong>décodeur d'adresses</strong> envoie chaque accès à la mémoire ou au périphérique correspondant : c'est le <strong>memory-mapped I/O</strong>. Les registres des périphériques s'utilisent donc comme des variables (d'où les structs C <code>GPIO_TypeDef</code>, <code>TIM_TypeDef</code>, superposées à ces adresses).</p>
 
@@ -633,6 +1122,38 @@ uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <spa
 (Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Chaque broche n possède un champ de 2 bits dans MODER et PUPDR (bits 2n+1:2n) et un seul bit dans OTYPER (bit n) : PC4 → décalage 2 × 4 = 8 dans MODER, PC0 → décalage 0. On efface toujours le champ (<code>&amp;= ~(3u &lt;&lt; pos)</code>) avant d'écrire le code voulu (<code>|=</code>), sinon d'anciens bits resteraient. Les codes à connaître : MODER 01 = sortie, 00 = entrée ; OTYPER 1 = open-drain ; PUPDR 01 = pull-up ; pour lire, on prend le bit n de IDR.</div></details></div>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque plage d'adresses à son contenu.</p>
+  <ul class="src">
+    <li><span>0x0800 0000</span><span>Flash (le programme)</span></li>
+    <li><span>0x2000 0000</span><span>SRAM (variables, pile)</span></li>
+    <li><span>0x4002 0800</span><span>GPIOC</span></li>
+    <li><span>0xE000 E010</span><span>SysTick</span></li>
+    <li><span>0xE000 E100</span><span>NVIC</span></li>
+  </ul>
+  <div class="fb">Les périphériques du cœur ARM (SysTick, NVIC, SCB) sont dans la zone 0xE000 0000 ; ceux de ST (GPIO, timers, UART…) à partir de 0x4000 0000.</div>
+</div>
+<div class="ix grid" data-opts="MODER|OTYPER|PUPDR|IDR|ODR">
+  <p class="ix-q">Quel registre GPIO pour chaque besoin ?</p>
+  <ul class="src">
+    <li data-a="0">Mettre une broche en sortie (01)</li>
+    <li data-a="1">Choisir open-drain plutôt que push-pull</li>
+    <li data-a="2">Activer la pull-up des colonnes</li>
+    <li data-a="3">Lire l'état des colonnes</li>
+    <li data-a="4">Mettre une ligne du clavier à 0</li>
+  </ul>
+  <div class="fb">MODER = mode (2 bits par broche), OTYPER = type de sortie, PUPDR = pull-up/down, IDR = lecture, ODR = écriture (BSRR permet aussi de mettre à 1 ou 0 une broche de façon atomique).</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">MODER a 2 bits par broche.</p>
+  <div class="fields">
+    <span>Bits de MODER pour la broche 5 (bit bas)</span><span><input class="blank" data-ans="10"></span>
+    <span>Valeur à écrire dans ces 2 bits pour une sortie (binaire)</span><span><input class="blank" data-ans="01|1|0b01"></span>
+  </div>
+  <div class="fb">Broche n → bits 2n et 2n + 1 : broche 5 → bits 10 et 11. 00 entrée, 01 sortie, 10 fonction alternative, 11 analogique.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
@@ -640,53 +1161,101 @@ uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <spa
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples sur Pac-Man</h3>
 
-<div class="q"><h4>A1. Où les constructeurs des objets globaux C++ (comme <code>Game game;</code>) sont-ils exécutés ?</h4>
-<ol class="choices"><li>Dans <code>main()</code>, à l'appel de <code>cpp_main</code></li><li>Dans <code>Reset_Handler</code>, par <code>__libc_init_array</code>, avant <code>main()</code></li><li>Dans <code>Game::setup</code></li><li>Jamais : les objets globaux n'ont pas de constructeur</li><li>Dans <code>HAL_Init</code></li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> D'où la séparation constructeur / <code>setup()</code> : au moment du constructeur, les périphériques ne sont pas encore initialisés, donc le vrai travail est fait dans <code>setup</code>, appelé après les <code>MX_xxx_Init</code>.</details></div>
+<div class="ix mcq" data-label="A1">
+  <p class="ix-q">Où les constructeurs des objets globaux C++ (comme <code>Game game;</code>) sont-ils exécutés ?</p>
+  
+  <div class="opts"><button class="opt">Dans <code>main()</code>, à l'appel de <code>cpp_main</code></button><button class="opt" data-ok>Dans <code>Reset_Handler</code>, par <code>__libc_init_array</code>, avant <code>main()</code></button><button class="opt">Dans <code>Game::setup</code></button><button class="opt">Jamais : les objets globaux n'ont pas de constructeur</button><button class="opt">Dans <code>HAL_Init</code></button></div>
+  
+  <div class="fb"><strong>B.</strong> D'où la séparation constructeur / <code>setup()</code> : au moment du constructeur, les périphériques ne sont pas encore initialisés, donc le vrai travail est fait dans <code>setup</code>, appelé après les <code>MX_xxx_Init</code>.</div>
+</div>
 
-<div class="q"><h4>A2. Pourquoi <code>cpp_main.h</code> contient-il <code>extern "C"</code> entouré de <code>#ifdef __cplusplus</code> ?</h4>
-<ol class="choices"><li>Pour que <code>main.c</code> (C) puisse appeler une fonction définie en C++</li><li>Pour accélérer la fonction</li><li>Pour que la fonction s'exécute en mode Handler</li><li>Pour placer la fonction en RAM</li><li>Pour la rendre <code>volatile</code></li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> Pas de name mangling pour <code>cpp_main</code> ; le <code>#ifdef</code> cache <code>extern "C"</code> au compilateur C qui ne le connaît pas.</details></div>
+<div class="ix mcq" data-label="A2">
+  <p class="ix-q">Pourquoi <code>cpp_main.h</code> contient-il <code>extern "C"</code> entouré de <code>#ifdef __cplusplus</code> ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Pour que <code>main.c</code> (C) puisse appeler une fonction définie en C++</button><button class="opt">Pour accélérer la fonction</button><button class="opt">Pour que la fonction s'exécute en mode Handler</button><button class="opt">Pour placer la fonction en RAM</button><button class="opt">Pour la rendre <code>volatile</code></button></div>
+  
+  <div class="fb"><strong>A.</strong> Pas de name mangling pour <code>cpp_main</code> ; le <code>#ifdef</code> cache <code>extern "C"</code> au compilateur C qui ne le connaît pas.</div>
+</div>
 
-<div class="q"><h4>A3. Dans la boucle <code>Game::run</code>, à quelle fréquence <code>menu.run()</code> est-elle appelée ?</h4>
-<ol class="choices"><li>1 kHz</li><li>500 Hz</li><li>50 Hz</li><li>Aussi vite que possible</li><li>Seulement quand une touche est appuyée</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> À chaque <code>game_delay_flag</code>, soit toutes les 20 ms. B (500 Hz) est la cadence de <code>menu.handleUserInput()</code> (balayage d'une ligne du clavier).</details></div>
+<div class="ix mcq" data-label="A3">
+  <p class="ix-q">Dans la boucle <code>Game::run</code>, à quelle fréquence <code>menu.run()</code> est-elle appelée ?</p>
+  
+  <div class="opts"><button class="opt">1 kHz</button><button class="opt">500 Hz</button><button class="opt" data-ok>50 Hz</button><button class="opt">Aussi vite que possible</button><button class="opt">Seulement quand une touche est appuyée</button></div>
+  
+  <div class="fb"><strong>C.</strong> À chaque <code>game_delay_flag</code>, soit toutes les 20 ms. B (500 Hz) est la cadence de <code>menu.handleUserInput()</code> (balayage d'une ligne du clavier).</div>
+</div>
 
-<div class="q"><h4>A4. Pourquoi <code>game_delay_flag</code> est-il déclaré <code>volatile</code> ?</h4>
-<ol class="choices"><li>Pour qu'il soit placé en flash</li><li>Parce qu'il est modifié par une ISR et lu par le main : le compilateur doit le relire en mémoire à chaque test</li><li>Pour qu'il soit atomique</li><li>Pour qu'il soit initialisé à 0</li><li>Parce qu'il est de type uint16_t</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Sans volatile, le compilateur pourrait garder sa valeur dans un registre et la boucle ne verrait jamais le flag passer à 1.</details></div>
+<div class="ix mcq" data-label="A4">
+  <p class="ix-q">Pourquoi <code>game_delay_flag</code> est-il déclaré <code>volatile</code> ?</p>
+  
+  <div class="opts"><button class="opt">Pour qu'il soit placé en flash</button><button class="opt" data-ok>Parce qu'il est modifié par une ISR et lu par le main : le compilateur doit le relire en mémoire à chaque test</button><button class="opt">Pour qu'il soit atomique</button><button class="opt">Pour qu'il soit initialisé à 0</button><button class="opt">Parce qu'il est de type uint16_t</button></div>
+  
+  <div class="fb"><strong>B.</strong> Sans volatile, le compilateur pourrait garder sa valeur dans un registre et la boucle ne verrait jamais le flag passer à 1.</div>
+</div>
 
-<div class="q"><h4>A5. Dans <code>Keypad::update</code>, pourquoi l'expression <code>(~gpio-&gt;IDR) &amp; 0xF</code> ?</h4>
-<ol class="choices"><li>Les colonnes sont actives au niveau bas (pull-up) : on inverse pour avoir 1 = appuyé, et on garde PC0-PC3</li><li>Pour lire les lignes PC4-PC8</li><li>Pour effacer le flag d'interruption du GPIO</li><li>Pour convertir en ASCII</li><li>Pour mettre les lignes à 0</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong></details></div>
+<div class="ix mcq" data-label="A5">
+  <p class="ix-q">Dans <code>Keypad::update</code>, pourquoi l'expression <code>(~gpio-&gt;IDR) &amp; 0xF</code> ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Les colonnes sont actives au niveau bas (pull-up) : on inverse pour avoir 1 = appuyé, et on garde PC0-PC3</button><button class="opt">Pour lire les lignes PC4-PC8</button><button class="opt">Pour effacer le flag d'interruption du GPIO</button><button class="opt">Pour convertir en ASCII</button><button class="opt">Pour mettre les lignes à 0</button></div>
+  
+  <div class="fb"><strong>A.</strong></div>
+</div>
 
-<div class="q"><h4>A6. Laquelle de ces fonctions s'exécute en contexte d'interruption ?</h4>
-<ol class="choices"><li><code>Uart::poll</code></li><li><code>Distance::update_distance</code></li><li><code>Sound::fillHalf</code></li><li><code>Menu::run</code></li><li><code>Keypad::update</code></li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Appelée par les callbacks du DMA du DAC. Les autres sont appelées depuis <code>Game::run</code>. (<code>Keypad::update</code> est cadencée par un flag du SysTick, mais exécutée dans le main.)</details></div>
+<div class="ix mcq" data-label="A6">
+  <p class="ix-q">Laquelle de ces fonctions s'exécute en contexte d'interruption ?</p>
+  
+  <div class="opts"><button class="opt"><code>Uart::poll</code></button><button class="opt"><code>Distance::update_distance</code></button><button class="opt" data-ok><code>Sound::fillHalf</code></button><button class="opt"><code>Menu::run</code></button><button class="opt"><code>Keypad::update</code></button></div>
+  
+  <div class="fb"><strong>C.</strong> Appelée par les callbacks du DMA du DAC. Les autres sont appelées depuis <code>Game::run</code>. (<code>Keypad::update</code> est cadencée par un flag du SysTick, mais exécutée dans le main.)</div>
+</div>
 
-<div class="q"><h4>A7. Pourquoi les pilotes utilisent-ils un pointeur statique (<code>activeUart</code>, <code>activeSound</code>, <code>activeDistance</code>) ?</h4>
-<ol class="choices"><li>Parce que la callback C de la HAL n'a pas de <code>this</code> : il faut retrouver l'objet C++</li><li>Pour économiser de la RAM</li><li>Pour rendre l'objet <code>volatile</code></li><li>Parce que les classes ne peuvent pas avoir de constructeur</li><li>Pour permettre plusieurs UART en même temps</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> (Limite : une seule instance active par type ; E est donc faux.)</details></div>
+<div class="ix mcq" data-label="A7">
+  <p class="ix-q">Pourquoi les pilotes utilisent-ils un pointeur statique (<code>activeUart</code>, <code>activeSound</code>, <code>activeDistance</code>) ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Parce que la callback C de la HAL n'a pas de <code>this</code> : il faut retrouver l'objet C++</button><button class="opt">Pour économiser de la RAM</button><button class="opt">Pour rendre l'objet <code>volatile</code></button><button class="opt">Parce que les classes ne peuvent pas avoir de constructeur</button><button class="opt">Pour permettre plusieurs UART en même temps</button></div>
+  
+  <div class="fb"><strong>A.</strong> (Limite : une seule instance active par type ; E est donc faux.)</div>
+</div>
 
-<div class="q"><h4>A8. Que fait la HAL si l'on n'écrit pas de fonction <code>HAL_UART_RxCpltCallback</code> ?</h4>
-<ol class="choices"><li>Erreur de compilation</li><li>Erreur d'édition des liens</li><li>Elle appelle sa propre version <code>__weak</code>, qui ne fait rien</li><li>HardFault</li><li>Elle désactive l'UART</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong></details></div>
+<div class="ix mcq" data-label="A8">
+  <p class="ix-q">Que fait la HAL si l'on n'écrit pas de fonction <code>HAL_UART_RxCpltCallback</code> ?</p>
+  
+  <div class="opts"><button class="opt">Erreur de compilation</button><button class="opt">Erreur d'édition des liens</button><button class="opt" data-ok>Elle appelle sa propre version <code>__weak</code>, qui ne fait rien</button><button class="opt">HardFault</button><button class="opt">Elle désactive l'UART</button></div>
+  
+  <div class="fb"><strong>C.</strong></div>
+</div>
 
-<div class="q"><h4>A9. Pendant le combat, la distance mesurée est 3 cm (le minimum). Que vaut <code>playerPos</code> ?</h4>
-<ol class="choices"><li>0</li><li>3</li><li>30</li><li>240</li><li>−27</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> ceil(3 × 10 − 30) = 0. Pour 27 cm : 240.</details></div>
+<div class="ix mcq" data-label="A9">
+  <p class="ix-q">Pendant le combat, la distance mesurée est 3 cm (le minimum). Que vaut <code>playerPos</code> ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>0</button><button class="opt">3</button><button class="opt">30</button><button class="opt">240</button><button class="opt">−27</button></div>
+  
+  <div class="fb"><strong>A.</strong> ceil(3 × 10 − 30) = 0. Pour 27 cm : 240.</div>
+</div>
 
-<div class="q"><h4>A10. L'écran de victoire dure 5 s. Comment est-ce réalisé ?</h4>
-<ol class="choices"><li><code>HAL_Delay(5000)</code></li><li>Un compteur volatile mis à 5000 et décrémenté par <code>HAL_SYSTICK_Callback</code></li><li>Un timer TIM6 en mode one-shot</li><li>Une boucle vide calibrée</li><li>Le DMA</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Non bloquant : la boucle continue de tourner (messages UART, etc.).</details></div>
+<div class="ix mcq" data-label="A10">
+  <p class="ix-q">L'écran de victoire dure 5 s. Comment est-ce réalisé ?</p>
+  
+  <div class="opts"><button class="opt"><code>HAL_Delay(5000)</code></button><button class="opt" data-ok>Un compteur volatile mis à 5000 et décrémenté par <code>HAL_SYSTICK_Callback</code></button><button class="opt">Un timer TIM6 en mode one-shot</button><button class="opt">Une boucle vide calibrée</button><button class="opt">Le DMA</button></div>
+  
+  <div class="fb"><strong>B.</strong> Non bloquant : la boucle continue de tourner (messages UART, etc.).</div>
+</div>
 
-<div class="q"><h4>A11. Snake : direction courante = Down (1). Le joueur appuie sur 8 (Up = 3). Que se passe-t-il ?</h4>
-<ol class="choices"><li>Le serpent monte</li><li>Rien : (1 + 2) % 4 = 3 est la direction opposée, refusée</li><li>Le serpent se mord et la partie recommence</li><li>Le serpent tourne à gauche</li><li>Le jeu plante</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong></details></div>
+<div class="ix mcq" data-label="A11">
+  <p class="ix-q">Snake : direction courante = Down (1). Le joueur appuie sur 8 (Up = 3). Que se passe-t-il ?</p>
+  
+  <div class="opts"><button class="opt">Le serpent monte</button><button class="opt" data-ok>Rien : (1 + 2) % 4 = 3 est la direction opposée, refusée</button><button class="opt">Le serpent se mord et la partie recommence</button><button class="opt">Le serpent tourne à gauche</button><button class="opt">Le jeu plante</button></div>
+  
+  <div class="fb"><strong>B.</strong></div>
+</div>
 
-<div class="q"><h4>A12. Pourquoi Snake utilise-t-il un buffer circulaire pour le corps du serpent ?</h4>
-<ol class="choices"><li>Pour éviter de décaler tout le tableau à chaque déplacement</li><li>Parce que le DMA l'exige</li><li>Pour que le serpent puisse traverser les bords</li><li>Pour réduire la taille du tableau</li><li>Toutes ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> Le passage des bords se fait avec un modulo sur les <em>coordonnées</em>, pas sur les indices du tableau.</details></div>
+<div class="ix mcq" data-label="A12">
+  <p class="ix-q">Pourquoi Snake utilise-t-il un buffer circulaire pour le corps du serpent ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Pour éviter de décaler tout le tableau à chaque déplacement</button><button class="opt">Parce que le DMA l'exige</button><button class="opt">Pour que le serpent puisse traverser les bords</button><button class="opt">Pour réduire la taille du tableau</button><button class="opt">Toutes ces réponses</button></div>
+  
+  <div class="fb"><strong>A.</strong> Le passage des bords se fait avec un modulo sur les <em>coordonnées</em>, pas sur les indices du tableau.</div>
+</div>
 
 <h3>Partie B : questions développées</h3>
 
@@ -737,17 +1306,56 @@ Barème indicatif : 1 pt par direction correcte, dont le « + COLS / + ROWS » p
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
-<div class="q"><h4>C1. Pourquoi le SysTick de Pac-Man ne fait-il que lever des flags au lieu d'appeler directement <code>menu.run()</code> ou <code>labyrinth.run()</code> ?</h4>
-<details><summary>Réponse type</summary>Ces méthodes sont longues (dessin sur l'écran SPI, lecture I2C bloquante, envoi UART bloquant) : exécutées dans l'ISR, elles dépasseraient la période de 1 ms, bloqueraient les interruptions de même priorité ou moins prioritaires et retarderaient le SysTick lui-même. En levant un flag volatile et en faisant le travail dans la boucle principale, l'ISR reste très courte.</details></div>
+<div class="ix write" data-label="C1">
+  <p class="ix-q">Pourquoi le SysTick de Pac-Man ne fait-il que lever des flags au lieu d'appeler directement <code>menu.run()</code> ou <code>labyrinth.run()</code> ?</p>
+  <div class="fb">Ces méthodes sont longues (dessin sur l'écran SPI, lecture I2C bloquante, envoi UART bloquant) : exécutées dans l'ISR, elles dépasseraient la période de 1 ms, bloqueraient les interruptions de même priorité ou moins prioritaires et retarderaient le SysTick lui-même. En levant un flag volatile et en faisant le travail dans la boucle principale, l'ISR reste très courte.</div>
+</div>
 
-<div class="q"><h4>C2. Pourquoi les lignes du clavier sont-elles configurées en open-drain et les colonnes en entrée avec pull-up ?</h4>
-<details><summary>Réponse type</summary>On active une ligne à la fois en la tirant à 0 ; les colonnes, maintenues à 1 par les pull-up, lisent 0 seulement si une touche les relie à la ligne active. En open-drain, les lignes inactives flottent au lieu d'être forcées à 1, ce qui évite un court-circuit entre deux lignes quand plusieurs touches d'une même colonne sont enfoncées.</details></div>
+<div class="ix write" data-label="C2">
+  <p class="ix-q">Pourquoi les lignes du clavier sont-elles configurées en open-drain et les colonnes en entrée avec pull-up ?</p>
+  <div class="fb">On active une ligne à la fois en la tirant à 0 ; les colonnes, maintenues à 1 par les pull-up, lisent 0 seulement si une touche les relie à la ligne active. En open-drain, les lignes inactives flottent au lieu d'être forcées à 1, ce qui évite un court-circuit entre deux lignes quand plusieurs touches d'une même colonne sont enfoncées.</div>
+</div>
 
+
+
+<div class="ix mcq">
+  <p class="ix-q">Pour la question C1 (pourquoi le SysTick lève seulement des flags), quel élément est indispensable ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les méthodes du jeu sont longues (SPI, I2C, UART bloquants) : dans l'ISR, elles dépasseraient 1 ms et bloqueraient les autres interruptions.</button>
+    <button class="opt">Les flags prennent moins de mémoire.</button>
+    <button class="opt">Le SysTick ne peut pas appeler de fonction.</button>
+  </div>
+  <div class="fb">On justifie par la durée et ses conséquences (interruptions retardées, ticks perdus). La solution : ISR courte + volatile + traitement dans la boucle principale.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s13">13. Pour ta feuille de notes, et liste de contrôle</h2>
 <p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
+
+<div class="ix fill" data-label="Complète">
+  <p class="ix-q">Les valeurs à connaître du projet.</p>
+  <div class="fields">
+    <span>Horloge du CPU et des timers (MHz)</span><span><input class="blank" data-ans="84"></span>
+    <span>Images par seconde</span><span><input class="blank" data-ans="50"></span>
+    <span>Fréquence d'échantillonnage du son (kHz)</span><span><input class="blank" data-ans="40"></span>
+    <span>Baudrate de UART5</span><span><input class="blank" data-ans="115200"></span>
+    <span>Adresse I2C 7 bits du MPU-6050 (hex)</span><span><input class="blank" data-ans="0x68"></span>
+  </div>
+  <div class="fb">84 MHz (PLL depuis le HSI de 16 MHz) ; 50 images/s (20 ms) ; 40 kHz (TIM4 PSC 83, ARR 24) ; 115 200 bauds 8N1 ; 0x68 (0xD0 une fois décalée avec le bit R/W̄).</div>
+</div>
+<div class="ix order">
+  <p class="ix-q">Le chemin d'exécution à savoir réciter.</p>
+  <ul class="src">
+    <li>Reset_Handler</li>
+    <li>main()</li>
+    <li>cpp_main()</li>
+    <li>Game::setup()</li>
+    <li>Game::run()</li>
+  </ul>
+  <div class="fb">Démarrage en assembleur, initialisation en C, puis passage en C++ : setup des pilotes, et boucle infinie du jeu.</div>
+</div>
+
 <div class="sheet">
 <pre><code>Démarrage : Reset_Handler (copie .data, zéro .bss, __libc_init_array = constructeurs C++) → main
   → HAL_Init, SystemClock (84 MHz), MX_*_Init → IC_Start_IT(TIM2 CH1) → peripheral_handles → cpp_main
@@ -782,25 +1390,718 @@ GPIO : MODER 00 in 01 out 10 AF 11 analog ; OTYPER 1 = OD ; PUPDR 01 up 10 down 
 
 </main>
 <script>
-  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
-  const KEY = 'ele3312-labos-checks';
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          if (answers.some(a => same(i.value, a))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace('−', '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a) {
+    v = norm(v); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  document.querySelectorAll('ul.check input').forEach(cb => {
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
     cb.checked = !!saved[cb.id];
     cb.closest('li').classList.toggle('done', cb.checked);
-    cb.addEventListener('change', () => {
-      saved[cb.id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(saved));
-      cb.closest('li').classList.toggle('done', cb.checked);
-    });
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
   });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
 
-  (function(){
-    const cur = document.getElementById('cur');
-    const hs = [...document.querySelectorAll('h2[id]')];
-    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
-    document.addEventListener('scroll', upd, {passive:true}); upd();
-  })();
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 </script>
 </body>
 </html>

@@ -9,6 +9,8 @@
     --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
     --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
     --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -94,14 +96,126 @@
   .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .big span { color: var(--quiet); }
   @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
 </style>
 </head>
-<body>
+<body data-checks="ele3312-communication-checks">
 <main>
 
 <div class="toolbar">
-  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
-  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <button onclick="resetAll()">Recommencer toutes les questions</button>
+  <button onclick="toggleAll(true)">Ouvrir les solutions détaillées</button>
+  <button onclick="toggleAll(false)">Les fermer</button>
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 6/7 · Communication <span id="cur"></span></span>
 </div>
 
@@ -161,6 +275,17 @@
 <p class="goal"><strong>But :</strong> avoir une vue d'ensemble des trois protocoles et savoir les distinguer.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire, pour l'UART, l'I2C et le SPI : synchrone ou non, nombre de fils, nombre de maîtres et d'esclaves, présence d'un ACK.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Deux cartes s'envoient des bits sur un seul fil, sans fil d'horloge commun. Comment le récepteur peut-il savoir quand lire chaque bit ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les deux côtés se mettent d'accord à l'avance sur la vitesse (le baudrate) ; un bit de start signale le début.</button>
+    <button class="opt">C'est impossible sans horloge.</button>
+    <button class="opt">Le récepteur lit le plus vite possible.</button>
+  </div>
+  <div class="fb">C'est l'<strong>UART</strong> : liaison <strong>asynchrone</strong>. Sans horloge partagée, chacun utilise la sienne, réglée sur le même baudrate. L'I2C et le SPI, eux, sont <strong>synchrones</strong> : le maître fournit une horloge sur un fil dédié.</div>
+</div>
+
 <p>Les trois sont <strong>série</strong> (un bit à la fois sur un fil). Ce qui les distingue : y a-t-il une horloge partagée (synchrone) ou non (asynchrone), combien de fils, combien d'appareils.</p>
 
 <table>
@@ -175,11 +300,46 @@
 <tr><td>Dans Pac-Man</td><td>UART5 : carte ↔ carte ; USART2 : <code>printf</code> vers le PC</td><td>I2C3 : accéléromètre MPU-6050</td><td>SPI1 : écran ILI9341</td></tr>
 </table>
 
+
+
+<div class="ix grid" data-opts="UART|I2C|SPI">
+  <p class="ix-q">Quel protocole correspond à chaque description ?</p>
+  <ul class="src">
+    <li data-a="0">Pas d'horloge, TX et RX croisés</li>
+    <li data-a="1">Deux lignes open-drain avec pull-up, adresses de 7 bits</li>
+    <li data-a="2">Une ligne SS̄ par esclave, le plus rapide</li>
+    <li data-a="1">ACK après chaque octet</li>
+    <li data-a="0">LSB envoyé en premier</li>
+    <li data-a="2">MOSI et MISO</li>
+  </ul>
+  <div class="fb">UART : asynchrone, point à point, LSB d'abord. I2C : 2 fils partagés par tous, adresses, ACK, MSB d'abord. SPI : sélection par fil (SS̄), full-duplex, pas d'ACK, très rapide.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque périphérique de Pac-Man à son bus.</p>
+  <ul class="src">
+    <li><span>Écran ILI9341</span><span>SPI1</span></li>
+    <li><span>Accéléromètre MPU-6050</span><span>I2C3</span></li>
+    <li><span>L'autre carte (multijoueur)</span><span>UART5</span></li>
+    <li><span>printf vers le PC</span><span>USART2</span></li>
+  </ul>
+  <div class="fb">L'écran a besoin de beaucoup de débit (SPI). Le capteur est un appareil à adresse sur un bus partagé (I2C). Deux cartes point à point : UART. USART2 passe par le câble USB vers le PC.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s2">2. L'UART : la trame</h2>
 <p class="goal"><strong>But :</strong> comprendre comment un octet est envoyé sur un fil UART et comment le récepteur le lit sans horloge.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dessiner la ligne TX d'un octet en 8N1 (start, 8 bits LSB en premier, stop) et calculer un bit de parité.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Au repos, la ligne UART est à 1. Comment le récepteur peut-il détecter le début d'un octet ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>L'émetteur commence par un bit à 0 (start) : le front descendant 1 → 0 réveille le récepteur.</button>
+    <button class="opt">L'émetteur envoie d'abord l'octet 0xFF.</button>
+    <button class="opt">Le premier bit de donnée vaut toujours 1.</button>
+  </div>
+  <div class="fb">Le bit de <strong>start</strong> (0) crée un front reconnaissable sur une ligne au repos à 1. Le récepteur démarre son compteur sur ce front et échantillonne au milieu de chaque bit. Le <strong>stop</strong> (1) ramène la ligne au repos, prête pour le start suivant.</div>
+</div>
+
 
 <p>Au repos, la ligne est à <strong>1</strong> (haut). Pour envoyer un octet, l'émetteur envoie :</p>
 <ol>
@@ -251,11 +411,45 @@
 <details><summary>Solution</summary>repos 1 | start <strong>0</strong> | b0..b7 = <strong>0 0 1 1 1 1 0 0</strong> | stop <strong>1</strong> | repos 1. Durée à 9600 bauds : 10 bits × 104,17 µs ≈ 1,04 ms.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une trame UART suit toujours le même gabarit : ligne à 1 au repos, un bit de start à 0 qui annonce l'octet, les 8 bits de données en commençant par b0 (le LSB), puis un bit de stop à 1. 0x3C s'écrit 0011 1100 en binaire ; lu de droite à gauche (b0 → b7), cela donne 0 0 1 1 1 1 0 0. Durée : 10 bits (1 start + 8 données + 1 stop), chacun de 1/9600 s ≈ 104 µs.</div></details></div>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Entre un octet et regarde la trame. Essaie 0x32, puis 10101011 (= 0xAB) avec parité paire et impaire.</p>
+  <div class="lab" data-w="uart"></div>
+  <div class="out uart-out"></div>
+</div>
+<div class="ix order" data-slots="1|2|3|4|5|6|7|8|9|10">
+  <p class="ix-q">Envoi de 0x32 (0011 0010) en 8N1 : place les bits dans l'ordre où ils passent sur la ligne.</p>
+  <ul class="src">
+    <li>start = 0</li>
+    <li>b0 = 0</li>
+    <li>b1 = 1</li>
+    <li>b2 = 0</li>
+    <li>b3 = 0</li>
+    <li>b4 = 1</li>
+    <li>b5 = 1</li>
+    <li>b6 = 0</li>
+    <li>b7 = 0</li>
+    <li>stop = 1</li>
+  </ul>
+  <div class="fb">Start, puis les données en commençant par le bit de poids faible (b0), puis stop. 0x32 = 0011 0010 : b0 = 0, b1 = 1, b4 = 1, b5 = 1.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s3">3. L'UART : débit et baudrate</h2>
 <p class="goal"><strong>But :</strong> calculer la vitesse réelle d'une liaison UART et comprendre ce qui arrive si les vitesses diffèrent.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> calculer le débit utile (ex. 19 200 bauds, 8 bits + parité → 19 200 / 11 octets/s) et prévoir ce qui est reçu si les baudrates diffèrent.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">À 9600 bauds (9600 bits par seconde sur le fil), en 8N1, combien d'octets utiles passent par seconde ?</p>
+  <div class="opts">
+    <button class="opt">1200 (9600 / 8)</button>
+    <button class="opt" data-ok>960 (9600 / 10)</button>
+    <button class="opt">9600</button>
+  </div>
+  <div class="fb">Chaque octet coûte 10 bits sur la ligne : 1 start + 8 données + 1 stop. Le baudrate compte tous les bits physiques, y compris ceux de service. Débit utile = baud / bits par trame.</div>
+</div>
+
 
 <p>Le <strong>baudrate</strong> est le nombre de bits <em>physiques</em> par seconde sur la ligne, bits de start, parité et stop compris. Le débit <em>utile</em> est plus petit :</p>
 <div class="box key">
@@ -264,10 +458,13 @@
 </div>
 <p>Exemple du cours : 9600 bauds, 8N1 → 9600 / 10 = 960 octets/s (et non 9600 / 8 = 1200).</p>
 
-<div class="q"><h4>Question du guide de révision (ancien examen). Un USART à 19 200 bauds, 8 bits + 1 bit de parité. Le taux de transfert en octets/s est :</h4>
-<ol class="choices"><li>19200</li><li>19200/8</li><li>19200/9</li><li>19200/10</li><li>19200/11</li><li>Cela dépend de la fréquence du processeur</li><li>Aucune de ces réponses</li></ol>
-<details class="hint"><summary>Indice</summary>N'oublie aucun bit de la trame (et le stop est au moins 1).</details>
-<details><summary>Réponse</summary><strong>E.</strong> 1 start + 8 données + 1 parité + 1 stop = 11 bits par octet.</details></div>
+<div class="ix mcq">
+  <p class="ix-q">Question du guide de révision (ancien examen). Un USART à 19 200 bauds, 8 bits + 1 bit de parité. Le taux de transfert en octets/s est :</p>
+  
+  <div class="opts"><button class="opt">19200</button><button class="opt">19200/8</button><button class="opt">19200/9</button><button class="opt">19200/10</button><button class="opt" data-ok>19200/11</button><button class="opt">Cela dépend de la fréquence du processeur</button><button class="opt">Aucune de ces réponses</button></div>
+  <details class="hint"><summary>Indice</summary>N'oublie aucun bit de la trame (et le stop est au moins 1).</details>
+  <div class="fb"><strong>E.</strong> 1 start + 8 données + 1 parité + 1 stop = 11 bits par octet.</div>
+</div>
 
 <h3>Régler le baudrate (registre BRR)</h3>
 <div class="box key">
@@ -278,10 +475,12 @@
 <p>Exemple du cours (lecture) : BRR = 0x1BC, OVER8 = 0 → mantisse 0x1B = 27, fraction 0xC = 12/16 → USARTDIV = 27,75.</p>
 <p>Exemple du cours (écriture) : f<sub>PCLK</sub> = 16 MHz, 9600 bauds → USARTDIV = 16·10⁶ / (16 × 9600) = 104,1667. Fraction : 0,1667 × 16 = 2,67 → 3 → USARTDIV = 104 + 3/16 = 104,1875 → BRR = (104 &lt;&lt; 4) | 3 = 0x683. Baudrate réel = 16·10⁶ / (16 × 104,1875) ≈ 9598 (erreur de 0,02 %, très en dessous de la tolérance).</p>
 
-<div class="q"><h4>Question du guide de révision (ancien examen). Un USART à 9600 bauds envoie la valeur 255 à un USART configuré à 19 200 bauds. Pas de parité. Que se passe-t-il ?</h4>
-<ol class="choices"><li>Le récepteur ne reçoit rien</li><li>Le récepteur reçoit un signal de start mais pas le stop</li><li>Le récepteur reçoit la valeur 254</li><li>Le récepteur reçoit la valeur 255 mais signale une erreur</li><li>Aucune de ces réponses</li></ol>
-<details class="hint"><summary>Indice</summary>Le récepteur est 2 fois trop rapide : chacun de ses bits dure la moitié d'un bit de l'émetteur. Place ses instants d'échantillonnage (milieu de ses bits) sur la trame de l'émetteur.</details>
-<details><summary>Réponse</summary><strong>C.</strong> Bit émetteur = 104 µs, bit récepteur = 52 µs. Le récepteur échantillonne à 26 µs (start = 0 ✓), puis b0 à 78 µs : on est <strong>encore dans le start</strong> de l'émetteur → b0 = 0. b1 à 130 µs, b2 à 182 µs… tombent dans les bits de données de l'émetteur, tous à 1. Le stop à 494 µs tombe aussi sur un 1 → pas d'erreur de trame. Octet lu : b7..b0 = 1111 1110 = <strong>254</strong>.
+<div class="ix mcq">
+  <p class="ix-q">Question du guide de révision (ancien examen). Un USART à 9600 bauds envoie la valeur 255 à un USART configuré à 19 200 bauds. Pas de parité. Que se passe-t-il ?</p>
+  
+  <div class="opts"><button class="opt">Le récepteur ne reçoit rien</button><button class="opt">Le récepteur reçoit un signal de start mais pas le stop</button><button class="opt" data-ok>Le récepteur reçoit la valeur 254</button><button class="opt">Le récepteur reçoit la valeur 255 mais signale une erreur</button><button class="opt">Aucune de ces réponses</button></div>
+  <details class="hint"><summary>Indice</summary>Le récepteur est 2 fois trop rapide : chacun de ses bits dure la moitié d'un bit de l'émetteur. Place ses instants d'échantillonnage (milieu de ses bits) sur la trame de l'émetteur.</details>
+  <div class="fb"><strong>C.</strong> Bit émetteur = 104 µs, bit récepteur = 52 µs. Le récepteur échantillonne à 26 µs (start = 0 ✓), puis b0 à 78 µs : on est <strong>encore dans le start</strong> de l'émetteur → b0 = 0. b1 à 130 µs, b2 à 182 µs… tombent dans les bits de données de l'émetteur, tous à 1. Le stop à 494 µs tombe aussi sur un 1 → pas d'erreur de trame. Octet lu : b7..b0 = 1111 1110 = <strong>254</strong>.
 <svg viewBox="0 0 640 120" role="img" aria-label="Erreur de baudrate">
   <text x="4" y="40">TX 9600</text>
   <polyline fill="none" stroke="#7ee787" stroke-width="2" points="80,25 100,25 100,55 152,55 152,25 620,25"/>
@@ -289,13 +488,46 @@
   <text x="4" y="100">RX 19200</text>
   <g fill="#f2cc60"><circle cx="113" cy="95" r="3"/><circle cx="139" cy="95" r="3"/><circle cx="165" cy="95" r="3"/><circle cx="191" cy="95" r="3"/><circle cx="217" cy="95" r="3"/><circle cx="243" cy="95" r="3"/><circle cx="269" cy="95" r="3"/><circle cx="295" cy="95" r="3"/><circle cx="321" cy="95" r="3"/><circle cx="347" cy="95" r="3"/></g>
   <text x="106" y="114" style="font-size:10px;fill:#9aa4b2">S  b0 b1 b2 b3 b4 b5 b6 b7 stop  → b0 lu = 0 (dans le start)</text>
-</svg></details></div>
+</svg></div>
+</div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Bits par trame et octets par seconde.</p>
+  <div class="fields">
+    <span>Trame 8 bits + parité + 1 stop : bits</span><span><input class="blank" data-ans="11"></span>
+    <span>19 200 bauds avec cette trame : octets/s (arrondi)</span><span><input class="blank" data-ans="1745|1746|1745.45"></span>
+    <span>115 200 bauds, 8N1 : octets/s</span><span><input class="blank" data-ans="11520"></span>
+    <span>Trame 7E2 : bits</span><span><input class="blank" data-ans="11"></span>
+  </div>
+  <div class="fb">1 + 8 + 1 + 1 = 11 ; 19 200 / 11 ≈ 1745 (question du guide : réponse 19200/11). 115 200 / 10 = 11 520. 7E2 = 7 données, parité paire (Even), 2 stops : 1 + 7 + 1 + 2 = 11.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">BRR = 0x1BC, OVER8 = 0 (USARTDIV = mantisse + fraction/16).</p>
+  <div class="fields">
+    <span>Mantisse (décimal)</span><span><input class="blank" data-ans="27"></span>
+    <span>Fraction (en 16<sup>e</sup>)</span><span><input class="blank" data-ans="12"></span>
+    <span>USARTDIV</span><span><input class="blank" data-ans="27.75"></span>
+  </div>
+  <div class="fb">Les 4 bits du bas (0xC = 12) sont la fraction en seizièmes ; le reste (0x1B = 27) est la mantisse. 27 + 12/16 = 27,75. Puis baud = f<sub>PCLK</sub> / (16 × 27,75).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s4">4. Bloquant, interruption, DMA</h2>
 <p class="goal"><strong>But :</strong> savoir qui fait le travail (le CPU ou le DMA) selon le mode d'envoi choisi.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire qui travaille (CPU ou DMA) avec HAL_UART_Transmit, _IT et _DMA, et quels callbacks sont appelés.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">On envoie 100 octets avec <code>HAL_UART_Transmit</code> (bloquant), puis avec <code>HAL_UART_Transmit_DMA</code>. Lequel arrive le plus vite à l'autre carte ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les deux en même temps : le baudrate est le même ; seul le CPU est plus ou moins occupé.</button>
+    <button class="opt">Le DMA, beaucoup plus vite.</button>
+    <button class="opt">Le bloquant.</button>
+  </div>
+  <div class="fb">La vitesse sur le fil est fixée par le baudrate. Ce qui change, c'est la charge du CPU : en bloquant il attend, en IT il est interrompu à chaque octet, en DMA il n'est averti qu'à la fin. Phrase clé du guide.</div>
+</div>
+
 
 <table>
 <tr><th>Mode</th><th>Fonction HAL</th><th>Qui fait le travail</th></tr>
@@ -325,11 +557,45 @@
 }</code></pre>
 <p>Flags à connaître : <strong>TXE</strong> (on peut écrire le prochain octet), <strong>TC</strong> (tout est sorti, utile avant de couper l'UART), <strong>RXNE</strong> (un octet reçu attend dans DR), <strong>ORE</strong> (overrun : un octet est arrivé alors que le précédent n'avait pas été lu, il est perdu).</p>
 
+
+
+<div class="ix grid" data-opts="Polling|Interruption|DMA">
+  <p class="ix-q">Quel mode correspond à chaque description ?</p>
+  <ul class="src">
+    <li data-a="0">Le CPU attend TXE avant chaque octet et ne fait rien d'autre</li>
+    <li data-a="1">Le CPU est interrompu à chaque octet, mais travaille entre-temps</li>
+    <li data-a="2">Le CPU n'est averti qu'à la moitié et à la fin</li>
+    <li data-a="0"><code>HAL_UART_Transmit</code> (ce qu'utilise Pac-Man pour émettre)</li>
+  </ul>
+  <div class="fb">Trois niveaux d'implication du CPU. Pac-Man émet en bloquant (11 octets ≈ 1 ms à 115 200 bauds, acceptable) et reçoit en interruption.</div>
+</div>
+<div class="ix order" data-mono>
+  <p class="ix-q">Émission par polling au niveau des registres : remets dans l'ordre.</p>
+  <ul class="src">
+    <li>for (i = 0; i &lt; n; i++) {</li>
+    <li>  while (!(USARTx->SR &amp; USART_SR_TXE));</li>
+    <li>  USARTx->DR = buffer[i];</li>
+    <li>}</li>
+    <li>while (!(USARTx->SR &amp; USART_SR_TC));</li>
+  </ul>
+  <div class="fb">Attendre que le registre d'émission soit vide (TXE), écrire l'octet dans DR (ce qui efface TXE), recommencer. À la fin, attendre TC (transmission complete) : le dernier octet est vraiment sorti sur le fil.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s5">5. Le protocole de messages de Pac-Man (UART5)</h2>
 <p class="goal"><strong>But :</strong> suivre un message de Pac-Man de bout en bout : format, envoi, réception octet par octet, vérification.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire les 11 octets d'un message Pac-Man (0xAA, type, payload de 8 octets, checksum) et expliquer la réception octet par octet.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">L'UART transporte un flux d'octets sans notion de « message ». Si un octet est perdu, comment le récepteur peut-il retrouver le début du message suivant ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Chaque message commence par un octet spécial reconnaissable (synchronisation) et a une taille connue, avec une somme de contrôle.</button>
+    <button class="opt">Il ne peut pas : il faut redémarrer.</button>
+    <button class="opt">L'UART découpe les messages tout seul.</button>
+  </div>
+  <div class="fb">Pac-Man : 0xAA (synchro) + type + 8 octets de payload + checksum = 11 octets. La taille fixe dit où le message finit ; le checksum dit s'il est intact (et rejette un faux départ sur un 0xAA du payload).</div>
+</div>
+
 
 <p>Deux cartes jouent l'une contre l'autre ; elles échangent des messages sur <strong>UART5</strong> (115 200 bauds, 8N1). USART2 sert seulement au <code>printf</code> vers le PC (redirection par <code>__io_putchar</code> dans <code>main.c</code>).</p>
 
@@ -459,11 +725,51 @@
   Le DMA est <em>configuré</em> pour UART5 (streams 0 et 7 de DMA1), mais le code utilise <strong>la transmission bloquante</strong> (<code>HAL_UART_Transmit</code>) et <strong>la réception par interruption</strong> (<code>HAL_UART_Receive_IT</code>, un octet). Le DMA de l'UART n'est pas utilisé par le jeu.
 </div>
 
+
+
+<div class="ix order" data-slots="Octet 0|Octet 1|Octets 2 à 9|Octet 10">
+  <p class="ix-q">Place les champs de la trame Pac-Man.</p>
+  <ul class="src">
+    <li>0xAA (synchronisation)</li>
+    <li>type (1, 2 ou 3)</li>
+    <li>payload (8 octets)</li>
+    <li>checksum</li>
+  </ul>
+  <div class="fb">D'abord le repère de début, puis ce que contient le message (le type dit comment lire le payload), puis les données, puis la vérification.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Checksum = (type + somme du payload) mod 256. Type = 2, payload = 200, 100, 0, 0, 0, 0, 0, 0.</p>
+  <div class="fields">
+    <span>Somme totale</span><span><input class="blank" data-ans="302"></span>
+    <span>Checksum (décimal)</span><span><input class="blank" data-ans="46|0x2E"></span>
+  </div>
+  <div class="fb">2 + 200 + 100 = 302 ; 302 − 256 = 46 (0x2E). Dans le code, <code>sum</code> est un <code>uint8_t</code> : le modulo 256 se fait tout seul par débordement.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi Pac-Man reçoit-il un octet à la fois (<code>HAL_UART_Receive_IT(h, &amp;rxByte, 1)</code>, relancé dans le callback) vers un buffer circulaire ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>On ne sait pas quand les messages arrivent ni où ils commencent : on stocke chaque octet dès son arrivée, et la boucle du jeu analyse le buffer quand elle a le temps.</button>
+    <button class="opt">Parce que l'UART ne peut recevoir qu'un octet.</button>
+    <button class="opt">Pour aller plus vite qu'avec le DMA.</button>
+  </div>
+  <div class="fb">Recevoir 11 octets d'un coup bloquerait ou se décalerait si on démarre au milieu d'un message. L'ISR courte range l'octet (patron producteur/consommateur), et il faut relancer la réception à chaque fois, car la HAL l'arrête après le nombre d'octets demandé.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s6">6. L'I2C et le MPU-6050</h2>
 <p class="goal"><strong>But :</strong> comprendre le bus I2C et comment Pac-Man lit l'accéléromètre MPU-6050.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dérouler la lecture d'un registre I2C (START, adresse + W, registre, Repeated START, adresse + R, données, NACK, STOP) et reconstituer un int16.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Sur un bus I2C, plusieurs appareils partagent le même fil. Si l'un met la ligne à 1 (push-pull) et un autre à 0, que se passe-t-il ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un court-circuit. C'est pourquoi l'I2C utilise l'open-drain : on ne peut que tirer à 0 ou relâcher, et une résistance de pull-up ramène à 1.</button>
+    <button class="opt">La ligne vaut 0,5.</button>
+    <button class="opt">Rien de grave.</button>
+  </div>
+  <div class="fb">Avec l'open-drain, personne ne force le 1. Si au moins un appareil tire à 0, la ligne vaut 0 : c'est le « wired-AND ». Ça permet l'ACK (l'esclave tire SDA à 0) et l'arbitrage entre maîtres, sans danger.</div>
+</div>
+
 
 <h3>Le bus</h3>
 <svg viewBox="0 0 620 170" role="img" aria-label="Bus I2C">
@@ -534,11 +840,55 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <details><summary>Solution</summary>0xC000 = −16 384 en int16 → acc_x = <strong>−1,0 g</strong> (la carte est inclinée à fond dans ce sens). Sans le cast, <code>buff[0] &lt;&lt; 8 | buff[1]</code> est calculé en <code>int</code> (32 bits) et vaut +49 152 → +3 g, une valeur fausse. Le cast réinterprète les 16 bits comme un nombre signé.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le capteur envoie chaque mesure de 16 bits en deux octets : on les recolle avec octet haut &lt;&lt; 8 | octet bas = 0xC000. Le bit 15 vaut 1, donc en complément à 2 sur 16 bits le nombre est négatif : 0xC000 − 0x10000 = 49 152 − 65 536 = −16 384. Divisé par 16 384 LSB/g, cela donne −1 g. Sans le cast, le C calcule en <code>int</code> de 32 bits, où 0x0000C000 est positif (+49 152), d'où un faux +3 g.</div></details></div>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Lecture d'un registre du MPU-6050 : remets la séquence dans l'ordre.</p>
+  <ul class="src">
+    <li>START</li>
+    <li>Adresse + W (0xD0), ACK de l'esclave</li>
+    <li>Numéro de registre (0x3B), ACK</li>
+    <li>Repeated START</li>
+    <li>Adresse + R (0xD1), ACK</li>
+    <li>Données (ACK du maître entre les octets)</li>
+    <li>NACK au dernier octet, puis STOP</li>
+  </ul>
+  <div class="fb">On écrit d'abord quel registre on veut lire (phase écriture), puis on relance sans lâcher le bus (repeated START) en lecture. Le NACK final dit à l'esclave d'arrêter d'envoyer.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">MPU-6050 : adresse 7 bits 0x68.</p>
+  <div class="fields">
+    <span>Octet d'adresse en écriture (hex)</span><span><input class="blank" data-ans="0xD0"></span>
+    <span>Octet d'adresse en lecture (hex)</span><span><input class="blank" data-ans="0xD1"></span>
+    <span>buff[0] = 0xFF, buff[1] = 0x38 : valeur int16</span><span><input class="blank" data-ans="-200"></span>
+  </div>
+  <div class="fb">0x68 &lt;&lt; 1 = 0xD0 (bit R/W̄ = 0 pour écrire), 0xD1 pour lire. (int16_t)(0xFF &lt;&lt; 8 | 0x38) = 0xFF38 = 65 336 − 65 536 = −200. Le MPU envoie l'octet de poids fort en premier.</div>
+</div>
+<div class="ix grid" data-opts="START|STOP|Donnée normale">
+  <p class="ix-q">Que signifie chaque transition sur SDA ?</p>
+  <ul class="src">
+    <li data-a="0">SDA 1 → 0 pendant que SCL = 1</li>
+    <li data-a="1">SDA 0 → 1 pendant que SCL = 1</li>
+    <li data-a="2">SDA change pendant que SCL = 0</li>
+  </ul>
+  <div class="fb">Règle : les données ne changent que quand SCL = 0. Un changement de SDA avec SCL haut est donc une condition spéciale : vers le bas = START, vers le haut = STOP.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s7">7. Le SPI et l'écran</h2>
 <p class="goal"><strong>But :</strong> comprendre le SPI et pourquoi l'écran l'utilise.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer les signaux SCLK, MOSI, MISO et SS̄ et calculer le temps d'envoi d'une image entière à l'écran.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le SPI n'a pas d'adresses. Comment le maître choisit-il à quel esclave il parle ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Avec une ligne SS̄ (Slave Select) par esclave : il met à 0 celle de l'esclave choisi.</button>
+    <button class="opt">Il envoie le nom de l'esclave en premier.</button>
+    <button class="opt">Tous les esclaves répondent en même temps.</button>
+  </div>
+  <div class="fb">SS̄ est actif bas : seul l'esclave dont la ligne est à 0 écoute et répond. Plus de fils qu'en I2C, mais pas de temps perdu en adresses ni en ACK : c'est plus rapide.</div>
+</div>
+
 <svg viewBox="0 0 620 200" role="img" aria-label="Bus SPI">
   <rect x="20" y="40" width="110" height="130" fill="#1e222b" stroke="#d2a8ff"/><text x="44" y="110">Maître</text>
   <rect x="440" y="20" width="140" height="70" fill="#1e222b" stroke="#9aa4b2"/><text x="456" y="60">Esclave 1 (écran)</text>
@@ -559,11 +909,43 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Temps = nombre de bits / débit. Un écran complet = 320 × 240 pixels × 16 bits ≈ 1,23 Mbit ; à 42 Mbit/s, cela prend ≈ 29 ms. On compare ensuite au budget d'une image : à 50 images/s, on dispose de 20 ms par image pour tout faire (logique + dessin). Comme 29 ms &gt; 20 ms, redessiner tout l'écran est impossible à cette cadence, d'où le dessin partiel.</div></details></div>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque ligne SPI à son rôle.</p>
+  <ul class="src">
+    <li><span>SCLK</span><span>Horloge, fournie par le maître</span></li>
+    <li><span>MOSI</span><span>Données du maître vers l'esclave</span></li>
+    <li><span>MISO</span><span>Données de l'esclave vers le maître</span></li>
+    <li><span>SS̄</span><span>Choisit l'esclave (actif bas)</span></li>
+    <li><span>TFT_DC (GPIO, écran)</span><span>Indique commande ou données de pixel</span></li>
+  </ul>
+  <div class="fb">MOSI = Master Out Slave In, MISO = Master In Slave Out. TFT_DC n'est pas une ligne SPI : c'est un GPIO propre à l'écran ILI9341.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Écran 320 × 240 pixels, 16 bits par pixel, SPI à 42 Mbit/s.</p>
+  <div class="fields">
+    <span>Bits pour tout l'écran</span><span><input class="blank" data-ans="1228800"></span>
+    <span>Temps minimal (ms, arrondi)</span><span><input class="blank" data-ans="29|29.3|29.26"></span>
+  </div>
+  <div class="fb">320 × 240 × 16 = 1 228 800 bits ; / 42 000 000 ≈ 29 ms. Plus long qu'une image du jeu (20 ms) : c'est pourquoi Pac-Man ne redessine que ce qui change.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s8">8. RS-232, RS-422, RS-485 (matière secondaire)</h2>
 <p class="goal"><strong>But :</strong> culture générale sur les normes électriques (matière secondaire).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> citer les différences de distance et de vitesse entre RS-232, RS-422 et RS-485.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Pourquoi un signal différentiel (deux fils en opposition) porte-t-il plus loin qu'un signal sur un seul fil ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le bruit touche les deux fils de la même façon ; le récepteur regarde leur différence, et le bruit s'annule.</button>
+    <button class="opt">Parce qu'il utilise plus de courant.</button>
+    <button class="opt">Parce qu'il est plus lent.</button>
+  </div>
+  <div class="fb">C'est l'avantage de RS-422 et RS-485 (≈ 1200 m) sur RS-232 (≈ 30 m, asymétrique, référencé à la masse).</div>
+</div>
+
 <p>Ce sont des normes <em>électriques</em> pour transporter une liaison série (souvent un UART) plus loin que les niveaux 0/3,3 V de la carte.</p>
 <table>
 <tr><th>Norme</th><th>Signal</th><th>Distance max</th><th>Vitesse max</th><th>Appareils par port</th></tr>
@@ -573,11 +955,42 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 </table>
 <p>Le différentiel (deux fils en opposition) résiste mieux au bruit, d'où les grandes distances. Sur la carte, un FT232R (ou équivalent) convertit l'UART en USB pour le PC.</p>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque norme à ses caractéristiques.</p>
+  <ul class="src">
+    <li><span>RS-232</span><span>Asymétrique, ≈ 30 m, 1 émetteur et 1 récepteur</span></li>
+    <li><span>RS-422</span><span>Différentiel, ≈ 1200 m, 1 émetteur et 10 récepteurs</span></li>
+    <li><span>RS-485</span><span>Différentiel, ≈ 1200 m, 32 maîtres sur le bus</span></li>
+  </ul>
+  <div class="fb">232 : le plus simple et le plus court. 422 : différentiel, un seul émetteur. 485 : différentiel et vrai bus multipoint.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">La carte se branche au PC par USB, mais USART2 est un UART. Qu'est-ce qui fait le lien ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un convertisseur UART ↔ USB (type FT232R) sur la carte.</button>
+    <button class="opt">Le STM32 parle USB directement sur USART2.</button>
+    <button class="opt">Un câble RS-485.</button>
+  </div>
+  <div class="fb">Le PC voit un port série virtuel ; le convertisseur traduit en trames UART pour le STM32. C'est par là que passent les printf de Pac-Man.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s9">9. Le défi du cours 10 (bon exercice d'examen)</h2>
 <p class="goal"><strong>But :</strong> t'entraîner sur un protocole de paquet complet (bon exercice d'examen).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> encoder un paquet avec octet de bourrage (un 0 inséré après chaque 27) et calculer son checksum.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le paquet commence toujours par 27. Si une donnée vaut aussi 27, quel problème ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un récepteur désynchronisé pourrait la prendre pour un début de paquet.</button>
+    <button class="opt">Aucun problème.</button>
+    <button class="opt">La donnée sera perdue par l'UART.</button>
+  </div>
+  <div class="fb">D'où le <strong>bourrage</strong> : on insère un 0 après chaque 27 qui n'est pas une tête. « 27 suivi de 0 » = donnée ; « 27 suivi d'autre chose » = début de paquet.</div>
+</div>
+
 <div class="q">
 <h4>Format de paquet : <code>27 – 1 – LP – B0 – B1 – B2 – B3 – CS</code> pour envoyer un entier de 32 bits. LP = nombre d'octets de données (4). B0..B3 = les 4 octets de l'entier (B0 = poids faible). CS = octet tel que la somme de <em>tous</em> les octets du paquet modulo 256 vaut 0. Bourrage : quand un octet vaut 27 (sauf la tête), on insère un octet 0 juste après. Donnez les octets transmis pour l'entier 27 (0x0000001B).</h4>
 <details class="hint"><summary>Indice 1</summary>Avant bourrage : 27, 1, 4, 27, 0, 0, 0, CS. Calcule CS pour que la somme fasse 256.</details>
@@ -585,6 +998,27 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <details><summary>Solution</summary>Somme sans CS : 27 + 1 + 4 + 27 = 59 → CS = 256 − 59 = <strong>197 (0xC5)</strong>. Après bourrage (un 0 après le B0 qui vaut 27) : <strong>27, 1, 4, 27, 0, 0, 0, 0, 197</strong>. L'octet 0 inséré ne change pas la somme. Le bourrage garantit qu'un 27 suivi d'un octet non nul ne peut être qu'une tête de paquet : c'est une solution plus robuste que celle de Pac-Man, où un 0xAA dans le payload peut tromper un récepteur désynchronisé (le checksum rattrape ce cas).</details>
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Paquet 27 – 1 – LP – B0 – B1 – B2 – B3 – CS pour l'entier 27 ; somme de tous les octets ≡ 0 (mod 256).</p>
+  <div class="fields">
+    <span>Somme sans CS</span><span><input class="blank" data-ans="59"></span>
+    <span>CS (décimal)</span><span><input class="blank" data-ans="197|0xC5"></span>
+    <span>Nombre d'octets transmis après bourrage</span><span><input class="blank" data-ans="9"></span>
+  </div>
+  <div class="fb">27 + 1 + 4 + 27 + 0 + 0 + 0 = 59 ; CS = 256 − 59 = 197. Le B0 = 27 reçoit un 0 de bourrage : 27, 1, 4, 27, 0, 0, 0, 0, 197 = 9 octets (le 0 ajouté ne change pas la somme).</div>
+</div>
+<div class="ix sort" data-buckets="Bourrage (défi)|Pac-Man (0xAA + checksum)">
+  <p class="ix-q">Quelle méthode de synchronisation correspond à chaque affirmation ?</p>
+  <ul class="src">
+    <li data-b="0">Un octet de tête dans les données ne peut jamais être confondu avec une tête</li>
+    <li data-b="0">La taille transmise varie selon les données</li>
+    <li data-b="1">Un 0xAA dans le payload peut tromper un récepteur désynchronisé</li>
+    <li data-b="1">Le checksum rejette les faux départs</li>
+  </ul>
+  <div class="fb">Le bourrage garantit l'unicité de la tête au prix d'une taille variable. Pac-Man garde une taille fixe et compte sur le checksum pour rejeter un mauvais alignement.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
@@ -592,53 +1026,101 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
-<div class="q"><h4>A1. Une trame UART 7E2 (7 bits, parité paire, 2 stops) contient combien de bits ?</h4>
-<ol class="choices"><li>9</li><li>10</li><li>11</li><li>12</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> 1 + 7 + 1 + 2 = 11.</details></div>
+<div class="ix mcq" data-label="A1">
+  <p class="ix-q">Une trame UART 7E2 (7 bits, parité paire, 2 stops) contient combien de bits ?</p>
+  
+  <div class="opts"><button class="opt">9</button><button class="opt">10</button><button class="opt" data-ok>11</button><button class="opt">12</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>C.</strong> 1 + 7 + 1 + 2 = 11.</div>
+</div>
 
-<div class="q"><h4>A2. À 115 200 bauds en 8N1, combien d'octets par seconde au maximum ?</h4>
-<ol class="choices"><li>14 400</li><li>11 520</li><li>12 800</li><li>115 200</li><li>Cela dépend du mode (bloquant, IT ou DMA)</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> 115 200 / 10. E est faux : le mode change la charge du CPU, pas le débit sur la ligne.</details></div>
+<div class="ix mcq" data-label="A2">
+  <p class="ix-q">À 115 200 bauds en 8N1, combien d'octets par seconde au maximum ?</p>
+  
+  <div class="opts"><button class="opt">14 400</button><button class="opt" data-ok>11 520</button><button class="opt">12 800</button><button class="opt">115 200</button><button class="opt">Cela dépend du mode (bloquant, IT ou DMA)</button></div>
+  
+  <div class="fb"><strong>B.</strong> 115 200 / 10. E est faux : le mode change la charge du CPU, pas le débit sur la ligne.</div>
+</div>
 
-<div class="q"><h4>A3. Au repos, une ligne UART est :</h4>
-<ol class="choices"><li>À 0</li><li>À 1</li><li>En haute impédance</li><li>Alternée 0/1 pour garder la synchronisation</li><li>À la tension de référence / 2</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> C'est pourquoi le start est à 0 (front descendant détectable).</details></div>
+<div class="ix mcq" data-label="A3">
+  <p class="ix-q">Au repos, une ligne UART est :</p>
+  
+  <div class="opts"><button class="opt">À 0</button><button class="opt" data-ok>À 1</button><button class="opt">En haute impédance</button><button class="opt">Alternée 0/1 pour garder la synchronisation</button><button class="opt">À la tension de référence / 2</button></div>
+  
+  <div class="fb"><strong>B.</strong> C'est pourquoi le start est à 0 (front descendant détectable).</div>
+</div>
 
-<div class="q"><h4>A4. Le récepteur détecte une erreur de trame (framing error) quand :</h4>
-<ol class="choices"><li>La parité est fausse</li><li>Le bit de stop est lu à 0</li><li>Un octet arrive avant que le précédent soit lu</li><li>Le checksum est faux</li><li>Toutes ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> A = erreur de parité, C = overrun (ORE), D = vérification logicielle de Pac-Man.</details></div>
+<div class="ix mcq" data-label="A4">
+  <p class="ix-q">Le récepteur détecte une erreur de trame (framing error) quand :</p>
+  
+  <div class="opts"><button class="opt">La parité est fausse</button><button class="opt" data-ok>Le bit de stop est lu à 0</button><button class="opt">Un octet arrive avant que le précédent soit lu</button><button class="opt">Le checksum est faux</button><button class="opt">Toutes ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> A = erreur de parité, C = overrun (ORE), D = vérification logicielle de Pac-Man.</div>
+</div>
 
-<div class="q"><h4>A5. Dans <code>Uart::onRxComplete</code>, pourquoi rappelle-t-on <code>HAL_UART_Receive_IT(handle, &amp;rxByte, 1)</code> ?</h4>
-<ol class="choices"><li>Pour vider le buffer circulaire</li><li>Parce que la HAL arrête la réception après l'octet demandé</li><li>Pour effacer le flag RXNE</li><li>Pour envoyer un ACK à l'autre carte</li><li>Ce n'est pas nécessaire</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Sans re-armement, un seul octet serait reçu.</details></div>
+<div class="ix mcq" data-label="A5">
+  <p class="ix-q">Dans <code>Uart::onRxComplete</code>, pourquoi rappelle-t-on <code>HAL_UART_Receive_IT(handle, &amp;rxByte, 1)</code> ?</p>
+  
+  <div class="opts"><button class="opt">Pour vider le buffer circulaire</button><button class="opt" data-ok>Parce que la HAL arrête la réception après l'octet demandé</button><button class="opt">Pour effacer le flag RXNE</button><button class="opt">Pour envoyer un ACK à l'autre carte</button><button class="opt">Ce n'est pas nécessaire</button></div>
+  
+  <div class="fb"><strong>B.</strong> Sans re-armement, un seul octet serait reçu.</div>
+</div>
 
-<div class="q"><h4>A6. Dans Pac-Man, que vaut le checksum d'un message de type Position (2) dont le payload est 01 00 02 00 00 00 03 00 ?</h4>
-<ol class="choices"><li>0x06</li><li>0x08</li><li>0xF8</li><li>0x02</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Type + payload = 2 + 1 + 2 + 3 = 8. (A oublierait le type : piège, le type est inclus.)</details></div>
+<div class="ix mcq" data-label="A6">
+  <p class="ix-q">Dans Pac-Man, que vaut le checksum d'un message de type Position (2) dont le payload est 01 00 02 00 00 00 03 00 ?</p>
+  
+  <div class="opts"><button class="opt">0x06</button><button class="opt" data-ok>0x08</button><button class="opt">0xF8</button><button class="opt">0x02</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> Type + payload = 2 + 1 + 2 + 3 = 8. (A oublierait le type : piège, le type est inclus.)</div>
+</div>
 
-<div class="q"><h4>A7. En I2C, l'ACK d'un octet est :</h4>
-<ol class="choices"><li>SDA tiré à 0 par le récepteur au 9<sup>e</sup> coup d'horloge</li><li>SDA laissé à 1 au 9<sup>e</sup> coup d'horloge</li><li>Un octet 0x06 envoyé par l'esclave</li><li>SCL tiré à 0 par l'esclave</li><li>Une condition STOP</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> B est le NACK.</details></div>
+<div class="ix mcq" data-label="A7">
+  <p class="ix-q">En I2C, l'ACK d'un octet est :</p>
+  
+  <div class="opts"><button class="opt" data-ok>SDA tiré à 0 par le récepteur au 9<sup>e</sup> coup d'horloge</button><button class="opt">SDA laissé à 1 au 9<sup>e</sup> coup d'horloge</button><button class="opt">Un octet 0x06 envoyé par l'esclave</button><button class="opt">SCL tiré à 0 par l'esclave</button><button class="opt">Une condition STOP</button></div>
+  
+  <div class="fb"><strong>A.</strong> B est le NACK.</div>
+</div>
 
-<div class="q"><h4>A8. Une condition START en I2C est :</h4>
-<ol class="choices"><li>SDA 1 → 0 pendant que SCL = 1</li><li>SDA 0 → 1 pendant que SCL = 1</li><li>SCL 1 → 0 pendant que SDA = 1</li><li>Un bit à 0, comme en UART</li><li>L'envoi de l'adresse 0x00</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> B = STOP.</details></div>
+<div class="ix mcq" data-label="A8">
+  <p class="ix-q">Une condition START en I2C est :</p>
+  
+  <div class="opts"><button class="opt" data-ok>SDA 1 → 0 pendant que SCL = 1</button><button class="opt">SDA 0 → 1 pendant que SCL = 1</button><button class="opt">SCL 1 → 0 pendant que SDA = 1</button><button class="opt">Un bit à 0, comme en UART</button><button class="opt">L'envoi de l'adresse 0x00</button></div>
+  
+  <div class="fb"><strong>A.</strong> B = STOP.</div>
+</div>
 
-<div class="q"><h4>A9. Pourquoi les lignes I2C ont-elles besoin de résistances de pull-up ?</h4>
-<ol class="choices"><li>Les sorties sont open-drain : elles ne peuvent que tirer à 0</li><li>Pour limiter le courant de la carte</li><li>Pour filtrer le bruit</li><li>Pour régler la vitesse à 100 kHz</li><li>Elles ne sont pas nécessaires</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> Ce qui permet le wired-AND et l'arbitrage sans court-circuit.</details></div>
+<div class="ix mcq" data-label="A9">
+  <p class="ix-q">Pourquoi les lignes I2C ont-elles besoin de résistances de pull-up ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Les sorties sont open-drain : elles ne peuvent que tirer à 0</button><button class="opt">Pour limiter le courant de la carte</button><button class="opt">Pour filtrer le bruit</button><button class="opt">Pour régler la vitesse à 100 kHz</button><button class="opt">Elles ne sont pas nécessaires</button></div>
+  
+  <div class="fb"><strong>A.</strong> Ce qui permet le wired-AND et l'arbitrage sans court-circuit.</div>
+</div>
 
-<div class="q"><h4>A10. Le premier octet envoyé par le maître pour <em>lire</em> le MPU-6050 (adresse 0x68) après le repeated START est :</h4>
-<ol class="choices"><li>0x68</li><li>0xD0</li><li>0xD1</li><li>0x69</li><li>0x3B</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> (0x68 &lt;&lt; 1) | 1 = 0xD1. Avant le repeated START (écriture du numéro de registre), c'était 0xD0.</details></div>
+<div class="ix mcq" data-label="A10">
+  <p class="ix-q">Le premier octet envoyé par le maître pour <em>lire</em> le MPU-6050 (adresse 0x68) après le repeated START est :</p>
+  
+  <div class="opts"><button class="opt">0x68</button><button class="opt">0xD0</button><button class="opt" data-ok>0xD1</button><button class="opt">0x69</button><button class="opt">0x3B</button></div>
+  
+  <div class="fb"><strong>C.</strong> (0x68 &lt;&lt; 1) | 1 = 0xD1. Avant le repeated START (écriture du numéro de registre), c'était 0xD0.</div>
+</div>
 
-<div class="q"><h4>A11. Lequel de ces énoncés sur le SPI est FAUX ?</h4>
-<ol class="choices"><li>Il est full-duplex</li><li>Chaque esclave a sa ligne SS̄ active basse</li><li>Chaque octet est acquitté par l'esclave</li><li>Il est généralement plus rapide que l'I2C</li><li>Le maître fournit l'horloge</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Pas d'acquittement en SPI.</details></div>
+<div class="ix mcq" data-label="A11">
+  <p class="ix-q">Lequel de ces énoncés sur le SPI est FAUX ?</p>
+  
+  <div class="opts"><button class="opt">Il est full-duplex</button><button class="opt">Chaque esclave a sa ligne SS̄ active basse</button><button class="opt" data-ok>Chaque octet est acquitté par l'esclave</button><button class="opt">Il est généralement plus rapide que l'I2C</button><button class="opt">Le maître fournit l'horloge</button></div>
+  
+  <div class="fb"><strong>C.</strong> Pas d'acquittement en SPI.</div>
+</div>
 
-<div class="q"><h4>A12. Dans Pac-Man, l'émission sur UART5 se fait en mode :</h4>
-<ol class="choices"><li>DMA</li><li>Interruption</li><li>Bloquant (polling)</li><li>Synchrone</li><li>Aucune émission, UART5 ne fait que recevoir</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> <code>HAL_UART_Transmit(handle, frame, sizeof(frame), 100)</code>. La réception, elle, est en interruption.</details></div>
+<div class="ix mcq" data-label="A12">
+  <p class="ix-q">Dans Pac-Man, l'émission sur UART5 se fait en mode :</p>
+  
+  <div class="opts"><button class="opt">DMA</button><button class="opt">Interruption</button><button class="opt" data-ok>Bloquant (polling)</button><button class="opt">Synchrone</button><button class="opt">Aucune émission, UART5 ne fait que recevoir</button></div>
+  
+  <div class="fb"><strong>C.</strong> <code>HAL_UART_Transmit(handle, frame, sizeof(frame), 100)</code>. La réception, elle, est en interruption.</div>
+</div>
 
 <h3>Partie B : questions développées</h3>
 
@@ -692,17 +1174,53 @@ c) 1,5 / 20 ≈ <strong>8 %</strong>. Passer à 400 kHz ou en mode IT/DMA libér
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
-<div class="q"><h4>C1. Pourquoi Pac-Man reçoit-il les octets un par un en interruption vers un buffer circulaire, au lieu d'appeler <code>HAL_UART_Receive</code> (bloquant) pour un message complet ?</h4>
-<details><summary>Réponse type</summary>Les messages de l'autre carte arrivent à n'importe quel moment : une réception bloquante figerait le jeu en attendant, et on ne saurait pas où commence le message. En interruption, chaque octet est rangé rapidement dans le buffer circulaire sans bloquer le jeu, et la boucle principale reconstruit les messages (synchronisation sur 0xAA, checksum) quand elle a le temps.</details></div>
+<div class="ix write" data-label="C1">
+  <p class="ix-q">Pourquoi Pac-Man reçoit-il les octets un par un en interruption vers un buffer circulaire, au lieu d'appeler <code>HAL_UART_Receive</code> (bloquant) pour un message complet ?</p>
+  <div class="fb">Les messages de l'autre carte arrivent à n'importe quel moment : une réception bloquante figerait le jeu en attendant, et on ne saurait pas où commence le message. En interruption, chaque octet est rangé rapidement dans le buffer circulaire sans bloquer le jeu, et la boucle principale reconstruit les messages (synchronisation sur 0xAA, checksum) quand elle a le temps.</div>
+</div>
 
-<div class="q"><h4>C2. Quel est le rôle du checksum dans le protocole de Pac-Man ?</h4>
-<details><summary>Réponse type</summary>Il détecte les octets corrompus pendant la transmission : le récepteur recalcule la somme modulo 256 du type et du payload et rejette le message si elle diffère. Il permet aussi de rejeter un faux message lorsque le récepteur s'est synchronisé par erreur sur un 0xAA situé dans un payload.</details></div>
+<div class="ix write" data-label="C2">
+  <p class="ix-q">Quel est le rôle du checksum dans le protocole de Pac-Man ?</p>
+  <div class="fb">Il détecte les octets corrompus pendant la transmission : le récepteur recalcule la somme modulo 256 du type et du payload et rejette le message si elle diffère. Il permet aussi de rejeter un faux message lorsque le récepteur s'est synchronisé par erreur sur un 0xAA situé dans un payload.</div>
+</div>
 
+
+
+<div class="ix mcq">
+  <p class="ix-q">Pour une réponse courte sur « bloquant vs DMA », quelle phrase est à éviter ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>« Le DMA transmet plus vite sur la ligne. »</button>
+    <button class="opt">« Le CPU est libre pendant le transfert DMA. »</button>
+    <button class="opt">« Le baudrate est le même dans les deux modes. »</button>
+  </div>
+  <div class="fb">Le baudrate fixe la vitesse sur le fil, quel que soit le mode. Le DMA libère le CPU, il n'accélère pas la ligne : l'erreur est classique et coûte des points.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
 <p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
+
+<div class="ix fill" data-label="Complète">
+  <p class="ix-q">Retrouve les formules et valeurs.</p>
+  <div class="fields">
+    <span>Octets/s = baud / (1 + données + parité + ?)</span><span><input class="blank" data-ans="stop|stops"></span>
+    <span>Bit de start (0 ou 1)</span><span><input class="blank" data-ans="0"></span>
+    <span>Bit R/W̄ pour lire en I2C</span><span><input class="blank" data-ans="1"></span>
+    <span>Taille d'une trame Pac-Man (octets)</span><span><input class="blank" data-ans="11"></span>
+  </div>
+  <div class="fb">On compte tous les bits de service ; le start est à 0 (front sur une ligne au repos à 1) ; R/W̄ = 1 pour lire ; 1 + 1 + 8 + 1 = 11.</div>
+</div>
+<div class="ix sort" data-buckets="LSB d'abord|MSB d'abord">
+  <p class="ix-q">Ordre des bits.</p>
+  <ul class="src">
+    <li data-b="0">UART</li>
+    <li data-b="1">I2C</li>
+    <li data-b="1">Registres de 16 bits du MPU-6050 (octet haut en premier)</li>
+  </ul>
+  <div class="fb">UART : bit de poids faible d'abord. I2C : poids fort d'abord. Le MPU envoie aussi l'octet de poids fort en premier (d'où buff[0] &lt;&lt; 8 | buff[1]).</div>
+</div>
+
 <div class="sheet">
 <pre><code>UART : asynchrone, TX↔RX croisés + GND ; repos = 1 ; start 0, 7/8/9 bits LSB d'abord, parité, 1-2 stop (1)
   échantillonne au milieu, resync à chaque start, tolère ~10 % ; stop absent → framing error
@@ -734,25 +1252,718 @@ SPI : SCLK, MOSI, MISO, SS̄ actif bas/esclave ; full-duplex ; pas d'ACK ; 4 mod
 
 </main>
 <script>
-  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
-  const KEY = 'ele3312-communication-checks';
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          if (answers.some(a => same(i.value, a))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace('−', '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a) {
+    v = norm(v); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  document.querySelectorAll('ul.check input').forEach(cb => {
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
     cb.checked = !!saved[cb.id];
     cb.closest('li').classList.toggle('done', cb.checked);
-    cb.addEventListener('change', () => {
-      saved[cb.id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(saved));
-      cb.closest('li').classList.toggle('done', cb.checked);
-    });
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
   });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
 
-  (function(){
-    const cur = document.getElementById('cur');
-    const hs = [...document.querySelectorAll('h2[id]')];
-    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
-    document.addEventListener('scroll', upd, {passive:true}); upd();
-  })();
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 </script>
 </body>
 </html>

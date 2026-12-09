@@ -9,6 +9,8 @@
     --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
     --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
     --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -94,14 +96,126 @@
   .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .big span { color: var(--quiet); }
   @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
 </style>
 </head>
-<body>
+<body data-checks="ele3312-timers-checks">
 <main>
 
 <div class="toolbar">
-  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
-  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <button onclick="resetAll()">Recommencer toutes les questions</button>
+  <button onclick="toggleAll(true)">Ouvrir les solutions détaillées</button>
+  <button onclick="toggleAll(false)">Les fermer</button>
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 4/7 · Timers <span id="cur"></span></span>
 </div>
 
@@ -162,6 +276,17 @@
 <div class="task"><strong>Tu dois être capable de :</strong> décrire le rôle de PSC, CNT, ARR, CCR, SR et DIER, et dire lesquels sont écrits par le matériel.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
 
+<div class="ix mcq first">
+  <p class="ix-q">Tu veux faire clignoter une DEL toutes les secondes. Une solution est une boucle <code>for</code> qui compte jusqu'à un grand nombre. Quel est le gros défaut ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le CPU est occupé à compter et ne peut rien faire d'autre ; en plus, la durée dépend du compilateur et de la vitesse du CPU.</button>
+    <button class="opt">Il n'y en a aucun.</button>
+    <button class="opt">La DEL brûle.</button>
+  </div>
+  <div class="fb">C'est tout l'intérêt d'un <strong>timer</strong> : un compteur matériel (registre CNT) qui avance tout seul au rythme d'une horloge précise. Le CPU fait autre chose et le timer le prévient (interruption) quand le temps est écoulé.</div>
+</div>
+
+
 <p>Un <strong>timer</strong> est un périphérique (comme le GPIO ou l'UART) qui contient un registre <code>CNT</code> qui s'incrémente tout seul, au rythme d'une horloge, <strong>sans que le processeur fasse quoi que ce soit</strong>. C'est ce qui le rend utile : le CPU peut faire autre chose pendant que le timer mesure le temps.</p>
 
 <div class="diagram">
@@ -198,11 +323,56 @@
 <tr><td>Réduits</td><td class="mono">TIM9 à TIM14</td><td>1 ou 2 canaux.</td></tr>
 </table>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre le chemin du signal dans un timer, de l'horloge à l'interruption.</p>
+  <ul class="src">
+    <li>Horloge du timer (84 MHz)</li>
+    <li>PSC divise par PSC + 1</li>
+    <li>CNT compte 0, 1, …, ARR, puis revient à 0</li>
+    <li>Update event : UIF passe à 1 dans TIMx_SR</li>
+    <li>Si UIE = 1 dans TIMx_DIER : interruption vers le NVIC</li>
+  </ul>
+  <div class="fb">Le prescaler ralentit l'horloge, le compteur avance à ce rythme ; quand il déborde (ARR → 0), le matériel lève UIF. Ce flag ne devient une interruption que si on l'a autorisée (UIE), puis le NVIC doit aussi l'autoriser (thème 1).</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque registre à son rôle.</p>
+  <ul class="src">
+    <li><span>PSC</span><span>Divise l'horloge d'entrée</span></li>
+    <li><span>CNT</span><span>Le compteur lui-même</span></li>
+    <li><span>ARR</span><span>Valeur maximale avant de revenir à 0</span></li>
+    <li><span>CCRx</span><span>Valeur comparée à CNT, ou CNT photographié lors d'un front</span></li>
+    <li><span>SR</span><span>Flags (UIF, CC1IF…)</span></li>
+    <li><span>DIER</span><span>Autorise chaque flag à déclencher une interruption</span></li>
+  </ul>
+  <div class="fb">Les noms aident : PreSCaler, CouNTer, Auto-Reload Register, Capture/Compare Register, Status Register, DMA/Interrupt Enable Register. Flags dans SR, autorisations dans DIER : ne pas les confondre.</div>
+</div>
+<div class="ix grid" data-opts="Matériel|Logiciel">
+  <p class="ix-q">Qui fait quoi avec le flag UIF ?</p>
+  <ul class="src">
+    <li data-a="0">Met UIF à 1 lors d'un débordement</li>
+    <li data-a="1">Remet UIF à 0</li>
+    <li data-a="1">Met UIE à 1</li>
+  </ul>
+  <div class="fb">Règle générale des périphériques STM32 : les flags sont levés par le matériel et effacés par le logiciel (écriture dans SR). Les bits d'autorisation (DIER) sont configurés par le logiciel.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s2">2. Calculer une période (PSC, ARR)</h2>
 <p class="goal"><strong>But :</strong> calculer une fréquence ou une période, et choisir PSC/ARR pour obtenir une durée voulue.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> choisir PSC et ARR pour obtenir 250 ms à 84 MHz (ex. PSC = 8399, ARR = 2499) et calculer une fréquence de débordement.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le compteur va de 0 à ARR = 9, puis revient à 0. Combien de ticks dure un tour complet ?</p>
+  <div class="opts">
+    <button class="opt">9</button>
+    <button class="opt" data-ok>10</button>
+    <button class="opt">11</button>
+  </div>
+  <div class="fb">0, 1, 2, …, 9 = <strong>10 valeurs</strong>, donc ARR + 1 ticks. C'est la raison de tous les « + 1 » des formules : le prescaler aussi compte de 0 à PSC, il divise donc par PSC + 1.</div>
+</div>
+
 
 <p>Deux formules suffisent pour presque toutes les questions :</p>
 <div class="box key">
@@ -246,11 +416,52 @@
 <details><summary>Solution</summary>84 MHz / 1 / 65 536 ≈ <strong>1282 Hz</strong>. C'est assez rapide pour que l'œil ne voie pas de clignotement, et ARR = 65 535 donne une très fine résolution de luminosité.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">On applique la même formule : f = f<sub>clk</sub> / ((PSC + 1)(ARR + 1)). PSC = 0 signifie « diviser par 1 » (aucune division), et ARR + 1 = 65 536 ticks par période. En PWM, la période du signal est la période de débordement, d'où 84 000 000 / 65 536 ≈ 1282 Hz. Sans calculatrice : 65 536 ≈ 65 000, et 84 M / 65 k ≈ 1,3 kHz.</div></details></div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">f<sub>clk</sub> = 84 MHz. Calcule (réponds en Hz, ou avec l'unité indiquée).</p>
+  <div class="fields">
+    <span>PSC = 83 : f<sub>CNT</sub> (Hz)</span><span><input class="blank" data-ans="1000000|1e6"></span>
+    <span>PSC = 83, ARR = 999 : f<sub>update</sub> (Hz)</span><span><input class="blank" data-ans="1000"></span>
+    <span>PSC = 83, ARR = 199999 : T<sub>update</sub> (ms)</span><span><input class="blank" data-ans="200"></span>
+    <span>PSC = 83, ARR = 24 : f<sub>update</sub> (Hz)</span><span><input class="blank" data-ans="40000"></span>
+  </div>
+  <div class="fb">84 MHz / 84 = 1 MHz, soit un tick par µs (c'est pour ça que PSC = 83 revient partout). 1 MHz / 1000 = 1 kHz. 200 000 µs = 200 ms (TIM2, ultrason). 1 MHz / 25 = 40 kHz (TIM4, fréquence d'échantillonnage du son).</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">On veut 0,5 s avec un timer 16 bits à 84 MHz : (PSC + 1)(ARR + 1) = 42 000 000. Pourquoi ne pas prendre PSC = 0, ARR = 41 999 999 ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>ARR est limité à 65 535 sur un timer 16 bits : il faut répartir le produit entre PSC et ARR.</button>
+    <button class="opt">PSC = 0 est interdit.</button>
+    <button class="opt">Ce serait trop précis.</button>
+  </div>
+  <div class="fb">PSC et ARR font 16 bits chacun (sauf TIM2 et TIM5, dont ARR fait 32 bits). On choisit par exemple PSC + 1 = 8400 (tick de 100 µs) et ARR + 1 = 5000. Toute factorisation où chaque facteur est ≤ 65 536 convient.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">L'APB1 tourne à 42 MHz (84 MHz / 2). Pourquoi TIM2 reçoit-il quand même 84 MHz ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Quand le diviseur de l'APB n'est pas 1, l'horloge des timers de ce bus est multipliée par 2.</button>
+    <button class="opt">TIM2 est sur l'APB2.</button>
+    <button class="opt">C'est une erreur : TIM2 est à 42 MHz.</button>
+  </div>
+  <div class="fb">C'est une règle du STM32 (arbre d'horloge) : timers × 2 si le prescaler APB ≠ 1. Résultat dans Pac-Man : tous les timers tournent à 84 MHz, ce qui simplifie les calculs.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s3">3. L'interruption de mise à jour</h2>
 <p class="goal"><strong>But :</strong> faire réagir le programme à chaque débordement (interruption), sans oublier d'effacer le flag.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire une ISR de timer qui teste UIF, efface le flag et lève un flag volatile pour le main, et dire ce qui arrive si on oublie d'effacer le flag.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un timer peut lever 5 flags (débordement, canaux 1 à 4), mais il n'a qu'un seul vecteur d'interruption (<code>TIM4_IRQHandler</code>). Comment l'ISR sait-elle ce qui s'est passé ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Elle lit le registre SR et teste chaque flag.</button>
+    <button class="opt">Le NVIC lui passe la cause dans R0.</button>
+    <button class="opt">Elle ne peut pas le savoir.</button>
+  </div>
+  <div class="fb">Les causes sont combinées par un OU vers une seule ligne d'interruption. L'ISR doit donc consulter SR (<code>if (TIM4-&gt;SR &amp; TIM_SR_UIF)</code>…), puis effacer le flag traité.</div>
+</div>
+
 
 <p>Comme pour tout périphérique (voir le thème 1), il faut <strong>2 étapes</strong> pour obtenir une interruption :</p>
 <ol>
@@ -288,11 +499,55 @@
 <h3>Le SysTick n'est pas un « timer » de la même famille</h3>
 <p>Le SysTick (thème 1) fait partie du cœur Cortex-M4, pas des périphériques ST. Il <strong>décompte</strong> sur 24 bits, avec LOAD/VAL/CTRL. La HAL le règle à 1 ms ; Pac-Man s'en sert pour cadencer le jeu (section 7). Les TIMx, eux, sont des périphériques ST avec canaux et broches.</p>
 
+
+
+<div class="ix order" data-mono>
+  <p class="ix-q">Remets dans l'ordre l'ISR qui lève un flag pour le main.</p>
+  <ul class="src">
+    <li>void TIM4_IRQHandler(void) {</li>
+    <li>  if (TIM4->SR &amp; TIM_SR_UIF) {</li>
+    <li>    TIM4->SR &amp;= ~TIM_SR_UIF;</li>
+    <li>    tick_flag = 1;</li>
+    <li>  }</li>
+    <li>}</li>
+  </ul>
+  <div class="fb">Tester la cause, effacer le flag de la source, lever un drapeau <code>volatile</code> pour le main. On garde l'ISR courte : le vrai travail se fait dans la boucle principale.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Que se passe-t-il si on oublie <code>TIM4-&gt;SR &amp;= ~TIM_SR_UIF;</code> ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>À la sortie, UIF et UIE valent encore 1 : l'interruption redevient pendante, on revient tout de suite dans l'ISR et le main ne s'exécute plus.</button>
+    <button class="opt">Rien, le NVIC efface le flag.</button>
+    <button class="opt">L'interruption ne se produit plus jamais.</button>
+  </div>
+  <div class="fb">Le NVIC ne connaît pas les flags du périphérique : tant que la source réclame (UIF ET UIE), l'IRQ reste pendante. C'est une question à réponse courte classique.</div>
+</div>
+<div class="ix order">
+  <p class="ix-q">Avec la HAL (Pac-Man), remets dans l'ordre la chaîne d'appels lors d'un débordement.</p>
+  <ul class="src">
+    <li>Vecteur TIMx_IRQHandler (startup)</li>
+    <li>HAL_TIM_IRQHandler(&amp;htimx)</li>
+    <li>La HAL lit SR, identifie la cause et efface le flag</li>
+    <li>HAL_TIM_PeriodElapsedCallback(htim), écrite par nous</li>
+  </ul>
+  <div class="fb">La HAL fait la partie répétitive (lire SR, effacer) et appelle un « callback » qu'on redéfinit. Le callback reçoit le handle : s'il y a plusieurs timers, on teste <code>htim-&gt;Instance == TIM2</code>.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s4">4. Output compare (et le mode toggle)</h2>
 <p class="goal"><strong>But :</strong> faire changer une broche de sortie à un instant précis (output compare), en particulier le mode toggle.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> prévoir la forme d'une sortie en mode toggle (rapport cyclique, période) pour n'importe quelle valeur de CCR.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un canal compare CNT à CCR à chaque tick. En mode « toggle », la sortie s'inverse quand CNT == CCR. Avec ARR = 999, combien de fois par période du timer la sortie s'inverse-t-elle ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Une fois : CNT passe par la valeur CCR une seule fois par tour.</button>
+    <button class="opt">Deux fois.</button>
+    <button class="opt">Cela dépend de CCR.</button>
+  </div>
+  <div class="fb">Un tour = 0 → 999 : CNT ne vaut CCR qu'une fois. La sortie reste donc haute un tour complet, puis basse le tour suivant : carré à 50 %, de période 2 × (ARR + 1). CCR ne change que le moment de la bascule (la phase).</div>
+</div>
+
 
 <p>Chaque canal contient un <strong>comparateur</strong> : à chaque tick, le matériel compare CNT au registre CCR du canal. Quand <code>CNT == CCR</code>, il peut (1) lever le flag CCxIF (et donc une interruption si CCxIE = 1) et (2) modifier la broche de sortie du canal (signal <strong>OCREF</strong>) selon le mode <strong>OCM</strong> :</p>
 
@@ -323,21 +578,57 @@
 </svg>
 <p>Le compteur passe par la valeur CCR <strong>une fois par période</strong> du timer, peu importe où se trouve CCR dans [0, ARR]. La sortie s'inverse donc une fois par période : elle reste haute pendant une période complète, basse pendant la suivante. Résultat : un signal carré de <strong>rapport cyclique 50 %</strong> et de <strong>période 2 × (ARR + 1) ticks</strong>. La valeur de CCR ne change que la <em>phase</em> (le moment de la bascule), pas le rapport cyclique.</p>
 
-<div class="q"><h4>Question du guide de révision (ancien examen). Module output compare, ARR = 999, comptage croissant. En mode toggle, quelles valeurs de CCR1 et CCR2 donnent des sorties à 50 % de rapport cyclique ?</h4>
-<ol class="choices"><li>249 et 749</li><li>250 et 750</li><li>0 et 499</li><li>499 et 500</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
-<details class="hint"><summary>Indice</summary>Combien de fois par période le compteur passe-t-il par la valeur CCR, si 0 ≤ CCR ≤ ARR ?</details>
-<details><summary>Réponse</summary><strong>E. Toutes ces réponses.</strong> Toutes les valeurs sont dans [0, 999] : chacune est atteinte exactement une fois par période, donc la sortie bascule une fois par période de 1000 ticks → 50 % de rapport cyclique, période de 2000 ticks. Les deux sorties sont simplement déphasées.</details></div>
+<div class="ix mcq">
+  <p class="ix-q">Question du guide de révision (ancien examen). Module output compare, ARR = 999, comptage croissant. En mode toggle, quelles valeurs de CCR1 et CCR2 donnent des sorties à 50 % de rapport cyclique ?</p>
+  
+  <div class="opts"><button class="opt">249 et 749</button><button class="opt">250 et 750</button><button class="opt">0 et 499</button><button class="opt">499 et 500</button><button class="opt" data-ok>Toutes ces réponses</button><button class="opt">Aucune de ces réponses</button></div>
+  <details class="hint"><summary>Indice</summary>Combien de fois par période le compteur passe-t-il par la valeur CCR, si 0 ≤ CCR ≤ ARR ?</details>
+  <div class="fb"><strong>E. Toutes ces réponses.</strong> Toutes les valeurs sont dans [0, 999] : chacune est atteinte exactement une fois par période, donc la sortie bascule une fois par période de 1000 ticks → 50 % de rapport cyclique, période de 2000 ticks. Les deux sorties sont simplement déphasées.</div>
+</div>
 
 <div class="box exam">
   <strong>À retenir pour l'examen</strong>
   Toggle → toujours 50 %, fréquence de sortie = f<sub>update</sub> / 2. Pour un rapport cyclique différent de 50 %, il faut le mode PWM.
 </div>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque code OCM à son effet.</p>
+  <ul class="src">
+    <li><span>000</span><span>Frozen : la sortie ne change pas (flag seulement)</span></li>
+    <li><span>001</span><span>Mise à 1 quand CNT == CCR</span></li>
+    <li><span>011</span><span>Toggle : inversion quand CNT == CCR</span></li>
+    <li><span>101</span><span>Forcée à 1 en permanence</span></li>
+    <li><span>110</span><span>PWM mode 1</span></li>
+  </ul>
+  <div class="fb">000 à 011 réagissent à l'égalité (rien, haut, bas, inverse) ; 100 et 101 forcent la sortie ; 110 et 111 sont les deux modes PWM.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Mode toggle, PSC = 83 (tick de 1 µs), ARR = 999.</p>
+  <div class="fields">
+    <span>Rapport cyclique (%)</span><span><input class="blank" data-ans="50"></span>
+    <span>Période du signal de sortie (ms)</span><span><input class="blank" data-ans="2"></span>
+    <span>Fréquence du signal de sortie (Hz)</span><span><input class="blank" data-ans="500"></span>
+  </div>
+  <div class="fb">Le timer déborde toutes les 1000 µs = 1 ms. La sortie bascule une fois par ms, donc une période complète (haut + bas) dure 2 ms : 500 Hz, rapport cyclique 50 % quel que soit CCR dans [0, 999].</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s5">5. PWM (Pulse Width Modulation)</h2>
 <p class="goal"><strong>But :</strong> produire un signal dont on règle le rapport cyclique (PWM) : luminosité, puissance.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> calculer le rapport cyclique en PWM mode 1 et en mode 2 (ex. ARR = 999, CCR = 250 → 25 % et 75 %) et la période en mode centré.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Une DEL reçoit un signal qui est haut 25 % du temps et bas 75 % du temps, très vite (1 kHz). Qu'est-ce que l'œil voit ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Une DEL allumée faiblement (environ le quart de sa luminosité).</button>
+    <button class="opt">Une DEL qui clignote.</button>
+    <button class="opt">Une DEL éteinte.</button>
+  </div>
+  <div class="fb">L'œil (ou un moteur) fait la moyenne : la valeur moyenne est proportionnelle au <strong>rapport cyclique</strong>. C'est le principe du PWM : régler une « puissance » avec un signal tout ou rien, produit par le timer sans le CPU.</div>
+</div>
+
 
 <p>Le PWM produit un signal carré dont on choisit la <strong>fréquence</strong> (avec PSC et ARR) et le <strong>rapport cyclique</strong> (avec CCR), sans aucune intervention du CPU une fois lancé. La valeur moyenne du signal est proportionnelle au rapport cyclique : c'est ainsi qu'on règle la luminosité d'une DEL ou la vitesse d'un moteur.</p>
 
@@ -390,14 +681,21 @@
 <p>Cas limites (mode 1) : CCR = 0 → jamais CNT &lt; 0 → 0 % (toujours bas). CCR ≥ ARR + 1 → CNT est toujours &lt; CCR → 100 %.</p>
 
 <h3>Les questions du guide sur la puissance</h3>
-<div class="q"><h4>ARR = 999, comptage croissant, PWM mode 1, CCR1 = 100, CCR2 = 200. Période d'horloge du timer : 1 ms.</h4>
-<ol class="choices"><li>La puissance de Output1 est le double de celle de Output2</li><li>La puissance de Output1 est la moitié de celle de Output2</li><li>Output1 et Output2 ont la même puissance</li><li>Aucune de ces réponses</li></ol>
-<details class="hint"><summary>Indice</summary>La puissance moyenne d'un signal PWM sur une charge est proportionnelle au rapport cyclique (le temps passé à l'état haut).</details>
-<details><summary>Réponse</summary><strong>B.</strong> Rapports cycliques : 100/1000 = 10 % et 200/1000 = 20 %. Output1 est haute deux fois moins longtemps, donc a la moitié de la puissance. (La période de 1 ms ne change rien : les deux sorties ont la même période de 1000 ms.)</details></div>
+<div class="ix mcq">
+  <p class="ix-q">ARR = 999, comptage croissant, PWM mode 1, CCR1 = 100, CCR2 = 200. Période d'horloge du timer : 1 ms.</p>
+  
+  <div class="opts"><button class="opt">La puissance de Output1 est le double de celle de Output2</button><button class="opt" data-ok>La puissance de Output1 est la moitié de celle de Output2</button><button class="opt">Output1 et Output2 ont la même puissance</button><button class="opt">Aucune de ces réponses</button></div>
+  <details class="hint"><summary>Indice</summary>La puissance moyenne d'un signal PWM sur une charge est proportionnelle au rapport cyclique (le temps passé à l'état haut).</details>
+  <div class="fb"><strong>B.</strong> Rapports cycliques : 100/1000 = 10 % et 200/1000 = 20 %. Output1 est haute deux fois moins longtemps, donc a la moitié de la puissance. (La période de 1 ms ne change rien : les deux sorties ont la même période de 1000 ms.)</div>
+</div>
 
-<div class="q"><h4>Même chose en PWM mode 2 (CCR1 = 100, CCR2 = 200).</h4>
-<ol class="choices"><li>La puissance de Output1 est le double de celle de Output2</li><li>La puissance de Output1 est la moitié de celle de Output2</li><li>Output1 et Output2 ont la même puissance</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>D. Aucune de ces réponses.</strong> En mode 2, les rapports deviennent 1 − 0,1 = 90 % et 1 − 0,2 = 80 %. Le rapport des puissances est 90/80 = 1,125, ce qui n'est ni le double, ni la moitié, ni l'égalité. Piège : répondre A par « symétrie ».</details></div>
+<div class="ix mcq">
+  <p class="ix-q">Même chose en PWM mode 2 (CCR1 = 100, CCR2 = 200).</p>
+  
+  <div class="opts"><button class="opt">La puissance de Output1 est le double de celle de Output2</button><button class="opt">La puissance de Output1 est la moitié de celle de Output2</button><button class="opt">Output1 et Output2 ont la même puissance</button><button class="opt" data-ok>Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>D. Aucune de ces réponses.</strong> En mode 2, les rapports deviennent 1 − 0,1 = 90 % et 1 − 0,2 = 80 %. Le rapport des puissances est 90/80 = 1,125, ce qui n'est ni le double, ni la moitié, ni l'égalité. Piège : répondre A par « symétrie ».</div>
+</div>
 
 <h3>Alignement : à gauche, à droite, centré</h3>
 <ul>
@@ -418,11 +716,39 @@
 <details><summary>Solution</summary>Rouge : 100 × 65535 / 255 = 25 700 → CCR2 = 25 700. Vert : 50 × 65535 / 255 = 12 850 → CCR3. Bleu : 0 → CCR4 = 0. Rapport cyclique du rouge en PWM mode 1 : 25 700 / 65 536 ≈ <strong>39 %</strong>. Le code met à l'échelle une valeur 0-255 vers 0-ARR : la valeur d'ARR est lue dans le registre (<code>htim-&gt;Instance-&gt;ARR</code>) plutôt que codée en dur.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">On suit le code : <code>scaleToArr</code> est une règle de trois qui convertit l'échelle des couleurs (0 à 255) vers l'échelle du timer (0 à ARR). Par exemple, 100/255 de 65 535 donne 25 700, et cette valeur va dans le CCR du canal de la couleur (rouge = CH2, vert = CH3, bleu = CH4). En PWM mode 1, la sortie est active tant que CNT &lt; CCR, donc pendant CCR ticks sur ARR + 1 : rapport cyclique = 25 700 / 65 536 ≈ 39 %.</div></details></div>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Change PSC, ARR, CCR et le mode. Essaie CCR = 0, CCR = ARR + 1 et CCR &gt; ARR, puis passe en mode 2.</p>
+  <div class="lab" data-w="pwm"></div>
+  <div class="out pwm-out"></div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">ARR = 999, comptage croissant. Rapport cyclique en % ?</p>
+  <div class="fields">
+    <span>PWM mode 1, CCR = 250</span><span><input class="blank" data-ans="25"></span>
+    <span>PWM mode 2, CCR = 250</span><span><input class="blank" data-ans="75"></span>
+    <span>PWM mode 1, CCR = 0</span><span><input class="blank" data-ans="0"></span>
+    <span>PWM mode 1, CCR = 1200</span><span><input class="blank" data-ans="100"></span>
+  </div>
+  <div class="fb">Mode 1 : actif si CNT &lt; CCR → CCR / (ARR + 1) = 250/1000. Mode 2 : l'inverse → 75 %. CCR = 0 : CNT n'est jamais &lt; 0 → 0 %. CCR &gt; ARR : CNT est toujours &lt; CCR → 100 %.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s6">6. Input capture et ultrason</h2>
 <p class="goal"><strong>But :</strong> mesurer précisément une durée externe (input capture), appliqué au capteur ultrason de Pac-Man.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> calculer une durée d'écho à partir de deux captures, même si le compteur a débordé, puis la distance mesurée par l'ultrason.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Tu veux mesurer combien de temps un signal reste haut. Le timer compte en continu. Quelle idée simple ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Noter la valeur de CNT au front montant, puis au front descendant, et faire la différence.</button>
+    <button class="opt">Remettre CNT à 0 à chaque front et attendre.</button>
+    <button class="opt">Compter dans une boucle tant que la broche est haute.</button>
+  </div>
+  <div class="fb">C'est l'<strong>input capture</strong> : sur un front, le matériel copie (« photographie ») CNT dans CCR au moment exact, et lève CCxIF. Durée = (CCR<sub>fin</sub> − CCR<sub>début</sub>) / f<sub>CNT</sub>, indépendante du temps de réaction du CPU.</div>
+</div>
+
 
 <p>On renverse le rôle du canal : au lieu de <em>produire</em> un signal, il <em>mesure</em> un signal externe. Quand un front (montant, descendant ou les deux) arrive sur la broche du canal, le matériel <strong>copie CNT dans CCR</strong> (on « photographie » l'heure) et lève CCxIF (interruption si CCxIE = 1). Le logiciel n'a plus qu'à lire CCR, et la précision ne dépend pas du temps de réaction du CPU.</p>
 
@@ -514,11 +840,50 @@
   Dans <code>main.c</code> : <code>HAL_TIM_IC_Start_IT(&amp;htim2, TIM_CHANNEL_1);</code> (capture avec interruption : met CC1IE = 1 et active le compteur). Dans <code>Distance::enableMeasurement()</code> : <code>HAL_TIM_PWM_Start(htim, TIM_CHANNEL_2);</code> lance les impulsions TRIG au début du combat ; <code>disableMeasurement()</code> les arrête.
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Calcule le nombre de ticks entre deux captures.</p>
+  <div class="fields">
+    <span>ARR = 99 ; captures 30 puis 63</span><span><input class="blank" data-ans="33"></span>
+    <span>ARR = 99 ; captures 90 puis 20 (un débordement)</span><span><input class="blank" data-ans="30"></span>
+    <span>ARR = 199999 ; captures 199500 puis 1076</span><span><input class="blank" data-ans="1576"></span>
+  </div>
+  <div class="fb">Sans débordement : fin − début. Avec un débordement : (ARR + 1 − début) + fin. 100 − 90 + 20 = 30. 200 000 − 199 500 + 1076 = 1576 ticks = 1576 µs à 1 MHz.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Ultrason HC-SR04 : l'écho dure 1576 µs, le son va à 343 m/s.</p>
+  <div class="fields">
+    <span>Distance (cm, arrondie à l'entier)</span><span><input class="blank" data-ans="27"></span>
+  </div>
+  <div class="fb">Le son fait l'aller-retour : d = v × Δt / 2 = 343 × 0,001576 / 2 ≈ 0,270 m = 27 cm. Oublier le « / 2 » est l'erreur classique.</div>
+</div>
+<div class="ix sort" data-buckets="Largeur d'impulsion|Période">
+  <p class="ix-q">Quelle mesure pour chaque réglage ?</p>
+  <ul class="src">
+    <li data-b="0">Polarité « both edges », puis fin − début</li>
+    <li data-b="1">Fronts montants seulement, différence entre deux captures consécutives</li>
+    <li data-b="0">L'écho de l'ultrason dans Pac-Man (TIM2 CH1)</li>
+    <li data-b="1">Fréquence d'un signal carré externe</li>
+  </ul>
+  <div class="fb">Largeur (temps haut) = d'un front montant au front descendant suivant : il faut capturer les deux types de fronts. Période = entre deux fronts du même type.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s7">7. Les timers dans Pac-Man (vue d'ensemble)</h2>
 <p class="goal"><strong>But :</strong> retrouver chaque timer dans le projet Pac-Man et savoir à quoi il sert.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire, pour TIM1, TIM2 et TIM4 de Pac-Man, leur PSC/ARR, leur fréquence et ce qu'ils pilotent.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Pac-Man doit afficher 50 images par seconde. Le SysTick interrompt toutes les 1 ms. Comment obtenir un rythme de 20 ms ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un compteur décrémenté dans le callback SysTick ; à 0, on le recharge à 20 et on lève un flag pour le main.</button>
+    <button class="opt">Changer le SysTick à 20 ms (mais la HAL en a besoin à 1 ms).</button>
+    <button class="opt">Appeler HAL_Delay(20) dans le callback.</button>
+  </div>
+  <div class="fb">Un seul « battement » à 1 ms sert plusieurs rythmes : <code>game_delay</code> (20 ms) et <code>keypad_delay</code> (2 ms). HAL_Delay dans une interruption bloquerait tout (et HAL_Delay dépend lui-même du SysTick).</div>
+</div>
+
 
 <table>
 <tr><th>Timer</th><th>Réglage</th><th>Fréquence</th><th>Usage</th><th>Thème</th></tr>
@@ -542,11 +907,43 @@
 }</code></pre>
 <p>La boucle <code>Game::run()</code> teste ces flags (<code>volatile</code>), les remet à 0 et fait le travail : c'est le patron « flag levé dans l'ISR, traitement dans le main ».</p>
 
+
+
+<div class="ix match">
+  <p class="ix-q">Relie chaque timer de Pac-Man à son usage.</p>
+  <ul class="src">
+    <li><span>SysTick (1 ms)</span><span>Rythme du jeu et du clavier</span></li>
+    <li><span>TIM1 (PWM CH2-4)</span><span>LED RGB</span></li>
+    <li><span>TIM2 (CH1 capture, CH2 PWM)</span><span>Capteur à ultrason</span></li>
+    <li><span>TIM4 (TRGO, 40 kHz)</span><span>Déclenche le DAC pour le son</span></li>
+  </ul>
+  <div class="fb">Chaque fonction de timer apparaît une fois : interruption périodique (SysTick), PWM (TIM1), capture + PWM (TIM2), déclencheur matériel d'un autre périphérique (TIM4 → DAC, sans aucune interruption).</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi <code>game_delay_flag</code> doit-il être déclaré <code>volatile</code> ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Il est modifié dans une interruption : sans volatile, le compilateur pourrait garder sa valeur dans un registre et ne jamais voir le changement dans la boucle du main.</button>
+    <button class="opt">Pour qu'il soit plus rapide.</button>
+    <button class="opt">Pour qu'il soit rangé dans la pile.</button>
+  </div>
+  <div class="fb">volatile oblige à relire la variable en mémoire à chaque accès. C'est obligatoire pour toute variable partagée entre une ISR et le main (patron « flag levé dans l'ISR, traitement dans le main »).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s8">8. Le défi du cours 8 : machine à états PWM</h2>
 <p class="goal"><strong>But :</strong> combiner PWM et interruption périodique dans un petit programme complet (défi du cours).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire une petite machine à états qui fait varier le CCR d'une PWM à chaque tick du SysTick (montée puis descente de la luminosité).</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Pour faire monter la luminosité d'une DEL de 0 à 100 % en 10 s, que faut-il changer avec le temps ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>CCR (le rapport cyclique), petit à petit, par exemple toutes les 10 ms.</button>
+    <button class="opt">ARR (la fréquence du PWM).</button>
+    <button class="opt">PSC.</button>
+  </div>
+  <div class="fb">La fréquence du PWM reste fixe (assez rapide pour que l'œil fasse la moyenne). Seul le rapport cyclique, donc CCR, change. Il faut une deuxième horloge, plus lente, pour savoir quand modifier CCR.</div>
+</div>
+
 <div class="q">
 <h4>Énoncé : faire varier la luminosité d'une DEL avec le PWM. Sur 10 s, l'intensité passe progressivement de 0 au maximum ; puis, sur 2 s, elle revient à 0. Et on recommence.</h4>
 <details class="hint"><summary>Indice 1</summary>Il faut deux choses : un PWM matériel (ex. ARR = 999, CCR = luminosité) et une « horloge lente » pour changer CCR régulièrement (ex. toutes les 10 ms avec le SysTick).</details>
@@ -571,6 +968,28 @@
 Points notés : le PWM est fait par le matériel (pas de boucle d'attente pour faire clignoter la broche), le pas de temps vient d'une interruption, la variable partagée est <code>volatile</code>, les bornes sont saturées.</details>
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">ARR = 999 (CCR de 0 à 1000), mise à jour toutes les 10 ms.</p>
+  <div class="fields">
+    <span>Nombre de pas en 10 s</span><span><input class="blank" data-ans="1000"></span>
+    <span>Pas de CCR pour la montée</span><span><input class="blank" data-ans="1|+1"></span>
+    <span>Nombre de pas en 2 s</span><span><input class="blank" data-ans="200"></span>
+    <span>Pas de CCR pour la descente</span><span><input class="blank" data-ans="-5|5"></span>
+  </div>
+  <div class="fb">10 s / 10 ms = 1000 pas ; 1000 / 1000 = +1 par pas. 2 s / 10 ms = 200 pas ; 1000 / 200 = 5, donc −5 par pas.</div>
+</div>
+<div class="ix sort" data-buckets="État MONTE|État DESCEND">
+  <p class="ix-q">Machine à états : à quel état appartient chaque action ?</p>
+  <ul class="src">
+    <li data-b="0">ccr += 1</li>
+    <li data-b="0">si ccr ≥ 1000 : ccr = 1000 et changer d'état</li>
+    <li data-b="1">ccr -= 5</li>
+    <li data-b="1">si ccr ≤ 0 : ccr = 0 et changer d'état</li>
+  </ul>
+  <div class="fb">Chaque état fait son pas, puis teste sa borne : on sature (pour ne jamais dépasser) et on passe à l'autre état. Les deux états se partagent l'écriture <code>TIM1-&gt;CCR2 = ccr</code>.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
@@ -578,49 +997,93 @@ Points notés : le PWM est fait par le matériel (pas de boucle d'attente pour f
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
-<div class="q"><h4>A1. f<sub>clk</sub> = 84 MHz, PSC = 83, ARR = 999. Fréquence des update events ?</h4>
-<ol class="choices"><li>84 kHz</li><li>1 MHz</li><li>1 kHz</li><li>1,001 kHz</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> 84 MHz / 84 = 1 MHz ; 1 MHz / 1000 = 1 kHz.</details></div>
+<div class="ix mcq" data-label="A1">
+  <p class="ix-q">f<sub>clk</sub> = 84 MHz, PSC = 83, ARR = 999. Fréquence des update events ?</p>
+  
+  <div class="opts"><button class="opt">84 kHz</button><button class="opt">1 MHz</button><button class="opt" data-ok>1 kHz</button><button class="opt">1,001 kHz</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>C.</strong> 84 MHz / 84 = 1 MHz ; 1 MHz / 1000 = 1 kHz.</div>
+</div>
 
-<div class="q"><h4>A2. Après le traitement d'un débordement, qui remet UIF à 0 ?</h4>
-<ol class="choices"><li>Le matériel, automatiquement à la sortie de l'ISR</li><li>Le NVIC</li><li>Le logiciel, en écrivant dans TIMx_SR</li><li>Le logiciel, en écrivant dans TIMx_DIER</li><li>Personne : UIF ne repasse jamais à 0</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Les flags de SR sont mis par le matériel et effacés par le logiciel (<code>TIMx-&gt;SR &amp;= ~TIM_SR_UIF</code>). DIER contient les <em>enables</em>, pas les flags.</details></div>
+<div class="ix mcq" data-label="A2">
+  <p class="ix-q">Après le traitement d'un débordement, qui remet UIF à 0 ?</p>
+  
+  <div class="opts"><button class="opt">Le matériel, automatiquement à la sortie de l'ISR</button><button class="opt">Le NVIC</button><button class="opt" data-ok>Le logiciel, en écrivant dans TIMx_SR</button><button class="opt">Le logiciel, en écrivant dans TIMx_DIER</button><button class="opt">Personne : UIF ne repasse jamais à 0</button></div>
+  
+  <div class="fb"><strong>C.</strong> Les flags de SR sont mis par le matériel et effacés par le logiciel (<code>TIMx-&gt;SR &amp;= ~TIM_SR_UIF</code>). DIER contient les <em>enables</em>, pas les flags.</div>
+</div>
 
-<div class="q"><h4>A3. PWM mode 1, comptage croissant, ARR = 99, CCR = 120. Rapport cyclique ?</h4>
-<ol class="choices"><li>0 %</li><li>100 %</li><li>120 %</li><li>20 %</li><li>Le timer s'arrête</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> CNT ne dépasse jamais 99, donc CNT &lt; CCR est toujours vrai : sortie active en permanence.</details></div>
+<div class="ix mcq" data-label="A3">
+  <p class="ix-q">PWM mode 1, comptage croissant, ARR = 99, CCR = 120. Rapport cyclique ?</p>
+  
+  <div class="opts"><button class="opt">0 %</button><button class="opt" data-ok>100 %</button><button class="opt">120 %</button><button class="opt">20 %</button><button class="opt">Le timer s'arrête</button></div>
+  
+  <div class="fb"><strong>B.</strong> CNT ne dépasse jamais 99, donc CNT &lt; CCR est toujours vrai : sortie active en permanence.</div>
+</div>
 
-<div class="q"><h4>A4. Mode centré (center-aligned), ARR = 500, PSC = 0, f<sub>clk</sub> = 84 MHz. Fréquence du PWM ?</h4>
-<ol class="choices"><li>168 kHz</li><li>167,7 kHz</li><li>84 kHz</li><li>83,8 kHz</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> En mode centré, la période vaut 2 × ARR = 1000 ticks → 84 MHz / 1000 = 84 kHz. (D serait 84 MHz / 1002 avec un faux « +1 ».)</details></div>
+<div class="ix mcq" data-label="A4">
+  <p class="ix-q">Mode centré (center-aligned), ARR = 500, PSC = 0, f<sub>clk</sub> = 84 MHz. Fréquence du PWM ?</p>
+  
+  <div class="opts"><button class="opt">168 kHz</button><button class="opt">167,7 kHz</button><button class="opt" data-ok>84 kHz</button><button class="opt">83,8 kHz</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>C.</strong> En mode centré, la période vaut 2 × ARR = 1000 ticks → 84 MHz / 1000 = 84 kHz. (D serait 84 MHz / 1002 avec un faux « +1 ».)</div>
+</div>
 
-<div class="q"><h4>A5. En input capture, lors d'un front sur la broche du canal 1 :</h4>
-<ol class="choices"><li>CCR1 est copié dans CNT</li><li>CNT est copié dans CCR1</li><li>CNT est remis à 0</li><li>ARR est copié dans CCR1</li><li>Le CPU doit lire CNT le plus vite possible</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Le matériel « photographie » CNT dans CCR1 et lève CC1IF ; le CPU peut lire CCR1 plus tard sans perte de précision.</details></div>
+<div class="ix mcq" data-label="A5">
+  <p class="ix-q">En input capture, lors d'un front sur la broche du canal 1 :</p>
+  
+  <div class="opts"><button class="opt">CCR1 est copié dans CNT</button><button class="opt" data-ok>CNT est copié dans CCR1</button><button class="opt">CNT est remis à 0</button><button class="opt">ARR est copié dans CCR1</button><button class="opt">Le CPU doit lire CNT le plus vite possible</button></div>
+  
+  <div class="fb"><strong>B.</strong> Le matériel « photographie » CNT dans CCR1 et lève CC1IF ; le CPU peut lire CCR1 plus tard sans perte de précision.</div>
+</div>
 
-<div class="q"><h4>A6. Avec ARPE = 1, une écriture dans ARR prend effet :</h4>
-<ol class="choices"><li>Immédiatement</li><li>Au prochain update event</li><li>Au prochain front de la broche d'entrée</li><li>Seulement après un reset</li><li>Jamais, ARR devient en lecture seule</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> La valeur va d'abord dans un registre tampon (preload), copié dans ARR à l'update event : aucune période n'est tronquée.</details></div>
+<div class="ix mcq" data-label="A6">
+  <p class="ix-q">Avec ARPE = 1, une écriture dans ARR prend effet :</p>
+  
+  <div class="opts"><button class="opt">Immédiatement</button><button class="opt" data-ok>Au prochain update event</button><button class="opt">Au prochain front de la broche d'entrée</button><button class="opt">Seulement après un reset</button><button class="opt">Jamais, ARR devient en lecture seule</button></div>
+  
+  <div class="fb"><strong>B.</strong> La valeur va d'abord dans un registre tampon (preload), copié dans ARR à l'update event : aucune période n'est tronquée.</div>
+</div>
 
-<div class="q"><h4>A7. Pourquoi Pac-Man génère-t-il l'impulsion TRIG de l'ultrason avec un PWM (CCR2 = 10) plutôt qu'avec <code>HAL_GPIO_WritePin</code> + une attente ?</h4>
-<ol class="choices"><li>Le PWM produit 10 µs exactes, périodiquement, sans occuper le CPU</li><li>Le GPIO ne peut pas produire 3,3 V</li><li>Le PWM est plus économe en mémoire flash</li><li>C'est obligatoire pour l'input capture</li><li>Toutes ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>A.</strong> À 1 µs par tick, CCR = 10 donne exactement 10 µs à 1, toutes les 200 ms, entièrement en matériel.</details></div>
+<div class="ix mcq" data-label="A7">
+  <p class="ix-q">Pourquoi Pac-Man génère-t-il l'impulsion TRIG de l'ultrason avec un PWM (CCR2 = 10) plutôt qu'avec <code>HAL_GPIO_WritePin</code> + une attente ?</p>
+  
+  <div class="opts"><button class="opt" data-ok>Le PWM produit 10 µs exactes, périodiquement, sans occuper le CPU</button><button class="opt">Le GPIO ne peut pas produire 3,3 V</button><button class="opt">Le PWM est plus économe en mémoire flash</button><button class="opt">C'est obligatoire pour l'input capture</button><button class="opt">Toutes ces réponses</button></div>
+  
+  <div class="fb"><strong>A.</strong> À 1 µs par tick, CCR = 10 donne exactement 10 µs à 1, toutes les 200 ms, entièrement en matériel.</div>
+</div>
 
-<div class="q"><h4>A8. Quel(s) timer(s) n'ont aucune broche et servent surtout à déclencher le DAC ?</h4>
-<ol class="choices"><li>TIM1 et TIM8</li><li>TIM2 et TIM5</li><li>TIM6 et TIM7</li><li>TIM9 à TIM14</li><li>Le SysTick</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Les timers de base. (Pac-Man utilise toutefois TIM4 pour son DAC, ce qui marche aussi grâce au TRGO.)</details></div>
+<div class="ix mcq" data-label="A8">
+  <p class="ix-q">Quel(s) timer(s) n'ont aucune broche et servent surtout à déclencher le DAC ?</p>
+  
+  <div class="opts"><button class="opt">TIM1 et TIM8</button><button class="opt">TIM2 et TIM5</button><button class="opt" data-ok>TIM6 et TIM7</button><button class="opt">TIM9 à TIM14</button><button class="opt">Le SysTick</button></div>
+  
+  <div class="fb"><strong>C.</strong> Les timers de base. (Pac-Man utilise toutefois TIM4 pour son DAC, ce qui marche aussi grâce au TRGO.)</div>
+</div>
 
-<div class="q"><h4>A9. Capture de l'ultrason avec TIM2 (1 µs/tick, ARR = 199 999) : début = 199 800, fin = 1 000. Durée de l'écho ?</h4>
-<ol class="choices"><li>198 800 µs</li><li>1 200 µs</li><li>1 199 µs</li><li>800 µs</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Débordement : (200 000 − 199 800) + 1 000 = 1 200 µs (distance ≈ 0,034 × 1200 / 2 = 20,4 cm).</details></div>
+<div class="ix mcq" data-label="A9">
+  <p class="ix-q">Capture de l'ultrason avec TIM2 (1 µs/tick, ARR = 199 999) : début = 199 800, fin = 1 000. Durée de l'écho ?</p>
+  
+  <div class="opts"><button class="opt">198 800 µs</button><button class="opt" data-ok>1 200 µs</button><button class="opt">1 199 µs</button><button class="opt">800 µs</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> Débordement : (200 000 − 199 800) + 1 000 = 1 200 µs (distance ≈ 0,034 × 1200 / 2 = 20,4 cm).</div>
+</div>
 
-<div class="q"><h4>A10. Un signal à 50 % de rapport cyclique et 500 Hz doit sortir d'un timer à f<sub>CNT</sub> = 1 MHz en mode toggle. ARR = ?</h4>
-<ol class="choices"><li>1999</li><li>999</li><li>499</li><li>2000</li><li>Impossible en mode toggle</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> En toggle, la période de sortie vaut 2 × (ARR + 1) ticks. 500 Hz → 2000 µs = 2 × 1000 → ARR + 1 = 1000 → ARR = 999.</details></div>
+<div class="ix mcq" data-label="A10">
+  <p class="ix-q">Un signal à 50 % de rapport cyclique et 500 Hz doit sortir d'un timer à f<sub>CNT</sub> = 1 MHz en mode toggle. ARR = ?</p>
+  
+  <div class="opts"><button class="opt">1999</button><button class="opt" data-ok>999</button><button class="opt">499</button><button class="opt">2000</button><button class="opt">Impossible en mode toggle</button></div>
+  
+  <div class="fb"><strong>B.</strong> En toggle, la période de sortie vaut 2 × (ARR + 1) ticks. 500 Hz → 2000 µs = 2 × 1000 → ARR + 1 = 1000 → ARR = 999.</div>
+</div>
 
-<div class="q"><h4>A11. Laquelle est une fonction de rappel (callback) de la HAL appelée en cas de capture ?</h4>
-<ol class="choices"><li><code>TIM2_IRQHandler</code></li><li><code>HAL_TIM_IRQHandler</code></li><li><code>HAL_TIM_IC_CaptureCallback</code></li><li><code>HAL_TIM_IC_Start_IT</code></li><li><code>HAL_TIM_ReadCapturedValue</code></li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> A est le vecteur, B le gestionnaire générique de la HAL qui appelle C, D démarre la capture, E lit CCRx.</details></div>
+<div class="ix mcq" data-label="A11">
+  <p class="ix-q">Laquelle est une fonction de rappel (callback) de la HAL appelée en cas de capture ?</p>
+  
+  <div class="opts"><button class="opt"><code>TIM2_IRQHandler</code></button><button class="opt"><code>HAL_TIM_IRQHandler</code></button><button class="opt" data-ok><code>HAL_TIM_IC_CaptureCallback</code></button><button class="opt"><code>HAL_TIM_IC_Start_IT</code></button><button class="opt"><code>HAL_TIM_ReadCapturedValue</code></button></div>
+  
+  <div class="fb"><strong>C.</strong> A est le vecteur, B le gestionnaire générique de la HAL qui appelle C, D démarre la capture, E lit CCRx.</div>
+</div>
 
 <h3>Partie B : questions développées</h3>
 
@@ -685,12 +1148,27 @@ c) Non : le toggle donne toujours 50 %. Il faut le PWM (CCR = 250 en mode 1).</d
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
-<div class="q"><h4>C1. Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI déclenchée par le front ?</h4>
-<details><summary>Réponse type</summary>Avec l'input capture, c'est le matériel qui copie CNT dans CCR au moment exact du front, donc la mesure ne dépend pas de la latence d'interruption ni d'autres ISR plus prioritaires. Avec une EXTI, on lit CNT seulement quand l'ISR démarre, avec un retard variable (empilement, autres interruptions), ce qui fausse la mesure.</details></div>
+<div class="ix write" data-label="C1">
+  <p class="ix-q">Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI déclenchée par le front ?</p>
+  <div class="fb">Avec l'input capture, c'est le matériel qui copie CNT dans CCR au moment exact du front, donc la mesure ne dépend pas de la latence d'interruption ni d'autres ISR plus prioritaires. Avec une EXTI, on lit CNT seulement quand l'ISR démarre, avec un retard variable (empilement, autres interruptions), ce qui fausse la mesure.</div>
+</div>
 
-<div class="q"><h4>C2. Quelle différence y a-t-il entre le mode toggle et le mode PWM pour générer un signal carré ?</h4>
-<details><summary>Réponse type</summary>En toggle, la sortie s'inverse à chaque égalité CNT == CCR, soit une fois par période du timer : le rapport cyclique est toujours 50 % et la fréquence de sortie vaut la moitié de la fréquence de débordement. En PWM, la sortie dépend de la comparaison CNT &lt; CCR à chaque tick : la fréquence est celle du débordement et le rapport cyclique se règle avec CCR.</details></div>
+<div class="ix write" data-label="C2">
+  <p class="ix-q">Quelle différence y a-t-il entre le mode toggle et le mode PWM pour générer un signal carré ?</p>
+  <div class="fb">En toggle, la sortie s'inverse à chaque égalité CNT == CCR, soit une fois par période du timer : le rapport cyclique est toujours 50 % et la fréquence de sortie vaut la moitié de la fréquence de débordement. En PWM, la sortie dépend de la comparaison CNT &lt; CCR à chaque tick : la fréquence est celle du débordement et le rapport cyclique se règle avec CCR.</div>
+</div>
 
+
+
+<div class="ix mcq">
+  <p class="ix-q">Dans la réponse C1, quel est le mot-clé de la justification ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>La latence : avec une EXTI, CNT est lu après un délai variable ; avec l'input capture, le matériel le copie au moment exact du front.</button>
+    <button class="opt">La consommation d'énergie.</button>
+    <button class="opt">Le nombre de broches.</button>
+  </div>
+  <div class="fb">Une bonne réponse courte identifie le mécanisme qui fait la différence : ici, qui copie CNT (le matériel ou le logiciel) et quand.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s11">11. Pour ta feuille de notes</h2>
 <p class="goal"><strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
@@ -710,6 +1188,28 @@ Pac-Man : TIM1 PWM LED RGB ; TIM2 CH1 capture ECHO, CH2 PWM TRIG ; TIM4 40 kHz �
 SysTick 1 ms : flag jeu /20 ms, flag clavier /2 ms ; TIM2 vecteur 0xB0 (IRQn 28)</code></pre>
 </div>
 
+
+
+<div class="ix fill" data-label="Complète">
+  <p class="ix-q">Retrouve les formules.</p>
+  <div class="fields">
+    <span>f<sub>CNT</sub> = f<sub>clk</sub> / (PSC + ?)</span><span><input class="blank" data-ans="1"></span>
+    <span>PWM1 : rapport = CCR / (? + 1)</span><span><input class="blank" data-ans="ARR"></span>
+    <span>Toggle : rapport cyclique (%)</span><span><input class="blank" data-ans="50"></span>
+    <span>Distance ultrason = v × Δt / ?</span><span><input class="blank" data-ans="2"></span>
+  </div>
+  <div class="fb">Les +1 viennent du comptage à partir de 0. PWM1 : CCR / (ARR + 1). Toggle : toujours 50 %. Ultrason : aller-retour, donc / 2.</div>
+</div>
+<div class="ix grid" data-opts="SR|DIER|CCR|ARR">
+  <p class="ix-q">Dans quel registre trouve-t-on…</p>
+  <ul class="src">
+    <li data-a="0">UIF, CC1IF</li>
+    <li data-a="1">UIE, CC1IE</li>
+    <li data-a="2">La valeur capturée lors d'un front</li>
+    <li data-a="3">La valeur maximale du compteur</li>
+  </ul>
+  <div class="fb">Flags (IF) dans SR, autorisations (IE) dans DIER, capture et comparaison dans CCR, période dans ARR.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s12">12. Liste de contrôle</h2>
 <p class="goal"><strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
@@ -729,25 +1229,718 @@ SysTick 1 ms : flag jeu /20 ms, flag clavier /2 ms ; TIM2 vecteur 0xB0 (IRQn 28)
 
 </main>
 <script>
-  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
-  const KEY = 'ele3312-timers-checks';
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          if (answers.some(a => same(i.value, a))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace('−', '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a) {
+    v = norm(v); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  document.querySelectorAll('ul.check input').forEach(cb => {
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
     cb.checked = !!saved[cb.id];
     cb.closest('li').classList.toggle('done', cb.checked);
-    cb.addEventListener('change', () => {
-      saved[cb.id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(saved));
-      cb.closest('li').classList.toggle('done', cb.checked);
-    });
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
   });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
 
-  (function(){
-    const cur = document.getElementById('cur');
-    const hs = [...document.querySelectorAll('h2[id]')];
-    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
-    document.addEventListener('scroll', upd, {passive:true}); upd();
-  })();
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 </script>
 </body>
 </html>

@@ -9,6 +9,8 @@
     --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
     --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
     --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
   }
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -95,14 +97,126 @@
   .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .big span { color: var(--quiet); }
   @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
 </style>
 </head>
-<body>
+<body data-checks="ele3312-cppasm-checks">
 <main>
 
 <div class="toolbar">
-  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
-  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <button onclick="resetAll()">Recommencer toutes les questions</button>
+  <button onclick="toggleAll(true)">Ouvrir les solutions détaillées</button>
+  <button onclick="toggleAll(false)">Les fermer</button>
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 3/7 · C++ ⇄ assembleur <span id="cur"></span></span>
 </div>
 
@@ -162,6 +276,18 @@
 <p class="goal"><strong>But :</strong> rafraîchir les seules notions de l'intra dont tu as besoin ici (registres, conventions d'appel).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire où vont les 4 premiers arguments et le retour d'une fonction, et quels registres une fonction doit préserver (R4 à R11).</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Une fonction <code>int f(int a, int b, int c)</code> est appelée. Sans regarder plus bas : où se trouvent a, b et c à l'entrée de la fonction ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>a dans R0, b dans R1, c dans R2</button>
+    <button class="opt">a dans R1, b dans R2, c dans R3</button>
+    <button class="opt">Sur la pile</button>
+    <button class="opt">a dans R4, b dans R5, c dans R6</button>
+  </div>
+  <div class="fb">Convention AAPCS : les 4 premiers arguments vont dans R0 à R3, dans l'ordre ; le retour revient dans R0. C'est la base de tout ce thème : une méthode C++ ajoute un argument caché devant les autres, ce qui décale tout d'un registre.</div>
+</div>
+
 <div class="two">
 <div>
 <h3>Convention d'appel (AAPCS)</h3>
@@ -195,11 +321,55 @@
 </table>
 <p>Adresse d'un élément de tableau : <code>base + i × taille</code>, soit <code>[Rb, Ri]</code> pour 8 bits, <code>[Rb, Ri, LSL #1]</code> pour 16 bits et <code>[Rb, Ri, LSL #2]</code> pour 32 bits. Autres outils utiles : post-incrément <code>LDRSH R6, [R2], #2</code>, <code>CBZ/CBNZ</code> (saut vers l'avant seulement, registre R0-R7), blocs <code>IT</code>.</p>
 
+
+
+<div class="ix grid" data-opts="LDRB|LDRSB|LDRH|LDRSH|LDR">
+  <p class="ix-q">Quelle instruction pour lire chaque type ?</p>
+  <ul class="src">
+    <li data-a="0"><code>uint8_t</code> ou <code>bool</code></li>
+    <li data-a="1"><code>int8_t</code></li>
+    <li data-a="2"><code>uint16_t</code></li>
+    <li data-a="3"><code>int16_t</code></li>
+    <li data-a="4"><code>int32_t</code> ou un pointeur</li>
+  </ul>
+  <div class="fb">B = byte (8 bits), H = halfword (16 bits), rien = word (32 bits). Le S (signed) recopie le bit de signe dans les bits du haut du registre : sans lui, un int16_t valant −1 (0xFFFF) serait lu comme 65535. Pour un mot de 32 bits, il n'y a rien à étendre.</div>
+</div>
+<div class="ix grid" data-opts="Signée|Non signée">
+  <p class="ix-q">Quel type de comparaison pour chaque branchement ?</p>
+  <ul class="src">
+    <li data-a="0"><code>BLT</code>, <code>BLE</code>, <code>BGT</code>, <code>BGE</code></li>
+    <li data-a="1"><code>BLO</code>, <code>BLS</code>, <code>BHI</code>, <code>BHS</code></li>
+    <li data-a="1"><code>i &lt; n</code> avec <code>uint32_t i, n</code></li>
+    <li data-a="0"><code>value &gt; limit</code> avec <code>int32_t</code></li>
+  </ul>
+  <div class="fb">Less/Greater = signé (lit les flags N et V) ; LOwer/HIgher = non signé (lit le flag C). Moyen mnémotechnique : « Higher » et « Lower » parlent d'adresses, qui n'ont pas de signe. 0xFFFFFFFF est −1 en signé mais le plus grand nombre en non signé : la mauvaise comparaison inverse le résultat.</div>
+</div>
+<div class="ix fill">
+  <p class="ix-q">Adresse d'un élément de tableau = base + i × taille. Quel décalage LSL dans <code>[Rb, Ri, LSL #?]</code> ?</p>
+  <div class="fields">
+    <span>Tableau de <code>int16_t</code></span><span><input class="blank" data-ans="1"></span>
+    <span>Tableau de <code>int32_t</code></span><span><input class="blank" data-ans="2"></span>
+    <span>Tableau de <code>uint8_t</code></span><span><input class="blank" data-ans="0"></span>
+  </div>
+  <div class="fb">Multiplier par 2<sup>k</sup> = décaler à gauche de k. 2 octets → × 2 → LSL #1. 4 octets → × 4 → LSL #2. 1 octet → pas de décalage, simplement [Rb, Ri].</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s2">2. Une méthode = une fonction dont le 1er argument caché est <code>this</code></h2>
 <p class="goal"><strong>But :</strong> comprendre qu'une méthode n'est qu'une fonction qui reçoit l'objet en premier argument caché (R0).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> traduire l'appel p.move(3, 4) en assembleur : R0 = &p, R1 = 3, R2 = 4, puis BL vers la méthode.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">En C++, on écrit <code>c.increment();</code> sans argument. Pourtant la méthode modifie <code>c.value</code>. Comment la fonction sait-elle sur quel objet travailler ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le compilateur passe en secret l'adresse de c (le pointeur <code>this</code>) comme premier argument, dans R0.</button>
+    <button class="opt">L'objet est copié dans R0-R3.</button>
+    <button class="opt">L'adresse de c est dans une variable globale.</button>
+    <button class="opt">Chaque objet a sa propre copie du code de la méthode.</button>
+  </div>
+  <div class="fb">Une méthode n'est qu'une fonction ordinaire, partagée par tous les objets. Pour savoir lequel modifier, elle reçoit un argument caché : <code>this</code>, l'adresse de l'objet, toujours dans <strong>R0</strong>. <code>c.increment()</code> devient <code>increment(&amp;c)</code>.</div>
+</div>
+
 <p>Un objet n'est rien d'autre qu'une <strong>structure</strong> qui contient ses attributs. Une méthode (non virtuelle) est une fonction ordinaire qui reçoit, en plus de ses arguments, un pointeur vers l'objet : <code>this</code>, toujours dans <strong>R0</strong>. Les arguments visibles sont donc décalés : le 1er va dans R1, le 2e dans R2, le 3e dans R3 (au-delà, sur la pile).</p>
 <div class="two">
 <pre><code><span class="cm">// C++</span>
@@ -252,11 +422,60 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
     POP  {R4, PC}          <span class="cm">@ retour (PC ← LR sauvegardé)</span></code></pre>
 </div>
 
+
+
+<div class="ix grid" data-opts="R0|R1|R2|R3|Pile">
+  <p class="ix-q">Méthode <code>int Foo::calc(int a, int b, int c, int d)</code>. Où arrive chaque valeur ?</p>
+  <ul class="src">
+    <li data-a="0"><code>this</code></li>
+    <li data-a="1"><code>a</code></li>
+    <li data-a="2"><code>b</code></li>
+    <li data-a="3"><code>c</code></li>
+    <li data-a="4"><code>d</code></li>
+    <li data-a="0">la valeur de retour</li>
+  </ul>
+  <div class="fb">this prend R0, donc les arguments visibles sont décalés d'un registre : a en R1, b en R2, c en R3. Il ne reste plus de registre pour d, qui passe sur la pile. Le retour revient dans R0 (qui a donc deux rôles : this à l'entrée, résultat à la sortie).</div>
+</div>
+<div class="ix order" data-mono>
+  <p class="ix-q">Écris <code>void Point::move(int dx, int dy) { x += dx; y += dy; }</code> (x à +0, y à +4). Un bloc est un piège.</p>
+  <ul class="src">
+    <li>LDR R3, [R0]</li>
+    <li>ADD R3, R3, R1</li>
+    <li>STR R3, [R0]</li>
+    <li>LDR R3, [R0, #4]</li>
+    <li>ADD R3, R3, R2</li>
+    <li>STR R3, [R0, #4]</li>
+    <li>BX  LR</li>
+  </ul>
+  <ul class="extra"><li>LDR R3, [R1]</li></ul>
+  <div class="fb">R0 = this, R1 = dx, R2 = dy. Pour modifier un attribut : le charger depuis [this + décalage], le modifier, le réécrire au même endroit. Le piège <code>[R1]</code> traiterait dx comme une adresse.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q"><code>int Point::norm1() { return abs(x) + abs(y); }</code> appelle <code>abs</code>. Pourquoi commence-t-on par <code>PUSH {R4, LR}</code> et <code>MOV R4, R0</code> ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Le BL écrase LR (adresse de retour) et abs peut écraser R0-R3 : this doit survivre dans R4, qu'on doit lui-même préserver.</button>
+    <button class="opt">Parce que toute méthode doit sauvegarder R4.</button>
+    <button class="opt">Pour aligner la pile, sans autre raison.</button>
+  </div>
+  <div class="fb">Deux dangers après un appel : LR est remplacé par l'adresse de retour vers notre fonction (on perdrait le chemin vers l'appelant), et R0-R3 sont « écrasables ». On garde this dans un registre protégé (R4) et, comme R4 doit être préservé pour l'appelant, on l'empile avec LR.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s3">3. Les attributs en mémoire : ordre, alignement, padding</h2>
 <p class="goal"><strong>But :</strong> calculer où chaque attribut est rangé en mémoire (offset) et la taille totale de l'objet.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> donner l'offset de chaque attribut et le sizeof d'une classe comme { uint8_t; int32_t; int16_t; int32_t; } (0, 4, 8, 12 → 16).</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q"><code>struct { uint8_t a; int32_t b; }</code> : 1 + 4 = 5 octets d'information. Que vaut à ton avis <code>sizeof</code> sur ARM ?</p>
+  <div class="opts">
+    <button class="opt">5</button>
+    <button class="opt">6</button>
+    <button class="opt" data-ok>8</button>
+    <button class="opt">16</button>
+  </div>
+  <div class="fb">Un int32_t doit commencer à une adresse multiple de 4 (alignement naturel : le processeur lit un mot en un seul accès). b ne peut donc pas être à +1 : le compilateur laisse 3 octets vides (<strong>padding</strong>) et place b à +4. Total 8.</div>
+</div>
+
 <div class="box key">
   <strong>Les 4 règles</strong>
   <ol style="margin:4px 0">
@@ -305,11 +524,57 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
 c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au multiple de 8 : <strong>sizeof = 24</strong>.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Règle : chaque champ commence à une adresse multiple de sa propre taille (char 1, short 2, double 8). c occupe l'octet 0 ; d doit commencer à un multiple de 8, donc on saute à 8 (octets 1 à 7 = padding) et il occupe 8 à 15 ; s (2 octets) peut commencer à 16 et occupe 16-17. Enfin, la taille totale est arrondie au multiple de l'alignement le plus grand (8), pour que dans un tableau le double de l'élément suivant soit lui aussi aligné : 18 → <strong>24</strong>.</div></details>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Classe <code>Counter</code> : <code>uint8_t mode; int32_t value; int16_t step; uint8_t enabled; int32_t limit;</code> (mélangés avec private/public). Donne les décalages.</p>
+  <div class="fields">
+    <span>mode</span><span><input class="blank" data-ans="0"></span>
+    <span>value</span><span><input class="blank" data-ans="4"></span>
+    <span>step</span><span><input class="blank" data-ans="8"></span>
+    <span>enabled</span><span><input class="blank" data-ans="10"></span>
+    <span>limit</span><span><input class="blank" data-ans="12"></span>
+    <span>sizeof(Counter)</span><span><input class="blank" data-ans="16"></span>
+  </div>
+  <div class="fb">On avance dans l'ordre de déclaration (private/public n'ont aucun effet). mode à 0 ; value (4 octets) au prochain multiple de 4 : 4 ; step (2) à 8 ; enabled (1) à 10 ; limit (4) au prochain multiple de 4 après 11 : 12 ; fin à 16, déjà multiple de 4 (l'alignement maximal).</div>
+</div>
+<div class="ix mcq" data-multi>
+  <p class="ix-q">Qu'est-ce qui <em>n'occupe pas</em> de place dans chaque objet ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Les méthodes (non virtuelles)</button>
+    <button class="opt" data-ok>Les attributs <code>static</code></button>
+    <button class="opt" data-ok>Les mots-clés <code>private</code> et <code>public</code></button>
+    <button class="opt">Un attribut pointeur</button>
+  </div>
+  <div class="fb">Le code des méthodes existe une seule fois en mémoire programme. Un attribut static est partagé (une seule copie, comme une globale). private/public n'existent que pour le compilateur. Un pointeur, lui, est une vraie donnée de 4 octets dans l'objet.</div>
+</div>
+<div class="ix order">
+  <p class="ix-q">Pour minimiser <code>sizeof</code>, range ces attributs dans le meilleur ordre de déclaration (du premier au dernier).</p>
+  <ul class="src">
+    <li>int32_t value</li>
+    <li>int32_t limit</li>
+    <li>int16_t step</li>
+    <li>uint8_t mode</li>
+    <li>uint8_t enabled</li>
+  </ul>
+  <div class="fb">Du plus grand au plus petit : chaque attribut tombe naturellement sur une adresse alignée, sans trou. value 0, limit 4, step 8, mode 10, enabled 11 → fin à 12 : 12 octets au lieu de 16. (L'ordre entre les deux int32 ou entre les deux uint8 n'a pas d'importance ; ici on accepte l'ordre exact proposé.)</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s4">4. Le name mangling</h2>
 <p class="goal"><strong>But :</strong> savoir lire et écrire le nom qu'un compilateur C++ donne à une méthode, et pourquoi <code>extern "C"</code> existe.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire le nom décoré de int Point::move(int, int) (_ZN5Point4moveEii) et expliquer à quoi sert extern "C".</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">En C++, <code>Point::move(int,int)</code> et <code>Snake::move(int)</code> existent dans le même programme. Le linker a besoin de noms uniques. Que fait le compilateur ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Il fabrique un nom de symbole qui encode la classe, la méthode et les types des paramètres.</button>
+    <button class="opt">Il refuse de compiler.</button>
+    <button class="opt">Il garde le nom « move » pour les deux, et le linker choisit au hasard.</button>
+  </div>
+  <div class="fb">C'est le <strong>name mangling</strong> (décoration de nom) : <code>_ZN5Point4moveEii</code> et <code>_ZN5Snake4moveEi</code>. Pour écrire ou appeler une méthode en assembleur, il faut utiliser ce nom comme étiquette.</div>
+</div>
+
 <p>En C++, plusieurs fonctions peuvent porter le même nom (surcharge, méthodes de classes différentes). Le compilateur fabrique donc un <strong>nom de symbole unique</strong> qui encode la classe, la méthode et les types des paramètres. Pour écrire une méthode en assembleur (ou l'appeler depuis l'assembleur), il faut utiliser ce nom.</p>
 <div class="box key" style="text-align:center">
   <code style="font-size:1.05rem">_Z N <em>longueur</em>Classe <em>longueur</em>méthode E <em>types des paramètres</em></code><br>
@@ -344,11 +609,48 @@ c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au mu
 <h3><code>extern "C"</code></h3>
 <p>En C, les noms ne sont jamais modifiés. Si du code C++ appelle une fonction écrite en C ou en assembleur sous son nom simple, ou si du code C appelle une fonction écrite en C++ (les callbacks HAL, les ISR comme <code>TIM2_IRQHandler</code>), il faut déclarer la fonction <code>extern "C"</code> pour désactiver le mangling : <code>extern "C" int max(int a, int b);</code>. Sinon, l'éditeur de liens ne trouve pas le symbole, ou la table des vecteurs pointe vers la version par défaut.</p>
 
+
+
+<div class="ix explorer" data-label="Manipule">
+  <p class="ix-q">Change la classe, la méthode et les paramètres, et observe le symbole. Retrouve <code>_ZN5MyFIR3FIREPl</code> et <code>_ZN7DemoTab7percentEi</code>.</p>
+  <div class="lab" data-w="mangle"></div>
+  <div class="out mangle-out"></div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque symbole à sa déclaration.</p>
+  <ul class="src">
+    <li><span><code>_ZN7Counter9incrementEv</code></span><span><code>Counter::increment()</code></span></li>
+    <li><span><code>_ZN5Point4moveEii</code></span><span><code>Point::move(int, int)</code></span></li>
+    <li><span><code>_Z3maxff</code></span><span><code>max(float, float)</code>, fonction libre</span></li>
+    <li><span><code>_ZN5MyFIR3FIREPl</code></span><span><code>MyFIR::FIR(int32_t *)</code></span></li>
+  </ul>
+  <div class="fb">On lit de gauche à droite : _Z, puis N…E s'il y a une classe (longueur + nom pour chaque partie), puis un code par paramètre (v = aucun). Une fonction libre n'a ni N ni E. Pl = pointeur vers long, et int32_t est un long avec arm-none-eabi-gcc.</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Pourquoi déclare-t-on <code>extern "C"</code> les callbacks HAL (ex. <code>HAL_UART_RxCpltCallback</code>) écrits dans un fichier .cpp de Pac-Man ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>La HAL (en C) appelle le nom brut « HAL_UART_RxCpltCallback » : sans extern "C", le compilateur C++ le décorerait et le linker ne le trouverait pas.</button>
+    <button class="opt">Pour que la fonction soit plus rapide.</button>
+    <button class="opt">Pour pouvoir utiliser des classes dans la fonction.</button>
+  </div>
+  <div class="fb">En C, les noms ne sont jamais décorés. La HAL déclare une version « faible » (weak) de ce nom ; pour la remplacer, notre fonction doit porter exactement le même symbole. extern "C" désactive le mangling pour cette fonction. À l'intérieur, on peut tout de même utiliser du C++ (ex. appeler une méthode via un pointeur statique).</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s5">5. La recette de traduction C/C++ → assembleur (cours 6)</h2>
 <p class="goal"><strong>But :</strong> avoir une méthode pas à pas pour traduire n'importe quelle fonction C/C++ en assembleur.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> traduire en assembleur une méthode avec un if et une boucle, en choisissant LDRSH / LDRB et le bon branchement signé ou non signé.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Une boucle <code>for (i = 0; i &lt; n; i++) { corps }</code> n'existe pas en assembleur. Avec quoi la construit-on ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Un test (CMP), un branchement conditionnel qui sort, le corps, puis un branchement qui revient au test.</button>
+    <button class="opt">Une instruction LOOP spéciale.</button>
+    <button class="opt">En recopiant le corps n fois.</button>
+  </div>
+  <div class="fb">Une boucle = un « goto » conditionnel. On compare i à n, on saute à la fin si la condition est fausse (donc on teste la condition <em>inverse</em> : i ≥ n), sinon on exécute le corps, on incrémente et on revient au test.</div>
+</div>
+
 <ol class="steps">
   <li><strong>La méthode appelle-t-elle une autre fonction ?</strong> Si oui : sauvegarder LR, et copier dans R4-R11 les arguments (dont <code>this</code>) qui servent encore après l'appel.</li>
   <li><strong>Identifier les variables</strong> : type (taille, signé ou non), valeur ou adresse, locale ou statique.</li>
@@ -397,11 +699,46 @@ vide:
     B      fin</code></pre>
 <p>Ce qu'on y voit : le compilateur remplace l'indice <code>i</code> par un <strong>pointeur qui avance</strong>, utilise un bloc <code>IT</code> au lieu d'un branchement, et utilise R12 (qu'on n'a pas besoin de sauvegarder) pour éviter de pousser un registre de plus.</p>
 
+
+
+<div class="ix order">
+  <p class="ix-q">Remets dans l'ordre la recette de traduction du cours 6.</p>
+  <ul class="src">
+    <li>La fonction en appelle-t-elle une autre ? Si oui : sauver LR et copier this dans R4-R11</li>
+    <li>Identifier les variables : type, taille, signé ou non</li>
+    <li>Assigner les registres (arguments déjà en R0-R3, puis variables locales)</li>
+    <li>Traduire boucles et tests avec CMP + branchements (bon signe)</li>
+    <li>Accès mémoire : bonne taille, bon signe, base + i × taille</li>
+    <li>PUSH/POP des registres R4-R11 utilisés, résultat dans R0</li>
+  </ul>
+  <div class="fb">On décide d'abord ce qui doit survivre aux appels (car ça impose des registres protégés), puis on connaît ses données, on leur donne des registres, on écrit le contrôle et les accès mémoire, et on termine par l'emballage (sauvegarde des registres, valeur de retour).</div>
+</div>
+<div class="ix grid" data-opts="BGE|BHS|BLE|BLS">
+  <p class="ix-q">Après <code>CMP R3, R1</code> (R3 = i, R1 = n), quel branchement choisir ?</p>
+  <ul class="src">
+    <li data-a="0">Sortir de <code>for (int i = 0; i &lt; n; i++)</code></li>
+    <li data-a="1">Sortir de <code>for (unsigned i = 0; i &lt; n; i++)</code></li>
+    <li data-a="2">Revenir au corps tant que i ≤ n (test placé après le corps), avec <code>int</code></li>
+    <li data-a="3">Revenir au corps tant que i ≤ n, avec <code>unsigned</code></li>
+  </ul>
+  <div class="fb">Sortir quand « i &lt; n » devient faux = sauter si i ≥ n : BGE (signé), BHS (non signé). Si le test est placé après le corps, on saute au contraire <em>vers</em> le corps tant que la condition est vraie : i ≤ n → BLE (signé) ou BLS (non signé). Deux questions à se poser : quel est le type, et est-ce que je saute pour sortir ou pour rester ?</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s6">6. Exercice d'ancien examen : Counter::update</h2>
 <p class="goal"><strong>But :</strong> appliquer la recette sur une vraie question d'ancien examen.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> traduire Counter::update de l'ancien examen en assembleur complet, en moins de 15 minutes.</div>
 <div class="diff">Difficulté : 5/5 · très difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Dans <code>Counter::update</code>, step est un <code>int16_t</code> qui vaut −1. Si on le charge avec <code>LDRH</code> au lieu de <code>LDRSH</code>, que vaut le registre ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>65535 (0x0000FFFF) : value augmenterait au lieu de diminuer.</button>
+    <button class="opt">−1, c'est pareil.</button>
+    <button class="opt">0</button>
+  </div>
+  <div class="fb">LDRH remplit les 16 bits du haut avec des 0 : 0xFFFF devient 65535. LDRSH recopie le bit de signe : 0xFFFFFFFF = −1. C'est le piège principal de cet exercice, avec la comparaison non signée de i &lt; n.</div>
+</div>
+
 <div class="q">
 <h4>Question type (≈ 6 points, maximum 20 minutes)</h4>
 <pre><code><span class="kw">class</span> Counter {
@@ -505,11 +842,62 @@ fin:
 </details>
 </div>
 
+
+
+<div class="ix fill">
+  <p class="ix-q">Parties 2 et 3 : décalages et registres (<code>uint8_t enabled; int32_t value; int16_t step; int32_t limit;</code>).</p>
+  <div class="fields">
+    <span>Décalage de value</span><span><input class="blank" data-ans="4"></span>
+    <span>Décalage de step</span><span><input class="blank" data-ans="8"></span>
+    <span>Décalage de limit</span><span><input class="blank" data-ans="12"></span>
+    <span>sizeof</span><span><input class="blank" data-ans="16"></span>
+    <span>Registre de n</span><span><input class="blank" data-ans="R1"></span>
+    <span>Registre de factor</span><span><input class="blank" data-ans="R2"></span>
+  </div>
+  <div class="fb">enabled à 0 puis 3 octets de padding ; value à 4 ; step à 8, puis 2 octets de padding pour aligner limit à 12 ; total 16. R0 = this, donc n en R1 et factor en R2 ; retour dans R0.</div>
+</div>
+<div class="ix order" data-mono>
+  <p class="ix-q">Reconstruis la boucle de la solution du guide (après le test de enabled et <code>MOV R3, #0</code>). Deux blocs sont des pièges.</p>
+  <ul class="src">
+    <li>boucle: CMP R3, R1</li>
+    <li>BHS   fin</li>
+    <li>LDR   R4, [R0, #4]</li>
+    <li>LDRSH R5, [R0, #8]</li>
+    <li>MUL   R6, R5, R2</li>
+    <li>ADD   R4, R4, R6</li>
+    <li>STR   R4, [R0, #4]</li>
+    <li>LDR   R7, [R0, #12]</li>
+    <li>CMP   R4, R7</li>
+    <li>BLE   suivant</li>
+  </ul>
+  <ul class="extra"><li>BGE   fin</li><li>LDRH  R5, [R0, #8]</li></ul>
+  <div class="fb">Test de sortie non signé (BHS, car i et n sont uint32_t), lecture de value, de step (LDRSH : signé), produit, somme, réécriture de value, lecture de limit, puis comparaison <em>signée</em> : si value ≤ limit, on continue (BLE suivant) ; sinon on sature et on sort (STR R7 puis B fin).</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">La solution du guide fait <code>PUSH {R4-R7}</code> mais ne sauvegarde pas LR. Pourquoi est-ce correct ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>La méthode n'appelle aucune fonction (pas de BL) : LR n'est jamais écrasé. R4-R7 sont sauvegardés parce qu'on les utilise et que l'appelant compte sur eux.</button>
+    <button class="opt">LR est sauvegardé automatiquement par le processeur.</button>
+    <button class="opt">C'est une erreur du guide.</button>
+  </div>
+  <div class="fb">Règle : on sauve LR seulement s'il y a un appel (BL/BLX). On sauve un registre R4-R11 seulement si on l'utilise. La version optimisée du document n'utilise que R4-R6 et calcule step × factor une seule fois avant la boucle.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s7">7. Les instructions DSP / SIMD du Cortex-M4</h2>
 <p class="goal"><strong>But :</strong> découvrir les instructions qui font deux calculs de 16 bits à la fois (traitement du signal).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> expliquer ce que fait SMLALD et réécrire un produit scalaire int16 pour traiter deux éléments par itération.</div>
 <div class="diff">Difficulté : 5/5 · très difficile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Un registre fait 32 bits, mais un échantillon audio n'en fait que 16. Quelle idée permettrait d'aller deux fois plus vite ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>Ranger deux échantillons de 16 bits dans un registre et les traiter avec une seule instruction (SIMD).</button>
+    <button class="opt">Augmenter la fréquence d'horloge.</button>
+    <button class="opt">Utiliser des float.</button>
+  </div>
+  <div class="fb">SIMD = Single Instruction, Multiple Data. Le registre est vu comme deux moitiés : T (top, bits 31:16) et B (bottom, bits 15:0). SADD16 fait deux additions indépendantes ; SMLAD fait deux multiplications et les additionne. Moins d'instructions, moins de tours de boucle.</div>
+</div>
+
 <p><strong>SIMD</strong> (<em>Single Instruction, Multiple Data</em>) : une seule instruction traite plusieurs petites données rangées dans un registre de 32 bits, soit deux valeurs de 16 bits (moitiés <strong>T</strong>op = bits 31:16 et <strong>B</strong>ottom = bits 15:0), ou quatre valeurs de 8 bits.</p>
 <div class="box key">
   <strong>Little-endian : qui va dans quelle moitié ?</strong>
@@ -624,11 +1012,58 @@ loop2:
     STR    R5, [R1], #4</code></pre>
 <p>Le flag Q se lit avec <code>MRS R0, APSR</code> puis <code>TST R0, #(1&lt;&lt;27)</code>, et s'efface avec <code>BIC R0, R0, #(1&lt;&lt;27)</code> puis <code>MSR APSR_nzcvq, R0</code>.</p>
 
+
+
+<div class="ix mcq">
+  <p class="ix-q"><code>int16_t a[] = {1, 2};</code> R0 pointe vers a. Que contient R7 après <code>LDR R7, [R0]</code> (little-endian) ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>0x00020001 : a[0] dans la moitié B, a[1] dans la moitié T</button>
+    <button class="opt">0x00010002</button>
+    <button class="opt">0x00000001</button>
+  </div>
+  <div class="fb">Little-endian : l'octet de l'adresse la plus basse va dans les bits de poids faible. a[0] est à l'adresse la plus basse, il se retrouve donc dans les bits 15:0 (B), et a[1] dans les bits 31:16 (T).</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque instruction à son effet.</p>
+  <ul class="src">
+    <li><span><code>SMULTB Rd, Rn, Rm</code></span><span>Rd = Rn[T] × Rm[B]</span></li>
+    <li><span><code>SMLAD Rd, Rn, Rm, Ra</code></span><span>Rd = Ra + Rn[T]×Rm[T] + Rn[B]×Rm[B]</span></li>
+    <li><span><code>SMLALD Lo, Hi, Rn, Rm</code></span><span>Hi:Lo += T×T + B×B (accumulateur 64 bits)</span></li>
+    <li><span><code>QSUB16</code></span><span>Deux soustractions de 16 bits avec saturation</span></li>
+    <li><span><code>SHADD16</code></span><span>Deux moyennes (a + b) / 2 sans débordement</span></li>
+    <li><span><code>SEL</code></span><span>Choisit chaque moitié selon les flags GE</span></li>
+  </ul>
+  <div class="fb">Lis les noms : S = signé, Q = saturation, SH = signed halving (moitié), MUL = multiplication, LA = multiply-accumulate, L = long (64 bits), D = dual (deux produits). Pour SMULxy, x désigne la moitié de Rn, y celle de Rm.</div>
+</div>
+<div class="ix order" data-mono>
+  <p class="ix-q">Corps de boucle du produit scalaire optimisé (deux int16 à la fois). Un bloc est un piège.</p>
+  <ul class="src">
+    <li>LSL    R6, R3, #1</li>
+    <li>LDR    R7, [R0, R6]</li>
+    <li>LDR    R8, [R1, R6]</li>
+    <li>SMLALD R4, R5, R7, R8</li>
+    <li>ADD    R3, R3, #2</li>
+  </ul>
+  <ul class="extra"><li>ADD    R3, R3, #1</li></ul>
+  <div class="fb">Offset = 2i octets ; un LDR de 32 bits charge a[i] et a[i+1] d'un coup (idem pour b) ; SMLALD ajoute les deux produits à l'accumulateur 64 bits R5:R4 ; on a traité deux éléments, donc i += 2 (le piège i += 1 traiterait chaque élément deux fois). Conditions : N pair et tableaux alignés sur 4 octets.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s8">8. CMSIS-DSP et les formats Q7, Q15, Q31</h2>
 <p class="goal"><strong>But :</strong> connaître la bibliothèque CMSIS-DSP et ses formats Q7, Q15, Q31.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire ce que représentent les formats Q7, Q15 et Q31 de CMSIS-DSP et convertir 0,5 en Q15 (0x4000).</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
+
+<div class="ix mcq first">
+  <p class="ix-q">Le type <code>q15_t</code> de CMSIS-DSP est un int16 qui représente un nombre de [−1, 1[. Que vaut l'entier 0x4000 en Q15 ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>0,5</button>
+    <button class="opt">16384</button>
+    <button class="opt">0,25</button>
+    <button class="opt">−0,5</button>
+  </div>
+  <div class="fb">Q15 = Q0.15 : valeur = entier / 2¹⁵ = 16384 / 32768 = 0,5. C'est la virgule fixe du thème 2 ; CMSIS-DSP fournit des fonctions déjà optimisées avec les instructions SIMD pour ces formats.</div>
+</div>
+
 <ul>
   <li>Types : <code>q7_t</code> (int8), <code>q15_t</code> (int16), <code>q31_t</code> (int32), tous dans [−1, 1[. Conversions : Q7 → Q15 : <code>&lt;&lt; 8</code> ; Q15 → Q31 : <code>&lt;&lt; 16</code> ; Q31 → Q15 : <code>&gt;&gt; 16</code> (on perd la précision du bas).</li>
   <li>La bibliothèque CMSIS-DSP d'ARM fournit des fonctions déjà optimisées avec ces instructions : <code>arm_dot_prod_q15</code> (résultat q63_t), <code>arm_negate_q15</code>, <code>arm_abs_q15</code>, <code>arm_mean_q15</code>, <code>arm_fir_q15</code>, et les versions <code>_f32</code> qui utilisent la FPU.</li>
@@ -636,6 +1071,26 @@ loop2:
 </ul>
 <p><strong>Le défi du cours 12 : un filtre FIR en C++.</strong> Les coefficients et leur nombre sont des attributs : <code>class MyFIR { public: int16_t *fir; int N; int64_t FIR(int32_t *source); };</code>. Différences avec la version C <code>FIR(short *fir, int *audio, unsigned N)</code> : le nom devient <code>_ZN5MyFIR3FIREPl</code> ; R0 = <code>this</code> (fir à +0, N à +4) ; R1 = source ; R0 ne contient plus l'adresse du tableau fir et R2 ne contient plus N, il faut aller les chercher dans les attributs. Voir l'exercice B5.</p>
 
+
+
+<div class="ix grid" data-opts="&lt;&lt; 8|&lt;&lt; 16|&gt;&gt; 16">
+  <p class="ix-q">Conversion entre formats CMSIS (même valeur, autre nombre de bits).</p>
+  <ul class="src">
+    <li data-a="0">Q7 → Q15</li>
+    <li data-a="1">Q15 → Q31</li>
+    <li data-a="2">Q31 → Q15</li>
+  </ul>
+  <div class="fb">Q7 a 7 bits de fraction, Q15 en a 15 : il faut 8 bits de fraction de plus, donc décaler de 8 à gauche. Q15 → Q31 : 16 bits de plus. Q31 → Q15 : on en jette 16 (perte de précision en bas).</div>
+</div>
+<div class="ix mcq">
+  <p class="ix-q">Défi du cours 12 : <code>int64_t MyFIR::FIR(int32_t *source)</code>, avec les attributs <code>int16_t *fir</code> (à +0) et <code>int N</code> (à +4). Par rapport à la version C <code>FIR(short *fir, int *audio, unsigned N)</code>, qu'est-ce qui change ?</p>
+  <div class="opts">
+    <button class="opt" data-ok>R0 = this, R1 = source ; fir et N ne sont plus dans des registres, il faut les charger avec <code>LDR R?, [R0]</code> et <code>LDR R?, [R0, #4]</code>.</button>
+    <button class="opt">Rien, sauf le nom de la fonction.</button>
+    <button class="opt">fir est dans R1 et N dans R2.</button>
+  </div>
+  <div class="fb">Les données qui étaient des arguments sont devenues des attributs : on les trouve dans l'objet, à l'adresse this + décalage. Le symbole devient <code>_ZN5MyFIR3FIREPl</code>.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
@@ -643,53 +1098,101 @@ loop2:
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
-<div class="q"><h4>A1. Que vaut <code>sizeof(struct { char c; double d; short s; })</code> sur ARM ?</h4>
-<ol class="choices"><li>11</li><li>12</li><li>16</li><li>24</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>D.</strong> c à 0, d à 8, s à 16, fin à 18 → arrondi à un multiple de 8 = 24.</details></div>
+<div class="ix mcq" data-label="A1">
+  <p class="ix-q">Que vaut <code>sizeof(struct { char c; double d; short s; })</code> sur ARM ?</p>
+  
+  <div class="opts"><button class="opt">11</button><button class="opt">12</button><button class="opt">16</button><button class="opt" data-ok>24</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>D.</strong> c à 0, d à 8, s à 16, fin à 18 → arrondi à un multiple de 8 = 24.</div>
+</div>
 
-<div class="q"><h4>A2. Quel est le symbole de <code>void Snake::move(int dir)</code> ?</h4>
-<ol class="choices"><li><code>_Z5Snake4movei</code></li><li><code>_ZN5Snake4moveEi</code></li><li><code>_ZN5Snake4moveEv</code></li><li><code>_ZN4move5SnakeEi</code></li><li><code>Snake_move</code></li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> _Z N 5Snake 4move E i. (Le type de retour n'apparaît pas.)</details></div>
+<div class="ix mcq" data-label="A2">
+  <p class="ix-q">Quel est le symbole de <code>void Snake::move(int dir)</code> ?</p>
+  
+  <div class="opts"><button class="opt"><code>_Z5Snake4movei</code></button><button class="opt" data-ok><code>_ZN5Snake4moveEi</code></button><button class="opt"><code>_ZN5Snake4moveEv</code></button><button class="opt"><code>_ZN4move5SnakeEi</code></button><button class="opt"><code>Snake_move</code></button></div>
+  
+  <div class="fb"><strong>B.</strong> _Z N 5Snake 4move E i. (Le type de retour n'apparaît pas.)</div>
+</div>
 
-<div class="q"><h4>A3. Que signifie <code>_ZN5MyFIR3FIREPl</code> ?</h4>
-<ol class="choices"><li>MyFIR::FIR(long)</li><li>MyFIR::FIR(long*), c'est-à-dire int32_t* sur ARM</li><li>MyFIR::FIRE(long)</li><li>Une fonction libre FIR(MyFIR*)</li><li>MyFIR::FIR(void)</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> 3FIR = nom de 3 lettres ; E termine le nom ; Pl = pointeur vers long.</details></div>
+<div class="ix mcq" data-label="A3">
+  <p class="ix-q">Que signifie <code>_ZN5MyFIR3FIREPl</code> ?</p>
+  
+  <div class="opts"><button class="opt">MyFIR::FIR(long)</button><button class="opt" data-ok>MyFIR::FIR(long*), c'est-à-dire int32_t* sur ARM</button><button class="opt">MyFIR::FIRE(long)</button><button class="opt">Une fonction libre FIR(MyFIR*)</button><button class="opt">MyFIR::FIR(void)</button></div>
+  
+  <div class="fb"><strong>B.</strong> 3FIR = nom de 3 lettres ; E termine le nom ; Pl = pointeur vers long.</div>
+</div>
 
-<div class="q"><h4>A4. Un attribut <code>int16_t step</code> est au décalage 8. Quelle instruction le charge correctement ?</h4>
-<ol class="choices"><li><code>LDR R5, [R0, #8]</code></li><li><code>LDRH R5, [R0, #8]</code></li><li><code>LDRSH R5, [R0, #8]</code></li><li><code>LDRSB R5, [R0, #8]</code></li><li><code>LDRSH R5, [R0, #16]</code></li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> 16 bits signés → LDRSH (sinon −1 deviendrait 65535). Le décalage est en octets : 8.</details></div>
+<div class="ix mcq" data-label="A4">
+  <p class="ix-q">Un attribut <code>int16_t step</code> est au décalage 8. Quelle instruction le charge correctement ?</p>
+  
+  <div class="opts"><button class="opt"><code>LDR R5, [R0, #8]</code></button><button class="opt"><code>LDRH R5, [R0, #8]</code></button><button class="opt" data-ok><code>LDRSH R5, [R0, #8]</code></button><button class="opt"><code>LDRSB R5, [R0, #8]</code></button><button class="opt"><code>LDRSH R5, [R0, #16]</code></button></div>
+  
+  <div class="fb"><strong>C.</strong> 16 bits signés → LDRSH (sinon −1 deviendrait 65535). Le décalage est en octets : 8.</div>
+</div>
 
-<div class="q"><h4>A5. Dans une méthode <code>int Foo::bar(int a, int b)</code>, où se trouve b à l'entrée ?</h4>
-<ol class="choices"><li>R0</li><li>R1</li><li>R2</li><li>R3</li><li>Sur la pile</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> R0 = this, R1 = a, R2 = b.</details></div>
+<div class="ix mcq" data-label="A5">
+  <p class="ix-q">Dans une méthode <code>int Foo::bar(int a, int b)</code>, où se trouve b à l'entrée ?</p>
+  
+  <div class="opts"><button class="opt">R0</button><button class="opt">R1</button><button class="opt" data-ok>R2</button><button class="opt">R3</button><button class="opt">Sur la pile</button></div>
+  
+  <div class="fb"><strong>C.</strong> R0 = this, R1 = a, R2 = b.</div>
+</div>
 
-<div class="q"><h4>A6. Pour une boucle <code>for (uint32_t i = 0; i &lt; n; i++)</code>, quel branchement sort de la boucle après <code>CMP i, n</code> ?</h4>
-<ol class="choices"><li>BGE</li><li>BHS</li><li>BGT</li><li>BLO</li><li>BLE</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> On sort si i ≥ n, en non signé : BHS. (BGE serait la version signée ; BLO resterait dans la boucle.)</details></div>
+<div class="ix mcq" data-label="A6">
+  <p class="ix-q">Pour une boucle <code>for (uint32_t i = 0; i &lt; n; i++)</code>, quel branchement sort de la boucle après <code>CMP i, n</code> ?</p>
+  
+  <div class="opts"><button class="opt">BGE</button><button class="opt" data-ok>BHS</button><button class="opt">BGT</button><button class="opt">BLO</button><button class="opt">BLE</button></div>
+  
+  <div class="fb"><strong>B.</strong> On sort si i ≥ n, en non signé : BHS. (BGE serait la version signée ; BLO resterait dans la boucle.)</div>
+</div>
 
-<div class="q"><h4>A7. Pourquoi déclare-t-on <code>extern "C" void HAL_UART_RxCpltCallback(...)</code> dans un fichier C++ ?</h4>
-<ol class="choices"><li>Pour que la fonction s'exécute plus vite</li><li>Pour que son nom ne soit pas modifié par le mangling et que la HAL (en C) l'appelle bien</li><li>Pour la rendre privée</li><li>Pour qu'elle puisse utiliser this</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Sinon, le C++ produit un nom décoré, et la HAL continue d'appeler sa version faible (vide) du callback.</details></div>
+<div class="ix mcq" data-label="A7">
+  <p class="ix-q">Pourquoi déclare-t-on <code>extern "C" void HAL_UART_RxCpltCallback(...)</code> dans un fichier C++ ?</p>
+  
+  <div class="opts"><button class="opt">Pour que la fonction s'exécute plus vite</button><button class="opt" data-ok>Pour que son nom ne soit pas modifié par le mangling et que la HAL (en C) l'appelle bien</button><button class="opt">Pour la rendre privée</button><button class="opt">Pour qu'elle puisse utiliser this</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>B.</strong> Sinon, le C++ produit un nom décoré, et la HAL continue d'appeler sa version faible (vide) du callback.</div>
+</div>
 
-<div class="q"><h4>A8. R7 = 0x00030002, R8 = 0x00050004, R4:R5 = 0. Après <code>SMLALD R4, R5, R7, R8</code>, R4 vaut :</h4>
-<ol class="choices"><li>8</li><li>15</li><li>23</li><li>0x000F0008</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> T×T + B×B = 3×5 + 2×4 = 15 + 8 = 23 (R5 reste à 0).</details></div>
+<div class="ix mcq" data-label="A8">
+  <p class="ix-q">R7 = 0x00030002, R8 = 0x00050004, R4:R5 = 0. Après <code>SMLALD R4, R5, R7, R8</code>, R4 vaut :</p>
+  
+  <div class="opts"><button class="opt">8</button><button class="opt">15</button><button class="opt" data-ok>23</button><button class="opt">0x000F0008</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>C.</strong> T×T + B×B = 3×5 + 2×4 = 15 + 8 = 23 (R5 reste à 0).</div>
+</div>
 
-<div class="q"><h4>A9. R5 = 0x80000001 (deux Q15 : −1 en haut, 1 en bas), R3 = 0. Que donne <code>QSUB16 R5, R3, R5</code> ?</h4>
-<ol class="choices"><li>0x80000001</li><li>0x8000FFFF</li><li>0x7FFFFFFF</li><li>0x7FFF0001</li><li>0x00000000</li></ol>
-<details><summary>Réponse</summary><strong>C.</strong> Haut : 0 − (−32768) = +32768, saturé à 0x7FFF. Bas : 0 − 1 = −1 = 0xFFFF. Avec SSUB16, le haut aurait donné 0x8000 (repliement).</details></div>
+<div class="ix mcq" data-label="A9">
+  <p class="ix-q">R5 = 0x80000001 (deux Q15 : −1 en haut, 1 en bas), R3 = 0. Que donne <code>QSUB16 R5, R3, R5</code> ?</p>
+  
+  <div class="opts"><button class="opt">0x80000001</button><button class="opt">0x8000FFFF</button><button class="opt" data-ok>0x7FFFFFFF</button><button class="opt">0x7FFF0001</button><button class="opt">0x00000000</button></div>
+  
+  <div class="fb"><strong>C.</strong> Haut : 0 − (−32768) = +32768, saturé à 0x7FFF. Bas : 0 − 1 = −1 = 0xFFFF. Avec SSUB16, le haut aurait donné 0x8000 (repliement).</div>
+</div>
 
-<div class="q"><h4>A10. Que calcule <code>SMULTB R0, R1, R2</code> ?</h4>
-<ol class="choices"><li>R1[B] × R2[T]</li><li>R1[T] × R2[B]</li><li>R1[T] × R2[T]</li><li>(R1 × R2[B]) &gt;&gt; 16</li><li>R1 × R2</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> 1re lettre (T) pour Rn = R1, 2e lettre (B) pour Rm = R2.</details></div>
+<div class="ix mcq" data-label="A10">
+  <p class="ix-q">Que calcule <code>SMULTB R0, R1, R2</code> ?</p>
+  
+  <div class="opts"><button class="opt">R1[B] × R2[T]</button><button class="opt" data-ok>R1[T] × R2[B]</button><button class="opt">R1[T] × R2[T]</button><button class="opt">(R1 × R2[B]) &gt;&gt; 16</button><button class="opt">R1 × R2</button></div>
+  
+  <div class="fb"><strong>B.</strong> 1re lettre (T) pour Rn = R1, 2e lettre (B) pour Rm = R2.</div>
+</div>
 
-<div class="q"><h4>A11. Laquelle de ces affirmations est vraie pour une classe C++ simple (sans virtual) ?</h4>
-<ol class="choices"><li>Les attributs sont rangés dans l'ordre de déclaration, même s'ils sont private, protected ou public</li><li>Les méthodes n'occupent aucune place dans l'objet</li><li>Une méthode écrite en assembleur peut lire un attribut private</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
-<details><summary>Réponse</summary><strong>D.</strong> Toutes ces réponses : les contrôles d'accès n'existent qu'à la compilation.</details></div>
+<div class="ix mcq" data-label="A11">
+  <p class="ix-q">Laquelle de ces affirmations est vraie pour une classe C++ simple (sans virtual) ?</p>
+  
+  <div class="opts"><button class="opt">Les attributs sont rangés dans l'ordre de déclaration, même s'ils sont private, protected ou public</button><button class="opt">Les méthodes n'occupent aucune place dans l'objet</button><button class="opt">Une méthode écrite en assembleur peut lire un attribut private</button><button class="opt" data-ok>Toutes ces réponses</button><button class="opt">Aucune de ces réponses</button></div>
+  
+  <div class="fb"><strong>D.</strong> Toutes ces réponses : les contrôles d'accès n'existent qu'à la compilation.</div>
+</div>
 
-<div class="q"><h4>A12. Un tableau <code>int16_t a[]</code> commence à 0x20000000 avec a[0] = 0x1111 et a[1] = 0x2222. Que donne <code>LDR R7, [R0]</code> si R0 = 0x20000000 ?</h4>
-<ol class="choices"><li>0x11112222</li><li>0x22221111</li><li>0x00001111</li><li>0x11110000</li><li>Une faute d'alignement</li></ol>
-<details><summary>Réponse</summary><strong>B.</strong> Little-endian : a[0] dans la moitié basse, a[1] dans la moitié haute.</details></div>
+<div class="ix mcq" data-label="A12">
+  <p class="ix-q">Un tableau <code>int16_t a[]</code> commence à 0x20000000 avec a[0] = 0x1111 et a[1] = 0x2222. Que donne <code>LDR R7, [R0]</code> si R0 = 0x20000000 ?</p>
+  
+  <div class="opts"><button class="opt">0x11112222</button><button class="opt" data-ok>0x22221111</button><button class="opt">0x00001111</button><button class="opt">0x11110000</button><button class="opt">Une faute d'alignement</button></div>
+  
+  <div class="fb"><strong>B.</strong> Little-endian : a[0] dans la moitié basse, a[1] dans la moitié haute.</div>
+</div>
 
 <h3>Partie B : questions développées</h3>
 
@@ -834,20 +1337,28 @@ fin:
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 <p>Écris ta réponse en 2 ou 3 phrases complètes avant d'ouvrir la solution.</p>
 
-<div class="q">
-<h4>C1. (2 points) Pourquoi l'ordre de déclaration des attributs d'une classe peut-il changer son sizeof, et comment le minimiser ?</h4>
-<details><summary>Solution type</summary>
-<p>Chaque attribut doit être placé à un décalage multiple de sa taille (alignement naturel), donc le compilateur insère du padding quand un petit attribut est suivi d'un plus grand. La taille totale est aussi arrondie au multiple de l'alignement le plus grand. En déclarant les attributs du plus grand au plus petit, on élimine presque tout le padding (ex. Counter passe de 16 à 12 octets).</p>
-</details>
+<div class="ix write" data-label="C1">
+  <p class="ix-q">(2 points) Pourquoi l'ordre de déclaration des attributs d'une classe peut-il changer son sizeof, et comment le minimiser ?</p>
+  <div class="fb"><p>Chaque attribut doit être placé à un décalage multiple de sa taille (alignement naturel), donc le compilateur insère du padding quand un petit attribut est suivi d'un plus grand. La taille totale est aussi arrondie au multiple de l'alignement le plus grand. En déclarant les attributs du plus grand au plus petit, on élimine presque tout le padding (ex. Counter passe de 16 à 12 octets).</p></div>
 </div>
 
-<div class="q">
-<h4>C2. (2 points) Expliquez pourquoi une instruction comme SMLALD accélère un produit scalaire de vecteurs int16_t, et quelles conditions cela impose sur les données.</h4>
-<details><summary>Solution type</summary>
-<p>SMLALD fait deux multiplications 16 × 16 et les ajoute à un accumulateur de 64 bits en une seule instruction. Combinée à un LDR qui charge deux int16 d'un coup, elle remplace environ six instructions par élément et divise le nombre de tours de boucle par deux. Il faut toutefois un nombre d'éléments pair (ou traiter le dernier à part) et des tableaux alignés sur 4 octets.</p>
-</details>
+<div class="ix write" data-label="C2">
+  <p class="ix-q">(2 points) Expliquez pourquoi une instruction comme SMLALD accélère un produit scalaire de vecteurs int16_t, et quelles conditions cela impose sur les données.</p>
+  <div class="fb"><p>SMLALD fait deux multiplications 16 × 16 et les ajoute à un accumulateur de 64 bits en une seule instruction. Combinée à un LDR qui charge deux int16 d'un coup, elle remplace environ six instructions par élément et divise le nombre de tours de boucle par deux. Il faut toutefois un nombre d'éléments pair (ou traiter le dernier à part) et des tableaux alignés sur 4 octets.</p></div>
 </div>
 
+
+
+<div class="ix sort" data-buckets="Réponse complète|Réponse incomplète">
+  <p class="ix-q">Question : « Pourquoi l'ordre des attributs change-t-il sizeof ? ». Classe ces phrases.</p>
+  <ul class="src">
+    <li data-b="0">Chaque attribut doit commencer à un décalage multiple de sa taille, d'où du padding quand un petit attribut précède un grand.</li>
+    <li data-b="0">Ranger les attributs du plus grand au plus petit élimine presque tout le padding.</li>
+    <li data-b="1">Parce que le compilateur le décide.</li>
+    <li data-b="1">sizeof dépend de l'ordre.</li>
+  </ul>
+  <div class="fb">Une bonne réponse donne le mécanisme (alignement naturel → padding) et sa conséquence (comment minimiser). Les phrases incomplètes répètent la question sans dire pourquoi.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s11">11. Pour ta feuille de notes</h2>
 <p class="goal"><strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
@@ -865,6 +1376,40 @@ fin:
 </ul>
 </div>
 
+
+
+<div class="ix fill" data-label="Complète">
+  <p class="ix-q">Retrouve chaque élément de la feuille de notes.</p>
+  <div class="fields">
+    <span>Registre de this</span><span><input class="blank" data-ans="R0"></span>
+    <span>Instruction pour un int16_t</span><span><input class="blank" data-ans="LDRSH"></span>
+    <span>Branchement « sortir si i ≥ n », non signé</span><span><input class="blank" data-ans="BHS|BCS"></span>
+    <span>Code de mangling de unsigned int</span><span><input class="blank" data-ans="j"></span>
+    <span>sizeof(struct { char c; int i; })</span><span><input class="blank" data-ans="8"></span>
+  </div>
+  <div class="fb">this en R0 ; S = signé, H = 16 bits ; Higher or Same = non signé ; i = int, j = unsigned int (la lettre suivante) ; c à 0, i aligné à 4, fin à 8.</div>
+</div>
+<div class="ix sort" data-buckets="Doit être sauvegardé par la méthode|Peut être écrasé">
+  <p class="ix-q">Convention d'appel : range chaque registre.</p>
+  <ul class="src">
+    <li data-b="0">R4 à R11 (si on les utilise)</li>
+    <li data-b="0">LR (si la méthode fait un BL)</li>
+    <li data-b="1">R0 à R3</li>
+    <li data-b="1">R12</li>
+  </ul>
+  <div class="fb">L'appelant compte sur R4-R11 ; il sait que R0-R3 et R12 peuvent changer. LR n'est à protéger que si on l'écrase nous-mêmes par un appel.</div>
+</div>
+<div class="ix match">
+  <p class="ix-q">Relie chaque code de mangling à son type.</p>
+  <ul class="src">
+    <li><span><code>v</code></span><span>void (aucun paramètre)</span></li>
+    <li><span><code>h</code></span><span>unsigned char (uint8_t)</span></li>
+    <li><span><code>s</code></span><span>short (int16_t)</span></li>
+    <li><span><code>l</code></span><span>long (int32_t sur ARM)</span></li>
+    <li><span><code>P</code></span><span>pointeur vers…</span></li>
+  </ul>
+  <div class="fb">La plupart sont l'initiale du type (s = short, l = long, f = float, d = double). Les non signés prennent souvent la lettre suivante : i → j, l → m, s → t.</div>
+</div>
 <!-- ============================================================ -->
 <h2 id="s12">12. Liste de contrôle</h2>
 <p class="goal"><strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
@@ -885,25 +1430,718 @@ fin:
 
 </main>
 <script>
-  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
-  const KEY = 'ele3312-cppasm-checks';
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          if (answers.some(a => same(i.value, a))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace('−', '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a) {
+    v = norm(v); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  document.querySelectorAll('ul.check input').forEach(cb => {
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
     cb.checked = !!saved[cb.id];
     cb.closest('li').classList.toggle('done', cb.checked);
-    cb.addEventListener('change', () => {
-      saved[cb.id] = cb.checked;
-      localStorage.setItem(KEY, JSON.stringify(saved));
-      cb.closest('li').classList.toggle('done', cb.checked);
-    });
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
   });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
 
-  (function(){
-    const cur = document.getElementById('cur');
-    const hs = [...document.querySelectorAll('h2[id]')];
-    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
-    document.addEventListener('scroll', upd, {passive:true}); upd();
-  })();
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
 </script>
 </body>
 </html>
