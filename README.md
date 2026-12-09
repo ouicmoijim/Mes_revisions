@@ -12,6 +12,10 @@ La branche `main` sert seulement d'index. **Chaque cours a sa propre branche**, 
 
 Nom des branches : `SIGLE-sujet` (ex. `ELE3312-microcontroleur`).
 
+## Branche commune : `commun-methode`
+
+La branche [`commun-methode`](../../tree/commun-methode) contient ce qui sert à **tous** les cours : ma méthode d'apprentissage et mes préférences (`PREFERENCES_ET_METHODE.md`), un modèle de `CLAUDE.md`, les gabarits des documents interactifs et des diaporamas animés, et les outils (sigles, questions rapides). **À lire en premier quand je commence un nouveau cours.** Sur mon ordinateur : `~/Documents/COMMUN`.
+
 ## Ajouter un nouveau cours
 
 ```bash
@@ -19,6 +23,8 @@ mkdir ~/Documents/SIGLE && cd ~/Documents/SIGLE
 git init -b SIGLE-sujet
 git remote add origin https://github.com/ouicmoijim/Mes_revisions.git
 git fetch origin && git reset --soft origin/main   # part de main
+# récupérer la méthode et les gabarits (voir le README de commun-methode)
+git fetch origin commun-methode
 # ... ajouter les fichiers, un README.md propre au cours et un .gitignore ...
 git add -A && git commit -m "SIGLE : premiers documents"
 git push -u origin SIGLE-sujet
