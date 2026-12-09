@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 6 : la communication</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 6/7 · Communication <span id="cur"></span></span>
+</div>
+
+<h1>Révision 6 : la communication (UART, I2C, SPI)</h1>
+<div class="byline">ELE3312 · Cours 10, labos 4 et 5 · 20 min à la séance de révision · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<a href="revision_4_timers.html">4. Timers</a>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<span class="now">6. Communication</span>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Une carte seule ne sert pas à grand-chose : il faut qu'elle <strong>parle à d'autres circuits</strong>. Un capteur (l'accéléromètre, en I2C), un écran (en SPI), une autre carte ou le PC (en UART). Ce thème explique comment des bits voyagent sur quelques fils, et comment on reconstruit des messages complets à partir de ces bits.</p>
+<p><strong>Où on se situe :</strong> Il utilise les interruptions (thème 1 : réception de chaque octet), le DMA (thème 5) et la disposition des struct en mémoire (thème 3 : les messages sont des struct copiées avec <code>memcpy</code>). Dans Pac-Man : le jeu à deux cartes (UART5), l'accéléromètre (I2C3) et l'écran (SPI1).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Dessiner une trame UART, calculer un débit (19200/11) ; l'erreur de baudrate 9600 → 19200 (reçoit 254) ; calculer BRR ; bloquant vs IT vs DMA ; expliquer le protocole de messages de Pac-Man ; la séquence I2C de lecture d'un registre ; les caractéristiques du SPI.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 2 h)</strong>
+  Section 1 : la carte mentale des trois protocoles. Sections 2 à 5 : l'UART en profondeur (c'est le plus questionné : trame, débit, erreur de baudrate, modes bloquant/IT/DMA) puis <strong>le protocole de messages de Pac-Man</strong>, ligne par ligne. Section 6 : l'I2C et le MPU-6050. Section 7 : le SPI et l'écran. Termine par les exercices.
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Carte mentale des 3 protocoles</a></li>
+    <li><a href="#s2">L'UART : la trame</a></li>
+    <li><a href="#s3">L'UART : débit et baudrate</a></li>
+    <li><a href="#s4">Bloquant, interruption, DMA</a></li>
+    <li><a href="#s5">Le protocole de messages de Pac-Man</a></li>
+    <li><a href="#s6">L'I2C et le MPU-6050</a></li>
+    <li><a href="#s7">Le SPI et l'écran</a></li>
+    <li><a href="#s8">RS-232, RS-422, RS-485</a></li>
+    <li><a href="#s9">Le défi du cours 10</a></li>
+    <li><a href="#s10">Exercices format examen</a></li>
+    <li><a href="#s11">Questions à réponse courte</a></li>
+    <li><a href="#s12">Feuille de notes et liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Carte mentale des trois protocoles</h2>
+<p class="goal">🎯 <strong>But :</strong> avoir une vue d'ensemble des trois protocoles et savoir les distinguer.</p>
+<p>Les trois sont <strong>série</strong> (un bit à la fois sur un fil). Ce qui les distingue : y a-t-il une horloge partagée (synchrone) ou non (asynchrone), combien de fils, combien d'appareils.</p>
+
+<table>
+<tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr>
+<tr><td>Horloge</td><td><strong>Asynchrone</strong> : pas d'horloge, les deux côtés doivent avoir le même baudrate</td><td>Synchrone (SCL, fournie par le maître)</td><td>Synchrone (SCLK, fournie par le maître)</td></tr>
+<tr><td>Fils</td><td>TX, RX (croisés) + GND</td><td>SDA, SCL + GND (open-drain, pull-up)</td><td>SCLK, MOSI, MISO + 1 SS̄ par esclave + GND</td></tr>
+<tr><td>Appareils</td><td>Point à point (2)</td><td>Multi-maître, multi-esclave, <strong>adresses</strong> de 7 bits</td><td>1 maître, plusieurs esclaves (choisis par SS̄)</td></tr>
+<tr><td>Sens</td><td>Full-duplex</td><td>Half-duplex (une seule ligne de données)</td><td>Full-duplex</td></tr>
+<tr><td>Acquittement</td><td>Non</td><td><strong>Oui</strong> (ACK/NACK après chaque octet)</td><td>Non</td></tr>
+<tr><td>Ordre des bits</td><td><strong>LSB d'abord</strong></td><td><strong>MSB d'abord</strong></td><td>Configurable (souvent MSB)</td></tr>
+<tr><td>Vitesse typique</td><td>9600 à 115 200 bauds (et plus)</td><td>100 k, 400 k, 3,4 Mbit/s</td><td>Dizaines de Mbit/s (le plus rapide)</td></tr>
+<tr><td>Dans Pac-Man</td><td>UART5 : carte ↔ carte ; USART2 : <code>printf</code> vers le PC</td><td>I2C3 : accéléromètre MPU-6050</td><td>SPI1 : écran ILI9341</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. L'UART : la trame</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment un octet est envoyé sur un fil UART et comment le récepteur le lit sans horloge.</p>
+
+<p>Au repos, la ligne est à <strong>1</strong> (haut). Pour envoyer un octet, l'émetteur envoie :</p>
+<ol>
+  <li>un <strong>bit de start</strong> à <strong>0</strong> (le front descendant réveille le récepteur) ;</li>
+  <li>7, 8 ou 9 <strong>bits de données</strong>, <strong>LSB en premier</strong> ;</li>
+  <li>un <strong>bit de parité</strong> optionnel ;</li>
+  <li>1 ou 2 <strong>bits de stop</strong> à <strong>1</strong>.</li>
+</ol>
+
+<svg viewBox="0 0 680 170" role="img" aria-label="Trame UART">
+<text x="8" y="66">TX</text>
+<polyline fill="none" stroke="#7ee787" stroke-width="2" points="18,40 70,40 70,90 122,90 122,90 174,90 174,40 226,40 226,90 278,90 278,90 330,90 330,40 382,40 382,40 434,40 434,90 486,90 486,90 538,90 538,40 590,40 590,40 642,40"/>
+<line x1="70" y1="30" x2="70" y2="110" stroke="#2c323d"/>
+<text x="78" y="125" style="font-size:11px;fill:#9aa4b2">start</text>
+<text x="90" y="145" style="fill:#6cb6ff">0</text>
+<line x1="96.0" y1="96" x2="96.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="122" y1="30" x2="122" y2="110" stroke="#2c323d"/>
+<text x="130" y="125" style="font-size:11px;fill:#9aa4b2">b0</text>
+<text x="142" y="145" style="fill:#6cb6ff">0</text>
+<line x1="148.0" y1="96" x2="148.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="174" y1="30" x2="174" y2="110" stroke="#2c323d"/>
+<text x="182" y="125" style="font-size:11px;fill:#9aa4b2">b1</text>
+<text x="194" y="145" style="fill:#6cb6ff">1</text>
+<line x1="200.0" y1="96" x2="200.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="226" y1="30" x2="226" y2="110" stroke="#2c323d"/>
+<text x="234" y="125" style="font-size:11px;fill:#9aa4b2">b2</text>
+<text x="246" y="145" style="fill:#6cb6ff">0</text>
+<line x1="252.0" y1="96" x2="252.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="278" y1="30" x2="278" y2="110" stroke="#2c323d"/>
+<text x="286" y="125" style="font-size:11px;fill:#9aa4b2">b3</text>
+<text x="298" y="145" style="fill:#6cb6ff">0</text>
+<line x1="304.0" y1="96" x2="304.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="330" y1="30" x2="330" y2="110" stroke="#2c323d"/>
+<text x="338" y="125" style="font-size:11px;fill:#9aa4b2">b4</text>
+<text x="350" y="145" style="fill:#6cb6ff">1</text>
+<line x1="356.0" y1="96" x2="356.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="382" y1="30" x2="382" y2="110" stroke="#2c323d"/>
+<text x="390" y="125" style="font-size:11px;fill:#9aa4b2">b5</text>
+<text x="402" y="145" style="fill:#6cb6ff">1</text>
+<line x1="408.0" y1="96" x2="408.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="434" y1="30" x2="434" y2="110" stroke="#2c323d"/>
+<text x="442" y="125" style="font-size:11px;fill:#9aa4b2">b6</text>
+<text x="454" y="145" style="fill:#6cb6ff">0</text>
+<line x1="460.0" y1="96" x2="460.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="486" y1="30" x2="486" y2="110" stroke="#2c323d"/>
+<text x="494" y="125" style="font-size:11px;fill:#9aa4b2">b7</text>
+<text x="506" y="145" style="fill:#6cb6ff">0</text>
+<line x1="512.0" y1="96" x2="512.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<line x1="538" y1="30" x2="538" y2="110" stroke="#2c323d"/>
+<text x="546" y="125" style="font-size:11px;fill:#9aa4b2">stop</text>
+<text x="558" y="145" style="fill:#6cb6ff">1</text>
+<line x1="564.0" y1="96" x2="564.0" y2="104" stroke="#f2cc60" stroke-width="2"/>
+<text x="70" y="164" style="fill:#9aa4b2">0x32 envoyé LSB d’abord ; jaune = échantillonnage au milieu</text>
+</svg>
+
+<h3>Comment le récepteur lit sans horloge</h3>
+<ul>
+  <li>Il connaît le baudrate à l'avance (configuration identique des deux côtés).</li>
+  <li>Sur le front descendant du start, il démarre son propre compteur et <strong>échantillonne au milieu de chaque bit</strong> : c'est ce qui le rend tolérant aux petites différences d'horloge (environ <strong>10 %</strong> selon le cours).</li>
+  <li>Il se <strong>resynchronise à chaque bit de start</strong> : il n'a besoin d'être précis que sur une dizaine de bits.</li>
+  <li>S'il ne trouve pas de 1 à la place du bit de stop, il signale une <strong>erreur de trame</strong> (framing error).</li>
+</ul>
+
+<h3>La parité</h3>
+<p>Parité <strong>paire</strong> : le nombre total de 1 (données + parité) est pair. Parité <strong>impaire</strong> : il est impair. Exemple du cours : 10101011 contient cinq 1 → bit de parité = 1 en parité paire, 0 en parité impaire. La parité détecte une erreur sur <strong>un</strong> bit (pas deux), et ne la corrige pas.</p>
+
+<div class="q"><h4>Vérifie-toi V1. Dessine (en 0/1) la ligne TX pour l'octet 0x3C en 8N1 (8 bits, pas de parité, 1 stop).</h4>
+<details class="hint"><summary>Indice</summary>0x3C = 0011 1100. Envoyer en commençant par le bit 0.</details>
+<details><summary>Solution</summary>repos 1 | start <strong>0</strong> | b0..b7 = <strong>0 0 1 1 1 1 0 0</strong> | stop <strong>1</strong> | repos 1. Durée à 9600 bauds : 10 bits × 104,17 µs ≈ 1,04 ms.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. L'UART : débit et baudrate</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer la vitesse réelle d'une liaison UART et comprendre ce qui arrive si les vitesses diffèrent.</p>
+
+<p>Le <strong>baudrate</strong> est le nombre de bits <em>physiques</em> par seconde sur la ligne, bits de start, parité et stop compris. Le débit <em>utile</em> est plus petit :</p>
+<div class="box key">
+  <strong>Débit utile</strong>
+  octets/s = baud / (1 start + nb de données + parité (0 ou 1) + nb de stops)
+</div>
+<p>Exemple du cours : 9600 bauds, 8N1 → 9600 / 10 = 960 octets/s (et non 9600 / 8 = 1200).</p>
+
+<div class="q"><h4>Question du guide de révision (ancien examen). Un USART à 19 200 bauds, 8 bits + 1 bit de parité. Le taux de transfert en octets/s est :</h4>
+<ol class="choices"><li>19200</li><li>19200/8</li><li>19200/9</li><li>19200/10</li><li>19200/11</li><li>Cela dépend de la fréquence du processeur</li><li>Aucune de ces réponses</li></ol>
+<details class="hint"><summary>Indice</summary>N'oublie aucun bit de la trame (et le stop est au moins 1).</details>
+<details><summary>Réponse</summary><strong>E.</strong> 1 start + 8 données + 1 parité + 1 stop = 11 bits par octet.</details></div>
+
+<h3>Régler le baudrate (registre BRR)</h3>
+<div class="box key">
+  <strong>Formule du STM32</strong>
+  baud = f<sub>PCLK</sub> / (8 × (2 − OVER8) × USARTDIV)<br>
+  Avec OVER8 = 0 (suréchantillonnage par 16) : baud = f<sub>PCLK</sub> / (16 × USARTDIV), et BRR = mantisse (12 bits) | fraction (4 bits, en 16<sup>e</sup>).
+</div>
+<p>Exemple du cours (lecture) : BRR = 0x1BC, OVER8 = 0 → mantisse 0x1B = 27, fraction 0xC = 12/16 → USARTDIV = 27,75.</p>
+<p>Exemple du cours (écriture) : f<sub>PCLK</sub> = 16 MHz, 9600 bauds → USARTDIV = 16·10⁶ / (16 × 9600) = 104,1667. Fraction : 0,1667 × 16 = 2,67 → 3 → USARTDIV = 104 + 3/16 = 104,1875 → BRR = (104 &lt;&lt; 4) | 3 = 0x683. Baudrate réel = 16·10⁶ / (16 × 104,1875) ≈ 9598 (erreur de 0,02 %, très en dessous de la tolérance).</p>
+
+<div class="q"><h4>Question du guide de révision (ancien examen). Un USART à 9600 bauds envoie la valeur 255 à un USART configuré à 19 200 bauds. Pas de parité. Que se passe-t-il ?</h4>
+<ol class="choices"><li>Le récepteur ne reçoit rien</li><li>Le récepteur reçoit un signal de start mais pas le stop</li><li>Le récepteur reçoit la valeur 254</li><li>Le récepteur reçoit la valeur 255 mais signale une erreur</li><li>Aucune de ces réponses</li></ol>
+<details class="hint"><summary>Indice</summary>Le récepteur est 2 fois trop rapide : chacun de ses bits dure la moitié d'un bit de l'émetteur. Place ses instants d'échantillonnage (milieu de ses bits) sur la trame de l'émetteur.</details>
+<details><summary>Réponse</summary><strong>C.</strong> Bit émetteur = 104 µs, bit récepteur = 52 µs. Le récepteur échantillonne à 26 µs (start = 0 ✔), puis b0 à 78 µs : on est <strong>encore dans le start</strong> de l'émetteur → b0 = 0. b1 à 130 µs, b2 à 182 µs… tombent dans les bits de données de l'émetteur, tous à 1. Le stop à 494 µs tombe aussi sur un 1 → pas d'erreur de trame. Octet lu : b7..b0 = 1111 1110 = <strong>254</strong>.
+<svg viewBox="0 0 640 120" role="img" aria-label="Erreur de baudrate">
+  <text x="4" y="40">TX 9600</text>
+  <polyline fill="none" stroke="#7ee787" stroke-width="2" points="80,25 100,25 100,55 152,55 152,25 620,25"/>
+  <text x="104" y="72" style="font-size:10px;fill:#9aa4b2">start (104 µs)</text>
+  <text x="4" y="100">RX 19200</text>
+  <g fill="#f2cc60"><circle cx="113" cy="95" r="3"/><circle cx="139" cy="95" r="3"/><circle cx="165" cy="95" r="3"/><circle cx="191" cy="95" r="3"/><circle cx="217" cy="95" r="3"/><circle cx="243" cy="95" r="3"/><circle cx="269" cy="95" r="3"/><circle cx="295" cy="95" r="3"/><circle cx="321" cy="95" r="3"/><circle cx="347" cy="95" r="3"/></g>
+  <text x="106" y="114" style="font-size:10px;fill:#9aa4b2">S  b0 b1 b2 b3 b4 b5 b6 b7 stop  → b0 lu = 0 (dans le start)</text>
+</svg></details></div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Bloquant, interruption, DMA</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir qui fait le travail (le CPU ou le DMA) selon le mode d'envoi choisi.</p>
+
+<table>
+<tr><th>Mode</th><th>Fonction HAL</th><th>Qui fait le travail</th></tr>
+<tr><td><strong>Polling</strong> (bloquant)</td><td><code>HAL_UART_Transmit(&amp;h, buf, n, timeout)</code></td><td>Le CPU attend que le périphérique soit prêt avant chaque octet ; il ne fait rien d'autre.</td></tr>
+<tr><td><strong>Interruption</strong> (non bloquant)</td><td><code>HAL_UART_Transmit_IT(&amp;h, buf, n)</code></td><td>Le périphérique interrompt le CPU quand il est prêt pour l'octet suivant : le CPU intervient à chaque octet, mais travaille entre-temps.</td></tr>
+<tr><td><strong>DMA</strong> (non bloquant)</td><td><code>HAL_UART_Transmit_DMA(&amp;h, buf, n)</code></td><td>Le DMA copie les octets ; le CPU n'est averti qu'à la fin (et à la moitié).</td></tr>
+</table>
+<div class="box exam">
+  <strong>Phrase clé du guide</strong>
+  Le baudrate reste identique dans les trois modes : la différence est la sollicitation du processeur. Les modes IT et DMA appellent les mêmes callbacks : <code>HAL_UART_TxCpltCallback</code>, <code>HAL_UART_RxCpltCallback</code> (et <code>HAL_UART_ErrorCallback</code>).
+</div>
+
+<h3>Ce qu'il y a sous la HAL (niveau registres)</h3>
+<pre><code><span class="cm">// Émission par polling (cours 10, adapté au STM32F446)</span>
+<span class="kw">for</span> (i = 0; i &lt; n; i++) {
+    <span class="kw">while</span> (!(USARTx-&gt;SR &amp; USART_SR_TXE));   <span class="cm">// attendre "registre d'émission vide"</span>
+    USARTx-&gt;DR = buffer[i];                  <span class="cm">// écrire DR efface TXE</span>
+}
+<span class="kw">while</span> (!(USARTx-&gt;SR &amp; USART_SR_TC));       <span class="cm">// attendre "transmission complète" (dernier bit sorti)</span>
+
+<span class="cm">// Réception par interruption</span>
+<span class="kw">void</span> <span class="fn">USART2_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (USART2-&gt;SR &amp; USART_SR_RXNE) {        <span class="cm">// un octet est arrivé</span>
+        buffer[cnt] = USART2-&gt;DR;             <span class="cm">// lire DR efface RXNE</span>
+        cnt = (cnt + 1) % TAILLE;             <span class="cm">// buffer circulaire</span>
+    }
+}</code></pre>
+<p>Flags à connaître : <strong>TXE</strong> (on peut écrire le prochain octet), <strong>TC</strong> (tout est sorti, utile avant de couper l'UART), <strong>RXNE</strong> (un octet reçu attend dans DR), <strong>ORE</strong> (overrun : un octet est arrivé alors que le précédent n'avait pas été lu, il est perdu).</p>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Le protocole de messages de Pac-Man (UART5)</h2>
+<p class="goal">🎯 <strong>But :</strong> suivre un message de Pac-Man de bout en bout : format, envoi, réception octet par octet, vérification.</p>
+
+<p>Deux cartes jouent l'une contre l'autre ; elles échangent des messages sur <strong>UART5</strong> (115 200 bauds, 8N1). USART2 sert seulement au <code>printf</code> vers le PC (redirection par <code>__io_putchar</code> dans <code>main.c</code>).</p>
+
+<h3>Le problème à résoudre</h3>
+<p>L'UART ne transporte qu'un <strong>flux d'octets</strong>, sans notion de message. Il faut donc savoir (1) où commence un message, (2) combien d'octets il contient, (3) s'il est arrivé intact.</p>
+
+<h3>Le format d'une trame (11 octets)</h3>
+<table>
+<tr><th>Octet</th><th>0</th><th>1</th><th>2 … 9</th><th>10</th></tr>
+<tr><td>Contenu</td><td class="mono">0xAA</td><td>type</td><td>payload (MSG_PAYLOAD_SIZE = 8 octets, taille fixe)</td><td>checksum</td></tr>
+<tr><td>Rôle</td><td>synchronisation : « un message commence »</td><td><code>MsgType</code> : 1 = PlayerChoice, 2 = Position, 3 = Combat</td><td>les données (struct copiée avec <code>memcpy</code>)</td><td>(type + somme du payload) mod 256</td></tr>
+</table>
+
+<pre><code><span class="kw">void</span> Uart::<span class="fn">send</span>(<span class="kw">const</span> Message &amp;msg) {
+    uint8_t frame[2 + MSG_PAYLOAD_SIZE + 1];            <span class="cm">// 11 octets</span>
+    frame[0] = MSG_SYNC;                                <span class="cm">// 0xAA</span>
+    frame[1] = <span class="kw">static_cast</span>&lt;uint8_t&gt;(msg.type);
+    uint8_t sum = frame[1];                             <span class="cm">// le type est inclus dans la somme</span>
+    <span class="kw">for</span> (uint8_t i = 0; i &lt; MSG_PAYLOAD_SIZE; ++i) {
+        frame[2 + i] = msg.payload[i];
+        sum += msg.payload[i];                          <span class="cm">// uint8_t : modulo 256 automatique</span>
+    }
+    frame[2 + MSG_PAYLOAD_SIZE] = sum;
+    HAL_UART_Transmit(handle, frame, <span class="kw">sizeof</span>(frame), 100);   <span class="cm">// émission BLOQUANTE</span>
+}</code></pre>
+
+<h3>La réception : interruption + buffer circulaire</h3>
+<pre><code><span class="kw">void</span> Uart::<span class="fn">setup</span>(UART_HandleTypeDef *h) {
+    handle = h;  rx.init();  inFrame = false;  count = 0;
+    activeUart = <span class="kw">this</span>;
+    HAL_UART_Receive_IT(handle, &amp;rxByte, 1);              <span class="cm">// demande UN octet en interruption</span>
+}
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_UART_RxCpltCallback</span>(UART_HandleTypeDef *huart) {
+    <span class="kw">if</span> (activeUart) activeUart-&gt;onRxComplete(huart);
+}
+<span class="kw">void</span> Uart::<span class="fn">onRxComplete</span>(UART_HandleTypeDef *h) {     <span class="cm">// contexte d'INTERRUPTION</span>
+    <span class="kw">if</span> (h != handle) <span class="kw">return</span>;                            <span class="cm">// USART2 aussi pourrait appeler cette callback</span>
+    rx.writeByte(rxByte);                                 <span class="cm">// ranger l'octet, rien de plus</span>
+    HAL_UART_Receive_IT(handle, &amp;rxByte, 1);              <span class="cm">// RE-ARMER pour l'octet suivant</span>
+}
+<span class="kw">void</span> Uart::<span class="fn">onRxError</span>(UART_HandleTypeDef *h) {        <span class="cm">// ex. overrun</span>
+    __HAL_UART_CLEAR_OREFLAG(handle);
+    handle-&gt;ErrorCode = HAL_UART_ERROR_NONE;
+    HAL_UART_Receive_IT(handle, &amp;rxByte, 1);              <span class="cm">// sinon la réception resterait arrêtée</span>
+}</code></pre>
+
+<div class="box trap">
+  <strong>Le piège du re-armement</strong>
+  <code>HAL_UART_Receive_IT(…, 1)</code> ne reçoit qu'<strong>un</strong> octet puis s'arrête. Si la callback n'appelle pas de nouveau <code>HAL_UART_Receive_IT</code>, plus rien n'est reçu. Pourquoi un octet à la fois ? Parce que les messages arrivent à n'importe quel moment et qu'on ne sait pas où on en est dans la trame.
+</div>
+
+<h3>Le buffer circulaire (<code>RingBuffer&lt;256&gt;</code>)</h3>
+<pre><code><span class="kw">template</span>&lt;size_t N&gt; <span class="kw">struct</span> RingBuffer {
+    uint8_t data[N];
+    <span class="kw">volatile</span> size_t writeIdx;     <span class="cm">// écrit SEULEMENT par l'interruption (producteur)</span>
+    <span class="kw">volatile</span> size_t readIdx;      <span class="cm">// écrit SEULEMENT par le main (consommateur)</span>
+    <span class="kw">bool</span> empty() <span class="kw">const</span> { <span class="kw">return</span> writeIdx == readIdx; }
+    <span class="kw">bool</span> writeByte(uint8_t b) {
+        size_t next = (writeIdx + 1) % N;
+        <span class="kw">if</span> (next == readIdx) <span class="kw">return false</span>;   <span class="cm">// plein : on garde toujours une case vide</span>
+        data[writeIdx] = b;  writeIdx = next;  <span class="kw">return true</span>;
+    }
+    <span class="kw">bool</span> readByte(uint8_t &amp;out) {
+        <span class="kw">if</span> (empty()) <span class="kw">return false</span>;
+        out = data[readIdx];  readIdx = (readIdx + 1) % N;  <span class="kw">return true</span>;
+    }
+};</code></pre>
+<ul>
+  <li><strong>Vide</strong> : writeIdx == readIdx. <strong>Plein</strong> : (writeIdx + 1) % N == readIdx. Une case reste toujours inutilisée pour distinguer « plein » de « vide » → capacité réelle = N − 1 = <strong>255</strong> octets.</li>
+  <li>Pas besoin de désactiver les interruptions : un seul producteur (ISR) écrit <code>writeIdx</code>, un seul consommateur (main) écrit <code>readIdx</code>. Chaque index n'a qu'un écrivain.</li>
+  <li><code>volatile</code> : le main relit vraiment <code>writeIdx</code> en mémoire à chaque test (l'ISR le modifie « dans son dos »).</li>
+  <li>Le même principe (indices + modulo) sert au corps du serpent dans Snake (head, tail).</li>
+</ul>
+
+<h3>Le décodage dans le main : <code>Uart::poll</code> (machine à états)</h3>
+<pre><code><span class="kw">bool</span> Uart::<span class="fn">poll</span>(Message &amp;out) {                     <span class="cm">// appelée à chaque tour de Game::run()</span>
+    uint8_t b;
+    <span class="kw">while</span> (rx.readByte(b)) {
+        <span class="kw">if</span> (!inFrame) {                                 <span class="cm">// état 1 : chercher 0xAA</span>
+            <span class="kw">if</span> (b == MSG_SYNC) { inFrame = <span class="kw">true</span>; count = 0; }
+            <span class="kw">continue</span>;
+        }
+        buf[count++] = b;                              <span class="cm">// état 2 : accumuler type + 8 + checksum = 10 octets</span>
+        <span class="kw">if</span> (count &lt; <span class="kw">sizeof</span>(buf)) <span class="kw">continue</span>;
+        inFrame = <span class="kw">false</span>;                              <span class="cm">// trame complète : vérifier</span>
+        uint8_t sum = 0;
+        <span class="kw">for</span> (uint8_t i = 0; i &lt; MSG_PAYLOAD_SIZE + 1; ++i) sum += buf[i];  <span class="cm">// type + payload</span>
+        <span class="kw">if</span> (sum == buf[MSG_PAYLOAD_SIZE + 1]) {
+            out.type = <span class="kw">static_cast</span>&lt;MsgType&gt;(buf[0]);
+            memcpy(out.payload, &amp;buf[1], MSG_PAYLOAD_SIZE);
+            <span class="kw">return true</span>;                               <span class="cm">// message valide</span>
+        }                                              <span class="cm">// sinon : rejeté, on recherche un 0xAA</span>
+    }
+    <span class="kw">return false</span>;
+}</code></pre>
+<p>Puis <code>Game::run()</code> distribue : <code>while (uart.poll(msg)) switch (msg.type) { case MsgType::Position: if (state == GameState::Labyrinth) labyrinth.handleRemote(msg); … }</code>.</p>
+
+<h3>Et si 0xAA apparaît dans le payload ?</h3>
+<ul>
+  <li><strong>Si on est synchronisé</strong> : on sait qu'il reste exactement 10 octets à lire, donc ce 0xAA est traité comme une donnée ordinaire. Aucun problème.</li>
+  <li><strong>Si on est désynchronisé</strong> (ex. on a démarré au milieu d'une trame) : on peut prendre ce 0xAA pour un début de message. On accumule 10 octets qui ne forment pas un vrai message ; le checksum ne correspondra très probablement pas → message rejeté, et on recherche un 0xAA. Le checksum sert donc à la fois à détecter les erreurs de transmission et à rejeter les fausses synchronisations.</li>
+</ul>
+
+<h3>Les payloads : des struct copiées avec memcpy</h3>
+<pre><code><span class="kw">struct</span> PositionPayload {   <span class="cm">// offsets :</span>
+    uint16_t x;            <span class="cm">// 0</span>
+    uint16_t y;            <span class="cm">// 2</span>
+    uint16_t coins;        <span class="cm">// 4</span>
+    uint8_t  direction;    <span class="cm">// 6</span>
+    uint8_t  collision;    <span class="cm">// 7     → sizeof = 8 = MSG_PAYLOAD_SIZE, aucun padding</span>
+};
+<span class="kw">inline</span> Message <span class="fn">msg_pack_combat</span>(uint16_t barValue) {
+    Message m;  m.type = MsgType::Combat;
+    CombatPayload p = {barValue};
+    memcpy(m.payload, &amp;p, <span class="kw">sizeof</span>(p));    <span class="cm">// copie les 2 octets tels qu'en mémoire (little-endian)</span>
+    <span class="kw">return</span> m;
+}</code></pre>
+<p>Lien avec le thème 3 (classes et assembleur) : les champs sont rangés dans l'ordre, avec alignement naturel. Ici l'ordre a été choisi pour qu'il n'y ait aucun trou. <code>memcpy</code> fonctionne parce que les deux cartes ont le même processeur (même boutisme little-endian, même alignement). Entre deux machines différentes, il faudrait sérialiser champ par champ.</p>
+
+<div class="q"><h4>Vérifie-toi V2. Donne les 11 octets (en hexadécimal) envoyés par <code>uart.send(msg_pack_combat(300))</code>, et la durée de la trame à 115 200 bauds.</h4>
+<details class="hint"><summary>Indice</summary>300 = 0x012C. En little-endian, l'octet de poids faible est rangé en premier. Le payload a toujours 8 octets (complété par des 0, car <code>Message</code> initialise <code>payload</code> à <code>{}</code>).</details>
+<details><summary>Solution</summary><code>AA 03 2C 01 00 00 00 00 00 00 30</code>. Checksum = 0x03 + 0x2C + 0x01 = 0x30. Durée : 11 octets × 10 bits = 110 bits / 115 200 ≈ <strong>0,95 ms</strong>. Comme l'envoi est bloquant (<code>HAL_UART_Transmit</code>), la boucle du jeu est bloquée près de 1 ms à chaque envoi ; c'est acceptable avec une image toutes les 20 ms.</details></div>
+
+<div class="box tip">
+  <strong>Question du labo 5 : quels modes sont vraiment utilisés ?</strong>
+  Le DMA est <em>configuré</em> pour UART5 (streams 0 et 7 de DMA1), mais le code utilise <strong>la transmission bloquante</strong> (<code>HAL_UART_Transmit</code>) et <strong>la réception par interruption</strong> (<code>HAL_UART_Receive_IT</code>, un octet). Le DMA de l'UART n'est pas utilisé par le jeu.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. L'I2C et le MPU-6050</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le bus I2C et comment Pac-Man lit l'accéléromètre MPU-6050.</p>
+
+<h3>Le bus</h3>
+<svg viewBox="0 0 620 170" role="img" aria-label="Bus I2C">
+  <line x1="80" y1="60" x2="560" y2="60" stroke="#6cb6ff" stroke-width="2"/><text x="566" y="64" style="fill:#6cb6ff">SDA</text>
+  <line x1="80" y1="90" x2="560" y2="90" stroke="#ff8b80" stroke-width="2"/><text x="566" y="94" style="fill:#ff8b80">SCL</text>
+  <rect x="10" y="50" width="70" height="50" fill="#1e222b" stroke="#9aa4b2"/><text x="22" y="80">Maître</text>
+  <rect x="200" y="120" width="90" height="40" fill="#1e222b" stroke="#9aa4b2"/><text x="208" y="145">MPU-6050</text>
+  <rect x="380" y="120" width="90" height="40" fill="#1e222b" stroke="#9aa4b2"/><text x="392" y="145">Esclave 2</text>
+  <line x1="230" y1="60" x2="230" y2="120" stroke="#6cb6ff"/><line x1="260" y1="90" x2="260" y2="120" stroke="#ff8b80"/>
+  <line x1="410" y1="60" x2="410" y2="120" stroke="#6cb6ff"/><line x1="440" y1="90" x2="440" y2="120" stroke="#ff8b80"/>
+  <text x="300" y="20">Vcc</text><line x1="290" y1="25" x2="350" y2="25" stroke="#9aa4b2"/>
+  <rect x="304" y="28" width="8" height="24" fill="none" stroke="#7ee787"/><line x1="308" y1="52" x2="308" y2="60" stroke="#7ee787"/>
+  <rect x="330" y="28" width="8" height="54" fill="none" stroke="#7ee787"/><line x1="334" y1="82" x2="334" y2="90" stroke="#7ee787"/>
+  <text x="350" y="46" style="fill:#7ee787;font-size:11px">résistances de pull-up</text>
+</svg>
+<ul>
+  <li>Deux lignes <strong>open-drain</strong> : un appareil peut seulement <em>tirer la ligne à 0</em> ou la <em>relâcher</em> (haute impédance). Ce sont les <strong>résistances de pull-up</strong> qui ramènent la ligne à 1. Conséquence : si un seul appareil tire à 0, la ligne vaut 0 → bus « <strong>wired-AND</strong> », sans court-circuit possible.</li>
+  <li>Le maître génère SCL. Les données sur SDA ne changent que lorsque SCL = 0 ; elles sont lues quand SCL = 1.</li>
+  <li><strong>START</strong> : SDA passe de 1 à 0 <em>pendant que SCL = 1</em>. <strong>STOP</strong> : SDA passe de 0 à 1 pendant que SCL = 1. (Ce sont les seuls cas où SDA change avec SCL haut.)</li>
+  <li>Premier octet : <strong>adresse de 7 bits + bit R/W̄</strong> (0 = écriture, 1 = lecture), <strong>MSB d'abord</strong>.</li>
+  <li>Après chaque octet, le récepteur envoie un <strong>ACK</strong> en tirant SDA à 0 au 9<sup>e</sup> coup d'horloge (NACK = SDA laissé à 1).</li>
+  <li><strong>Arbitrage</strong> (multi-maître) : chaque maître compare SDA à ce qu'il envoie ; celui qui voulait un 1 mais lit un 0 a perdu et se retire. Les maîtres synchronisent aussi SCL grâce au wired-AND.</li>
+  <li>Vitesses : 100 kbit/s (standard, Pac-Man), 400 kbit/s (fast), 3,4 Mbit/s (high-speed).</li>
+</ul>
+
+<h3>Lire des registres du capteur (transaction du guide et du labo 4)</h3>
+<p>Exemple : lire 3 octets à partir du registre 0x05 d'un capteur d'adresse 0x01.</p>
+<table>
+<tr><th>Étape</th><th>Bits</th><th>Qui pilote SDA</th><th>Signification</th></tr>
+<tr><td>START</td><td>SCL = 1, SDA 1 → 0</td><td>Microcontrôleur</td><td>Début de la transaction</td></tr>
+<tr><td>1</td><td class="mono">0000001 0</td><td>Microcontrôleur</td><td>Adresse 0x01 + bit <em>Write</em> (on va écrire le numéro de registre)</td></tr>
+<tr><td>2</td><td>ACK</td><td>Capteur</td><td>« Je suis là »</td></tr>
+<tr><td>3</td><td class="mono">00000101</td><td>Microcontrôleur</td><td>Numéro du registre : 0x05</td></tr>
+<tr><td>4</td><td>ACK</td><td>Capteur</td><td></td></tr>
+<tr><td>5</td><td>SCL = 1, SDA 1 → 0</td><td>Microcontrôleur</td><td><strong>Repeated START</strong> (on change de sens sans libérer le bus)</td></tr>
+<tr><td>6</td><td class="mono">0000001 1</td><td>Microcontrôleur</td><td>Adresse 0x01 + bit <em>Read</em></td></tr>
+<tr><td>7</td><td>ACK</td><td>Capteur</td><td></td></tr>
+<tr><td>8</td><td class="mono">10100101</td><td>Capteur</td><td>Registre 0x05 = 0xA5</td></tr>
+<tr><td>9</td><td>ACK</td><td>Microcontrôleur</td><td>« Continue »</td></tr>
+<tr><td>10</td><td class="mono">00111100</td><td>Capteur</td><td>Registre 0x06 = 0x3C (le capteur incrémente l'adresse tout seul)</td></tr>
+<tr><td>11</td><td>ACK</td><td>Microcontrôleur</td><td></td></tr>
+<tr><td>12</td><td class="mono">01111110</td><td>Capteur</td><td>Registre 0x07 = 0x7E</td></tr>
+<tr><td>13</td><td><strong>NACK</strong></td><td>Microcontrôleur</td><td>« Je n'en veux plus »</td></tr>
+<tr><td>STOP</td><td>SCL = 1, SDA 0 → 1</td><td>Microcontrôleur</td><td>Fin, bus libéré</td></tr>
+</table>
+
+<div class="box key">
+  <strong>Trois sortes de « registres » à ne pas confondre</strong>
+  (1) Les registres du <strong>CPU</strong> (R0-R15) : pas d'adresse mémoire. (2) Les registres des <strong>périphériques du STM32</strong> (ex. <code>I2C3-&gt;DR</code>, <code>TIM2-&gt;CCR1</code>) : adresses mémoire (memory-mapped, 0x4000 0000…). (3) Les registres <strong>internes du capteur</strong> (ex. 0x3B dans le MPU-6050) : adresses locales au capteur, accessibles seulement par une transaction I2C.
+</div>
+
+<h3>Le MPU-6050 dans Pac-Man</h3>
+<ul>
+  <li>Adresse 7 bits <strong>0x68</strong> si la broche AD0 est à 0 (0x69 si AD0 = 1). La HAL veut l'adresse <strong>décalée</strong> d'un bit : le pilote utilise directement <code>MPU6050_ADDR0 = 0b11010000</code> = 0xD0 = 0x68 &lt;&lt; 1.</li>
+  <li>À l'initialisation : lecture de <code>WHO_AM_I</code> (0x75), qui doit valoir 0x68 ; écriture de 0x80 dans <code>PWR_MGMT_1</code> (reset du capteur).</li>
+  <li>À chaque image du labyrinthe, <code>Motion::update()</code> appelle :</li>
+</ul>
+<pre><code>HAL_I2C_Mem_Read(hmpu6050-&gt;hi2c, hmpu6050-&gt;addr,          <span class="cm">// I2C3, 0xD0</span>
+                 MPU6050_ACCEL_XOUT_H, 1,                    <span class="cm">// registre de départ 0x3B, numéro de registre sur 1 octet</span>
+                 buff, <span class="kw">sizeof</span>(buff), MPU6050_TIMEOUT);       <span class="cm">// 14 octets</span>
+<span class="cm">// buff[0..5] = accéléro X, Y, Z ; buff[6..7] = température ; buff[8..13] = gyro X, Y, Z</span>
+int16_t ACC_X_RAW = (int16_t)(buff[0] &lt;&lt; 8 | buff[1]);     <span class="cm">// registre _H d'abord (poids fort)</span>
+data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb;         <span class="cm">// en g</span></code></pre>
+<p><code>HAL_I2C_Mem_Read</code> fait exactement la transaction du tableau ci-dessus (écriture du numéro de registre, repeated START, lecture de 14 octets, NACK au dernier, STOP). Elle est <strong>bloquante</strong>.</p>
+
+<div class="q"><h4>Vérifie-toi V3. buff[0] = 0xC0, buff[1] = 0x00, et acc_lsb = 16 384 (plage ±2 g). Que vaut acc_x ? Et sans le cast <code>(int16_t)</code> ?</h4>
+<details class="hint"><summary>Indice</summary>0xC000 en complément à 2 sur 16 bits…</details>
+<details><summary>Solution</summary>0xC000 = −16 384 en int16 → acc_x = <strong>−1,0 g</strong> (la carte est inclinée à fond dans ce sens). Sans le cast, <code>buff[0] &lt;&lt; 8 | buff[1]</code> est calculé en <code>int</code> (32 bits) et vaut +49 152 → +3 g, une valeur fausse. Le cast réinterprète les 16 bits comme un nombre signé.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Le SPI et l'écran</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le SPI et pourquoi l'écran l'utilise.</p>
+<svg viewBox="0 0 620 200" role="img" aria-label="Bus SPI">
+  <rect x="20" y="40" width="110" height="130" fill="#1e222b" stroke="#d2a8ff"/><text x="44" y="110">Maître</text>
+  <rect x="440" y="20" width="140" height="70" fill="#1e222b" stroke="#9aa4b2"/><text x="456" y="60">Esclave 1 (écran)</text>
+  <rect x="440" y="115" width="140" height="70" fill="#1e222b" stroke="#9aa4b2"/><text x="472" y="155">Esclave 2</text>
+  <g stroke="#6cb6ff"><line x1="130" y1="55" x2="440" y2="35"/><line x1="130" y1="75" x2="440" y2="50"/><line x1="130" y1="95" x2="440" y2="65"/><line x1="130" y1="115" x2="440" y2="80"/>
+  <line x1="300" y1="45" x2="440" y2="130"/><line x1="320" y1="60" x2="440" y2="145"/><line x1="340" y1="74" x2="440" y2="160"/><line x1="130" y1="150" x2="440" y2="175"/></g>
+  <text x="140" y="52">SCLK</text><text x="140" y="72">MOSI</text><text x="140" y="92">MISO</text><text x="140" y="112">SS̄1</text><text x="140" y="148">SS̄2</text>
+</svg>
+<ul>
+  <li><strong>SCLK</strong> : horloge du maître. <strong>MOSI</strong> : Master Out Slave In. <strong>MISO</strong> : Master In Slave Out. <strong>SS̄</strong> (ou CS̄) : Slave Select, <strong>actif bas</strong>, une ligne par esclave (pas d'adresse comme en I2C).</li>
+  <li>Synchrone, <strong>full-duplex</strong> : à chaque coup d'horloge, un bit part sur MOSI et un bit revient sur MISO (deux registres à décalage en anneau).</li>
+  <li>Pas d'acquittement, pas de contrôle de flux, les esclaves ne se parlent pas entre eux. En échange : simple et <strong>plus rapide que l'I2C</strong> (pas de pull-up, lignes push-pull).</li>
+  <li><strong>4 modes</strong> selon CPOL (niveau de repos de l'horloge) et CPHA (front d'échantillonnage) : maître et esclave doivent utiliser le même.</li>
+</ul>
+<p>Dans Pac-Man, l'écran ILI9341 (320 × 240 pixels, 16 bits par pixel) est sur <strong>SPI1</strong> en maître, prescaler 2 : 84 MHz / 2 = <strong>42 Mbit/s</strong>. En plus des fils SPI, deux GPIO : <code>TFT_CS</code> (le SS̄) et <code>TFT_DC</code> (Data/Command : indique si l'octet envoyé est une commande ou des données de pixel).</p>
+
+<div class="q"><h4>Vérifie-toi V4. Combien de temps faut-il, au minimum, pour remplir tout l'écran ? Pourquoi le jeu redessine-t-il seulement ce qui change ?</h4>
+<details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. RS-232, RS-422, RS-485 (matière secondaire)</h2>
+<p class="goal">🎯 <strong>But :</strong> culture générale sur les normes électriques (matière secondaire).</p>
+<p>Ce sont des normes <em>électriques</em> pour transporter une liaison série (souvent un UART) plus loin que les niveaux 0/3,3 V de la carte.</p>
+<table>
+<tr><th>Norme</th><th>Signal</th><th>Distance max</th><th>Vitesse max</th><th>Appareils par port</th></tr>
+<tr><td>RS-232</td><td>Asymétrique (1 : −5 à −15 V ; 0 : +5 à +15 V)</td><td>≈ 30 m (100 pieds)</td><td>115 kbit/s</td><td>1 émetteur, 1 récepteur</td></tr>
+<tr><td>RS-422</td><td>Différentiel (−6 à +6 V)</td><td>≈ 1200 m (4000 pieds)</td><td>10 Mbit/s</td><td>1 émetteur, 10 récepteurs</td></tr>
+<tr><td>RS-485</td><td>Différentiel (−7 à +12 V)</td><td>≈ 1200 m</td><td>10 Mbit/s</td><td>32 maîtres, 32 récepteurs</td></tr>
+</table>
+<p>Le différentiel (deux fils en opposition) résiste mieux au bruit, d'où les grandes distances. Sur la carte, un FT232R (ou équivalent) convertit l'UART en USB pour le PC.</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Le défi du cours 10 (bon exercice d'examen)</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner sur un protocole de paquet complet (bon exercice d'examen).</p>
+<div class="q">
+<h4>Format de paquet : <code>27 – 1 – LP – B0 – B1 – B2 – B3 – CS</code> pour envoyer un entier de 32 bits. LP = nombre d'octets de données (4). B0..B3 = les 4 octets de l'entier (B0 = poids faible). CS = octet tel que la somme de <em>tous</em> les octets du paquet modulo 256 vaut 0. Bourrage : quand un octet vaut 27 (sauf la tête), on insère un octet 0 juste après. Donnez les octets transmis pour l'entier 27 (0x0000001B).</h4>
+<details class="hint"><summary>Indice 1</summary>Avant bourrage : 27, 1, 4, 27, 0, 0, 0, CS. Calcule CS pour que la somme fasse 256.</details>
+<details class="hint"><summary>Indice 2</summary>À quoi sert le bourrage ? Le récepteur qui voit « 27 » suivi d'autre chose que 0 sait que c'est une tête de paquet.</details>
+<details><summary>Solution</summary>Somme sans CS : 27 + 1 + 4 + 27 = 59 → CS = 256 − 59 = <strong>197 (0xC5)</strong>. Après bourrage (un 0 après le B0 qui vaut 27) : <strong>27, 1, 4, 27, 0, 0, 0, 0, 197</strong>. L'octet 0 inséré ne change pas la somme. Le bourrage garantit qu'un 27 suivi d'un octet non nul ne peut être qu'une tête de paquet : c'est une solution plus robuste que celle de Pac-Man, où un 0xAA dans le payload peut tromper un récepteur désynchronisé (le checksum rattrape ce cas).</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples</h3>
+
+<div class="q"><h4>A1. Une trame UART 7E2 (7 bits, parité paire, 2 stops) contient combien de bits ?</h4>
+<ol class="choices"><li>9</li><li>10</li><li>11</li><li>12</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> 1 + 7 + 1 + 2 = 11.</details></div>
+
+<div class="q"><h4>A2. À 115 200 bauds en 8N1, combien d'octets par seconde au maximum ?</h4>
+<ol class="choices"><li>14 400</li><li>11 520</li><li>12 800</li><li>115 200</li><li>Cela dépend du mode (bloquant, IT ou DMA)</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 115 200 / 10. E est faux : le mode change la charge du CPU, pas le débit sur la ligne.</details></div>
+
+<div class="q"><h4>A3. Au repos, une ligne UART est :</h4>
+<ol class="choices"><li>À 0</li><li>À 1</li><li>En haute impédance</li><li>Alternée 0/1 pour garder la synchronisation</li><li>À la tension de référence / 2</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> C'est pourquoi le start est à 0 (front descendant détectable).</details></div>
+
+<div class="q"><h4>A4. Le récepteur détecte une erreur de trame (framing error) quand :</h4>
+<ol class="choices"><li>La parité est fausse</li><li>Le bit de stop est lu à 0</li><li>Un octet arrive avant que le précédent soit lu</li><li>Le checksum est faux</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> A = erreur de parité, C = overrun (ORE), D = vérification logicielle de Pac-Man.</details></div>
+
+<div class="q"><h4>A5. Dans <code>Uart::onRxComplete</code>, pourquoi rappelle-t-on <code>HAL_UART_Receive_IT(handle, &amp;rxByte, 1)</code> ?</h4>
+<ol class="choices"><li>Pour vider le buffer circulaire</li><li>Parce que la HAL arrête la réception après l'octet demandé</li><li>Pour effacer le flag RXNE</li><li>Pour envoyer un ACK à l'autre carte</li><li>Ce n'est pas nécessaire</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Sans re-armement, un seul octet serait reçu.</details></div>
+
+<div class="q"><h4>A6. Dans Pac-Man, que vaut le checksum d'un message de type Position (2) dont le payload est 01 00 02 00 00 00 03 00 ?</h4>
+<ol class="choices"><li>0x06</li><li>0x08</li><li>0xF8</li><li>0x02</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Type + payload = 2 + 1 + 2 + 3 = 8. (A oublierait le type : piège, le type est inclus.)</details></div>
+
+<div class="q"><h4>A7. En I2C, l'ACK d'un octet est :</h4>
+<ol class="choices"><li>SDA tiré à 0 par le récepteur au 9<sup>e</sup> coup d'horloge</li><li>SDA laissé à 1 au 9<sup>e</sup> coup d'horloge</li><li>Un octet 0x06 envoyé par l'esclave</li><li>SCL tiré à 0 par l'esclave</li><li>Une condition STOP</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> B est le NACK.</details></div>
+
+<div class="q"><h4>A8. Une condition START en I2C est :</h4>
+<ol class="choices"><li>SDA 1 → 0 pendant que SCL = 1</li><li>SDA 0 → 1 pendant que SCL = 1</li><li>SCL 1 → 0 pendant que SDA = 1</li><li>Un bit à 0, comme en UART</li><li>L'envoi de l'adresse 0x00</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> B = STOP.</details></div>
+
+<div class="q"><h4>A9. Pourquoi les lignes I2C ont-elles besoin de résistances de pull-up ?</h4>
+<ol class="choices"><li>Les sorties sont open-drain : elles ne peuvent que tirer à 0</li><li>Pour limiter le courant de la carte</li><li>Pour filtrer le bruit</li><li>Pour régler la vitesse à 100 kHz</li><li>Elles ne sont pas nécessaires</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> Ce qui permet le wired-AND et l'arbitrage sans court-circuit.</details></div>
+
+<div class="q"><h4>A10. Le premier octet envoyé par le maître pour <em>lire</em> le MPU-6050 (adresse 0x68) après le repeated START est :</h4>
+<ol class="choices"><li>0x68</li><li>0xD0</li><li>0xD1</li><li>0x69</li><li>0x3B</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> (0x68 &lt;&lt; 1) | 1 = 0xD1. Avant le repeated START (écriture du numéro de registre), c'était 0xD0.</details></div>
+
+<div class="q"><h4>A11. Lequel de ces énoncés sur le SPI est FAUX ?</h4>
+<ol class="choices"><li>Il est full-duplex</li><li>Chaque esclave a sa ligne SS̄ active basse</li><li>Chaque octet est acquitté par l'esclave</li><li>Il est généralement plus rapide que l'I2C</li><li>Le maître fournit l'horloge</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Pas d'acquittement en SPI.</details></div>
+
+<div class="q"><h4>A12. Dans Pac-Man, l'émission sur UART5 se fait en mode :</h4>
+<ol class="choices"><li>DMA</li><li>Interruption</li><li>Bloquant (polling)</li><li>Synchrone</li><li>Aucune émission, UART5 ne fait que recevoir</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> <code>HAL_UART_Transmit(handle, frame, sizeof(frame), 100)</code>. La réception, elle, est en interruption.</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>Question B1 (4 points, maximum 10 minutes)</h4>
+<p>UART5 de Pac-Man : f<sub>PCLK1</sub> = 42 MHz, OVER8 = 0, 115 200 bauds.</p>
+<ol type="a">
+  <li>Calculez USARTDIV, la valeur de BRR (mantisse et fraction) et le baudrate réel. (2 pts)</li>
+  <li>Calculez l'erreur relative. Est-elle acceptable ? (1 pt)</li>
+  <li>Combien de messages de 11 octets peut-on envoyer par seconde au maximum ? (1 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>42 000 000 / (16 × 115 200) ≈ 22,79. Multiplie la partie fractionnaire par 16 et arrondis.</details>
+<details><summary>Solution</summary>
+a) USARTDIV = 42·10⁶ / 1 843 200 ≈ 22,786. Fraction : 0,786 × 16 ≈ 12,6 → 13 (0xD). Mantisse 22 (0x16). BRR = 0x16D, USARTDIV = 22 + 13/16 = 22,8125. Baud réel = 42·10⁶ / (16 × 22,8125) ≈ <strong>115 068</strong>.<br>
+b) (115 200 − 115 068) / 115 200 ≈ <strong>0,11 %</strong>, très en dessous de la tolérance de quelques pourcents : acceptable.<br>
+c) 11 520 octets/s / 11 ≈ <strong>1047 messages/s</strong>.</details>
+</div>
+
+<div class="q">
+<h4>Question B2 (5 points, maximum 12 minutes)</h4>
+<p>À propos de la réception UART de Pac-Man :</p>
+<ol type="a">
+  <li>Le récepteur reçoit ce flux (hex) : <code>3C AA 02 0A 00 14 00 05 00 01 00 28 AA 03 …</code>. Il venait de démarrer (inFrame = false). Décodez le premier message : type, valeurs x, y, coins, direction, collision, et dites s'il est accepté. (3 pts)</li>
+  <li>Pourquoi le buffer circulaire ne protège-t-il pas ses indices en désactivant les interruptions ? (1 pt)</li>
+  <li>Que se passe-t-il si le main n'appelle pas <code>poll</code> pendant longtemps ? (1 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>Le 0x3C initial est ignoré (on cherche 0xAA). Ensuite : type, 8 octets de payload en little-endian, checksum.</details>
+<details><summary>Solution</summary>
+a) 0x3C ignoré. 0xAA → début. Type = 0x02 (Position). Payload <code>0A 00 14 00 05 00 01 00</code> : x = 0x000A = 10, y = 0x0014 = 20, coins = 5, direction = 1 (Right), collision = 0. Checksum reçu 0x28 ; calculé : 2 + 10 + 20 + 5 + 1 = 38 = 0x26. 0x26 ≠ 0x28 → <strong>message rejeté</strong> ; le récepteur repart à la recherche d'un 0xAA (il trouve le suivant). (Avec un checksum de 0x26, il aurait été accepté.)<br>
+b) Il n'y a qu'un écrivain par indice : l'ISR n'écrit que <code>writeIdx</code>, le main n'écrit que <code>readIdx</code>. Chacun ne fait que lire l'indice de l'autre, et les deux sont <code>volatile</code>. Les écritures d'un mot de 32 bits sont atomiques sur le Cortex-M4.<br>
+c) Le buffer se remplit ; quand il est plein (255 octets), <code>writeByte</code> renvoie false et les nouveaux octets sont <strong>perdus</strong>. Les messages tronqués seront ensuite rejetés par le checksum.</details>
+</div>
+
+<div class="q">
+<h4>Question B3 (4 points, maximum 10 minutes)</h4>
+<p>Le MPU-6050 est lu par <code>HAL_I2C_Mem_Read(…, 0x3B, 1, buff, 14, …)</code> à 100 kHz.</p>
+<ol type="a">
+  <li>Énumérez la séquence complète sur le bus (START, octets, ACK/NACK, STOP). (2 pts)</li>
+  <li>Estimez la durée de la transaction (9 bits par octet en comptant l'ACK ; négligez START et STOP). (1 pt)</li>
+  <li>Cet appel est bloquant et fait une fois par image (20 ms). Quelle fraction du temps le CPU y passe-t-il ? (1 pt)</li>
+</ol>
+<details><summary>Solution</summary>
+a) START, 0xD0 (adresse + W), ACK (capteur), 0x3B, ACK (capteur), repeated START, 0xD1 (adresse + R), ACK (capteur), 14 octets envoyés par le capteur avec un ACK du maître après chacun des 13 premiers et un <strong>NACK</strong> après le 14<sup>e</sup>, STOP.<br>
+b) (3 + 14) octets × 9 bits = 153 bits à 100 kbit/s ≈ <strong>1,5 ms</strong>.<br>
+c) 1,5 / 20 ≈ <strong>8 %</strong>. Passer à 400 kHz ou en mode IT/DMA libérerait le CPU.</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+
+<div class="q"><h4>C1. Pourquoi Pac-Man reçoit-il les octets un par un en interruption vers un buffer circulaire, au lieu d'appeler <code>HAL_UART_Receive</code> (bloquant) pour un message complet ?</h4>
+<details><summary>Réponse type</summary>Les messages de l'autre carte arrivent à n'importe quel moment : une réception bloquante figerait le jeu en attendant, et on ne saurait pas où commence le message. En interruption, chaque octet est rangé rapidement dans le buffer circulaire sans bloquer le jeu, et la boucle principale reconstruit les messages (synchronisation sur 0xAA, checksum) quand elle a le temps.</details></div>
+
+<div class="q"><h4>C2. Quel est le rôle du checksum dans le protocole de Pac-Man ?</h4>
+<details><summary>Réponse type</summary>Il détecte les octets corrompus pendant la transmission : le récepteur recalcule la somme modulo 256 du type et du payload et rejette le message si elle diffère. Il permet aussi de rejeter un faux message lorsque le récepteur s'est synchronisé par erreur sur un 0xAA situé dans un payload.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="sheet">
+<pre><code>UART : asynchrone, TX↔RX croisés + GND ; repos = 1 ; start 0, 7/8/9 bits LSB d'abord, parité, 1-2 stop (1)
+  échantillonne au milieu, resync à chaque start, tolère ~10 % ; stop absent → framing error
+  octets/s = baud/(1+data+parité+stop)  (19200, 8+P → /11)   9600 → 19200 : 255 reçu 254
+  baud = fPCLK/(8(2−OVER8)·USARTDIV) ; BRR = mantisse&lt;&lt;4 | fraction/16 (OVER8=0)
+  flags TXE, TC, RXNE, ORE ; HAL : Transmit / _IT / _DMA, même baud ; Tx/RxCpltCallback
+Pac-Man UART5 115200 8N1 : trame AA | type | 8 payload | CS=(type+payload) mod 256 = 11 octets
+  Rx_IT 1 octet re-armé dans la callback → RingBuffer&lt;256&gt; (capacité 255) → poll() dans le main
+  emission BLOQUANTE ; DMA configuré mais pas utilisé ; USART2 = printf
+I2C : SDA/SCL open-drain + pull-up, wired-AND ; START SDA↓ (SCL=1), STOP SDA↑ (SCL=1)
+  adr 7 bits + R/W (0 = W), MSB d'abord, ACK = SDA 0 au 9e coup ; NACK au dernier octet lu
+  lecture registre : S, adr+W, A, reg, A, Sr, adr+R, A, data, A, …, data, NACK, P
+  MPU-6050 : 0x68 (AD0=0) → 0xD0/0xD1 ; WHO_AM_I 0x75 = 0x68 ; 14 o depuis 0x3B ; (int16_t)(H&lt;&lt;8|L)
+SPI : SCLK, MOSI, MISO, SS̄ actif bas/esclave ; full-duplex ; pas d'ACK ; 4 modes CPOL/CPHA
+  écran ILI9341 sur SPI1 à 42 Mbit/s (+ CS, D/C) ; plein écran ≈ 29 ms</code></pre>
+</div>
+
+<ul class="check">
+  <li><input type="checkbox" id="m1"><label for="m1">Je dessine une trame UART et je calcule un débit utile.</label></li>
+  <li><input type="checkbox" id="m2"><label for="m2">J'explique pourquoi 255 à 9600 est reçu 254 à 19 200.</label></li>
+  <li><input type="checkbox" id="m3"><label for="m3">Je calcule BRR/USARTDIV et l'erreur de baudrate.</label></li>
+  <li><input type="checkbox" id="m4"><label for="m4">Je compare bloquant, IT et DMA.</label></li>
+  <li><input type="checkbox" id="m5"><label for="m5">J'explique le protocole de Pac-Man : trame, checksum, 0xAA dans le payload, buffer circulaire, re-armement.</label></li>
+  <li><input type="checkbox" id="m6"><label for="m6">J'écris la séquence I2C de lecture d'un registre (avec repeated START et NACK).</label></li>
+  <li><input type="checkbox" id="m7"><label for="m7">Je convertis les octets du MPU-6050 en g (avec le cast int16_t).</label></li>
+  <li><input type="checkbox" id="m8"><label for="m8">Je décris le SPI et son usage pour l'écran.</label></li>
+</ul>
+<p style="color:var(--quiet)">Thème suivant : le code Pac-Man en entier et les techniques du projet Snake (<a href="revision_7_labos.html">revision_7_labos.html</a>).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-communication-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

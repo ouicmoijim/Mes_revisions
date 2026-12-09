@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 1 : les interruptions</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 1/7 · Interruptions <span id="cur"></span></span>
+</div>
+
+<h1>Révision 1 : les interruptions</h1>
+<div class="byline">ELE3312 · Thème prioritaire n° 1 du guide de révision (30 min sur 2 h 30) · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<span class="now">1. Interruptions</span>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<a href="revision_4_timers.html">4. Timers</a>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<a href="revision_6_communication.html">6. Communication</a>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div class="now"><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Un microcontrôleur doit réagir à des <strong>événements imprévisibles</strong> : une touche appuyée, un octet qui arrive par l'UART, un timer qui déborde. Plutôt que de vérifier sans arrêt « est-ce arrivé ? » (le polling, qui gaspille le CPU), le matériel <strong>interrompt</strong> le programme, exécute une petite fonction (l'<strong>ISR</strong>, Interrupt Service Routine), puis le programme reprend exactement là où il était, comme si rien ne s'était passé.</p>
+<p><strong>Où on se situe :</strong> C'est le <strong>thème 1, la fondation</strong> : tous les périphériques des thèmes suivants préviennent le CPU par une interruption (timers au thème 4, DMA au thème 5, réception UART au thème 6), et Pac-Man (thème 7) est construit autour du SysTick et des callbacks d'interruption. Ce thème réutilise l'assembleur de l'intra : la pile, PUSH/POP, le registre LR.</p>
+<p><strong>Ce que l'examen te demandera :</strong> La question type Q5 du guide (où est empilé quoi, que valent MSP, PSP et LR, à quelle adresse est l'ancien PC) ; l'adresse d'un vecteur ; EXC_RETURN ; le piège du BL dans une ISR ; les priorités et le masquage ; le SysTick ; les bonnes pratiques (flag, volatile).</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 2 h 30)</strong>
+  L'ordre suit celui de la séance de révision de Massil. Lis les sections 1 à 9 (≈ 1 h), en faisant les mini-questions « Vérifie-toi ». Fais ensuite l'exercice du guide (section 10) <em>sans regarder la solution</em>, puis la série d'exercices (section 14) au format de l'examen. Chaque solution est cachée : ouvre d'abord l'indice, et ouvre la solution seulement après avoir écrit ta réponse.
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Polling ou interruption ?</a></li>
+    <li><a href="#s2">Le NVIC et ses 4 états</a></li>
+    <li><a href="#s3">Les 6 étapes d'une interruption</a></li>
+    <li><a href="#s4">La table des vecteurs</a></li>
+    <li><a href="#s5">L'empilement automatique</a></li>
+    <li><a href="#s6">Thread / Handler, MSP / PSP, CONTROL</a></li>
+    <li><a href="#s7">LR et EXC_RETURN</a></li>
+    <li><a href="#s8">Exemple déroulé pas à pas</a></li>
+    <li><a href="#s9">Le piège du BL dans une ISR</a></li>
+    <li><a href="#s10">Exercice d'ancien examen (Q5)</a></li>
+    <li><a href="#s11">Activer une interruption</a></li>
+    <li><a href="#s12">Priorités et masquage</a></li>
+    <li><a href="#s13">Le SysTick et le lien avec les labos</a></li>
+    <li><a href="#s14">Exercices format examen</a></li>
+    <li><a href="#s15">Pour ta feuille de notes</a></li>
+    <li><a href="#s16">Liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Polling ou interruption ?</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre pourquoi les interruptions existent : réagir à un événement sans le surveiller en boucle.</p>
+<p>Une analogie : tu attends un appel.</p>
+<ul>
+  <li><strong>Polling (scrutation)</strong> : tu décroches le téléphone toutes les trois secondes pour voir si quelqu'un appelle.</li>
+  <li><strong>Interruption</strong> : tu fais autre chose, et tu réponds <em>quand ça sonne</em>.</li>
+</ul>
+<p>Exemple concret : un bouton branché sur la broche PA3 (résistance de pull-down interne : la broche lit 0 au repos et 1 quand on appuie).</p>
+<ul>
+  <li>En <strong>polling</strong>, le programme relit sans arrêt <code>GPIOA-&gt;IDR</code> pour tester le bit 3 (attente active, <em>busy wait</em>). C'est acceptable seulement si le CPU n'a rien d'autre à faire.</li>
+  <li>Avec une <strong>interruption</strong>, le matériel détecte le front (montant ou descendant) et envoie une demande de service. Le CPU arrête ce qu'il fait et exécute la routine associée, l'<strong>ISR</strong> (<em>Interrupt Service Routine</em>, aussi appelée <em>handler</em>).</li>
+</ul>
+<table>
+  <tr><th>Polling</th><th>Interruption</th></tr>
+  <tr><td>Le logiciel vérifie périodiquement</td><td>Le CPU agit seulement quand l'événement survient</td></tr>
+  <tr><td>Gaspille beaucoup de cycles CPU</td><td>Gaspille peu de cycles</td></tr>
+  <tr><td>Déclenché par le logiciel</td><td>Déclenché par le matériel (ou par le logiciel)</td></tr>
+  <tr><td>Se produit à intervalles réguliers</td><td>Peut se produire à n'importe quel moment</td></tr>
+</table>
+<p>Les interruptions servent aussi à faire du <strong>multitâche avec priorités</strong> : une tâche urgente peut couper une tâche moins urgente.</p>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Le NVIC (Nested Vectored Interrupt Controller)</h2>
+<p class="goal">🎯 <strong>But :</strong> connaître le circuit qui gère toutes les interruptions (le NVIC) et les 4 informations qu'il garde pour chacune.</p>
+<p>Dans le microcontrôleur STM32, plusieurs périphériques peuvent demander une interruption. Chacun a une <strong>ligne IRQ</strong> (<em>Interrupt ReQuest</em>) qui va vers le NVIC, un bloc qui fait partie du cœur ARM Cortex-M4.</p>
+
+<div class="diagram">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div class="blk">EXTI</div><div class="blk">UART</div><div class="blk">TIM</div><div class="blk">ADC</div><div class="blk">DMA</div>
+  </div>
+  <div class="arrow">⟶<br><small>lignes IRQ</small></div>
+  <div class="blk hl" style="padding:20px"><strong>NVIC</strong><br><small>priorités<br>autorisations</small></div>
+  <div class="arrow">⟶</div>
+  <div class="blk hl" style="padding:20px"><strong>CPU</strong><br><small>cœur d'exécution</small></div>
+  <div style="color:var(--quiet);font-size:0.85rem;max-width:200px">Le NVIC et le CPU forment le cœur ARM Cortex-M4. Les périphériques (à gauche) sont ajoutés par ST.</div>
+</div>
+
+<ol class="steps">
+  <li>Le périphérique (ex. un timer) déclenche une interruption en activant sa ligne IRQ vers le NVIC.</li>
+  <li>Le NVIC reçoit la demande et décide si elle doit être traitée <em>maintenant</em>. Pour ça, il garde <strong>4 informations par interruption</strong> (voir le tableau ci-dessous).</li>
+  <li>Quand le NVIC signale une interruption à traiter, le processeur suspend son exécution et exécute l'ISR associée à cette IRQ.</li>
+  <li>Quand l'ISR est finie, le processeur en informe le NVIC (le bit Active est remis à 0).</li>
+</ol>
+
+<table>
+  <tr><th>État</th><th>Question à laquelle il répond</th><th>Registre du NVIC</th></tr>
+  <tr><td><strong>Enable</strong></td><td>L'interruption est-elle autorisée ?</td><td><code>ISER</code> (activer) / <code>ICER</code> (désactiver)</td></tr>
+  <tr><td><strong>Pending</strong></td><td>Une demande est-elle en attente ?</td><td><code>ISPR</code> / <code>ICPR</code></td></tr>
+  <tr><td><strong>Active</strong></td><td>L'interruption est-elle en cours de traitement ?</td><td><code>IABR</code> (lecture seule)</td></tr>
+  <tr><td><strong>Priority</strong></td><td>Quelle est sa priorité ?</td><td><code>IP[n]</code> (un octet par IRQ)</td></tr>
+</table>
+
+<div class="box tip">
+  <strong>Comment s'enchaînent Pending et Active</strong>
+  Une demande arrive : Pending = 1. Si elle est autorisée et assez prioritaire, le CPU la prend : Pending = 0 et Active = 1. À la fin de l'ISR : Active = 0. Si l'interruption est désactivée ou qu'une interruption plus prioritaire est en cours, elle <em>reste</em> Pending et sera servie plus tard.
+</div>
+
+<details class="hint"><summary>Vérifie-toi : nomme les 4 états du NVIC, sans regarder.</summary>
+Enable, Pending, Active, Priority. (L'adresse de retour n'est <em>pas</em> gardée par le NVIC : elle va sur la pile.)</details>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Les 6 étapes d'une interruption (côté processeur)</h2>
+<p class="goal">🎯 <strong>But :</strong> avoir le « film » complet de ce qui se passe entre l'événement et le retour au programme. Les sections 4 à 7 détaillent chaque étape.</p>
+<p>Le processeur doit résoudre <strong>deux problèmes</strong> :</p>
+<ol>
+  <li><strong>Où est l'ISR ?</strong> → il lit son adresse dans la <strong>table des vecteurs</strong> (section 4).</li>
+  <li><strong>Comment reprendre le programme interrompu exactement où il était ?</strong> → il sauvegarde le contexte sur la pile : c'est l'<strong>empilement automatique</strong> (<em>auto-stacking</em>, section 5).</li>
+</ol>
+<p>Exemple avec le SysTick qui interrompt <code>main()</code> :</p>
+<ol class="steps">
+  <li><code>main()</code> s'exécute normalement (mode Thread).</li>
+  <li>Le signal d'interruption est détecté ; le processeur arrête <code>main</code> et <strong>empile automatiquement</strong> R0-R3, R12, LR, PC et xPSR.</li>
+  <li>Il charge dans PC l'adresse lue dans la table des vecteurs à l'entrée du SysTick (adresse de <code>SysTick_Handler</code>).</li>
+  <li>Il exécute l'ISR <code>SysTick_Handler()</code> (mode Handler).</li>
+  <li>Retour d'interruption : le bit Active est effacé et le processeur <strong>dépile automatiquement</strong> les 8 registres.</li>
+  <li><code>main()</code> continue exactement là où il avait été interrompu.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. La table des vecteurs d'interruption</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment le processeur trouve tout seul la bonne fonction à exécuter, et savoir calculer l'adresse d'un vecteur.</p>
+
+<h3>D'abord, c'est quoi en vrai ? (l'intuition)</h3>
+<p>Quand un timer déborde, le processeur doit exécuter <code>TIM2_IRQHandler</code>. Mais le processeur est un circuit : il ne connaît pas les noms de fonctions, seulement des <strong>adresses</strong>. Il lui faut donc un endroit fixe où lire « pour l'interruption n° X, la fonction est à l'adresse Y ».</p>
+<p>La <strong>table des vecteurs</strong> est exactement ça : <strong>un tableau d'adresses de fonctions</strong>, rangé au tout début de la mémoire Flash. Une case par interruption possible. Un « vecteur » est simplement une case de ce tableau (le mot veut dire « pointeur vers »).</p>
+
+<div class="box tip">
+  <strong>Analogie</strong>
+  Une liste de numéros d'urgence collée sur le frigo : ligne 1 = pompiers, ligne 2 = police… En cas de feu, tu ne cherches pas : tu lis la ligne 1 et tu appelles. Le processeur fait pareil : interruption n° 44 → il lit la case n° 44 → il saute à l'adresse écrite dedans.
+</div>
+
+<p>Tu connais le C : c'est littéralement un tableau de pointeurs de fonctions. Le processeur fait en matériel l'équivalent de ceci :</p>
+<pre><code><span class="kw">void</span> (*<span class="kw">const</span> table[])(<span class="kw">void</span>) = {         <span class="cm">// rangé à l'adresse 0x00000000 (début de la Flash)</span>
+    (<span class="kw">void</span>*)_estack,        <span class="cm">// case 0  : pas une fonction : valeur initiale de SP</span>
+    Reset_Handler,          <span class="cm">// case 1  : ce qui s'exécute au démarrage</span>
+    NMI_Handler,            <span class="cm">// case 2</span>
+    HardFault_Handler,      <span class="cm">// case 3</span>
+    <span class="cm">/* ... */</span>
+    SysTick_Handler,        <span class="cm">// case 15</span>
+    WWDG_IRQHandler,        <span class="cm">// case 16 = 1re interruption de périphérique (IRQn 0)</span>
+    <span class="cm">/* ... */</span>
+    TIM2_IRQHandler,        <span class="cm">// case 44 = 16 + 28 (TIM2_IRQn = 28)</span>
+};
+<span class="cm">// Quand l'interruption de TIM2 arrive, le matériel fait :  PC = table[16 + 28];</span>
+<span class="cm">// Chaque case fait 4 octets → elle est à l'adresse 4 × 44 = 0xB0.</span></code></pre>
+
+<div class="diagram">
+  <div class="blk">TIM2 déborde<br><small>flag UIF</small></div><span class="arrow">→</span>
+  <div class="blk">NVIC<br><small>« IRQ 28 pendante »</small></div><span class="arrow">→</span>
+  <div class="blk hl">Le CPU lit le mot<br>à l'adresse <code>0xB0</code><br><small>= 4 × (16 + 28)</small></div><span class="arrow">→</span>
+  <div class="blk">Il y trouve <code>0x08001235</code><br>→ PC ← <code>0x08001234</code><br><small>(bit 0 = Thumb) : <code>TIM2_IRQHandler</code> s'exécute</small></div>
+</div>
+
+<h3>Pourquoi elle est là ?</h3>
+<ul>
+  <li><strong>Pour la vitesse.</strong> Sans table, il faudrait une seule fonction d'interruption qui demande à chaque périphérique « est-ce toi ? » (du polling, lent). Avec la table, le matériel saute <strong>directement</strong> à la bonne fonction, en quelques cycles. C'est le « V » de NVIC : <em>Vectored</em>.</li>
+  <li><strong>Pour démarrer.</strong> Au reset, aucun code n'a encore tourné : le processeur doit savoir où est la pile et où est la première instruction. Il les lit dans les cases 0 et 1 de la table.</li>
+  <li><strong>Pour que tu n'aies qu'à écrire une fonction avec le bon nom.</strong> Le fichier de démarrage remplit la table avec des noms (<code>TIM2_IRQHandler</code>…) ; le linker remplace chaque nom par l'adresse de ta fonction (détails plus bas).</li>
+</ul>
+
+<h3>Est-ce important de la connaître par cœur ? Non, pas la table entière.</h3>
+<table>
+<tr><th style="color:var(--good)">À savoir par cœur</th><th style="color:var(--warn)">À savoir retrouver (calcul)</th><th style="color:var(--bad)">Inutile à mémoriser</th></tr>
+<tr>
+<td>
+<ul style="margin:0;padding-left:18px">
+<li>C'est un tableau d'<strong>adresses</strong> (pas d'instructions), au début de la mémoire (adresse 0)</li>
+<li>Case 0 (0x00) = SP initial ; case 1 (0x04) = Reset_Handler</li>
+<li><strong>Adresse = 4 × (16 + IRQn)</strong></li>
+<li>SysTick : IRQn −1 → <strong>0x3C</strong></li>
+<li>Les périphériques commencent à IRQn 0 → <strong>0x40</strong></li>
+<li>Le lien nom ↔ table est fait par le linker ; un nom mal écrit = ISR jamais appelée</li>
+</ul>
+</td>
+<td>
+<ul style="margin:0;padding-left:18px">
+<li>L'adresse du vecteur d'une IRQ dont on te <strong>donne</strong> l'IRQn (ex. TIM2 = 28 → 0xB0)</li>
+<li>La valeur de l'IPSR pendant l'ISR (= 16 + IRQn)</li>
+<li>Le bit 0 à 1 dans les adresses (Thumb)</li>
+</ul>
+</td>
+<td>
+<ul style="margin:0;padding-left:18px">
+<li>L'ordre des ≈ 100 IRQ des périphériques</li>
+<li>Les IRQn de chaque périphérique (l'énoncé les donne, ou ils sont dans la documentation disponible à l'examen)</li>
+<li>Les entrées réservées</li>
+</ul>
+</td>
+</tr>
+</table>
+
+<h3>Les détails</h3>
+<p>La table des vecteurs commence à l'<strong>adresse 0</strong>. Chaque entrée est un mot de 32 bits qui contient <strong>l'adresse d'une ISR</strong> (pas une instruction !). Les deux premières entrées sont spéciales :</p>
+<ul>
+  <li><code>0x00000000</code> : valeur initiale du pointeur de pile (SP), le « haut de la pile » (<code>_estack</code>).</li>
+  <li><code>0x00000004</code> : adresse de <code>Reset_Handler</code>, chargée dans PC au démarrage. <code>Reset_Handler</code> initialise la mémoire puis appelle <code>main()</code>.</li>
+</ul>
+
+<div class="two">
+<div>
+<table>
+  <tr><th>IRQn (CMSIS)</th><th class="mono">Adresse</th><th>Contenu (adresse de…)</th></tr>
+  <tr><td>…</td><td class="mono">…</td><td>…</td></tr>
+  <tr><td>11</td><td class="mono">0x0000006C</td><td>DMA1_Stream0_IRQHandler <small>(sur le F446)</small></td></tr>
+  <tr><td>10</td><td class="mono">0x00000068</td><td>EXTI4_IRQHandler</td></tr>
+  <tr><td>9</td><td class="mono">0x00000064</td><td>EXTI3_IRQHandler</td></tr>
+  <tr><td>8</td><td class="mono">0x00000060</td><td>EXTI2_IRQHandler</td></tr>
+  <tr><td>7</td><td class="mono">0x0000005C</td><td>EXTI1_IRQHandler</td></tr>
+  <tr><td>6</td><td class="mono">0x00000058</td><td>EXTI0_IRQHandler</td></tr>
+  <tr><td>5</td><td class="mono">0x00000054</td><td>RCC_IRQHandler</td></tr>
+  <tr><td>4</td><td class="mono">0x00000050</td><td>FLASH_IRQHandler</td></tr>
+  <tr><td>3</td><td class="mono">0x0000004C</td><td>RTC_WKUP_IRQHandler</td></tr>
+  <tr><td>2</td><td class="mono">0x00000048</td><td>TAMP_STAMP_IRQHandler</td></tr>
+  <tr><td>1</td><td class="mono">0x00000044</td><td>PVD_IRQHandler</td></tr>
+  <tr style="background:#1c2b40"><td><strong>0</strong></td><td class="mono"><strong>0x00000040</strong></td><td>WWDG_IRQHandler ← <em>1re IRQ de périphérique</em></td></tr>
+</table>
+</div>
+<div>
+<table>
+  <tr><th>IRQn (CMSIS)</th><th class="mono">Adresse</th><th>Contenu (adresse de…)</th></tr>
+  <tr style="background:#1c2b40"><td><strong>−1</strong></td><td class="mono"><strong>0x0000003C</strong></td><td><strong>SysTick_Handler</strong></td></tr>
+  <tr><td>−2</td><td class="mono">0x00000038</td><td>PendSV_Handler</td></tr>
+  <tr><td>−3</td><td class="mono">0x00000034</td><td>Réservé</td></tr>
+  <tr><td>−4</td><td class="mono">0x00000030</td><td>DebugMon_Handler</td></tr>
+  <tr><td>−5</td><td class="mono">0x0000002C</td><td>SVC_Handler</td></tr>
+  <tr><td>−6 à −9</td><td class="mono">0x1C à 0x28</td><td>Réservés</td></tr>
+  <tr><td>−10</td><td class="mono">0x00000018</td><td>UsageFault_Handler</td></tr>
+  <tr><td>−11</td><td class="mono">0x00000014</td><td>BusFault_Handler</td></tr>
+  <tr><td>−12</td><td class="mono">0x00000010</td><td>MemManage_Handler</td></tr>
+  <tr><td>−13</td><td class="mono">0x0000000C</td><td>HardFault_Handler</td></tr>
+  <tr><td>−14</td><td class="mono">0x00000008</td><td>NMI_Handler</td></tr>
+  <tr><td>—</td><td class="mono">0x00000004</td><td>Reset_Handler → valeur initiale de PC</td></tr>
+  <tr><td>—</td><td class="mono">0x00000000</td><td>Top_of_Stack → valeur initiale de SP</td></tr>
+</table>
+</div>
+</div>
+
+<div class="box key">
+  <strong>Les deux numéros à ne pas confondre</strong>
+  <ul style="margin:4px 0">
+    <li><strong>IRQn (numéro CMSIS)</strong> : celui du code C (<code>SysTick_IRQn = -1</code>, <code>EXTI0_IRQn = 6</code>, <code>TIM2_IRQn = 28</code>). Les 16 exceptions système (définies par ARM) ont des numéros <strong>négatifs</strong> ; les IRQ des périphériques (définies par ST) commencent à <strong>0</strong>.</li>
+    <li><strong>Numéro d'exception</strong> : celui que le processeur écrit dans le champ IPSR du registre xPSR pendant l'ISR. <strong>Numéro d'exception = 16 + IRQn</strong>. Le SysTick a donc le numéro 15. En mode Thread (pas d'ISR), l'IPSR vaut 0.</li>
+  </ul>
+  <p style="margin:6px 0 0"><strong>Adresse du vecteur = 4 × numéro d'exception = 4 × (16 + IRQn)</strong>. SysTick : 4 × 15 = 60 = <code>0x3C</code>. EXTI0 : 4 × 22 = 88 = <code>0x58</code>.</p>
+</div>
+
+<h3>D'où vient le lien entre le nom de la fonction et la table ?</h3>
+<p>Le fichier de démarrage <code>startup_stm32f446retx.s</code> définit la table avec des directives <code>.word</code>, une par entrée, dans l'ordre :</p>
+<pre><code>g_pfnVectors:
+    .word _estack            <span class="cm">@ 0x00 : SP initial</span>
+    .word Reset_Handler      <span class="cm">@ 0x04</span>
+    .word NMI_Handler        <span class="cm">@ 0x08</span>
+    .word HardFault_Handler  <span class="cm">@ 0x0C</span>
+    <span class="cm">@ ...</span>
+    .word TIM2_IRQHandler
+    .word TIM3_IRQHandler
+    .word TIM4_IRQHandler
+    <span class="cm">@ ...</span></code></pre>
+<p>Ailleurs dans ton code, tu écris simplement une fonction <strong>avec exactement ce nom</strong> :</p>
+<pre><code><span class="kw">void</span> <span class="fn">TIM2_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="cm">// Traitement de l'interruption</span>
+}</code></pre>
+<p>C'est l'<strong>éditeur de liens (linker)</strong> qui remplace le nom <code>TIM2_IRQHandler</code> par l'adresse réelle de ta fonction dans la table. Si tu ne fournis pas la fonction, le fichier de démarrage contient une version « faible » (<code>.weak</code>) qui pointe vers une boucle infinie (<code>Default_Handler</code>). Si tu te trompes d'une lettre dans le nom, ta fonction n'est jamais appelée.</p>
+
+<div class="box tip">
+  <strong>Deux détails qui font des bonnes questions de QCM</strong>
+  <ul style="margin:4px 0">
+    <li>Les adresses dans la table ont le <strong>bit 0 à 1</strong> (mode Thumb) : une ISR placée à <code>0x08000188</code> est inscrite <code>0x08000189</code>.</li>
+    <li>Sur le STM32, la Flash commence physiquement à <code>0x08000000</code>, mais elle est aussi visible à l'adresse 0 au démarrage. La table « à l'adresse 0 » est donc en réalité au début de la Flash.</li>
+    <li>En C++, une ISR doit être déclarée <code>extern "C"</code>, sinon le <em>name mangling</em> change son nom et le linker ne la relie pas à la table.</li>
+  </ul>
+</div>
+
+<details class="hint"><summary>Vérifie-toi : à quelle adresse est le vecteur de TIM2 (TIM2_IRQn = 28) ? Quelle valeur aura l'IPSR pendant son ISR ?</summary>
+Numéro d'exception = 16 + 28 = 44. Adresse = 4 × 44 = 176 = <code>0xB0</code>. L'IPSR vaut 44 (0x2C).</details>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. L'empilement automatique (auto-stacking)</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir ce que le processeur sauvegarde tout seul sur la pile, dans quel ordre, et dessiner la pile.</p>
+<p>Quand une interruption est acceptée, le processeur doit préserver le contexte du programme interrompu. <strong>Le matériel</strong> (pas ton code) sauvegarde 8 registres sur la pile :</p>
+<p style="text-align:center;font-size:1.1rem"><strong>R0, R1, R2, R3, R12, LR, PC, xPSR</strong> → 8 mots × 4 octets = <strong>32 octets</strong></p>
+<ul>
+  <li>La pile est <strong>full descending</strong> : elle grandit vers les adresses basses et SP pointe sur le dernier mot écrit. Après l'empilement, <strong>SP = ancien SP − 32</strong>.</li>
+  <li>Le registre le plus haut en mémoire est xPSR ; le plus bas est R0. Retiens l'ordre en montant : <strong>R0, R1, R2, R3, R12, LR, PC, xPSR</strong>.</li>
+  <li>Le <strong>PC empilé</strong> est l'adresse de retour : l'instruction qui sera exécutée quand on reviendra. Le <strong>LR empilé</strong> est l'ancienne valeur de LR du programme interrompu (pas une adresse de retour d'ISR).</li>
+</ul>
+
+<table class="stack" style="max-width:560px">
+  <tr><th>Adresse</th><th>Contenu</th><th>Décalage</th></tr>
+  <tr><td>ancien SP</td><td>(ce qui était déjà là)</td><td class="sp">SP + 32</td></tr>
+  <tr><td>ancien SP − 4</td><td class="cell">xPSR</td><td class="sp">SP + 28</td></tr>
+  <tr><td>ancien SP − 8</td><td class="cell hlc">PC (adresse de retour)</td><td class="sp">SP + 24</td></tr>
+  <tr><td>ancien SP − 12</td><td class="cell hlc">LR</td><td class="sp">SP + 20</td></tr>
+  <tr><td>ancien SP − 16</td><td class="cell">R12</td><td class="sp">SP + 16</td></tr>
+  <tr><td>ancien SP − 20</td><td class="cell">R3</td><td class="sp">SP + 12</td></tr>
+  <tr><td>ancien SP − 24</td><td class="cell">R2</td><td class="sp">SP + 8</td></tr>
+  <tr><td>ancien SP − 28</td><td class="cell">R1</td><td class="sp">SP + 4</td></tr>
+  <tr><td>ancien SP − 32</td><td class="cell">R0</td><td class="sp">SP + 0 ← nouveau SP</td></tr>
+</table>
+
+<h3>Pourquoi ces 8 registres et pas R4 à R11 ?</h3>
+<p>C'est la convention d'appel <strong>AAPCS</strong> que tu connais depuis l'intra : R0-R3 et R12 sont <em>caller-saved</em> (une fonction peut les écraser), alors que R4-R11 sont <em>callee-saved</em> (une fonction qui les modifie doit les restaurer). En empilant exactement les registres qu'une fonction C a le droit d'écraser, le matériel permet à <strong>une ISR d'être une fonction C ordinaire</strong>.</p>
+<ul>
+  <li>Si l'ISR modifie R4-R11, <strong>elle doit les sauvegarder elle-même</strong> (PUSH/POP).</li>
+  <li>En C, le compilateur s'en charge déjà automatiquement.</li>
+  <li>Toute modification de R0-R3 ou R12 faite dans l'ISR est <strong>perdue</strong> au dépilement : le programme interrompu retrouve ses anciennes valeurs. C'est voulu.</li>
+</ul>
+
+<div class="box tip">
+  <strong>Avec la FPU (FPCA = 1) : trame étendue</strong>
+  Si le programme interrompu utilisait la FPU, le processeur réserve aussi S0-S15, FPSCR et un mot réservé : <strong>26 mots = 104 octets</strong> au lieu de 32. Les 8 registres de base restent en bas de la trame aux mêmes décalages (R0 à SP+0, PC à SP+24…) ; S0 commence à SP+32. Avec le <em>lazy stacking</em>, l'espace est réservé, mais S0-S15 ne sont réellement écrits que si l'ISR utilise la FPU.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Modes Thread / Handler, piles MSP / PSP, registre CONTROL</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir dans quel mode est le processeur et quelle pile (MSP ou PSP) il utilise, avant et pendant l'interruption.</p>
+<h3>Deux modes d'exécution</h3>
+<ul>
+  <li><strong>Thread</strong> : exécution normale du programme (<code>main</code> et les fonctions qu'il appelle).</li>
+  <li><strong>Handler</strong> : exécution d'une exception ou d'une interruption. <strong>Une ISR est toujours en mode Handler.</strong></li>
+</ul>
+<h3>Deux pointeurs de pile</h3>
+<ul>
+  <li><strong>MSP</strong> (<em>Main Stack Pointer</em>) : choisi au reset, c'est celui par défaut.</li>
+  <li><strong>PSP</strong> (<em>Process Stack Pointer</em>) : sert surtout avec un système d'exploitation (une pile par tâche).</li>
+  <li>En assembleur, les deux s'appellent <code>SP</code> ou <code>R13</code> : <code>SP</code> désigne celui qui est actif. Pour lire ou écrire l'autre, on utilise <code>MRS R0, PSP</code> / <code>MSR PSP, R0</code>.</li>
+</ul>
+<div class="box key">
+  <strong>La règle</strong>
+  En mode <strong>Handler</strong> : toujours le <strong>MSP</strong>. En mode <strong>Thread</strong> : le MSP ou le PSP selon le bit <strong>SPSEL</strong> du registre CONTROL.
+</div>
+
+<h3>Le registre CONTROL (seuls les 3 bits du bas comptent)</h3>
+<table>
+  <tr><th>Bit</th><th>Nom</th><th>0 (défaut)</th><th>1</th></tr>
+  <tr><td class="mono">2</td><td><strong>FPCA</strong></td><td>FPU inactive dans le contexte courant</td><td>FPU active (il faudra empiler les registres FPU)</td></tr>
+  <tr><td class="mono">1</td><td><strong>SPSEL</strong></td><td>SP = MSP</td><td>SP = PSP <em>si on est en mode Thread</em></td></tr>
+  <tr><td class="mono">0</td><td><strong>nPRIV</strong></td><td>Thread privilégié</td><td>Thread non privilégié</td></tr>
+</table>
+<p>Lire et modifier CONTROL (registre spécial : on passe par MRS/MSR) :</p>
+<pre><code>MRS  R0, CONTROL     <span class="cm">@ lire CONTROL dans R0</span>
+ORRS R0, R0, #0x2    <span class="cm">@ mettre SPSEL à 1 : Thread utilisera le PSP</span>
+MSR  CONTROL, R0     <span class="cm">@ écrire R0 dans CONTROL</span>
+ISB                  <span class="cm">@ barrière : vider le pipeline avant de continuer</span></code></pre>
+
+<h3>Le lien avec les interruptions (à savoir par cœur)</h3>
+<ol class="steps">
+  <li>Quand une interruption survient, le processeur empile le contexte <strong>sur la pile en cours d'utilisation</strong> (MSP ou PSP).</li>
+  <li>Il entre ensuite en mode Handler, donc l'ISR utilise <strong>le MSP</strong>. Un PUSH dans l'ISR va sur le MSP, même si l'empilement automatique s'est fait sur le PSP.</li>
+  <li>Au retour, il doit dépiler depuis <strong>la pile où il avait empilé</strong> : MSP si le contexte interrompu utilisait le MSP, PSP s'il utilisait le PSP.</li>
+</ol>
+<p>Problème : à la fin de l'ISR, comment le processeur se souvient-il de quelle pile il faut dépiler, et dans quel mode revenir ? Réponse : grâce à la valeur placée dans LR (section suivante).</p>
+
+<details class="hint"><summary>Vérifie-toi : Thread, SPSEL = 1, interruption. Sur quelle pile se fait l'empilement ? Et un PUSH {R4} dans l'ISR ?</summary>
+L'empilement se fait sur le <strong>PSP</strong> (pile active en Thread avec SPSEL = 1). Le PUSH dans l'ISR va sur le <strong>MSP</strong> (mode Handler). Le MSP ne change donc pas pendant l'empilement automatique.</details>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Le rôle de LR au retour d'interruption (EXC_RETURN)</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre la valeur spéciale mise dans LR qui permet au processeur de revenir de l'interruption.</p>
+<p>Rappel de l'intra : lors d'un appel <code>BL foo</code>, LR reçoit l'adresse de l'instruction suivante, et <code>BX LR</code> à la fin de <code>foo</code> y retourne.</p>
+<p>Pendant une interruption, l'ancien PC et l'ancien LR sont <strong>déjà sauvegardés sur la pile</strong>. Le processeur réutilise donc LR pour y mettre un <strong>code spécial</strong>, appelé <strong>EXC_RETURN</strong>, qui indique :</p>
+<ul>
+  <li>la pile à utiliser pour le dépilement (MSP ou PSP) ;</li>
+  <li>le mode dans lequel retourner (Thread ou Handler) ;</li>
+  <li>le type de trame à restaurer (avec ou sans FPU).</li>
+</ul>
+
+<div class="two">
+<table>
+  <tr><th colspan="3">Sans FPU (FPCA = 0)</th></tr>
+  <tr><th>Retour en</th><th>LR</th><th>Pile</th></tr>
+  <tr><td>Handler</td><td class="mono">0xFFFFFFF1</td><td>MSP</td></tr>
+  <tr><td>Thread</td><td class="mono">0xFFFFFFF9</td><td>MSP</td></tr>
+  <tr><td>Thread</td><td class="mono">0xFFFFFFFD</td><td>PSP</td></tr>
+</table>
+<table>
+  <tr><th colspan="3">Avec FPU (FPCA = 1)</th></tr>
+  <tr><th>Retour en</th><th>LR</th><th>Pile</th></tr>
+  <tr><td>Handler</td><td class="mono">0xFFFFFFE1</td><td>MSP</td></tr>
+  <tr><td>Thread</td><td class="mono">0xFFFFFFE9</td><td>MSP</td></tr>
+  <tr><td>Thread</td><td class="mono">0xFFFFFFED</td><td>PSP</td></tr>
+</table>
+</div>
+
+<div class="box key">
+  <strong>Retrouver le code au lieu de l'apprendre : regarde le dernier chiffre hexadécimal en binaire</strong>
+  <table style="margin:6px 0">
+    <tr><th>Code</th><th>Dernier chiffre en binaire</th><th>bit 3 : retour en Thread ?</th><th>bit 2 : pile PSP ?</th></tr>
+    <tr><td class="mono">…F1</td><td class="mono">0001</td><td>0 → Handler</td><td>0 → MSP</td></tr>
+    <tr><td class="mono">…F9</td><td class="mono">1001</td><td>1 → Thread</td><td>0 → MSP</td></tr>
+    <tr><td class="mono">…FD</td><td class="mono">1101</td><td>1 → Thread</td><td>1 → PSP</td></tr>
+  </table>
+  L'avant-dernier chiffre est <strong>F sans FPU</strong> et <strong>E avec FPU</strong> (bit 4 à 0 = trame FPU). Il n'existe pas de « Handler + PSP » : en Handler, c'est toujours le MSP.
+</div>
+
+<h3>Comment le processeur distingue un retour de fonction d'un retour d'interruption</h3>
+<p>Les deux se terminent par la même instruction, <code>BX LR</code> (ou <code>POP {PC}</code>). La différence est dans <strong>la valeur</strong> :</p>
+<ul>
+  <li><strong>Retour de fonction</strong> : LR contient une adresse normale (dans la Flash, ex. <code>0x08000315</code>). <code>BX LR</code> fait un simple branchement : PC ← LR.</li>
+  <li><strong>Retour d'interruption</strong> : on est en mode Handler et LR contient une valeur de la forme <code>0xFFFFFFFx</code>. Aucune instruction n'existe à cette adresse : le processeur la reconnaît comme EXC_RETURN et lance la <strong>procédure de retour</strong>. Il dépile les 8 registres (dont PC et LR) depuis la pile indiquée et revient dans le mode indiqué.</li>
+</ul>
+
+<h3>Savoir dans l'ISR quelle pile a servi (bit 2 de LR)</h3>
+<p>Utile pour lire les registres empilés, par exemple pour retrouver dans un HardFault l'adresse de l'instruction fautive :</p>
+<pre><code>SysTick_Handler:
+    TST   LR, #4          <span class="cm">@ teste le bit 2 de LR (9 = 1001, D = 1101)</span>
+    ITE   EQ
+    MRSEQ R0, MSP         <span class="cm">@ bit 2 = 0 : l'empilement s'est fait sur le MSP</span>
+    MRSNE R0, PSP         <span class="cm">@ bit 2 = 1 : l'empilement s'est fait sur le PSP</span>
+    LDR   R1, [R0, #24]   <span class="cm">@ R1 = PC empilé (adresse de retour)</span>
+    <span class="cm">@ Attention : PUSH utiliserait le MSP. Pour empiler sur la même pile que</span>
+    <span class="cm">@ l'empilement automatique : STMDB R0!, {R7-R9} (alias STMFD).</span></code></pre>
+
+<details class="hint"><summary>Vérifie-toi : Thread, SPSEL = 0, FPCA = 1. Une interruption arrive. Que vaut LR au début de l'ISR ?</summary>
+Thread + MSP + FPU → <code>0xFFFFFFE9</code>.</details>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Exemple déroulé pas à pas</h2>
+<p class="goal">🎯 <strong>But :</strong> voir toutes les notions des sections 3 à 7 ensemble, sur un exemple chiffré.</p>
+<p>Situation (inspirée de l'exemple du cours 7) : mode Thread, SPSEL = 0 (MSP), FPCA = 0. Une interruption du SysTick arrive au moment où le PC vaut <code>0x08000044</code> (l'instruction à cette adresse n'a pas encore été exécutée). <code>SysTick_Handler</code> est à l'adresse <code>0x0800001C</code>.</p>
+<div class="two">
+<div>
+<h3>Avant l'interruption</h3>
+<table>
+  <tr><th>Registre</th><th class="mono">Valeur</th></tr>
+  <tr><td>R3</td><td class="mono">0x00000003</td></tr>
+  <tr><td>LR</td><td class="mono">0x08001000</td></tr>
+  <tr><td>PC</td><td class="mono">0x08000044</td></tr>
+  <tr><td>xPSR</td><td class="mono">0x21000000</td></tr>
+  <tr><td>MSP</td><td class="mono">0x20000200</td></tr>
+  <tr><td>PSP</td><td class="mono">0x00000000 (inutilisé)</td></tr>
+</table>
+<p style="font-size:0.9rem;color:var(--quiet)"><code>0x21000000</code> : bit 29 (C) = 1, bit 24 (T, Thumb) = 1, champ IPSR = 0 car on est en Thread.</p>
+</div>
+<div>
+<h3>À la 1re instruction de l'ISR</h3>
+<table>
+  <tr><th>Registre</th><th class="mono">Valeur</th></tr>
+  <tr><td>R3</td><td class="mono">0x00000003 (inchangé)</td></tr>
+  <tr><td>LR</td><td class="mono">0xFFFFFFF9 (Thread, MSP)</td></tr>
+  <tr><td>PC</td><td class="mono">0x0800001C (lu à 0x3C)</td></tr>
+  <tr><td>xPSR</td><td class="mono">0x2100000F (IPSR = 15)</td></tr>
+  <tr><td>MSP</td><td class="mono">0x200001E0 (= 0x200 − 0x20)</td></tr>
+  <tr><td>PSP</td><td class="mono">0x00000000</td></tr>
+</table>
+</div>
+</div>
+<h3>Contenu de la pile principale (MSP)</h3>
+<table class="stack" style="max-width:520px">
+  <tr><th>Adresse</th><th>Contenu</th></tr>
+  <tr><td>0x200001FC</td><td class="cell">xPSR = 0x21000000</td></tr>
+  <tr><td>0x200001F8</td><td class="cell hlc">PC = 0x08000044</td></tr>
+  <tr><td>0x200001F4</td><td class="cell hlc">LR = 0x08001000</td></tr>
+  <tr><td>0x200001F0</td><td class="cell">R12</td></tr>
+  <tr><td>0x200001EC</td><td class="cell">R3 = 0x00000003</td></tr>
+  <tr><td>0x200001E8</td><td class="cell">R2</td></tr>
+  <tr><td>0x200001E4</td><td class="cell">R1</td></tr>
+  <tr><td>0x200001E0</td><td class="cell">R0 ← MSP</td></tr>
+</table>
+<p>Supposons que l'ISR fasse <code>ADD R3, #1</code> puis <code>BX LR</code>. Au <code>BX LR</code>, LR = <code>0xFFFFFFF9</code> : le processeur dépile 8 mots du MSP. R3 redevient <code>0x00000003</code> (<strong>la nouvelle valeur de R3 est perdue</strong>), PC redevient <code>0x08000044</code>, LR redevient <code>0x08001000</code>, MSP redevient <code>0x20000200</code>, et <code>main</code> reprend.</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Le piège classique : un BL dans une ISR en assembleur</h2>
+<p class="goal">🎯 <strong>But :</strong> reconnaître et corriger l'erreur la plus classique dans une ISR écrite en assembleur.</p>
+<p>Suite de l'exemple : l'ISR appelle une fonction <code>sine</code>.</p>
+<pre><code>SysTick_Handler:          <span class="cm">@ à 0x0800001C, LR = 0xFFFFFFF9</span>
+    ADD  R4, #1           <span class="cm">@ 0x0800001C</span>
+    BL   sine             <span class="cm">@ 0x08000020 → LR = 0x08000024 !!</span>
+    BX   LR               <span class="cm">@ 0x08000024</span></code></pre>
+<p><code>BL sine</code> écrase LR avec <code>0x08000024</code> : <strong>EXC_RETURN est perdu</strong>. Quand <code>sine</code> revient, le <code>BX LR</code> de l'ISR branche simplement à <code>0x08000024</code>, c'est-à-dire sur lui-même : boucle infinie. Le dépilement n'a jamais lieu et <code>main</code> ne reprend jamais. (Autre faute dans ce code : l'ISR modifie R4 sans le sauvegarder.)</p>
+<div class="two">
+<div>
+<h3>Correction 1 (recommandée)</h3>
+<pre><code>SysTick_Handler:
+    PUSH {R4, LR}     <span class="cm">@ sauve EXC_RETURN (et R4)</span>
+    ADD  R4, #1
+    BL   sine
+    POP  {R4, PC}     <span class="cm">@ PC ← 0xFFFFFFF9 :</span>
+                      <span class="cm">@ retour d'interruption</span></code></pre>
+<p>Charger EXC_RETURN dans PC avec un POP déclenche aussi le retour d'interruption. Une variante équivalente : <code>POP {R4, LR}</code> puis <code>BX LR</code>.</p>
+</div>
+<div>
+<h3>Correction 2 (déconseillée)</h3>
+<pre><code>    BL   sine
+    LDR  LR, =0xFFFFFFF9
+    BX   LR</code></pre>
+<p>Ça marche seulement si on sait d'avance qu'on revient en Thread avec le MSP et sans FPU. Si l'ISR a interrompu une autre ISR, ou si on utilisait le PSP, c'est faux. D'où « déconseillée ».</p>
+</div>
+</div>
+<div class="box tip"><strong>Pourquoi PUSH {R4, LR} plutôt que PUSH {LR} seul ?</strong> R4 doit de toute façon être préservé (AAPCS), et empiler un nombre pair de registres garde la pile alignée sur 8 octets, comme l'exige l'AAPCS lors d'un appel de fonction.</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Exercice tiré d'un ancien examen (refais-le sans aide)</h2>
+<p class="goal">🎯 <strong>But :</strong> refaire seul la vraie question d'ancien examen (Q5 du guide) : c'est le test de tout ce qui précède.</p>
+<div class="q">
+<h4>Question no 5 (4 points, maximum 10 minutes)</h4>
+<p>On est en mode Thread. SPSEL = 1, FPCA = 0, MSP = 0x20000434, PSP = 0x20000678. L'instruction à l'adresse 0x08000044 est en train de s'exécuter lorsque survient une interruption du SysTick timer.</p>
+<ol type="a">
+  <li>Comment le processeur va-t-il savoir à quelle adresse se trouve la routine d'interruption (soyez précis et justifiez) ?</li>
+  <li>Quelles seront les valeurs de MSP, PSP et LR lorsque la première instruction de la routine d'interruption va s'exécuter ? (justifiez)</li>
+  <li>À quelles adresses seront mémorisées les anciennes valeurs de PC et LR ?</li>
+  <li>Expliquez comment le processeur fait la différence entre un retour de fonction normal et un retour d'interruption. Que fait-il dans chacun de ces cas ?</li>
+</ol>
+<details class="hint"><summary>Indice</summary>
+(a) Quel est l'IRQn du SysTick ? Applique la formule de l'adresse du vecteur. (b) SPSEL = 1 en Thread : quelle pile reçoit les 32 octets ? Laquelle ne bouge pas ? Quel code EXC_RETURN pour « retour en Thread, pile PSP, sans FPU » ? (c) Dessine la pile à partir du nouveau PSP : R0 à +0… (d) Pense à la valeur contenue dans LR au moment du <code>BX LR</code>.</details>
+<details><summary>Solution</summary>
+<p><strong>a)</strong> Le SysTick a l'IRQn −1, donc le numéro d'exception 16 + (−1) = 15. Le processeur lit le mot de 32 bits à l'adresse 4 × 15 = <strong>0x3C</strong> de la table des vecteurs (qui commence à l'adresse 0). Ce mot contient l'adresse de <code>SysTick_Handler</code> (placée là par le linker à partir du fichier de démarrage), qui est chargée dans PC.</p>
+<p><strong>b)</strong> En Thread avec SPSEL = 1, la pile active est le PSP. L'empilement automatique de 8 registres (R0-R3, R12, LR, PC, xPSR = 32 octets = 0x20) se fait sur le PSP :</p>
+<ul>
+  <li><strong>PSP = 0x20000678 − 0x20 = 0x20000658</strong></li>
+  <li><strong>MSP = 0x20000434</strong> (inchangé : rien n'a été empilé dessus)</li>
+  <li><strong>LR = 0xFFFFFFFD</strong> : retour en Thread, dépilement depuis le PSP, sans FPU (FPCA = 0).</li>
+</ul>
+<p><strong>c)</strong> Pile à partir du nouveau PSP = 0x20000658 : R0 à +0, R1 à +4, R2 à +8, R3 à +12, R12 à +16, LR à +20, PC à +24, xPSR à +28.</p>
+<table class="stack" style="max-width:480px">
+  <tr><th>Adresse</th><th>Contenu</th><th>Décalage</th></tr>
+  <tr><td>0x20000678</td><td>—</td><td class="sp">PSP + 32</td></tr>
+  <tr><td>0x20000674</td><td class="cell">xPSR</td><td class="sp">PSP + 28</td></tr>
+  <tr><td>0x20000670</td><td class="cell hlc">PC</td><td class="sp">PSP + 24</td></tr>
+  <tr><td>0x2000066C</td><td class="cell hlc">LR</td><td class="sp">PSP + 20</td></tr>
+  <tr><td>0x20000668</td><td class="cell">R12</td><td class="sp">PSP + 16</td></tr>
+  <tr><td>0x20000664</td><td class="cell">R3</td><td class="sp">PSP + 12</td></tr>
+  <tr><td>0x20000660</td><td class="cell">R2</td><td class="sp">PSP + 8</td></tr>
+  <tr><td>0x2000065C</td><td class="cell">R1</td><td class="sp">PSP + 4</td></tr>
+  <tr><td>0x20000658</td><td class="cell">R0</td><td class="sp">PSP + 0 ← nouveau PSP</td></tr>
+</table>
+<p><strong>Ancien PC à 0x20000670, ancien LR à 0x2000066C.</strong></p>
+<p><strong>d)</strong> Dans les deux cas, on exécute <code>BX LR</code>. Si LR contient une adresse ordinaire, c'est un retour de fonction : simple branchement, PC ← LR. Si on est en mode Handler et que LR contient une valeur spéciale EXC_RETURN (0xFFFFFFF1, 0xFFFFFFF9 ou 0xFFFFFFFD ; E1/E9/ED avec FPU), le processeur comprend qu'il s'agit d'un retour d'interruption : au lieu de brancher, il restaure son état d'avant l'interruption en dépilant les 8 registres depuis la pile indiquée par EXC_RETURN (ici le PSP), et revient dans le mode indiqué (ici Thread).</p>
+<div class="box trap"><strong>Attention si tu revois la solution originale de ce guide</strong> Son texte contient des fautes de frappe (« 0x200000678 », « 0x200000690 », « 0x2000006CC »). Les bonnes valeurs sont celles ci-dessus : PSP = 0x20000658, PC à 0x20000670, LR à 0x2000066C.</div>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Activer une interruption : deux étapes</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir activer une interruption : dans le périphérique ET dans le NVIC.</p>
+<ol class="steps">
+  <li><strong>Dans le périphérique</strong> : l'autoriser à <em>générer</em> une interruption. Ex. timer : bit UIE de <code>TIMx-&gt;DIER</code> ; EXTI : bit du registre <code>EXTI-&gt;IMR</code> ; UART : bit RXNEIE…</li>
+  <li><strong>Dans le NVIC</strong> : l'autoriser à <em>accepter</em> cette IRQ (registres <code>ISER</code>).</li>
+</ol>
+<p>Les deux sont nécessaires : si une seule est faite, l'ISR ne s'exécute jamais.</p>
+
+<h3>Les registres ISER / ICER</h3>
+<p>Chaque registre de 32 bits couvre 32 IRQ. Pour l'IRQ numéro <code>n</code> (≥ 0) : registre <code>n / 32</code>, bit <code>n % 32</code>.</p>
+<pre><code>NVIC-&gt;ISER[n &gt;&gt; 5] = 1 &lt;&lt; (n &amp; 0x1F);   <span class="cm">// activer   (n/32 et n%32, écrits avec des opérations binaires)</span>
+NVIC-&gt;ICER[n &gt;&gt; 5] = 1 &lt;&lt; (n &amp; 0x1F);   <span class="cm">// désactiver</span>
+
+NVIC_EnableIRQ(TIM2_IRQn);                 <span class="cm">// équivalent CMSIS</span>
+NVIC_DisableIRQ(TIM2_IRQn);
+NVIC_ClearPendingIRQ(TIM2_IRQn);
+NVIC_SetPriority(TIM2_IRQn, 3);</code></pre>
+<div class="box tip"><strong>Pourquoi <code>=</code> et pas <code>|=</code> ?</strong> Écrire un 0 dans ISER ou ICER n'a aucun effet ; seuls les bits à 1 agissent. Une simple écriture suffit donc et ne touche pas aux autres IRQ. Elle est aussi atomique : on ne risque pas d'être interrompu au milieu d'une lecture-modification-écriture.</div>
+<p><strong>Exemple du cours</strong> (puce du livre, où TIM7_IRQn = 44) : 44 / 32 = 1 reste 12 → <code>NVIC-&gt;ISER[1] = 1 &lt;&lt; 12;</code>. Sur notre STM32F446, TIM7_IRQn = 55 → <code>ISER[1] = 1 &lt;&lt; 23</code>.</p>
+<p>Les exceptions système (SysTick, HardFault…) ne passent pas par ISER : certaines sont toujours actives, et le SysTick s'active dans son propre registre (bit TICKINT de <code>SysTick-&gt;CTRL</code>).</p>
+
+<h3>Quelques IRQn utiles du STM32F446</h3>
+<table>
+  <tr><th>Source</th><th>IRQn</th><th>Vecteur</th><th>Source</th><th>IRQn</th><th>Vecteur</th></tr>
+  <tr><td>EXTI0</td><td>6</td><td class="mono">0x58</td><td>USART2 (printf)</td><td>38</td><td class="mono">0xD8</td></tr>
+  <tr><td>ADC</td><td>18</td><td class="mono">0x88</td><td>EXTI15_10</td><td>40</td><td class="mono">0xE0</td></tr>
+  <tr><td>TIM2</td><td>28</td><td class="mono">0xB0</td><td>UART5 (Pac-Man)</td><td>53</td><td class="mono">0x114</td></tr>
+  <tr><td>TIM3</td><td>29</td><td class="mono">0xB4</td><td>TIM6_DAC</td><td>54</td><td class="mono">0x118</td></tr>
+  <tr><td>TIM4</td><td>30</td><td class="mono">0xB8</td><td>TIM7</td><td>55</td><td class="mono">0x11C</td></tr>
+</table>
+<p style="font-size:0.9rem;color:var(--quiet)">À l'examen, l'IRQn te sera donné. Il faut savoir faire le calcul, pas apprendre ce tableau.</p>
+
+<h3>Exemple complet : interruption externe (EXTI) sur un bouton</h3>
+<p>Tiré du projet d'exemple InterruptionsTimers : le bouton 1 sur PC0, front montant.</p>
+<pre><code>RCC-&gt;APB2ENR |= RCC_APB2ENR_SYSCFGEN;          <span class="cm">// horloge du bloc SYSCFG</span>
+SYSCFG-&gt;EXTICR[0] &amp;= ~0b1111;
+SYSCFG-&gt;EXTICR[0] |= SYSCFG_EXTICR1_EXTI0_PC;  <span class="cm">// la ligne EXTI0 suit la broche PC0</span>
+EXTI-&gt;RTSR |= EXTI_RTSR_TR0;                   <span class="cm">// déclencher sur front montant</span>
+EXTI-&gt;IMR  |= EXTI_IMR_MR0;                    <span class="cm">// étape 1 : autoriser dans le périphérique</span>
+NVIC_EnableIRQ(EXTI0_IRQn);                    <span class="cm">// étape 2 : autoriser dans le NVIC</span>
+
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">EXTI0_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (EXTI-&gt;PR &amp; (1 &lt;&lt; 0)) {      <span class="cm">// est-ce bien la ligne 0 ?</span>
+        numBtnClicks++;              <span class="cm">// variable globale volatile</span>
+        EXTI-&gt;PR = (1 &lt;&lt; 0);         <span class="cm">// effacer le flag : on écrit un 1 pour l'effacer</span>
+    }
+}</code></pre>
+<p>Les lignes EXTI 0 à 4 ont chacune leur IRQ ; les lignes 5 à 9 partagent <code>EXTI9_5_IRQHandler</code>, et 10 à 15 partagent <code>EXTI15_10_IRQHandler</code> (l'ISR doit alors lire <code>EXTI-&gt;PR</code> pour savoir quelle ligne a déclenché).</p>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Priorités et masquage</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir quelle interruption passe en premier quand plusieurs arrivent, et comment en bloquer.</p>
+<div class="box key"><strong>Règle inverse</strong> Une <strong>plus petite valeur</strong> de priorité veut dire une interruption <strong>plus urgente</strong>. Priorité 2 bat priorité 5.</div>
+<table>
+  <tr><th>Exception</th><th>Priorité</th></tr>
+  <tr><td>Reset</td><td>−3 (la plus haute, fixe)</td></tr>
+  <tr><td>NMI (non masquable)</td><td>−2 (fixe)</td></tr>
+  <tr><td>HardFault</td><td>−1 (fixe)</td></tr>
+  <tr><td>Toutes les autres</td><td>Configurables. Sur le STM32F4 : 4 bits, donc 0 (la plus urgente) à 15.</td></tr>
+</table>
+
+<h3>Le registre IP : un octet par IRQ, seuls les bits du haut comptent</h3>
+<p>Le STM32F4 n'implémente que 4 bits de priorité (<code>__NVIC_PRIO_BITS = 4</code>), placés dans les <strong>4 bits du haut</strong> de l'octet.</p>
+<pre><code>NVIC_SetPriority(7, 6);
+<span class="cm">// équivaut à :</span>
+NVIC-&gt;IP[7] = (6 &lt;&lt; 4) &amp; 0xFF;    <span class="cm">// 0110 0000 = 0x60 = 96</span>
+
+NVIC-&gt;IP[6] = 0xF0;                <span class="cm">// EXTI0 (IRQn 6) : priorité 15, la moins urgente</span>
+<span class="cm">// Exceptions système : SCB-&gt;SHP[(IRQn &amp; 0xF) - 4] = (priorité &lt;&lt; 4) &amp; 0xFF;</span></code></pre>
+
+<h3>Préemption et sous-priorité</h3>
+<p>Les 4 bits sont partagés en deux champs, selon le groupement choisi par <code>NVIC_SetPriorityGrouping(n)</code> (registre AIRCR) :</p>
+<ul>
+  <li><strong>Priorité de préemption</strong> : décide si une nouvelle interruption peut <strong>couper</strong> celle en cours. Il faut une valeur <strong>strictement</strong> plus petite. C'est ce qui rend les interruptions « imbriquées » (le N de NVIC, <em>Nested</em>).</li>
+  <li><strong>Sous-priorité</strong> : ne coupe jamais. Elle départage seulement plusieurs interruptions <strong>en attente</strong> qui ont la même priorité de préemption. En cas d'égalité complète, le plus petit IRQn passe en premier.</li>
+</ul>
+<p>Dans les projets STM32Cube, <code>HAL_Init()</code> choisit <code>NVIC_PRIORITYGROUP_4</code> : les 4 bits servent à la préemption, il n'y a pas de sous-priorité.</p>
+
+<div class="box exam">
+  <strong>Les trois cas à savoir trancher</strong>
+  <ul style="margin:4px 0">
+    <li>ISR A (préemption 3) en cours, B (préemption 1) arrive : <strong>B coupe A</strong>. Empilement sur le MSP, LR = 0xFFFFFFF1 (retour vers Handler). Quand B finit, A reprend.</li>
+    <li>ISR A (préemption 1) en cours, B (préemption 3) arrive : B reste <strong>Pending</strong> et passe dès que A se termine.</li>
+    <li>Même priorité de préemption : <strong>pas de préemption</strong>. B attend, même si sa sous-priorité est meilleure.</li>
+  </ul>
+  En culture : quand B suit directement A, le processeur enchaîne sans dépiler puis rempiler (<em>tail-chaining</em>), ce qui fait gagner du temps.
+</div>
+
+<h3>Masquer des interruptions (registres spéciaux, accès par MSR)</h3>
+<table>
+  <tr><th>Registre</th><th>Effet quand il est activé</th><th>Usage</th></tr>
+  <tr><td><strong>PRIMASK</strong> = 1</td><td>Bloque <strong>toutes</strong> les interruptions sauf <strong>NMI et HardFault</strong></td><td><code>__disable_irq()</code> = <code>CPSID i</code> ; <code>__enable_irq()</code> = <code>CPSIE i</code>. Ou <code>MOV R0,#1</code> / <code>MSR PRIMASK,R0</code>.</td></tr>
+  <tr><td><strong>FAULTMASK</strong> = 1</td><td>Comme PRIMASK, mais bloque <strong>aussi le HardFault</strong> (seule la NMI passe)</td><td>Rare</td></tr>
+  <tr><td><strong>BASEPRI</strong> = x</td><td>Bloque les interruptions dont la valeur de priorité est <strong>≥ x</strong> (les moins urgentes). x = 0 : aucun masquage.</td><td><code>__set_BASEPRI(5 &lt;&lt; 4);</code> … code critique … <code>__set_BASEPRI(0);</code></td></tr>
+</table>
+<p><strong>Section critique</strong> : quand le main et une ISR partagent une donnée qu'on ne peut pas modifier en une seule instruction (ex. une variable de 64 bits, ou un <code>compteur++</code> qui se fait en LDR/ADD/STR), on entoure le code du main de <code>__disable_irq()</code> / <code>__enable_irq()</code> pour que l'ISR ne s'exécute pas au milieu.</p>
+
+<details class="hint"><summary>Vérifie-toi : PRIMASK = 1 et on fait une division par zéro (trap activé). Le HardFault s'exécute-t-il ?</summary>
+Oui : PRIMASK ne bloque ni la NMI ni le HardFault. Seul FAULTMASK bloque le HardFault.</details>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. Le SysTick, « machine à interruptions », et le lien avec les labos</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le SysTick (la « minuterie » du cœur) et comment Pac-Man et Snake s'en servent pour cadencer le jeu.</p>
+<p>Le SysTick est un timer <strong>intégré à tous les Cortex-M</strong> (il fait partie du cœur ARM, pas des périphériques de ST). Il force le processeur à exécuter <code>SysTick_Handler()</code> à intervalle fixe. Usages : mesurer le temps (fonctions de délai), exécuter des tâches périodiques, ordonnancer les tâches d'un système d'exploitation.</p>
+
+<h3>Fonctionnement</h3>
+<p>C'est un <strong>décompteur de 24 bits</strong>. Il compte de RELOAD jusqu'à 0. En passant de 1 à 0, il lève COUNTFLAG (et l'interruption si TICKINT = 1), puis recharge RELOAD au coup d'horloge suivant. Un cycle complet dure RELOAD + 1 coups d'horloge.</p>
+<div class="box key" style="text-align:center"><strong>Période = (RELOAD + 1) × T_horloge</strong>  ⇔  <strong>RELOAD = période × f_horloge − 1</strong></div>
+<p>Exemple : avec une horloge de 80 MHz, pour 10 ms : RELOAD = 10·10⁻³ × 80·10⁶ − 1 = 800 000 − 1 = <strong>799 999</strong>. Si 100 coups d'horloge séparent deux interruptions, RELOAD = 99.</p>
+
+<table>
+  <tr><th>Registre</th><th>Adresse</th><th>Contenu</th></tr>
+  <tr><td><strong>CTRL</strong></td><td class="mono">0xE000E010</td><td>bit 0 <strong>ENABLE</strong> (démarre le compteur) · bit 1 <strong>TICKINT</strong> (1 = interruption à 0) · bit 2 <strong>CLKSOURCE</strong> (1 = horloge du processeur, 0 = horloge externe, AHB/8 sur le STM32) · bit 16 <strong>COUNTFLAG</strong> (1 si le compteur a atteint 0 depuis la dernière lecture ; remis à 0 par la lecture)</td></tr>
+  <tr><td><strong>LOAD</strong></td><td class="mono">0xE000E014</td><td>RELOAD sur les bits 23:0 : maximum 0x00FFFFFF = 16 777 215. RELOAD = 0 désactive le compteur.</td></tr>
+  <tr><td><strong>VAL</strong></td><td class="mono">0xE000E018</td><td>Valeur courante. Valeur aléatoire au reset. <strong>Toute écriture la remet à 0 et efface COUNTFLAG</strong> (sans déclencher d'interruption) : il faut l'écrire avant d'activer le timer.</td></tr>
+  <tr><td>CALIB</td><td class="mono">0xE000E01C</td><td>Lecture seule. TENMS = valeur de RELOAD pour 10 ms (peut ne pas être implémenté).</td></tr>
+</table>
+
+<pre><code><span class="kw">void</span> <span class="fn">SysTick_Initialize</span>(uint32_t ticks) {
+    SysTick-&gt;CTRL = 0;                                   <span class="cm">// 1. désactiver</span>
+    SysTick-&gt;LOAD = ticks - 1;                           <span class="cm">// 2. RELOAD</span>
+    NVIC_SetPriority(SysTick_IRQn, (1 &lt;&lt; __NVIC_PRIO_BITS) - 1); <span class="cm">// priorité la moins urgente</span>
+    SysTick-&gt;VAL  = 0;                                   <span class="cm">// 3. remettre le compteur à 0</span>
+    SysTick-&gt;CTRL |= SysTick_CTRL_CLKSOURCE_Msk;         <span class="cm">// horloge du processeur</span>
+    SysTick-&gt;CTRL |= SysTick_CTRL_TICKINT_Msk;           <span class="cm">// autoriser l'interruption</span>
+    SysTick-&gt;CTRL |= SysTick_CTRL_ENABLE_Msk;            <span class="cm">// démarrer</span>
+}
+
+<span class="kw">volatile</span> int32_t TimeDelay;                <span class="cm">// partagée entre ISR et main : volatile !</span>
+
+<span class="kw">void</span> <span class="fn">SysTick_Handler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (TimeDelay &gt; 0) TimeDelay--;       <span class="cm">// ne jamais descendre sous 0</span>
+}
+<span class="kw">void</span> <span class="fn">Delay</span>(uint32_t nTime) {
+    TimeDelay = nTime;
+    <span class="kw">while</span> (TimeDelay != 0);                <span class="cm">// attente active</span>
+}</code></pre>
+
+<div class="box trap">
+  <strong>Pourquoi <code>volatile</code> ?</strong>
+  Sans <code>volatile</code>, le compilateur voit que la boucle <code>while (TimeDelay != 0);</code> ne modifie jamais <code>TimeDelay</code>. Il peut donc lire la variable une seule fois dans un registre, puis boucler sur ce registre : boucle infinie, car il ne voit jamais la modification faite par l'ISR. <code>volatile</code> force un <code>LDR</code> depuis la mémoire à chaque lecture (et un <code>STR</code> à chaque écriture).
+</div>
+
+<h3>Le défi du cours 7 : <code>set_systick_period_us</code></h3>
+<p>Écrire en assembleur <code>void set_systick_period_us(unsigned long period);</code> qui donne au SysTick une période exprimée en microsecondes. Une valeur nulle doit désactiver le timer. Suppose une horloge de 84 MHz (84 coups par µs). Conseil du prof : l'écrire d'abord en C, puis le traduire.</p>
+<details class="hint"><summary>Indice</summary>
+En C : si <code>period == 0</code>, <code>CTRL = 0</code> et on sort. Sinon : CTRL = 0, LOAD = period × 84 − 1, VAL = 0, CTRL = 0b111 (CLKSOURCE | TICKINT | ENABLE). En assembleur, charge la base 0xE000E010 dans un registre et utilise des décalages : CTRL à +0, LOAD à +4, VAL à +8.</details>
+<details><summary>Solution</summary>
+<pre><code><span class="kw">void</span> <span class="fn">set_systick_period_us</span>(<span class="kw">unsigned long</span> period) {
+    SysTick-&gt;CTRL = 0;
+    <span class="kw">if</span> (period == 0) <span class="kw">return</span>;
+    SysTick-&gt;LOAD = period * 84 - 1;   <span class="cm">// doit tenir sur 24 bits : period ≤ 199 728 µs</span>
+    SysTick-&gt;VAL  = 0;
+    SysTick-&gt;CTRL = 7;                 <span class="cm">// CLKSOURCE | TICKINT | ENABLE</span>
+}</code></pre>
+<pre><code>    .global set_systick_period_us
+set_systick_period_us:           <span class="cm">@ R0 = period (fonction feuille : pas besoin de sauver LR)</span>
+    LDR   R1, =0xE000E010        <span class="cm">@ R1 = adresse de SysTick-&gt;CTRL</span>
+    MOVS  R2, #0
+    STR   R2, [R1]               <span class="cm">@ CTRL = 0</span>
+    CBZ   R0, fin                <span class="cm">@ period == 0 : on laisse le timer arrêté</span>
+    MOVS  R3, #84
+    MULS  R0, R3, R0             <span class="cm">@ R0 = period * 84</span>
+    SUBS  R0, R0, #1
+    STR   R0, [R1, #4]           <span class="cm">@ LOAD = period*84 - 1</span>
+    STR   R2, [R1, #8]           <span class="cm">@ VAL = 0</span>
+    MOVS  R2, #7
+    STR   R2, [R1]               <span class="cm">@ CTRL = CLKSOURCE | TICKINT | ENABLE</span>
+fin:
+    BX    LR</code></pre>
+<p>Période maximale : 2²⁴ coups / 84 MHz ≈ 0,2 s. Au-delà, il faudrait choisir CLKSOURCE = 0 (horloge / 8) ou refuser la valeur.</p>
+</details>
+
+<h3>Dans les labos (Pac-Man et Snake)</h3>
+<p>Avec la HAL, le SysTick est déjà configuré à <strong>1 ms</strong> par <code>HAL_Init()</code>. Son ISR, générée dans <code>Core/Src/stm32f4xx_it.c</code>, ressemble à ceci :</p>
+<pre><code><span class="kw">void</span> <span class="fn">SysTick_Handler</span>(<span class="kw">void</span>)
+{
+  <span class="cm">/* USER CODE BEGIN SysTick_IRQn 0 */</span>
+  <span class="cm">/* USER CODE END SysTick_IRQn 0 */</span>
+  HAL_IncTick();                 <span class="cm">// incrémente le compteur utilisé par HAL_Delay / HAL_GetTick</span>
+  <span class="cm">/* USER CODE BEGIN SysTick_IRQn 1 */</span>
+  HAL_SYSTICK_Callback();        <span class="cm">// notre code, appelé chaque milliseconde</span>
+  <span class="cm">/* USER CODE END SysTick_IRQn 1 */</span>
+}</code></pre>
+<p>Le callback de Pac-Man gère plusieurs compteurs séparés qui lèvent des <strong>flags</strong> :</p>
+<pre><code><span class="kw">void</span> <span class="fn">HAL_SYSTICK_Callback</span>() {
+    <span class="kw">if</span> (game_delay == 0) {
+        game_delay = GAME_DELAY_COUNT;     <span class="cm">// recharge : cadence du jeu (FPS)</span>
+        game_delay_flag = 1;
+    }
+    game_delay--;
+
+    <span class="kw">if</span> (keypad_delay == 0) {
+        keypad_delay = KEYPAD_DELAY_COUNT; <span class="cm">// recharge : cadence de lecture du clavier</span>
+        keypad_delay_flag = 1;
+    }
+    keypad_delay--;
+
+    <span class="kw">if</span> (victory_screen_delay &gt; 0) {
+        victory_screen_delay--;
+    }
+}
+
+<span class="cm">// Dans la boucle principale (schéma typique) :</span>
+<span class="kw">while</span> (1) {
+    <span class="kw">if</span> (keypad_delay_flag) { keypad_delay_flag = 0; keypad.update(); }
+    <span class="kw">if</span> (game_delay_flag)   { game_delay_flag = 0;   game.update();   }
+}</code></pre>
+
+<div class="box key">
+  <strong>Les bonnes pratiques d'une ISR (questions fréquentes)</strong>
+  <ol style="margin:4px 0">
+    <li><strong>Faire court.</strong> L'ISR <em>lève un flag</em> et le traitement long se fait dans le main. Un <code>printf</code> dans le callback SysTick ralentit tout le jeu : à 115 200 bauds, chaque caractère prend environ 87 µs, alors que le SysTick revient chaque milliseconde.</li>
+    <li><strong><code>volatile</code></strong> sur toute variable partagée entre une ISR et le main.</li>
+    <li><strong>Effacer le flag de la source</strong> dans le périphérique (ex. <code>TIM2-&gt;SR &amp;= ~TIM_SR_UIF;</code>, ou <code>EXTI-&gt;PR = 1 &lt;&lt; n;</code>). Sinon, la demande reste active et l'ISR est relancée dès qu'elle se termine : le main ne s'exécute plus jamais. (Les fonctions HAL comme <code>HAL_TIM_IRQHandler</code> le font pour toi avant d'appeler le callback.)</li>
+    <li>Pas d'attente active (<code>HAL_Delay</code>) dans une ISR. Le SysTick a la priorité la plus faible : il ne peut pas couper une ISR plus prioritaire, donc <code>HAL_Delay</code> y bloquerait à jamais.</li>
+  </ol>
+</div>
+<p><strong>Autres interruptions utilisées dans les labos</strong> (elles passent par les callbacks de la HAL, pas directement par un <code>XXX_IRQHandler</code> écrit à la main) :</p>
+<ul>
+  <li><strong>DMA du DAC</strong> (son) : <code>HAL_DAC_ConvHalfCpltCallbackCh1</code> à la moitié du tableau et <code>HAL_DAC_ConvCpltCallbackCh1</code> à la fin (double buffer).</li>
+  <li><strong>UART</strong> : <code>HAL_UART_RxCpltCallback</code> à chaque octet reçu (réception relancée dans le callback).</li>
+  <li><strong>Timer</strong> pour la mélodie, dans certaines implémentations.</li>
+  <li><strong>Input capture</strong> de l'ultrason : <code>HAL_TIM_IC_CaptureCallback</code>.</li>
+</ul>
+<p>Le chemin complet : <code>TIM2_IRQHandler</code> (dans <code>stm32f4xx_it.c</code>, nommé dans la table des vecteurs) → <code>HAL_TIM_IRQHandler(&amp;htim2)</code> (lit et efface les flags) → <code>HAL_TIM_IC_CaptureCallback(&amp;htim2)</code> (ton code).</p>
+
+<h3>Le HardFault (exemple du projet InterruptionsTimers)</h3>
+<p>Une exception interne au processeur, sans lien avec un périphérique : division par zéro (si le trap est activé), accès à une adresse invalide, instruction non définie, PC invalide… Priorité −1. <code>HardFault_Handler</code> peut lire le registre <strong>CFSR</strong> (<em>Configurable Fault Status Register</em>) pour connaître la cause (ex. bit DIVBYZERO de l'UFSR), et lire le PC empilé (avec <code>TST LR,#4</code>, section 7) pour trouver l'instruction fautive.</p>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p>Fais-les dans l'ordre, chronomètre en main. Écris ta réponse <em>avant</em> d'ouvrir la solution. Barème indicatif : 1 point par QCM.</p>
+
+<h3>Partie A : choix multiples (≈ 1 min chacune)</h3>
+
+<div class="q"><h4>A1. Laquelle de ces informations n'est PAS conservée par le NVIC pour chaque interruption ?</h4>
+<ol class="choices"><li>Enable</li><li>Pending</li><li>Active</li><li>L'adresse de retour</li><li>Priority</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> L'adresse de retour (PC) est empilée sur la pile par le processeur. Le NVIC garde Enable, Pending, Active et Priority.</details></div>
+
+<div class="q"><h4>A2. TIM2_IRQn vaut 28. À quelle adresse se trouve son vecteur ?</h4>
+<ol class="choices"><li>0x70</li><li>0xAC</li><li>0xB0</li><li>0x2C</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> 4 × (16 + 28) = 176 = 0xB0. Le piège 0x70 = 4 × 28 oublie le +16. 0x2C = 44 est le numéro d'exception, pas l'adresse.</details></div>
+
+<div class="q"><h4>A3. Mode Thread, SPSEL = 0, FPCA = 1. Une interruption arrive. Que vaut LR au début de l'ISR ?</h4>
+<ol class="choices"><li>0xFFFFFFF9</li><li>0xFFFFFFE9</li><li>0xFFFFFFED</li><li>0xFFFFFFE1</li><li>L'adresse de l'instruction interrompue</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Thread + MSP (SPSEL = 0) + FPU (E au lieu de F) → 0xFFFFFFE9.</details></div>
+
+<div class="q"><h4>A4. Une interruption de priorité 2 arrive pendant l'ISR d'une interruption de priorité 4 (sans FPU). Que vaut LR au début de la nouvelle ISR ?</h4>
+<ol class="choices"><li>0xFFFFFFF1</li><li>0xFFFFFFF9</li><li>0xFFFFFFFD</li><li>Elle ne s'exécute pas tout de suite, car l'autre ISR est en cours</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> 2 &lt; 4, donc plus urgente : elle préempte. On interrompt du code en mode Handler, qui utilise toujours le MSP → retour en Handler/MSP = 0xFFFFFFF1.</details></div>
+
+<div class="q"><h4>A5. Après l'empilement automatique, sans FPU, de combien d'octets le pointeur de pile a-t-il diminué ?</h4>
+<ol class="choices"><li>16</li><li>32</li><li>64</li><li>104</li><li>Ça dépend du nombre de registres utilisés par l'ISR</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 8 registres × 4 octets = 32. (104 = trame avec FPU.)</details></div>
+
+<div class="q"><h4>A6. Quels registres une ISR écrite en assembleur doit-elle sauvegarder elle-même si elle les modifie ?</h4>
+<ol class="choices"><li>R0 à R3</li><li>R0 à R3 et R12</li><li>R4 à R11</li><li>Aucun, le matériel les sauvegarde tous</li><li>Tous les registres de R0 à R12</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> R0-R3 et R12 sont empilés par le matériel ; R4-R11 sont à la charge de l'ISR (AAPCS). Et LR si l'ISR fait un BL.</details></div>
+
+<div class="q"><h4>A7. Pendant l'exécution de SysTick_Handler, quelle valeur contient le champ IPSR du registre xPSR ?</h4>
+<ol class="choices"><li>−1</li><li>0</li><li>15</li><li>60</li><li>0x3C</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> IPSR = 16 + IRQn = 16 − 1 = 15. (60 = 0x3C, c'est l'adresse du vecteur.)</details></div>
+
+<div class="q"><h4>A8. Quel code active l'IRQ numéro 55 dans le NVIC ?</h4>
+<ol class="choices"><li><code>NVIC-&gt;ISER[0] = 1 &lt;&lt; 55;</code></li><li><code>NVIC-&gt;ISER[1] = 1 &lt;&lt; 23;</code></li><li><code>NVIC-&gt;ICER[1] = 1 &lt;&lt; 23;</code></li><li><code>NVIC-&gt;ISER[1] = 1 &lt;&lt; 55;</code></li><li><code>NVIC_EnableIRQ(55);</code></li><li>B et E</li></ol>
+<details><summary>Réponse</summary><strong>F (B et E).</strong> 55 &gt;&gt; 5 = 1 ; 55 &amp; 0x1F = 23. ICER désactive. <code>NVIC_EnableIRQ(55)</code> fait exactement la même chose que B.</details></div>
+
+<div class="q"><h4>A9. PRIMASK = 1. Quelles exceptions peuvent encore s'exécuter ?</h4>
+<ol class="choices"><li>Aucune</li><li>NMI seulement</li><li>NMI et HardFault</li><li>Celles de priorité 0</li><li>SysTick, car c'est une exception du cœur</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> PRIMASK bloque tout sauf NMI et HardFault. FAULTMASK laisse passer la NMI seulement (réponse B).</details></div>
+
+<div class="q"><h4>A10. Horloge de 16 MHz, SysTick avec LOAD = 15 999. Quelle est la période des interruptions ?</h4>
+<ol class="choices"><li>0,999 ms</li><li>1 ms</li><li>10 ms</li><li>1 µs</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> (15 999 + 1) / 16·10⁶ = 16 000 / 16 000 000 = 1 ms. Le piège A oublie le +1.</details></div>
+
+<div class="q"><h4>A11. Une ISR de timer n'efface pas le flag UIF. Que se passe-t-il ?</h4>
+<ol class="choices"><li>Rien : le NVIC efface le flag tout seul</li><li>L'ISR n'est exécutée qu'une seule fois</li><li>L'ISR est relancée dès qu'elle se termine et le main ne progresse plus</li><li>Un HardFault survient</li><li>Le timer s'arrête</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Le flag du périphérique maintient la demande d'IRQ active : à la sortie, l'interruption est de nouveau en attente et repart aussitôt. Le NVIC efface son propre bit Pending, pas le flag du périphérique.</details></div>
+
+<div class="q"><h4>A12. Parmi ces affirmations sur une variable partagée entre une ISR et le main, laquelle est vraie ?</h4>
+<ol class="choices"><li>Elle doit être déclarée <code>volatile</code></li><li><code>volatile</code> oblige le compilateur à relire la mémoire à chaque accès</li><li>Sans <code>volatile</code>, une boucle <code>while(flag==0);</code> peut devenir infinie en mode optimisé</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> Toutes ces réponses.</details></div>
+
+<div class="q"><h4>A13. ISR A (préemption 2, sous-priorité 0) en cours. B (préemption 2, sous-priorité 1) et C (préemption 2, sous-priorité 0, IRQn plus grand que B) arrivent. Que se passe-t-il ?</h4>
+<ol class="choices"><li>B préempte A</li><li>C préempte A</li><li>A finit, puis B, puis C</li><li>A finit, puis C, puis B</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> Même préemption que A : personne ne coupe A. Ensuite, parmi les interruptions en attente, la plus petite sous-priorité passe en premier : C (0) avant B (1).</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>B1. Variante de la Q5 (4 points, maximum 10 minutes)</h4>
+<p>Mode Thread, SPSEL = 0, FPCA = 0. MSP = 0x20001000, PSP = 0x20000800. Une interruption EXTI0 (IRQn = 6) survient.</p>
+<ol type="a"><li>À quelle adresse le processeur lit-il l'adresse de l'ISR ?</li><li>Valeurs de MSP, PSP et LR à la première instruction de l'ISR ?</li><li>Adresses de l'ancien PC et de l'ancien xPSR ?</li><li>Valeur de l'IPSR pendant l'ISR ?</li></ol>
+<details class="hint"><summary>Indice</summary>Cette fois, SPSEL = 0 : c'est le MSP qui reçoit l'empilement.</details>
+<details><summary>Solution</summary>
+<p>a) 4 × (16 + 6) = 88 = <strong>0x58</strong>.</p>
+<p>b) Empilement sur le MSP : <strong>MSP = 0x20001000 − 0x20 = 0x20000FE0</strong> ; <strong>PSP = 0x20000800</strong> (inchangé) ; <strong>LR = 0xFFFFFFF9</strong> (Thread, MSP, sans FPU).</p>
+<p>c) PC à MSP + 24 = 0x20000FE0 + 0x18 = <strong>0x20000FF8</strong> ; xPSR à MSP + 28 = <strong>0x20000FFC</strong>.</p>
+<p>d) IPSR = 16 + 6 = <strong>22</strong> (0x16).</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B2. Interruptions imbriquées (5 points, maximum 12 minutes)</h4>
+<p>Mode Thread, SPSEL = 1, FPCA = 0. MSP = 0x20002000, PSP = 0x20000400. Une interruption SysTick arrive. La première instruction de <code>SysTick_Handler</code> est <code>PUSH {R4, LR}</code>. Juste après ce PUSH, une interruption TIM2 plus prioritaire arrive.</p>
+<ol type="a"><li>Valeurs de MSP, PSP et LR au début de SysTick_Handler ?</li><li>Valeur de MSP après le <code>PUSH {R4, LR}</code> ?</li><li>Valeurs de MSP, PSP et LR au début de TIM2_IRQHandler ?</li><li>À quelle adresse est empilé l'ancien LR lors de la 2e interruption, et quelle valeur y trouve-t-on ?</li><li>Décris les deux retours d'interruption qui suivent (quelle pile, quel mode).</li></ol>
+<details class="hint"><summary>Indice</summary>La 1re interruption interrompt du code Thread qui utilise le PSP. La 2e interrompt du code Handler, qui utilise toujours le MSP. Le LR « ancien » de la 2e interruption est celui de l'ISR SysTick.</details>
+<details><summary>Solution</summary>
+<p>a) Empilement sur le PSP : <strong>PSP = 0x200003E0</strong>, <strong>MSP = 0x20002000</strong>, <strong>LR = 0xFFFFFFFD</strong>.</p>
+<p>b) En Handler, PUSH utilise le MSP : 2 registres = 8 octets → <strong>MSP = 0x20001FF8</strong>.</p>
+<p>c) Le code interrompu est en Handler, donc l'empilement se fait sur le MSP : <strong>MSP = 0x20001FF8 − 0x20 = 0x20001FD8</strong> ; <strong>PSP = 0x200003E0</strong> (inchangé) ; <strong>LR = 0xFFFFFFF1</strong> (retour en Handler, MSP).</p>
+<p>d) LR empilé à MSP + 20 = 0x20001FD8 + 0x14 = <strong>0x20001FEC</strong>. Il contient <strong>0xFFFFFFFD</strong>, le LR qu'avait SysTick_Handler (le PUSH l'avait copié, mais LR ne change pas avec un PUSH).</p>
+<p>e) Fin de TIM2_IRQHandler : BX LR avec 0xFFFFFFF1 → dépilement de 8 mots du MSP (MSP redevient 0x20001FF8), retour en mode Handler dans SysTick_Handler. Fin de SysTick_Handler : <code>POP {R4, PC}</code> charge 0xFFFFFFFD dans PC (MSP redevient 0x20002000) → dépilement depuis le PSP (PSP redevient 0x20000400), retour en mode Thread.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B3. Avec la FPU (3 points, maximum 6 minutes)</h4>
+<p>Mode Thread, SPSEL = 1, FPCA = 1, PSP = 0x20000800. Une interruption arrive. Donne PSP et LR au début de l'ISR, ainsi que l'adresse de l'ancien PC.</p>
+<details class="hint"><summary>Indice</summary>La trame étendue fait 26 mots. Les 8 registres de base sont toujours en bas.</details>
+<details><summary>Solution</summary>
+<p>26 × 4 = 104 = 0x68 octets. <strong>PSP = 0x20000800 − 0x68 = 0x20000798</strong>. <strong>LR = 0xFFFFFFED</strong> (Thread, PSP, FPU). Ancien PC à PSP + 24 = <strong>0x200007B0</strong>.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B4. Lire la pile (4 points, maximum 8 minutes)</h4>
+<p>Dans une ISR, à sa première instruction, on observe LR = 0xFFFFFFF9 et MSP = 0x20000FE0. Voici le contenu de la mémoire :</p>
+<table class="stack" style="max-width:380px">
+  <tr><th>Adresse</th><th>Contenu</th></tr>
+  <tr><td>0x20000FFC</td><td>0x21000000</td></tr>
+  <tr><td>0x20000FF8</td><td>0x08000420</td></tr>
+  <tr><td>0x20000FF4</td><td>0x08000315</td></tr>
+  <tr><td>0x20000FF0</td><td>0x00000000</td></tr>
+  <tr><td>0x20000FEC</td><td>0x0000002A</td></tr>
+  <tr><td>0x20000FE8</td><td>0x00000000</td></tr>
+  <tr><td>0x20000FE4</td><td>0x20000100</td></tr>
+  <tr><td>0x20000FE0</td><td>0x00000005</td></tr>
+</table>
+<ol type="a"><li>Quelle pile a servi à l'empilement, et pourquoi ?</li><li>Que valaient R0, R1 et R3 dans le programme interrompu ?</li><li>À quelle adresse le programme reprendra-t-il ?</li><li>Que valait le MSP avant l'interruption ?</li><li>Le programme interrompu était-il en mode Thread ou Handler ? Justifie de deux façons.</li></ol>
+<details><summary>Solution</summary>
+<p>a) Le MSP : LR = 0xFFFFFFF9 (bit 2 = 0).</p>
+<p>b) R0 = 5 (MSP+0), R1 = 0x20000100 (+4), R3 = 0x2A = 42 (+12).</p>
+<p>c) PC empilé (+24) : <strong>0x08000420</strong>. (0x08000315 à +20 est l'ancien LR, une adresse de retour de fonction avec le bit Thumb à 1.)</p>
+<p>d) 0x20000FE0 + 32 = <strong>0x20001000</strong>.</p>
+<p>e) Thread : (1) EXC_RETURN = …F9 = retour en Thread ; (2) le xPSR empilé, 0x21000000, a un champ IPSR (bits du bas) à 0, ce qui veut dire qu'aucune exception n'était en cours.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B5. Trouver le bug (3 points, maximum 6 minutes)</h4>
+<pre><code>TIM2_IRQHandler:
+    LDR   R0, =compteur
+    LDR   R1, [R0]
+    ADDS  R1, R1, #1
+    STR   R1, [R0]
+    BL    effacer_flag_tim2
+    BX    LR</code></pre>
+<p>Que se passe-t-il à l'exécution ? Corrige le code. Faut-il sauvegarder R0 et R1 ?</p>
+<details><summary>Solution</summary>
+<p><code>BL</code> écrase LR (qui contenait EXC_RETURN) avec l'adresse du <code>BX LR</code>. Au retour de <code>effacer_flag_tim2</code>, <code>BX LR</code> branche sur lui-même : boucle infinie, pas de dépilement, le main ne reprend jamais.</p>
+<pre><code>TIM2_IRQHandler:
+    PUSH  {R4, LR}         <span class="cm">@ R4 seulement pour garder la pile alignée sur 8</span>
+    LDR   R0, =compteur
+    LDR   R1, [R0]
+    ADDS  R1, R1, #1
+    STR   R1, [R0]
+    BL    effacer_flag_tim2
+    POP   {R4, PC}         <span class="cm">@ PC ← EXC_RETURN : retour d'interruption</span></code></pre>
+<p>Pas besoin de sauvegarder R0 et R1 : ils font partie des 8 registres empilés automatiquement, et le programme interrompu les retrouvera intacts.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B6. Configurer une interruption de timer en C (4 points, maximum 10 minutes)</h4>
+<p>TIM3 (IRQn = 29) est déjà configuré pour déborder périodiquement. Écris : (a) les deux lignes qui activent son interruption de débordement ; (b) la ligne qui lui donne la priorité 2 en écrivant directement dans le NVIC ; (c) l'ISR, qui doit signaler au main qu'un débordement a eu lieu. Respecte les bonnes pratiques.</p>
+<details class="hint"><summary>Indice</summary>Étape périphérique : bit UIE de DIER. Étape NVIC : 29 / 32 et 29 % 32. Priorité : 4 bits du haut de IP[29]. Dans l'ISR : vérifier UIF, l'effacer, lever un flag volatile.</details>
+<details><summary>Solution</summary>
+<pre><code><span class="kw">volatile</span> uint8_t tim3_flag = 0;
+
+<span class="cm">// (a)</span>
+TIM3-&gt;DIER |= TIM_DIER_UIE;          <span class="cm">// 1. le périphérique peut générer l'IRQ</span>
+NVIC-&gt;ISER[0] = 1 &lt;&lt; 29;             <span class="cm">// 2. le NVIC l'accepte (29&gt;&gt;5 = 0, 29&amp;0x1F = 29)</span>
+<span class="cm">// (b)</span>
+NVIC-&gt;IP[29] = 2 &lt;&lt; 4;               <span class="cm">// 0x20</span>
+<span class="cm">// (c)</span>
+<span class="kw">void</span> <span class="fn">TIM3_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (TIM3-&gt;SR &amp; TIM_SR_UIF) {
+        TIM3-&gt;SR &amp;= ~TIM_SR_UIF;        <span class="cm">// effacer le flag, sinon on est ré-interrompu sans fin</span>
+        tim3_flag = 1;                  <span class="cm">// le traitement se fera dans le main</span>
+    }
+}</code></pre>
+<p>Barème probable : 1 point par étape d'activation, 1 point pour la priorité, 1 point pour l'ISR (effacement du flag + <code>volatile</code>).</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B7. SysTick (3 points, maximum 6 minutes)</h4>
+<p>Horloge du processeur à 84 MHz. On veut une interruption SysTick toutes les 500 µs et faire basculer une LED chaque seconde. (a) Valeur de LOAD ? (b) Combien d'interruptions faut-il compter avant chaque bascule ? (c) Quelle est la période maximale possible avec CLKSOURCE = 1 ?</p>
+<details><summary>Solution</summary>
+<p>a) 500·10⁻⁶ × 84·10⁶ − 1 = 42 000 − 1 = <strong>41 999</strong>.</p>
+<p>b) 1 s / 500 µs = <strong>2000</strong> interruptions.</p>
+<p>c) 2²⁴ / 84·10⁶ = 16 777 216 / 84 000 000 ≈ <strong>0,2 s</strong> (≈ 199,7 ms).</p>
+</details>
+</div>
+
+
+<h3>Partie C : questions à réponse courte (2 ou 3 phrases)</h3>
+<div class="q"><h4>C1. À quoi sert la table des vecteurs d'interruption ?</h4>
+<details><summary>Réponse type</summary>C'est un tableau, placé au début de la mémoire, qui contient l'adresse de la routine de service de chaque exception et interruption. Quand une interruption arrive, le processeur lit lui-même la case 4 × (16 + IRQn) et saute directement à la bonne ISR, sans logiciel pour chercher la source. Ses deux premières cases donnent aussi le SP initial et l'adresse de Reset_Handler au démarrage.</details></div>
+<div class="q"><h4>C2. Pourquoi une ISR écrite en assembleur qui appelle une autre fonction avec BL doit-elle sauvegarder LR ?</h4>
+<details><summary>Réponse type</summary>À l'entrée de l'ISR, LR ne contient pas une adresse de retour mais une valeur spéciale EXC_RETURN (ex. 0xFFFFFFF9). Le BL écrase LR ; sans sauvegarde, le BX LR final sauterait à une adresse ordinaire au lieu de déclencher le dépilement automatique. On fait donc PUSH {LR} au début et POP {PC} à la fin.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s15">15. Pour ta feuille de notes</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="sheet">
+<ul>
+  <li><strong>NVIC</strong> : Enable / Pending / Active / Priority. Activer = périphérique (DIER, IMR…) + NVIC (<code>ISER[n&gt;&gt;5] = 1&lt;&lt;(n&amp;31)</code> ; ICER pour désactiver).</li>
+  <li><strong>Vecteur</strong> : adresse = 4 × (16 + IRQn) ; IPSR = 16 + IRQn ; SysTick IRQn −1 → 0x3C ; 1re IRQ de périphérique à 0x40 ; 0x0 = SP initial, 0x4 = Reset.</li>
+  <li><strong>Empilement</strong> : 8 mots = 32 o (104 o avec FPU) sur la pile active. R0 +0, R1 +4, R2 +8, R3 +12, R12 +16, LR +20, PC +24, xPSR +28. L'ISR préserve R4-R11 (et LR si BL).</li>
+  <li><strong>CONTROL</strong> : bit 0 nPRIV, bit 1 SPSEL (1 = PSP en Thread), bit 2 FPCA. Handler = toujours MSP.</li>
+  <li><strong>EXC_RETURN</strong> : F1 Handler/MSP, F9 Thread/MSP, FD Thread/PSP ; E1/E9/ED avec FPU. Bit 2 = PSP, bit 3 = Thread.</li>
+  <li><strong>BL dans une ISR</strong> → <code>PUSH {R4,LR}</code> … <code>POP {R4,PC}</code>.</li>
+  <li><strong>Priorités</strong> : petit = urgent ; Reset −3, NMI −2, HardFault −1 ; <code>IP[n] = prio&lt;&lt;4</code> ; préemption stricte ; sous-priorité = ordre d'attente. PRIMASK (tout sauf NMI/HF), FAULTMASK (+HF), BASEPRI (masque ≥ seuil).</li>
+  <li><strong>SysTick</strong> : 24 bits ; T = (LOAD+1)/f ; CTRL : b0 ENABLE, b1 TICKINT, b2 CLKSOURCE, b16 COUNTFLAG ; VAL = 0 avant d'activer.</li>
+  <li><strong>ISR</strong> : courte, flag + <code>volatile</code>, effacer le flag de la source.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s16">16. Liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<p>Coche ce que tu sais faire <strong>sans regarder</strong> (les cases restent cochées dans ce navigateur).</p>
+<ul class="check">
+  <li><input type="checkbox" id="i1"><label for="i1">Je nomme les 4 états du NVIC et les 2 étapes d'activation.</label></li>
+  <li><input type="checkbox" id="i2"><label for="i2">Je calcule l'adresse du vecteur et la valeur de l'IPSR à partir de l'IRQn.</label></li>
+  <li><input type="checkbox" id="i3"><label for="i3">Je dessine la pile après l'empilement, avec les adresses et les décalages.</label></li>
+  <li><input type="checkbox" id="i4"><label for="i4">Je sais sur quelle pile se fait l'empilement (Thread/Handler, SPSEL) et ce qui arrive au MSP et au PSP.</label></li>
+  <li><input type="checkbox" id="i5"><label for="i5">Je retrouve EXC_RETURN pour les 6 cas.</label></li>
+  <li><input type="checkbox" id="i6"><label for="i6">J'explique la différence entre un retour de fonction et un retour d'interruption.</label></li>
+  <li><input type="checkbox" id="i7"><label for="i7">Je repère et je corrige le bug du BL dans une ISR.</label></li>
+  <li><input type="checkbox" id="i8"><label for="i8">Je tranche un cas de préemption, et je sais ce que bloquent PRIMASK, FAULTMASK et BASEPRI.</label></li>
+  <li><input type="checkbox" id="i9"><label for="i9">Je calcule LOAD du SysTick et je connais ses registres.</label></li>
+  <li><input type="checkbox" id="i10"><label for="i10">J'explique volatile, le flag dans l'ISR et l'effacement du flag de la source.</label></li>
+  <li><input type="checkbox" id="i11"><label for="i11">J'ai refait la Q5 du guide en moins de 10 minutes sans aide.</label></li>
+</ul>
+<p style="color:var(--quiet)">Prochain thème du plan : les nombres décimaux (<a href="revision_2_decimaux.html">revision_2_decimaux.html</a>).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-interruptions-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

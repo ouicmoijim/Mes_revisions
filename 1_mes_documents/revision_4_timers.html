@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 4 : les timers</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 4/7 · Timers <span id="cur"></span></span>
+</div>
+
+<h1>Révision 4 : les timers (compteur, output compare, PWM, input capture)</h1>
+<div class="byline">ELE3312 · Cours 8 et labo 5 · 15 min à la séance de révision, mais le sujet revient avec le DAC, l'ultrason et la LED RGB de Pac-Man · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<span class="now">4. Timers</span>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<a href="revision_6_communication.html">6. Communication</a>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Un microcontrôleur doit souvent <strong>gérer le temps</strong> : faire quelque chose toutes les 20 ms, produire un signal (luminosité d'une DEL, impulsion de 10 µs), mesurer une durée (l'écho d'un ultrason). Le faire avec des boucles d'attente bloquerait le CPU et serait imprécis. Le <strong>timer</strong> est un périphérique qui compte tout seul, ce qui laisse le CPU libre.</p>
+<p><strong>Où on se situe :</strong> C'est le premier périphérique étudié. Il utilise les interruptions (thème 1) pour prévenir le CPU, et il sert à cadencer le DAC (thème 5). Dans Pac-Man : TIM1 (LED RGB), TIM2 (ultrason), TIM4 (son) et le SysTick (rythme du jeu).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Calculer PSC/ARR et une fréquence ; rapports cycliques en PWM1/PWM2 (questions de « puissance » du guide) ; pourquoi le mode toggle donne toujours 50 % ; une durée en input capture, avec débordement ; expliquer <code>Distance::onCapture</code>.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 1 h 45)</strong>
+  C'est un document d'<em>apprentissage</em> : chaque section part de zéro. Lis les sections 1 à 3 (le compteur et son interruption) puis fais les petits « Vérifie-toi ». Les sections 4 à 6 présentent les trois usages des canaux du timer : générer un signal (output compare, PWM) et mesurer un signal (input capture). La section 7 relie tout au code Pac-Man. Termine par les exercices de type examen (section 9) et les questions à réponse courte (section 10).
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Un timer, c'est un compteur</a></li>
+    <li><a href="#s2">Calculer une période (PSC, ARR)</a></li>
+    <li><a href="#s3">L'interruption de mise à jour</a></li>
+    <li><a href="#s4">Output compare (et le mode toggle)</a></li>
+    <li><a href="#s5">PWM</a></li>
+    <li><a href="#s6">Input capture et ultrason</a></li>
+    <li><a href="#s7">Les timers dans Pac-Man</a></li>
+    <li><a href="#s8">Le défi du cours 8</a></li>
+    <li><a href="#s9">Exercices format examen</a></li>
+    <li><a href="#s10">Questions à réponse courte</a></li>
+    <li><a href="#s11">Pour ta feuille de notes</a></li>
+    <li><a href="#s12">Liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Un timer, c'est un compteur</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre ce qu'est un timer et connaître ses registres (PSC, CNT, ARR, CCR, SR, DIER).</p>
+
+<p>Un <strong>timer</strong> est un périphérique (comme le GPIO ou l'UART) qui contient un registre <code>CNT</code> qui s'incrémente tout seul, au rythme d'une horloge, <strong>sans que le processeur fasse quoi que ce soit</strong>. C'est ce qui le rend utile : le CPU peut faire autre chose pendant que le timer mesure le temps.</p>
+
+<div class="diagram">
+  <div class="blk">Horloge<br><small>f<sub>CK_PSC</sub> = 84 MHz</small></div><span class="arrow">→</span>
+  <div class="blk hl">PSC<br><small>prescaler : divise par PSC+1</small></div><span class="arrow">→</span>
+  <div class="blk hl">CNT<br><small>0, 1, 2, … ARR, 0, 1, …</small></div><span class="arrow">→</span>
+  <div class="blk">Update event<br><small>UIF ← 1 dans TIMx_SR</small></div><span class="arrow">→</span>
+  <div class="blk">UIF <strong>ET</strong> UIE<br><small>(UIE dans TIMx_DIER)</small></div><span class="arrow">→</span>
+  <div class="blk">Interruption</div>
+</div>
+
+<table>
+<tr><th>Registre</th><th>Rôle</th></tr>
+<tr><td class="mono">PSC</td><td><strong>Prescaler</strong>. Divise l'horloge d'entrée par <code>PSC + 1</code>. PSC = 0 → pas de division.</td></tr>
+<tr><td class="mono">CNT</td><td>Le compteur lui-même. En mode « up », il compte de 0 jusqu'à ARR, puis revient à 0.</td></tr>
+<tr><td class="mono">ARR</td><td><strong>Auto-Reload Register</strong>. Valeur maximale du compteur. Le passage ARR → 0 s'appelle un <strong>débordement</strong> (overflow) et produit un <strong>update event</strong> (UEV).</td></tr>
+<tr><td class="mono">CCR1…CCR4</td><td><strong>Capture/Compare Registers</strong>, un par canal. En sortie (output compare, PWM), c'est une valeur comparée à CNT. En entrée (input capture), c'est là que le matériel copie CNT lors d'un front.</td></tr>
+<tr><td class="mono">SR</td><td><strong>Status Register</strong> : les flags. <code>UIF</code> (bit 0) = débordement ; <code>CC1IF</code> (bit 1) à <code>CC4IF</code> = événement sur un canal. <strong>Mis à 1 par le matériel, remis à 0 par le logiciel.</strong></td></tr>
+<tr><td class="mono">DIER</td><td><strong>DMA/Interrupt Enable Register</strong> : <code>UIE</code> (bit 0), <code>CC1IE</code> (bit 1)… autorisent chaque flag à déclencher une interruption.</td></tr>
+<tr><td class="mono">CR1</td><td>Contrôle : <code>CEN</code> (démarre le compteur), sens de comptage, mode centré, <code>ARPE</code>.</td></tr>
+</table>
+
+<div class="box tip">
+  <strong>Image mentale</strong>
+  Une horloge murale : le PSC choisit la vitesse de l'aiguille, l'ARR choisit combien de graduations il y a sur le cadran, et chaque fois que l'aiguille repasse par midi, il y a un update event. Les CCR sont des marques posées sur le cadran.
+</div>
+
+<h3>Les familles de timers du STM32F446</h3>
+<table>
+<tr><th>Famille</th><th>Timers</th><th>Particularités</th></tr>
+<tr><td>Avancés (advanced)</td><td class="mono">TIM1, TIM8</td><td>4 canaux, sorties complémentaires, temps mort, compteur de répétition (RCR). Pac-Man : <strong>TIM1 = LED RGB</strong> en PWM (canaux 2, 3, 4).</td></tr>
+<tr><td>Usage général (general purpose)</td><td class="mono">TIM2 à TIM5</td><td>4 canaux. <strong>TIM2 et TIM5 ont un compteur de 32 bits</strong>, TIM3 et TIM4 de 16 bits. Pac-Man : <strong>TIM2 = ultrason</strong>, <strong>TIM4 = cadence du DAC</strong>.</td></tr>
+<tr><td>De base (basic)</td><td class="mono">TIM6, TIM7</td><td>Aucun canal, aucune broche. Servent à générer des interruptions périodiques ou à déclencher le DAC.</td></tr>
+<tr><td>Réduits</td><td class="mono">TIM9 à TIM14</td><td>1 ou 2 canaux.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Calculer une période (PSC, ARR)</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer une fréquence ou une période, et choisir PSC/ARR pour obtenir une durée voulue.</p>
+
+<p>Deux formules suffisent pour presque toutes les questions :</p>
+<div class="box key">
+  <strong>Les deux formules</strong>
+  f<sub>CNT</sub> = f<sub>clk</sub> / (PSC + 1) &nbsp;&nbsp;(fréquence d'un « tick » du compteur)<br>
+  T<sub>update</sub> = (PSC + 1) × (ARR + 1) / f<sub>clk</sub> &nbsp;&nbsp;(temps entre deux débordements)
+</div>
+
+<p>Pourquoi les « +1 » ? Parce que le compteur passe par les valeurs 0, 1, …, ARR, soit <strong>ARR + 1</strong> valeurs. De même, le prescaler compte de 0 à PSC.</p>
+
+<h3>D'où vient le 84 MHz de la carte ?</h3>
+<p>Dans Pac-Man (<code>SystemClock_Config</code>), le HSI de 16 MHz passe par la PLL : 16 MHz / M(16) × N(336) / P(4) = <strong>84 MHz</strong> pour le CPU. Le bus APB1 est divisé par 2 (42 MHz), mais quand le diviseur APB n'est pas 1, l'horloge des timers est doublée : les timers de l'APB1 (TIM2 à TIM7) reçoivent donc 84 MHz. Le bus APB2 n'est pas divisé, donc TIM1 reçoit aussi 84 MHz. <strong>Retiens : tous les timers du projet tournent à 84 MHz.</strong></p>
+
+<h3>Exemple résolu 1 : décoder une configuration</h3>
+<p>TIM2 dans Pac-Man : PSC = 83, ARR = 199 999.</p>
+<ul>
+  <li>f<sub>CNT</sub> = 84 MHz / 84 = <strong>1 MHz</strong> → un tick = 1 µs. (C'est pour cela que PSC = 83 revient partout : il donne des microsecondes.)</li>
+  <li>T<sub>update</sub> = 200 000 × 1 µs = <strong>200 ms</strong>.</li>
+</ul>
+
+<h3>Exemple résolu 2 : choisir PSC et ARR</h3>
+<p>On veut une interruption toutes les 0,5 s avec TIM3 (16 bits) à 84 MHz.</p>
+<ol class="steps">
+  <li>Nombre total de cycles d'horloge : 0,5 × 84 000 000 = 42 000 000 = (PSC+1)(ARR+1).</li>
+  <li>Contrainte : PSC + 1 ≤ 65 536 et ARR + 1 ≤ 65 536 (registres de 16 bits).</li>
+  <li>Choisir un PSC « rond » : PSC + 1 = 8400 → f<sub>CNT</sub> = 10 kHz (tick de 100 µs).</li>
+  <li>ARR + 1 = 42 000 000 / 8400 = 5000 → <strong>PSC = 8399, ARR = 4999</strong>. Les deux tiennent sur 16 bits. ✔</li>
+</ol>
+<div class="box trap">
+  <strong>Piège classique</strong>
+  Écrire PSC = 8400 et ARR = 5000 (oublier les −1). L'erreur est petite mais c'est une erreur de calcul à l'examen. Autre piège : choisir PSC = 0 et ARR = 41 999 999 sur un timer de 16 bits (impossible ; possible seulement sur TIM2 ou TIM5, 32 bits).
+</div>
+
+<h3>Vérifie-toi</h3>
+<div class="q"><h4>V1. TIM4 de Pac-Man : PSC = 83, ARR = 24. À quelle fréquence produit-il des update events ? À quoi sert-il ?</h4>
+<details class="hint"><summary>Indice</summary>Calcule d'abord f<sub>CNT</sub>, puis divise par ARR + 1.</details>
+<details><summary>Solution</summary>f<sub>CNT</sub> = 84 MHz / 84 = 1 MHz ; f<sub>update</sub> = 1 MHz / 25 = <strong>40 kHz</strong>. Chaque update event déclenche une conversion du DAC (signal TRGO) : c'est la fréquence d'échantillonnage du son. Le code la recalcule d'ailleurs dans <code>Sound::setup</code> : <code>timerClock / (prescaler * period)</code> = 84 000 000 / (84 × 25) = 40 000.</details></div>
+
+<div class="q"><h4>V2. TIM1 de Pac-Man : PSC = 0, ARR = 65 535. Quelle est la fréquence du PWM de la LED RGB ?</h4>
+<details><summary>Solution</summary>84 MHz / 1 / 65 536 ≈ <strong>1282 Hz</strong>. C'est assez rapide pour que l'œil ne voie pas de clignotement, et ARR = 65 535 donne une très fine résolution de luminosité.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. L'interruption de mise à jour</h2>
+<p class="goal">🎯 <strong>But :</strong> faire réagir le programme à chaque débordement (interruption), sans oublier d'effacer le flag.</p>
+
+<p>Comme pour tout périphérique (voir le thème 1), il faut <strong>2 étapes</strong> pour obtenir une interruption :</p>
+<ol>
+  <li>Autoriser l'interruption <strong>dans le périphérique</strong> : <code>TIM4-&gt;DIER |= TIM_DIER_UIE;</code> (ou <code>CC1IE</code> pour le canal 1, valeur 0x02).</li>
+  <li>L'autoriser <strong>dans le NVIC</strong> : <code>NVIC_EnableIRQ(TIM4_IRQn);</code></li>
+</ol>
+
+<p>Un timer n'a qu'<strong>une seule</strong> ligne d'interruption vers le NVIC (un seul vecteur, ex. <code>TIM2_IRQHandler</code>), mais plusieurs causes possibles (débordement, canal 1, 2, 3, 4) combinées par un OU. L'ISR doit donc <strong>lire SR pour savoir ce qui s'est passé</strong>, puis <strong>effacer le flag</strong> :</p>
+
+<pre><code><span class="kw">void</span> <span class="fn">TIM4_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (TIM4-&gt;SR &amp; TIM_SR_UIF) {          <span class="cm">// débordement ?</span>
+        TIM4-&gt;SR &amp;= ~TIM_SR_UIF;            <span class="cm">// effacer le flag (sinon on revient tout de suite ici)</span>
+        tick_flag = 1;                        <span class="cm">// variable volatile lue par le main</span>
+    }
+    <span class="kw">if</span> (TIM4-&gt;SR &amp; TIM_SR_CC1IF) {        <span class="cm">// événement sur le canal 1 ?</span>
+        TIM4-&gt;SR &amp;= ~TIM_SR_CC1IF;
+        <span class="cm">// ...</span>
+    }
+}</code></pre>
+
+<div class="box trap">
+  <strong>Si on oublie d'effacer le flag</strong>
+  À la sortie de l'ISR, UIF vaut encore 1 et UIE vaut 1 : l'interruption est immédiatement de nouveau pendante. Le processeur ré-entre dans l'ISR sans fin et le <code>main</code> ne s'exécute plus jamais (« tail-chaining » infini). C'est une question à réponse courte typique.
+</div>
+
+<h3>Avec la HAL (ce que fait Pac-Man)</h3>
+<p>Dans un projet CubeIDE, on n'écrit presque jamais l'ISR soi-même. La chaîne est :</p>
+<div class="diagram">
+  <div class="blk">Vecteur <code>TIM2_IRQHandler</code><br><small>stm32f4xx_it.c</small></div><span class="arrow">→</span>
+  <div class="blk"><code>HAL_TIM_IRQHandler(&amp;htim2)</code><br><small>lit SR, efface les flags</small></div><span class="arrow">→</span>
+  <div class="blk hl">callback <em>weak</em> :<br><code>HAL_TIM_PeriodElapsedCallback</code><br><code>HAL_TIM_IC_CaptureCallback</code><br><code>HAL_TIM_PWM_PulseFinishedCallback</code>…</div>
+</div>
+<p>Les callbacks sont déclarées <code>__weak</code> dans la HAL : si tu écris une fonction du même nom, le linker prend la tienne. C'est exactement ce que fait Pac-Man avec <code>HAL_TIM_IC_CaptureCallback</code> (section 6). Le vecteur de TIM2 : IRQn = 28, donc adresse 4 × (16 + 28) = <strong>0xB0</strong>.</p>
+
+<h3>Le SysTick n'est pas un « timer » de la même famille</h3>
+<p>Le SysTick (thème 1) fait partie du cœur Cortex-M4, pas des périphériques ST. Il <strong>décompte</strong> sur 24 bits, avec LOAD/VAL/CTRL. La HAL le règle à 1 ms ; Pac-Man s'en sert pour cadencer le jeu (section 7). Les TIMx, eux, sont des périphériques ST avec canaux et broches.</p>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Output compare (et le mode toggle)</h2>
+<p class="goal">🎯 <strong>But :</strong> faire changer une broche de sortie à un instant précis (output compare), en particulier le mode toggle.</p>
+
+<p>Chaque canal contient un <strong>comparateur</strong> : à chaque tick, le matériel compare CNT au registre CCR du canal. Quand <code>CNT == CCR</code>, il peut (1) lever le flag CCxIF (et donc une interruption si CCxIE = 1) et (2) modifier la broche de sortie du canal (signal <strong>OCREF</strong>) selon le mode <strong>OCM</strong> :</p>
+
+<table>
+<tr><th class="mono">OCM</th><th>Effet sur la sortie OCREF</th></tr>
+<tr><td class="mono">000</td><td>Frozen : la sortie ne change pas (on se sert seulement du flag, comme un « réveil »).</td></tr>
+<tr><td class="mono">001</td><td>Mise à 1 (high) quand CNT == CCR.</td></tr>
+<tr><td class="mono">010</td><td>Mise à 0 (low) quand CNT == CCR.</td></tr>
+<tr><td class="mono">011</td><td><strong>Toggle</strong> : inversion quand CNT == CCR.</td></tr>
+<tr><td class="mono">100</td><td>Forcée à 0 en permanence.</td></tr>
+<tr><td class="mono">101</td><td>Forcée à 1 en permanence.</td></tr>
+<tr><td class="mono">110 / 111</td><td>PWM mode 1 / PWM mode 2 (section 5).</td></tr>
+</table>
+
+<h3>Le mode toggle en image</h3>
+<svg viewBox="0 0 700 250" role="img" aria-label="Mode toggle">
+<text x="8" y="80">CNT</text>
+<polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="90,120 104,120 104,112 118,112 118,104 132,104 132,96 146,96 146,88 160,88 160,80 174,80 174,72 188,72 188,64 202,64 202,56 216,56 216,48 230,48 230,120 244,120 244,112 258,112 258,104 272,104 272,96 286,96 286,88 300,88 300,80 314,80 314,72 328,72 328,64 342,64 342,56 356,56 356,48 370,48 370,120 384,120 384,112 398,112 398,104 412,104 412,96 426,96 426,88 440,88 440,80 454,80 454,72 468,72 468,64 482,64 482,56 496,56 496,48 510,48 510,120 524,120 524,112 538,112 538,104 552,104 552,96 566,96 566,88 580,88 580,80 594,80 594,72 608,72 608,64 622,64 622,56 636,56 636,48 650,48"/>
+<line x1="90" y1="96" x2="650" y2="96" stroke="#f2cc60" stroke-dasharray="5 4"/>
+<text x="656" y="100" style="fill:#f2cc60">CCR</text>
+<text x="8" y="186">OCREF</text>
+<polyline fill="none" stroke="#7ee787" stroke-width="2" points="90,190 104,190 104,190 118,190 118,190 132,190 132,160 146,160 146,160 160,160 160,160 174,160 174,160 188,160 188,160 202,160 202,160 216,160 216,160 230,160 230,160 244,160 244,160 258,160 258,160 272,160 272,190 286,190 286,190 300,190 300,190 314,190 314,190 328,190 328,190 342,190 342,190 356,190 356,190 370,190 370,190 384,190 384,190 398,190 398,190 412,190 412,160 426,160 426,160 440,160 440,160 454,160 454,160 468,160 468,160 482,160 482,160 496,160 496,160 510,160 510,160 524,160 524,160 538,160 538,160 552,160 552,190 566,190 566,190 580,190 580,190 594,190 594,190 608,190 608,190 622,190 622,190 636,190 636,190 650,190"/>
+<circle cx="132" cy="96" r="3.5" fill="#f2cc60"/>
+<circle cx="272" cy="96" r="3.5" fill="#f2cc60"/>
+<circle cx="412" cy="96" r="3.5" fill="#f2cc60"/>
+<circle cx="552" cy="96" r="3.5" fill="#f2cc60"/>
+<text x="90" y="225" style="fill:#9aa4b2">1 bascule par période → carré de période 2(ARR+1), 50 %</text>
+</svg>
+<p>Le compteur passe par la valeur CCR <strong>une fois par période</strong> du timer, peu importe où se trouve CCR dans [0, ARR]. La sortie s'inverse donc une fois par période : elle reste haute pendant une période complète, basse pendant la suivante. Résultat : un signal carré de <strong>rapport cyclique 50 %</strong> et de <strong>période 2 × (ARR + 1) ticks</strong>. La valeur de CCR ne change que la <em>phase</em> (le moment de la bascule), pas le rapport cyclique.</p>
+
+<div class="q"><h4>Question du guide de révision (ancien examen). Module output compare, ARR = 999, comptage croissant. En mode toggle, quelles valeurs de CCR1 et CCR2 donnent des sorties à 50 % de rapport cyclique ?</h4>
+<ol class="choices"><li>249 et 749</li><li>250 et 750</li><li>0 et 499</li><li>499 et 500</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
+<details class="hint"><summary>Indice</summary>Combien de fois par période le compteur passe-t-il par la valeur CCR, si 0 ≤ CCR ≤ ARR ?</details>
+<details><summary>Réponse</summary><strong>E. Toutes ces réponses.</strong> Toutes les valeurs sont dans [0, 999] : chacune est atteinte exactement une fois par période, donc la sortie bascule une fois par période de 1000 ticks → 50 % de rapport cyclique, période de 2000 ticks. Les deux sorties sont simplement déphasées.</details></div>
+
+<div class="box exam">
+  <strong>À retenir pour l'examen</strong>
+  Toggle → toujours 50 %, fréquence de sortie = f<sub>update</sub> / 2. Pour un rapport cyclique différent de 50 %, il faut le mode PWM.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. PWM (Pulse Width Modulation)</h2>
+<p class="goal">🎯 <strong>But :</strong> produire un signal dont on règle le rapport cyclique (PWM) : luminosité, puissance.</p>
+
+<p>Le PWM produit un signal carré dont on choisit la <strong>fréquence</strong> (avec PSC et ARR) et le <strong>rapport cyclique</strong> (avec CCR), sans aucune intervention du CPU une fois lancé. La valeur moyenne du signal est proportionnelle au rapport cyclique : c'est ainsi qu'on règle la luminosité d'une DEL ou la vitesse d'un moteur.</p>
+
+<table>
+<tr><th>Mode</th><th>CNT &lt; CCR</th><th>CNT ≥ CCR</th><th>Rapport cyclique (comptage croissant)</th></tr>
+<tr><td><strong>PWM mode 1</strong> (OCM = 110)</td><td>actif</td><td>inactif</td><td><strong>CCR / (ARR + 1)</strong></td></tr>
+<tr><td><strong>PWM mode 2</strong> (OCM = 111)</td><td>inactif</td><td>actif</td><td><strong>1 − CCR / (ARR + 1)</strong></td></tr>
+</table>
+
+<svg viewBox="0 0 700 330" role="img" aria-label="PWM mode 1 et 2">
+<text x="8" y="70">CNT</text>
+<polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="90,130 114,130 114,116 138,116 138,102 162,102 162,88 186,88 186,74 210,74 210,60 234,60 234,46 258,46 258,130 282,130 282,116 306,116 306,102 330,102 330,88 354,88 354,74 378,74 378,60 402,60 402,46 426,46 426,130 450,130 450,116 474,116 474,102 498,102 498,88 522,88 522,74 546,74 546,60 570,60 570,46 594,46"/>
+<line x1="90" y1="88" x2="594" y2="88" stroke="#f2cc60" stroke-dasharray="5 4"/>
+<text x="600" y="92" style="fill:#f2cc60">CCR=3</text>
+<text x="600" y="50" style="fill:#9aa4b2">ARR=6</text>
+<text x="98" y="146" style="font-size:10px;fill:#9aa4b2">0</text>
+<text x="122" y="146" style="font-size:10px;fill:#9aa4b2">1</text>
+<text x="146" y="146" style="font-size:10px;fill:#9aa4b2">2</text>
+<text x="170" y="146" style="font-size:10px;fill:#9aa4b2">3</text>
+<text x="194" y="146" style="font-size:10px;fill:#9aa4b2">4</text>
+<text x="218" y="146" style="font-size:10px;fill:#9aa4b2">5</text>
+<text x="242" y="146" style="font-size:10px;fill:#9aa4b2">6</text>
+<text x="266" y="146" style="font-size:10px;fill:#9aa4b2">0</text>
+<text x="290" y="146" style="font-size:10px;fill:#9aa4b2">1</text>
+<text x="314" y="146" style="font-size:10px;fill:#9aa4b2">2</text>
+<text x="338" y="146" style="font-size:10px;fill:#9aa4b2">3</text>
+<text x="362" y="146" style="font-size:10px;fill:#9aa4b2">4</text>
+<text x="386" y="146" style="font-size:10px;fill:#9aa4b2">5</text>
+<text x="410" y="146" style="font-size:10px;fill:#9aa4b2">6</text>
+<text x="434" y="146" style="font-size:10px;fill:#9aa4b2">0</text>
+<text x="458" y="146" style="font-size:10px;fill:#9aa4b2">1</text>
+<text x="482" y="146" style="font-size:10px;fill:#9aa4b2">2</text>
+<text x="506" y="146" style="font-size:10px;fill:#9aa4b2">3</text>
+<text x="530" y="146" style="font-size:10px;fill:#9aa4b2">4</text>
+<text x="554" y="146" style="font-size:10px;fill:#9aa4b2">5</text>
+<text x="578" y="146" style="font-size:10px;fill:#9aa4b2">6</text>
+<text x="8" y="196">PWM1</text>
+<polyline fill="none" stroke="#7ee787" stroke-width="2" points="90,170 114,170 114,170 138,170 138,170 162,170 162,200 186,200 186,200 210,200 210,200 234,200 234,200 258,200 258,170 282,170 282,170 306,170 306,170 330,170 330,200 354,200 354,200 378,200 378,200 402,200 402,200 426,200 426,170 450,170 450,170 474,170 474,170 498,170 498,200 522,200 522,200 546,200 546,200 570,200 570,200 594,200"/>
+<text x="600" y="190" style="fill:#7ee787">3/7 = 43 %</text>
+<text x="8" y="256">PWM2</text>
+<polyline fill="none" stroke="#ff8b80" stroke-width="2" points="90,260 114,260 114,260 138,260 138,260 162,260 162,230 186,230 186,230 210,230 210,230 234,230 234,230 258,230 258,260 282,260 282,260 306,260 306,260 330,260 330,230 354,230 354,230 378,230 378,230 402,230 402,230 426,230 426,260 450,260 450,260 474,260 474,260 498,260 498,230 522,230 522,230 546,230 546,230 570,230 570,230 594,230"/>
+<text x="600" y="250" style="fill:#ff8b80">4/7 = 57 %</text>
+<line x1="90" y1="40" x2="90" y2="270" stroke="#2c323d"/>
+<line x1="258" y1="40" x2="258" y2="270" stroke="#2c323d"/>
+<line x1="426" y1="40" x2="426" y2="270" stroke="#2c323d"/>
+<line x1="594" y1="40" x2="594" y2="270" stroke="#2c323d"/>
+<text x="90" y="300" style="fill:#9aa4b2">période = ARR+1 = 7 ticks · PWM1 : CNT &lt; CCR · PWM2 : CNT ≥ CCR</text>
+</svg>
+
+<p>Cas limites (mode 1) : CCR = 0 → jamais CNT &lt; 0 → 0 % (toujours bas). CCR ≥ ARR + 1 → CNT est toujours &lt; CCR → 100 %.</p>
+
+<h3>Les questions du guide sur la puissance</h3>
+<div class="q"><h4>ARR = 999, comptage croissant, PWM mode 1, CCR1 = 100, CCR2 = 200. Période d'horloge du timer : 1 ms.</h4>
+<ol class="choices"><li>La puissance de Output1 est le double de celle de Output2</li><li>La puissance de Output1 est la moitié de celle de Output2</li><li>Output1 et Output2 ont la même puissance</li><li>Aucune de ces réponses</li></ol>
+<details class="hint"><summary>Indice</summary>La puissance moyenne d'un signal PWM sur une charge est proportionnelle au rapport cyclique (le temps passé à l'état haut).</details>
+<details><summary>Réponse</summary><strong>B.</strong> Rapports cycliques : 100/1000 = 10 % et 200/1000 = 20 %. Output1 est haute deux fois moins longtemps, donc a la moitié de la puissance. (La période de 1 ms ne change rien : les deux sorties ont la même période de 1000 ms.)</details></div>
+
+<div class="q"><h4>Même chose en PWM mode 2 (CCR1 = 100, CCR2 = 200).</h4>
+<ol class="choices"><li>La puissance de Output1 est le double de celle de Output2</li><li>La puissance de Output1 est la moitié de celle de Output2</li><li>Output1 et Output2 ont la même puissance</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D. Aucune de ces réponses.</strong> En mode 2, les rapports deviennent 1 − 0,1 = 90 % et 1 − 0,2 = 80 %. Le rapport des puissances est 90/80 = 1,125, ce qui n'est ni le double, ni la moitié, ni l'égalité. Piège : répondre A par « symétrie ».</details></div>
+
+<h3>Alignement : à gauche, à droite, centré</h3>
+<ul>
+  <li><strong>Aligné à gauche</strong> (comptage croissant, mode 1) : tous les fronts montants arrivent en même temps (au débordement).</li>
+  <li><strong>Aligné à droite</strong> (comptage croissant, mode 2) : tous les fronts descendants arrivent en même temps.</li>
+  <li><strong>Centré</strong> (center-aligned, le compteur monte jusqu'à ARR puis redescend) : les impulsions sont centrées. <strong>Période = 2 × ARR ticks</strong> (et non ARR + 1). Ex. ARR = 6 → 12 ticks.</li>
+</ul>
+
+<h3>Polarité et mise à jour synchrone</h3>
+<ul>
+  <li><strong>CCxP</strong> (dans TIMx_CCER) inverse la polarité : « actif » peut vouloir dire niveau haut (par défaut) ou niveau bas.</li>
+  <li><strong>ARPE</strong> (Auto-Reload Preload Enable, dans CR1) : si ARPE = 1, une nouvelle valeur écrite dans ARR n'est prise en compte qu'au <strong>prochain update event</strong> (registre tampon). Cela évite une période « cassée » si on change ARR au milieu d'une période. Même idée pour CCR avec le bit OCxPE. Pac-Man active ARPE pour TIM1.</li>
+</ul>
+
+<h3>Vérifie-toi</h3>
+<div class="q"><h4>V3. Dans Pac-Man, <code>RgbLed::setColorRGB(100, 50, 0)</code> (couleur de Pac-Man) écrit quelles valeurs dans CCR2, CCR3 et CCR4 ? Quel est le rapport cyclique du rouge ?</h4>
+<pre><code>uint32_t RgbLed::scaleToArr(uint8_t v) const { <span class="kw">return</span> v * arr / 255; }  <span class="cm">// arr = TIM1-&gt;ARR = 65535</span></code></pre>
+<details><summary>Solution</summary>Rouge : 100 × 65535 / 255 = 25 700 → CCR2 = 25 700. Vert : 50 × 65535 / 255 = 12 850 → CCR3. Bleu : 0 → CCR4 = 0. Rapport cyclique du rouge en PWM mode 1 : 25 700 / 65 536 ≈ <strong>39 %</strong>. Le code met à l'échelle une valeur 0-255 vers 0-ARR : la valeur d'ARR est lue dans le registre (<code>htim-&gt;Instance-&gt;ARR</code>) plutôt que codée en dur.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Input capture et ultrason</h2>
+<p class="goal">🎯 <strong>But :</strong> mesurer précisément une durée externe (input capture), appliqué au capteur ultrason de Pac-Man.</p>
+
+<p>On renverse le rôle du canal : au lieu de <em>produire</em> un signal, il <em>mesure</em> un signal externe. Quand un front (montant, descendant ou les deux) arrive sur la broche du canal, le matériel <strong>copie CNT dans CCR</strong> (on « photographie » l'heure) et lève CCxIF (interruption si CCxIE = 1). Le logiciel n'a plus qu'à lire CCR, et la précision ne dépend pas du temps de réaction du CPU.</p>
+
+<div class="box key">
+  <strong>Mesurer une durée</strong>
+  Δt = (CCR<sub>nouveau</sub> − CCR<sub>ancien</sub>) / f<sub>CNT</sub><br>
+  Si le compteur a débordé entre les deux captures : Δticks = (ARR + 1 − début) + fin.
+</div>
+
+<svg viewBox="0 0 680 230" role="img" aria-label="Capture">
+<text x="8" y="56">ECHO</text>
+<polyline fill="none" stroke="#7ee787" stroke-width="2" points="90,70 200,70 200,40 470,40 470,70 640,70"/>
+<text x="8" y="140">CNT</text>
+<polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="90,150 330,100 330,160 640,110"/>
+<text x="300" y="94" style="fill:#9aa4b2">ARR</text>
+<line x1="200" y1="30" x2="200" y2="175" stroke="#f2cc60" stroke-dasharray="4 3"/>
+<text x="140" y="195" style="fill:#f2cc60;font-size:11px">CCR ← 199500 (front montant)</text>
+<line x1="470" y1="30" x2="470" y2="175" stroke="#f2cc60" stroke-dasharray="4 3"/>
+<text x="410" y="195" style="fill:#f2cc60;font-size:11px">CCR ← 1076 (front descendant)</text>
+<text x="90" y="222" style="fill:#9aa4b2">débordement entre les fronts → Δ = (ARR+1 − début) + fin</text>
+</svg>
+
+<p>Selon ce qu'on veut mesurer :</p>
+<ul>
+  <li><strong>Largeur d'impulsion</strong> (temps haut) : capturer les deux fronts (polarité <em>both edges</em>, CCxP/CCxNP = 11), puis faire fin − début.</li>
+  <li><strong>Période</strong> : capturer seulement les fronts montants, puis faire la différence entre deux captures consécutives.</li>
+</ul>
+<p>Options supplémentaires : un <strong>filtre numérique</strong> (le niveau doit rester stable N échantillons de suite, utile contre les rebonds et le bruit) et un <strong>prescaler d'entrée</strong> (ne capturer qu'un front sur 2, 4 ou 8).</p>
+
+<h3>Exemple du cours</h3>
+<p>ARR = 99. Une première capture donne CCR = 30, la suivante CCR = 63 → 63 − 30 = <strong>33 ticks</strong>. Si la première capture avait été 90 et la seconde 20 : (100 − 90) + 20 = <strong>30 ticks</strong>.</p>
+
+<h3>Le capteur ultrason HC-SR04 (labo 5, combat de Pac-Man)</h3>
+<ol class="steps">
+  <li>Le microcontrôleur envoie une impulsion d'au moins <strong>10 µs</strong> sur <strong>TRIG</strong>.</li>
+  <li>Le capteur émet une salve ultrasonore, puis met <strong>ECHO</strong> à 1 jusqu'au retour de l'écho.</li>
+  <li>La largeur de l'impulsion ECHO est le temps aller-retour du son : <strong>distance = v<sub>son</sub> × Δt / 2</strong>. Avec 340 m/s = 0,034 cm/µs : distance [cm] = 0,034 × Δt[µs] / 2.</li>
+</ol>
+
+<p>Dans Pac-Man, <strong>un seul timer (TIM2) fait les deux</strong> :</p>
+<table>
+<tr><th>Canal</th><th>Mode</th><th>Réglage</th><th>Rôle</th></tr>
+<tr><td class="mono">TIM2 CH2</td><td>PWM mode 1</td><td>PSC = 83 (1 µs/tick), ARR = 199 999, <strong>CCR2 = 10</strong></td><td>TRIG : 10 µs à 1 toutes les 200 ms, produit par le matériel sans le CPU.</td></tr>
+<tr><td class="mono">TIM2 CH1</td><td>Input capture</td><td>Polarité <strong>both edges</strong>, prescaler 1</td><td>ECHO : capture le front montant puis le front descendant.</td></tr>
+</table>
+
+<p>Le code (fichier <code>Core/Src/drivers/distance.cpp</code>) :</p>
+<pre><code><span class="kw">static</span> Distance *activeDistance = nullptr;      <span class="cm">// pointeur vers l'objet C++ (voir l'explication plus bas)</span>
+
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_TIM_IC_CaptureCallback</span>(TIM_HandleTypeDef *htim) {
+    <span class="kw">if</span> (activeDistance) activeDistance-&gt;onCapture(htim);
+}
+
+<span class="kw">void</span> Distance::<span class="fn">onCapture</span>(TIM_HandleTypeDef *h) {
+    <span class="kw">if</span> (h != htim || h-&gt;Channel != HAL_TIM_ACTIVE_CHANNEL_1) <span class="kw">return</span>;   <span class="cm">// bon timer, bon canal ?</span>
+
+    <span class="kw">if</span> (isFirstCaptured == 0) {                                  <span class="cm">// 1er front = montant</span>
+        startEcho = HAL_TIM_ReadCapturedValue(h, TIM_CHANNEL_1);  <span class="cm">// = TIM2-&gt;CCR1</span>
+        isFirstCaptured = 1;
+        <span class="kw">return</span>;
+    }
+    uint32_t endEcho = HAL_TIM_ReadCapturedValue(h, TIM_CHANNEL_1); <span class="cm">// 2e front = descendant</span>
+    uint32_t period  = h-&gt;Instance-&gt;ARR + 1;
+    echoDuration = (startEcho &lt; endEcho) ? (endEcho - startEcho)
+                                         : (period - startEcho) + endEcho;  <span class="cm">// débordement</span>
+    isFirstCaptured = 0;
+    echoReadyFlag = 1;                                           <span class="cm">// flag pour le main</span>
+}
+
+<span class="kw">void</span> Distance::<span class="fn">update_distance</span>() {          <span class="cm">// appelée depuis la boucle principale</span>
+    <span class="kw">if</span> (echoReadyFlag != 1) <span class="kw">return</span>;
+    echoReadyFlag = 0;
+    <span class="kw">float</span> result = 0.034f * (echoDuration / 2.0f);   <span class="cm">// cm (1 tick = 1 µs)</span>
+    <span class="cm">// puis limitation entre minDistance (3 cm) et maxDistance (27 cm)</span>
+}</code></pre>
+
+<table class="codewalk">
+<tr><th>Ligne</th><th>Pourquoi c'est écrit comme ça</th></tr>
+<tr><td>extern "C"</td><td>La HAL est en C et appelle <code>HAL_TIM_IC_CaptureCallback</code> par son nom C. Sans <code>extern "C"</code>, le compilateur C++ « décorerait » le nom (name mangling, thème 3) et le linker garderait la version vide <code>__weak</code> de la HAL : la callback ne serait jamais appelée.</td></tr>
+<tr><td>activeDistance</td><td>Une fonction C n'a pas de <code>this</code>. On garde donc un pointeur statique vers l'objet, rempli dans <code>setup()</code> (<code>activeDistance = this;</code>), pour « revenir » dans la méthode C++. Le même patron sert pour l'UART et le son.</td></tr>
+<tr><td>h-&gt;Channel</td><td>La même callback est appelée pour tous les timers et tous les canaux en capture : on filtre.</td></tr>
+<tr><td>isFirstCaptured</td><td>Comme la polarité est « both edges », les captures alternent montant / descendant. Cette variable sait lequel on attend. <code>enableMeasurement()</code> la remet à 0 pour repartir d'un front montant.</td></tr>
+<tr><td>volatile</td><td><code>echoDuration</code> et <code>echoReadyFlag</code> sont déclarées <code>volatile</code> dans la classe : elles sont écrites dans l'ISR et lues dans le main.</td></tr>
+<tr><td>calcul en float dans le main</td><td>On garde l'ISR courte (une soustraction) et on fait le calcul en virgule flottante hors interruption : bonne pratique du thème 1.</td></tr>
+</table>
+
+<div class="box tip">
+  <strong>Où se fait le démarrage ?</strong>
+  Dans <code>main.c</code> : <code>HAL_TIM_IC_Start_IT(&amp;htim2, TIM_CHANNEL_1);</code> (capture avec interruption : met CC1IE = 1 et active le compteur). Dans <code>Distance::enableMeasurement()</code> : <code>HAL_TIM_PWM_Start(htim, TIM_CHANNEL_2);</code> lance les impulsions TRIG au début du combat ; <code>disableMeasurement()</code> les arrête.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Les timers dans Pac-Man (vue d'ensemble)</h2>
+<p class="goal">🎯 <strong>But :</strong> retrouver chaque timer dans le projet Pac-Man et savoir à quoi il sert.</p>
+
+<table>
+<tr><th>Timer</th><th>Réglage</th><th>Fréquence</th><th>Usage</th><th>Thème</th></tr>
+<tr><td class="mono">SysTick</td><td>HAL, 1 ms</td><td>1 kHz</td><td><code>HAL_SYSTICK_Callback</code> : flag du jeu toutes les 20 ms (<code>GAME_DELAY_COUNT</code>), flag du clavier toutes les 2 ms (<code>KEYPAD_DELAY_COUNT</code>)</td><td>Interruptions</td></tr>
+<tr><td class="mono">TIM1</td><td>PSC 0, ARR 65 535, PWM1 sur CH2-3-4</td><td>≈ 1282 Hz</td><td>LED RGB (couleur du joueur dans le menu)</td><td>PWM</td></tr>
+<tr><td class="mono">TIM2</td><td>PSC 83, ARR 199 999</td><td>5 Hz (200 ms)</td><td>CH2 = TRIG en PWM (10 µs), CH1 = ECHO en capture</td><td>PWM + capture</td></tr>
+<tr><td class="mono">TIM4</td><td>PSC 83, ARR 24, TRGO = update</td><td>40 kHz</td><td>Déclenche chaque conversion du DAC (son)</td><td>DAC + DMA</td></tr>
+<tr><td class="mono">TIM5, TIM6, TIM12</td><td colspan="2">configurés par CubeMX mais non utilisés par le code du jeu</td><td colspan="2">—</td></tr>
+</table>
+
+<p>Le cœur du cadencement du jeu se trouve dans <code>main.c</code> :</p>
+<pre><code><span class="kw">#define</span> GAME_DELAY_COUNT   20     <span class="cm">// 20 ms → 50 images par seconde</span>
+<span class="kw">#define</span> KEYPAD_DELAY_COUNT  2     <span class="cm">// une ligne du clavier toutes les 2 ms</span>
+
+<span class="kw">void</span> <span class="fn">HAL_SYSTICK_Callback</span>() {      <span class="cm">// appelée par SysTick_Handler → HAL_IncTick, toutes les 1 ms</span>
+  <span class="kw">if</span> (game_delay == 0) { game_delay = GAME_DELAY_COUNT; game_delay_flag = 1; }
+  game_delay--;
+  <span class="kw">if</span> (keypad_delay == 0) { keypad_delay = KEYPAD_DELAY_COUNT; keypad_delay_flag = 1; }
+  keypad_delay--;
+  <span class="kw">if</span> (victory_screen_delay &gt; 0) victory_screen_delay--;
+}</code></pre>
+<p>La boucle <code>Game::run()</code> teste ces flags (<code>volatile</code>), les remet à 0 et fait le travail : c'est le patron « flag levé dans l'ISR, traitement dans le main ».</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Le défi du cours 8 : machine à états PWM</h2>
+<p class="goal">🎯 <strong>But :</strong> combiner PWM et interruption périodique dans un petit programme complet (défi du cours).</p>
+<div class="q">
+<h4>Énoncé : faire varier la luminosité d'une DEL avec le PWM. Sur 10 s, l'intensité passe progressivement de 0 au maximum ; puis, sur 2 s, elle revient à 0. Et on recommence.</h4>
+<details class="hint"><summary>Indice 1</summary>Il faut deux choses : un PWM matériel (ex. ARR = 999, CCR = luminosité) et une « horloge lente » pour changer CCR régulièrement (ex. toutes les 10 ms avec le SysTick).</details>
+<details class="hint"><summary>Indice 2</summary>Deux états : MONTE et DESCEND. En 10 s il y a 1000 pas de 10 ms : +1 par pas. En 2 s il y a 200 pas : −5 par pas.</details>
+<details><summary>Solution type</summary>
+<pre><code><span class="kw">enum</span> Etat { MONTE, DESCEND };
+<span class="kw">volatile</span> uint8_t tick10ms = 0;               <span class="cm">// levé par HAL_SYSTICK_Callback toutes les 10 ms</span>
+
+<span class="kw">void</span> <span class="fn">boucle</span>(<span class="kw">void</span>) {
+    <span class="kw">enum</span> Etat etat = MONTE;
+    int32_t ccr = 0;                           <span class="cm">// TIMx : ARR = 999, PWM mode 1</span>
+    <span class="kw">while</span> (1) {
+        <span class="kw">if</span> (!tick10ms) <span class="kw">continue</span>;
+        tick10ms = 0;
+        <span class="kw">switch</span> (etat) {
+        <span class="kw">case</span> MONTE:   ccr += 1; <span class="kw">if</span> (ccr &gt;= 1000) { ccr = 1000; etat = DESCEND; } <span class="kw">break</span>;
+        <span class="kw">case</span> DESCEND: ccr -= 5; <span class="kw">if</span> (ccr &lt;= 0)    { ccr = 0;    etat = MONTE;   } <span class="kw">break</span>;
+        }
+        TIM1-&gt;CCR2 = ccr;                      <span class="cm">// 0 → 0 %, 1000 (= ARR+1) → 100 %</span>
+    }
+}</code></pre>
+Points notés : le PWM est fait par le matériel (pas de boucle d'attente pour faire clignoter la broche), le pas de temps vient d'une interruption, la variable partagée est <code>volatile</code>, les bornes sont saturées.</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples</h3>
+
+<div class="q"><h4>A1. f<sub>clk</sub> = 84 MHz, PSC = 83, ARR = 999. Fréquence des update events ?</h4>
+<ol class="choices"><li>84 kHz</li><li>1 MHz</li><li>1 kHz</li><li>1,001 kHz</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> 84 MHz / 84 = 1 MHz ; 1 MHz / 1000 = 1 kHz.</details></div>
+
+<div class="q"><h4>A2. Après le traitement d'un débordement, qui remet UIF à 0 ?</h4>
+<ol class="choices"><li>Le matériel, automatiquement à la sortie de l'ISR</li><li>Le NVIC</li><li>Le logiciel, en écrivant dans TIMx_SR</li><li>Le logiciel, en écrivant dans TIMx_DIER</li><li>Personne : UIF ne repasse jamais à 0</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Les flags de SR sont mis par le matériel et effacés par le logiciel (<code>TIMx-&gt;SR &amp;= ~TIM_SR_UIF</code>). DIER contient les <em>enables</em>, pas les flags.</details></div>
+
+<div class="q"><h4>A3. PWM mode 1, comptage croissant, ARR = 99, CCR = 120. Rapport cyclique ?</h4>
+<ol class="choices"><li>0 %</li><li>100 %</li><li>120 %</li><li>20 %</li><li>Le timer s'arrête</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> CNT ne dépasse jamais 99, donc CNT &lt; CCR est toujours vrai : sortie active en permanence.</details></div>
+
+<div class="q"><h4>A4. Mode centré (center-aligned), ARR = 500, PSC = 0, f<sub>clk</sub> = 84 MHz. Fréquence du PWM ?</h4>
+<ol class="choices"><li>168 kHz</li><li>167,7 kHz</li><li>84 kHz</li><li>83,8 kHz</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> En mode centré, la période vaut 2 × ARR = 1000 ticks → 84 MHz / 1000 = 84 kHz. (D serait 84 MHz / 1002 avec un faux « +1 ».)</details></div>
+
+<div class="q"><h4>A5. En input capture, lors d'un front sur la broche du canal 1 :</h4>
+<ol class="choices"><li>CCR1 est copié dans CNT</li><li>CNT est copié dans CCR1</li><li>CNT est remis à 0</li><li>ARR est copié dans CCR1</li><li>Le CPU doit lire CNT le plus vite possible</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Le matériel « photographie » CNT dans CCR1 et lève CC1IF ; le CPU peut lire CCR1 plus tard sans perte de précision.</details></div>
+
+<div class="q"><h4>A6. Avec ARPE = 1, une écriture dans ARR prend effet :</h4>
+<ol class="choices"><li>Immédiatement</li><li>Au prochain update event</li><li>Au prochain front de la broche d'entrée</li><li>Seulement après un reset</li><li>Jamais, ARR devient en lecture seule</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> La valeur va d'abord dans un registre tampon (preload), copié dans ARR à l'update event : aucune période n'est tronquée.</details></div>
+
+<div class="q"><h4>A7. Pourquoi Pac-Man génère-t-il l'impulsion TRIG de l'ultrason avec un PWM (CCR2 = 10) plutôt qu'avec <code>HAL_GPIO_WritePin</code> + une attente ?</h4>
+<ol class="choices"><li>Le PWM produit 10 µs exactes, périodiquement, sans occuper le CPU</li><li>Le GPIO ne peut pas produire 3,3 V</li><li>Le PWM est plus économe en mémoire flash</li><li>C'est obligatoire pour l'input capture</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> À 1 µs par tick, CCR = 10 donne exactement 10 µs à 1, toutes les 200 ms, entièrement en matériel.</details></div>
+
+<div class="q"><h4>A8. Quel(s) timer(s) n'ont aucune broche et servent surtout à déclencher le DAC ?</h4>
+<ol class="choices"><li>TIM1 et TIM8</li><li>TIM2 et TIM5</li><li>TIM6 et TIM7</li><li>TIM9 à TIM14</li><li>Le SysTick</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Les timers de base. (Pac-Man utilise toutefois TIM4 pour son DAC, ce qui marche aussi grâce au TRGO.)</details></div>
+
+<div class="q"><h4>A9. Capture de l'ultrason avec TIM2 (1 µs/tick, ARR = 199 999) : début = 199 800, fin = 1 000. Durée de l'écho ?</h4>
+<ol class="choices"><li>198 800 µs</li><li>1 200 µs</li><li>1 199 µs</li><li>800 µs</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Débordement : (200 000 − 199 800) + 1 000 = 1 200 µs (distance ≈ 0,034 × 1200 / 2 = 20,4 cm).</details></div>
+
+<div class="q"><h4>A10. Un signal à 50 % de rapport cyclique et 500 Hz doit sortir d'un timer à f<sub>CNT</sub> = 1 MHz en mode toggle. ARR = ?</h4>
+<ol class="choices"><li>1999</li><li>999</li><li>499</li><li>2000</li><li>Impossible en mode toggle</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> En toggle, la période de sortie vaut 2 × (ARR + 1) ticks. 500 Hz → 2000 µs = 2 × 1000 → ARR + 1 = 1000 → ARR = 999.</details></div>
+
+<div class="q"><h4>A11. Laquelle est une fonction de rappel (callback) de la HAL appelée en cas de capture ?</h4>
+<ol class="choices"><li><code>TIM2_IRQHandler</code></li><li><code>HAL_TIM_IRQHandler</code></li><li><code>HAL_TIM_IC_CaptureCallback</code></li><li><code>HAL_TIM_IC_Start_IT</code></li><li><code>HAL_TIM_ReadCapturedValue</code></li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> A est le vecteur, B le gestionnaire générique de la HAL qui appelle C, D démarre la capture, E lit CCRx.</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>Question B1 (4 points, maximum 10 minutes)</h4>
+<p>On veut une interruption toutes les 250 ms avec TIM3 (compteur de 16 bits), alimenté à 84 MHz.</p>
+<ol type="a">
+  <li>Donnez une paire (PSC, ARR) valide. Justifiez. (1,5 pt)</li>
+  <li>Écrivez, au niveau registres, les deux lignes qui activent cette interruption. (1 pt)</li>
+  <li>Écrivez l'ISR qui incrémente une variable <code>secondes_quart</code> partagée avec le main. (1 pt)</li>
+  <li>Que se passe-t-il si l'ISR n'efface pas UIF ? (0,5 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>(PSC+1)(ARR+1) = 0,25 × 84·10⁶. Choisis PSC + 1 = 8400 pour avoir 10 kHz.</details>
+<details><summary>Solution</summary>
+a) 0,25 × 84 000 000 = 21 000 000 cycles. PSC + 1 = 8400 → 10 kHz ; ARR + 1 = 21 000 000 / 8400 = 2500. <strong>PSC = 8399, ARR = 2499</strong>, deux valeurs ≤ 65 535. (Autre exemple valide : PSC = 839, ARR = 24 999.)<br>
+b) <code>TIM3-&gt;DIER |= TIM_DIER_UIE;</code> puis <code>NVIC_EnableIRQ(TIM3_IRQn);</code> (et <code>TIM3-&gt;CR1 |= TIM_CR1_CEN;</code> pour démarrer le compteur).<br>
+c)
+<pre><code><span class="kw">volatile</span> uint32_t secondes_quart = 0;
+<span class="kw">void</span> <span class="fn">TIM3_IRQHandler</span>(<span class="kw">void</span>) {
+    <span class="kw">if</span> (TIM3-&gt;SR &amp; TIM_SR_UIF) {
+        TIM3-&gt;SR &amp;= ~TIM_SR_UIF;
+        secondes_quart++;
+    }
+}</code></pre>
+d) L'interruption reste pendante : le CPU ré-entre dans l'ISR en boucle et le main ne progresse plus.</details>
+</div>
+
+<div class="q">
+<h4>Question B2 (5 points, maximum 12 minutes)</h4>
+<p>Le combat de Pac-Man mesure la distance de la main avec un HC-SR04 sur TIM2 (PSC = 83, ARR = 199 999, CH1 en capture « both edges », CH2 en PWM mode 1 avec CCR2 = 10).</p>
+<ol type="a">
+  <li>Quelle est la durée de l'impulsion TRIG et sa période de répétition ? (1 pt)</li>
+  <li>Deux captures successives donnent 199 500 puis 1 076. Calculez la durée de l'écho et la distance en cm (v<sub>son</sub> = 340 m/s). (2 pts)</li>
+  <li>Pourquoi la polarité est-elle « both edges » ? Que se passerait-il avec « rising edge » seulement, sans autre changement au code ? (1 pt)</li>
+  <li>Pourquoi le calcul en <code>float</code> est-il fait dans <code>update_distance()</code> et non dans la callback ? (1 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>Un tick vaut 1 µs. Le compteur a débordé entre les deux captures. Distance = aller-retour / 2.</details>
+<details><summary>Solution</summary>
+a) Tick = 84 MHz / 84 → 1 µs. TRIG à 1 tant que CNT &lt; 10 → <strong>10 µs</strong>, une fois par période de 200 000 µs = <strong>200 ms</strong>.<br>
+b) Débordement : (200 000 − 199 500) + 1 076 = <strong>1 576 µs</strong>. Distance = 0,034 cm/µs × 1576 / 2 ≈ <strong>26,8 cm</strong> (juste sous la limite de 27 cm du jeu).<br>
+c) Il faut la date du front montant <em>et</em> celle du front descendant de ECHO pour mesurer sa largeur. Avec « rising » seulement, deux captures consécutives seraient deux fronts montants : on mesurerait la <em>période</em> des échos (≈ 200 ms), pas leur durée → distance absurde (saturée à 27 cm).<br>
+d) Une ISR doit être courte ; les calculs flottants (et la limitation min/max) sont faits hors interruption. L'ISR se contente de produire <code>echoDuration</code> et de lever <code>echoReadyFlag</code> (volatile).</details>
+</div>
+
+<div class="q">
+<h4>Question B3 (4 points, maximum 10 minutes)</h4>
+<p>Un timer a f<sub>CNT</sub> = 1 MHz, ARR = 999.</p>
+<ol type="a">
+  <li>Canal 1 en toggle avec CCR1 = 300 : fréquence et rapport cyclique de la sortie ? (1 pt)</li>
+  <li>On veut sur le canal 2 un signal de même période que le timer avec 25 % de rapport cyclique. Mode et CCR2 ? Donnez les deux possibilités (mode 1 et mode 2). (2 pts)</li>
+  <li>On veut maintenant 1 kHz et 25 % sur la sortie du canal 1. Est-ce possible en toggle ? (1 pt)</li>
+</ol>
+<details><summary>Solution</summary>
+a) Période du timer = 1000 µs ; une bascule par période → période de sortie 2 ms → <strong>500 Hz, 50 %</strong> (CCR1 = 300 ne change que la phase).<br>
+b) PWM mode 1 : CCR2 / 1000 = 0,25 → <strong>CCR2 = 250</strong>. PWM mode 2 : 1 − CCR2/1000 = 0,25 → <strong>CCR2 = 750</strong>.<br>
+c) Non : le toggle donne toujours 50 %. Il faut le PWM (CCR = 250 en mode 1).</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+
+<div class="q"><h4>C1. Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI déclenchée par le front ?</h4>
+<details><summary>Réponse type</summary>Avec l'input capture, c'est le matériel qui copie CNT dans CCR au moment exact du front, donc la mesure ne dépend pas de la latence d'interruption ni d'autres ISR plus prioritaires. Avec une EXTI, on lit CNT seulement quand l'ISR démarre, avec un retard variable (empilement, autres interruptions), ce qui fausse la mesure.</details></div>
+
+<div class="q"><h4>C2. Quelle différence y a-t-il entre le mode toggle et le mode PWM pour générer un signal carré ?</h4>
+<details><summary>Réponse type</summary>En toggle, la sortie s'inverse à chaque égalité CNT == CCR, soit une fois par période du timer : le rapport cyclique est toujours 50 % et la fréquence de sortie vaut la moitié de la fréquence de débordement. En PWM, la sortie dépend de la comparaison CNT &lt; CCR à chaque tick : la fréquence est celle du débordement et le rapport cyclique se règle avec CCR.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Pour ta feuille de notes</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="sheet">
+<pre><code>f_CNT = f_clk/(PSC+1)     T_upd = (PSC+1)(ARR+1)/f_clk     (horloge timers carte = 84 MHz)
+PSC=83 → 1 µs/tick.  TIM2/TIM5 = 32 bits, autres 16 bits.  TIM6/7 = basic (pas de broche)
+IT timer : TIMx->DIER |= UIE (ou CCxIE) + NVIC_EnableIRQ ; ISR : tester SR, EFFACER le flag
+OCM : 000 frozen 001 high 010 low 011 TOGGLE 100 forcé bas 101 forcé haut 110 PWM1 111 PWM2
+Toggle : toujours 50 %, T_sortie = 2(ARR+1) ticks, CCR = phase seulement
+PWM1 : actif si CNT&lt;CCR, duty = CCR/(ARR+1)   PWM2 : duty = 1 − CCR/(ARR+1)
+Centré : période = 2·ARR.  ARPE=1 : nouvel ARR au prochain update. CCxP = polarité
+Capture : CNT→CCR sur front ; Δ = fin − début ; si débordement : (ARR+1−début)+fin
+Ultrason : TRIG ≥10 µs (PWM CCR=10) ; d[cm] = 0,034·Δt[µs]/2 ; both edges = largeur
+Pac-Man : TIM1 PWM LED RGB ; TIM2 CH1 capture ECHO, CH2 PWM TRIG ; TIM4 40 kHz → DAC
+SysTick 1 ms : flag jeu /20 ms, flag clavier /2 ms ; TIM2 vecteur 0xB0 (IRQn 28)</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<ul class="check">
+  <li><input type="checkbox" id="t1"><label for="t1">Je sais ce que font PSC, CNT, ARR, CCR, SR et DIER.</label></li>
+  <li><input type="checkbox" id="t2"><label for="t2">Je calcule une période ou je choisis PSC/ARR, en respectant la limite de 16 bits.</label></li>
+  <li><input type="checkbox" id="t3"><label for="t3">J'écris l'activation (2 étapes) et une ISR qui efface son flag.</label></li>
+  <li><input type="checkbox" id="t4"><label for="t4">J'explique pourquoi le toggle donne toujours 50 % (question du guide).</label></li>
+  <li><input type="checkbox" id="t5"><label for="t5">Je calcule un rapport cyclique en PWM1 et PWM2 (questions de puissance du guide).</label></li>
+  <li><input type="checkbox" id="t6"><label for="t6">Je calcule une durée en input capture, y compris avec débordement.</label></li>
+  <li><input type="checkbox" id="t7"><label for="t7">J'explique le code <code>Distance::onCapture</code> ligne par ligne, y compris <code>extern "C"</code> et <code>activeDistance</code>.</label></li>
+  <li><input type="checkbox" id="t8"><label for="t8">Je connais le rôle de chaque timer de Pac-Man et du SysTick.</label></li>
+</ul>
+<p style="color:var(--quiet)">Thème suivant : les convertisseurs DAC/ADC et le DMA (<a href="revision_5_convertisseurs.html">revision_5_convertisseurs.html</a>).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-timers-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

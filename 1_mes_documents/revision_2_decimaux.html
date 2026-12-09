@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 2 : les nombres décimaux</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+
+  .bits { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-family: ui-monospace, Consolas, monospace; margin: 6px 0; }
+  .bits span { padding: 4px 9px; border-right: 1px solid var(--line); text-align: center; }
+  .bits span:last-child { border-right: none; }
+  .bits .s { background: #1f3a24; color: var(--good); }
+  .bits .e { background: #1c2b40; color: var(--accent); }
+  .bits .f { background: #3a1f24; color: var(--bad); }
+  .bits .i { background: #2d2440; color: var(--violet); }
+  .bits small { display: block; font-size: 0.7rem; color: var(--quiet); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 2/7 · Nombres décimaux <span id="cur"></span></span>
+</div>
+
+<h1>Révision 2 : les nombres décimaux (virgule fixe et flottante)</h1>
+<div class="byline">ELE3312 · Thème prioritaire n° 2 (30 min sur 2 h 30 à la séance de révision) · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<span class="now">2. Nombres décimaux</span>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<a href="revision_4_timers.html">4. Timers</a>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<a href="revision_6_communication.html">6. Communication</a>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div class="now"><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Le processeur ne manipule que des <strong>entiers</strong> (des bits). Pourtant, on a constamment besoin de nombres à virgule : une accélération de −0,98 g, une tension de 1,65 V, un échantillon de sinus entre −1 et 1. Ce thème répond à la question : <em>comment ranger un nombre à virgule dans des bits, et comment calculer avec ?</em> Deux réponses : la <strong>virgule fixe</strong> (un entier avec une échelle qu'on garde en tête, rapide) et la <strong>virgule flottante</strong> (IEEE 754, calculée par la FPU).</p>
+<p><strong>Où on se situe :</strong> Il s'appuie sur ce que tu sais de l'intra (binaire, complément à 2, instructions ADD/ASR/MUL). Il sert ensuite au thème 3 (les instructions DSP travaillent en Q15) et au thème 5 (le son de Pac-Man est calculé en <code>float</code>, l'accéléromètre donne des <code>float</code>).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Décoder/encoder un nombre en Qm.n et en IEEE 754 à la main ; additionner deux formats différents en assembleur (Q4 d'ancien examen) ; le format flottant « jouet » de 8 bits (Q3 d'ancien examen) ; reconnaître les instructions de la FPU.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 2 h 30)</strong>
+  Sections 1 à 6 : virgule fixe (≈ 45 min), puis la question d'ancien examen Q4. Sections 7 à 10 : virgule flottante et FPU (≈ 45 min), puis la question d'ancien examen Q3 (le format « jouet » de 8 bits, un classique). Termine par les exercices (section 11) et les questions à réponse courte (section 12). Pas de calculatrice à l'examen : fais tous les calculs à la main.
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Fixe ou flottant ?</a></li>
+    <li><a href="#s2">Les formats UQm.n et Qm.n</a></li>
+    <li><a href="#s3">Décoder et encoder</a></li>
+    <li><a href="#s4">Addition, soustraction, alignement</a></li>
+    <li><a href="#s5">Multiplication et division</a></li>
+    <li><a href="#s6">Q4 d'ancien examen (addition)</a></li>
+    <li><a href="#s7">IEEE 754</a></li>
+    <li><a href="#s8">Valeurs spéciales et arrondis</a></li>
+    <li><a href="#s9">Q3 d'ancien examen (format de 8 bits)</a></li>
+    <li><a href="#s10">La FPU du Cortex-M4</a></li>
+    <li><a href="#s11">Exercices format examen</a></li>
+    <li><a href="#s12">Questions à réponse courte</a></li>
+    <li><a href="#s13">Pour ta feuille de notes</a></li>
+    <li><a href="#s14">Liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Virgule fixe ou virgule flottante ?</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre pourquoi il existe deux façons de représenter un nombre à virgule, et quand choisir l'une ou l'autre.</p>
+<p>Avec un nombre fini de bits, il faut choisir entre la <strong>résolution</strong> (écart entre deux valeurs voisines) et la <strong>plage</strong> (valeurs min et max).</p>
+<table>
+  <tr><th></th><th>Virgule fixe</th><th>Virgule flottante</th></tr>
+  <tr><td>Résolution</td><td><strong>Constante</strong> : les valeurs sont réparties uniformément</td><td><strong>Variable</strong> : fine près de 0, grossière pour les grands nombres</td></tr>
+  <tr><td>Plage</td><td>Limitée ; c'est au programmeur de gérer l'échelle</td><td>Très grande grâce à l'exposant</td></tr>
+  <tr><td>Calculs</td><td>Arithmétique <strong>entière</strong> ordinaire (ADD, MUL…) : rapide, peu coûteuse</td><td>Plus complexes ; accélérés par une FPU, sinon émulés en logiciel</td></tr>
+  <tr><td>En DSP</td><td>Instructions SIMD/DSP, faible coût matériel, très économe en énergie, mais difficile à programmer</td><td>Facile à programmer, convient aux plages inconnues, coût matériel et énergie plus élevés</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Les formats UQm.n et Qm.n</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir lire le nom d'un format (UQ5.3, Q4.3…) : combien de bits, quelle plage de valeurs, quelle précision.</p>
+<p>L'idée : on stocke un <strong>entier</strong> ordinaire, et on décide qu'il y a une virgule imaginaire avec <strong>n bits après</strong>. La valeur réelle est donc l'entier divisé par 2<sup>n</sup>.</p>
+<div class="two">
+<div>
+<h3>UQm.n (non signé)</h3>
+<div class="bits"><span class="i">m bits entiers</span><span class="f">n bits fractionnaires</span></div>
+<ul>
+  <li>Total : <strong>m + n bits</strong></li>
+  <li>Plage : 0 à 2<sup>m</sup> − 2<sup>−n</sup></li>
+  <li>Résolution : 2<sup>−n</sup></li>
+</ul>
+</div>
+<div>
+<h3>Qm.n (signé, complément à 2)</h3>
+<div class="bits"><span class="s">signe</span><span class="i">m bits entiers</span><span class="f">n bits fractionnaires</span></div>
+<ul>
+  <li>Total : <strong>m + n + 1 bits</strong> (le bit de signe ne compte pas dans m)</li>
+  <li>Le bit de signe pèse <strong>−2<sup>m</sup></strong></li>
+  <li>Plage : −2<sup>m</sup> à 2<sup>m</sup> − 2<sup>−n</sup></li>
+</ul>
+</div>
+</div>
+<div class="box trap">
+  <strong>Piège de notation : Q15, Q31, Q7 (CMSIS-DSP)</strong>
+  Quand on écrit un seul nombre, <strong>Qn = Q0.n</strong> : n bits de fraction, 1 bit de signe, aucun bit entier. Q7 = 8 bits, Q15 = 16 bits, Q31 = 32 bits, tous dans la plage [−1, 1 − 2<sup>−n</sup>]. Ex. Q15 : [−1 ; 0,999969482421875].
+</div>
+<details class="hint"><summary>Vérifie-toi : combien de bits pour Q3.12 ? Plage et résolution de UQ8.8 ?</summary>
+Q3.12 : 3 + 12 + 1 = <strong>16 bits</strong>. UQ8.8 : 16 bits, résolution 2<sup>−8</sup> = 0,00390625, plage 0 à 256 − 2<sup>−8</sup> = 255,99609375.</details>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Décoder et encoder</h2>
+<p class="goal">🎯 <strong>But :</strong> passer d'un nombre réel à ses bits et inversement, à la main (sans calculatrice).</p>
+<h3>Décoder : valeur = entier / 2<sup>n</sup></h3>
+<p><strong>Exemple UQ5.3</strong> avec le motif <code>10101.101</code> :</p>
+<div class="bits"><span class="i">1<small>2⁴</small></span><span class="i">0<small>2³</small></span><span class="i">1<small>2²</small></span><span class="i">0<small>2¹</small></span><span class="i">1<small>2⁰</small></span><span class="f">1<small>2⁻¹</small></span><span class="f">0<small>2⁻²</small></span><span class="f">1<small>2⁻³</small></span></div>
+<p>= 16 + 4 + 1 + 0,5 + 0,125 = <strong>21,625</strong>. Plus rapide : l'entier <code>10101101</code> vaut 173, et 173 / 2³ = 173 / 8 = 21,625.</p>
+<p><strong>Exemple Q4.3</strong> avec le <em>même</em> motif : le bit de poids fort pèse maintenant −2⁴ = −16.</p>
+<div class="bits"><span class="s">1<small>−2⁴</small></span><span class="i">0<small>2³</small></span><span class="i">1<small>2²</small></span><span class="i">0<small>2¹</small></span><span class="i">1<small>2⁰</small></span><span class="f">1<small>2⁻¹</small></span><span class="f">0<small>2⁻²</small></span><span class="f">1<small>2⁻³</small></span></div>
+<p>= −16 + 4 + 1 + 0,5 + 0,125 = <strong>−10,375</strong>. Ou bien : <code>10101101</code> en complément à 2 sur 8 bits = 173 − 256 = −83, et −83 / 8 = −10,375.</p>
+
+<h3>Encoder : entier = round(f × 2<sup>n</sup>)</h3>
+<p><strong>π en UQ4.12</strong> : 3,141593 × 2¹² = 3,141593 × 4096 = 12 867,96 → arrondi 12 868 = <code>0x3244</code> (0011.0010 0100 0100). Valeur réellement stockée : 12 868 / 4096 = 3,1416015625, donc erreur ≈ 8,6·10⁻⁶.</p>
+<p><strong>−π en Q3.12</strong> (16 bits) : round(−12 867,96) = −12 868 → complément à 2 sur 16 bits : 65 536 − 12 868 = 52 668 = <code>0xCDBC</code>.</p>
+<div class="box tip">
+  <strong>Sans calculatrice : la méthode des multiplications par 2 pour la partie fractionnaire</strong>
+  0,8125 × 2 = <strong>1</strong>,625 → 0,625 × 2 = <strong>1</strong>,25 → 0,25 × 2 = <strong>0</strong>,5 → 0,5 × 2 = <strong>1</strong>,0 → fini. Donc 0,8125 = 0,1101₂. Les chiffres avant la virgule, lus de haut en bas, sont les bits. Et connais par cœur : 2⁻¹ = 0,5 ; 2⁻² = 0,25 ; 2⁻³ = 0,125 ; 2⁻⁴ = 0,0625 ; 2⁻⁵ = 0,03125 ; 2⁻⁶ = 0,015625 ; 2⁻⁷ = 0,0078125 ; 2⁻⁸ = 0,00390625.
+</div>
+<p><strong>Erreur maximale de conversion</strong> : avec arrondi au plus proche, ½ × 2<sup>−n</sup> ; avec troncature, presque 2<sup>−n</sup>.</p>
+<details class="hint"><summary>Vérifie-toi : encode 0,75 en UQ1.7 et −2,5 en Q3.4 (en hexadécimal).</summary>
+0,75 × 128 = 96 = <code>0x60</code>. −2,5 × 16 = −40 → sur 8 bits : 256 − 40 = 216 = <code>0xD8</code>.</details>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Addition et soustraction</h2>
+<p class="goal">🎯 <strong>But :</strong> additionner deux nombres en virgule fixe sans erreur, même quand ils n'ont pas le même format.</p>
+<p><strong>Même format</strong> : on additionne simplement les entiers. Pourquoi ? I<sub>A</sub>·2<sup>−n</sup> + I<sub>B</sub>·2<sup>−n</sup> = (I<sub>A</sub> + I<sub>B</sub>)·2<sup>−n</sup>, donc I<sub>C</sub> = I<sub>A</sub> + I<sub>B</sub>.</p>
+<pre><code><span class="cm">@ R0 et R1 contiennent des UQ16.16</span>
+ADD R2, R0, R1     <span class="cm">@ addition entière ordinaire</span>
+SUB R3, R0, R1</code></pre>
+<p>Avec les instructions SIMD, on peut additionner deux paires de nombres de 16 bits d'un coup : <code>SADD16</code> / <code>UADD16</code> (avec repliement), <code>QADD16</code> (avec saturation), <code>SHADD16</code> (moitié de la somme). Il y a aussi les versions 8 bits (<code>SADD8</code>…).</p>
+
+<h3>Formats différents : aligner d'abord</h3>
+<p>Il faut amener les deux nombres au <strong>même nombre de bits fractionnaires</strong> avec des décalages :</p>
+<ul>
+  <li>Décaler à <strong>droite</strong> de k bits : on perd k bits de fraction (perte de précision), mais on gagne k bits pour la partie entière. Pour un nombre <strong>signé</strong>, il faut <code>ASR</code> (qui recopie le bit de signe), pas <code>LSR</code>.</li>
+  <li>Décaler à <strong>gauche</strong> : on gagne des bits de fraction, mais on risque de perdre les bits de poids fort (débordement).</li>
+</ul>
+<div class="box key">
+  <strong>Règle anti-débordement</strong>
+  La somme de deux nombres qui ont a et b bits entiers peut nécessiter <strong>max(a, b) + 1</strong> bits entiers. Ex. Q3.x + Q3.x → le résultat sûr est en Q4.x. Sur 32 bits fixes, on gagne ce bit entier en sacrifiant un bit de fraction.
+</div>
+
+<h3>Saturation</h3>
+<p>Sans précaution, un débordement « fait le tour » : un grand positif devient très négatif (on garde les bits de poids faible, les bits de poids fort disparaissent). La <strong>saturation</strong> bloque plutôt le résultat au maximum ou au minimum représentable, ce qui est bien moins grave pour un signal audio. Instructions : <code>QADD</code>, <code>QSUB</code>, <code>QADD16</code>, <code>SSAT Rd, #n, Rm</code> (borne entre −2<sup>n−1</sup> et 2<sup>n−1</sup>−1), <code>USAT</code>. Quand une saturation se produit, le <strong>flag Q</strong> (bit 27 de l'APSR) passe à 1 et y <strong>reste</strong> jusqu'à ce qu'on l'efface (on dit qu'il est « collant »).</p>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Multiplication et division</h2>
+<p class="goal">🎯 <strong>But :</strong> connaître le format du résultat d'une multiplication et savoir faire une division en virgule fixe.</p>
+<div class="box key">
+  <strong>Format du produit</strong>
+  <ul style="margin:4px 0">
+    <li>Signé : <strong>Qa.b × Qc.d → Q(a+c+1).(b+d)</strong>. Le +1 vient du cas (−2<sup>a</sup>) × (−2<sup>c</sup>) = +2<sup>a+c</sup>, qui demande un bit entier de plus. Total de bits = somme des bits des deux opérandes.</li>
+    <li>Non signé : <strong>UQa.b × UQc.d → UQ(a+c).(b+d)</strong>.</li>
+    <li>Les bits de fraction s'additionnent : I<sub>A</sub>·2<sup>−b</sup> × I<sub>B</sub>·2<sup>−d</sup> = (I<sub>A</sub>·I<sub>B</sub>)·2<sup>−(b+d)</sup>.</li>
+  </ul>
+</div>
+<h3>Exemple : UQ16.16 × UQ16.16</h3>
+<p>Le produit est en UQ32.32, sur 64 bits. Pour revenir en UQ16.16, on garde les bits <strong>[47:16]</strong> : on jette les 16 bits de fraction du bas (perte de précision) et les 16 bits entiers du haut (qui doivent être nuls, sinon il y a débordement).</p>
+<pre><code>MUL_UQ16xUQ16:
+    UMULL R2, R3, R0, R1   <span class="cm">@ R3:R2 = R0 × R1 sur 64 bits (non signé)</span>
+    LSLS  R3, R3, #16      <span class="cm">@ bits [47:32] du produit → bits [31:16]</span>
+    LSRS  R2, R2, #16      <span class="cm">@ bits [31:16] du produit → bits [15:0]</span>
+    ORR   R0, R2, R3       <span class="cm">@ assembler les deux moitiés</span>
+    BX    LR</code></pre>
+<p>En signé (Q15.16), même chose avec <code>SMULL</code> à la place de <code>UMULL</code> : l'extraction des bits [47:16] est identique.</p>
+<h3>Q15 × Q15</h3>
+<p>Q0.15 × Q0.15 → Q1.30 (32 bits). Pour revenir en Q15 : décaler de 15 à droite. Seul cas de débordement : −1 × −1 = +1, qui n'est pas représentable en Q15 ; on sature à 0x7FFF. Instructions utiles : <code>SMULBB</code> (multiplie les moitiés basses de 16 bits de deux registres), puis <code>ASR #15</code> et <code>SSAT #16</code>.</p>
+<h3>Division</h3>
+<p>I<sub>C</sub> = (I<sub>A</sub> × 2<sup>n</sup>) / I<sub>B</sub> : on décale le dividende de n bits vers la gauche <strong>avant</strong> de diviser, sinon les bits de fraction disparaissent. En UQ16.16, I<sub>A</sub> × 2¹⁶ demande 48 bits : il faut une division 64 bits / 32 bits. <code>SDIV</code>/<code>UDIV</code> ne font que du 32 / 32, donc on passe par une routine logicielle.</p>
+
+<h3>Le défi du cours 11 : √2 avec des entiers seulement</h3>
+<p>Calculer les 31 premières décimales binaires de √2 (format UQ1.31) sans aucun float.</p>
+<details class="hint"><summary>Indice</summary>Construis le résultat bit par bit, du bit 31 au bit 0 : essaie de mettre le bit à 1, élève au carré sur 64 bits et garde le bit si le carré ne dépasse pas 2. Si r est en UQ1.31, r² est en UQ2.62, et le nombre 2 vaut alors 2 × 2⁶² = 2⁶³.</details>
+<details><summary>Solution</summary>
+<pre><code>uint32_t racine2_uq1_31(<span class="kw">void</span>) {
+    uint32_t r = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> b = 31; b &gt;= 0; b--) {
+        uint32_t t = r | (1u &lt;&lt; b);             <span class="cm">// essayer ce bit</span>
+        <span class="kw">if</span> ((uint64_t)t * t &lt;= (1ull &lt;&lt; 63))    <span class="cm">// t² ≤ 2 ? (en UQ2.62)</span>
+            r = t;                              <span class="cm">// on garde le bit</span>
+    }
+    <span class="kw">return</span> r;    <span class="cm">// 0xB504F333 = 1,0110101000001001111001100110011₂ ≈ 1,41421356</span>
+}</code></pre>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Question d'ancien examen : addition de formats différents</h2>
+<p class="goal">🎯 <strong>But :</strong> appliquer la section 4 sur une vraie question d'ancien examen.</p>
+<div class="q">
+<h4>Question no 4 (3 points, maximum 15 minutes)</h4>
+<p>Une fonction prend une entrée <em>a</em> au format Q3.28, une entrée <em>b</em> au format Q4.27, calcule l'opération a + b et retourne le résultat au format Q5.26. On ne veut absolument pas avoir de débordement. Par contre, on est prêt à sacrifier un peu de précision sur les bits de poids faible si nécessaire. Écrivez le code assembleur permettant de réaliser cette opération si <em>a</em> est situé dans le registre R0, <em>b</em> dans le registre R1, et que le résultat doit être retourné dans le registre R0. <u>Commentez et justifiez votre code !</u></p>
+<details class="hint"><summary>Indice</summary>Combien de bits de fraction dans chaque format ? De combien faut-il décaler chacun pour arriver à 26 ? Les nombres sont signés : quel décalage ?</details>
+<details><summary>Solution</summary>
+<p>Les trois formats font 32 bits (3+28+1 = 4+27+1 = 5+26+1 = 32). Pour additionner, il faut le même nombre de bits de fraction ; on vise directement 26 :</p>
+<ul>
+  <li>a : Q3.28 → Q5.26 : décalage <strong>arithmétique</strong> de 2 à droite (on perd 2 bits de fraction, on gagne 2 bits entiers ; ASR conserve le signe).</li>
+  <li>b : Q4.27 → Q5.26 : ASR de 1.</li>
+  <li>Pas de débordement possible : |a| &lt; 8 et |b| &lt; 16, donc |a + b| &lt; 24 &lt; 32 = 2⁵, ce qui tient en Q5.26.</li>
+  <li>Il faut décaler <em>avant</em> d'additionner : additionner d'abord pourrait déborder sur 32 bits.</li>
+</ul>
+<pre><code>add_q:
+    ASR  R0, R0, #2          <span class="cm">@ a : Q3.28 → Q5.26 (perte de 2 LSB, signe conservé)</span>
+    ADD  R0, R0, R1, ASR #1  <span class="cm">@ b : Q4.27 → Q5.26, puis somme en Q5.26</span>
+    BX   LR                  <span class="cm">@ résultat Q5.26 dans R0</span></code></pre>
+<p>Version en 4 instructions également acceptée : <code>ASR R0,R0,#2</code> ; <code>ASR R1,R1,#1</code> ; <code>ADD R0,R0,R1</code> ; <code>BX LR</code>. Erreur classique pénalisée : utiliser <code>LSR</code>, qui rend positif un nombre négatif.</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. La virgule flottante IEEE 754</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le format float (signe, exposant, fraction) et savoir encoder/décoder un float en hexadécimal.</p>
+<p>Idée : écrire le nombre en notation scientifique binaire, <strong>1,xxxx × 2<sup>e</sup></strong> (forme normalisée), et stocker le signe, l'exposant et les bits après la virgule. Le « 1, » du début n'est pas stocké, puisqu'il est toujours là : c'est le bit implicite.</p>
+<div class="two">
+<div>
+<p><strong>Simple précision (float, 32 bits)</strong></p>
+<div class="bits"><span class="s">S<small>1</small></span><span class="e">Exposant<small>8 bits</small></span><span class="f">Fraction<small>23 bits</small></span></div>
+<p>Biais = <strong>127</strong></p>
+</div>
+<div>
+<p><strong>Double précision (double, 64 bits)</strong></p>
+<div class="bits"><span class="s">S<small>1</small></span><span class="e">Exposant<small>11 bits</small></span><span class="f">Fraction<small>52 bits</small></span></div>
+<p>Biais = <strong>1023</strong></p>
+</div>
+</div>
+<div class="box key" style="text-align:center"><strong>valeur = (−1)<sup>S</sup> × (1 + Fraction) × 2<sup>Exposant − Biais</sup></strong></div>
+
+<h3>Décoder 0xC1FF0000</h3>
+<ol class="steps">
+  <li>En binaire : <code>1100 0001 1111 1111 0000 …</code> → S = <code>1</code>, Exposant = <code>1000 0011</code>, Fraction = <code>1111 1110 000…</code></li>
+  <li>S = 1 → négatif. Exposant = 131 → 131 − 127 = 4.</li>
+  <li>Fraction = 0,1111111₂ = 1 − 2⁻⁷ = 0,9921875.</li>
+  <li>Valeur = −1,9921875 × 2⁴ = <strong>−31,875</strong>. (Astuce : 1,1111111₂ × 2⁴ = 11111,111₂ = 31 + 0,875.)</li>
+</ol>
+<h3>Encoder 14,5</h3>
+<ol class="steps">
+  <li>En binaire : 14,5 = 1110,1₂.</li>
+  <li>Normaliser : 1,1101₂ × 2³ (on divise par 2 jusqu'à obtenir 1,xxx).</li>
+  <li>S = 0 ; Exposant = 3 + 127 = 130 = <code>1000 0010</code> ; Fraction = <code>1101 0000 …</code>.</li>
+  <li>Assembler : <code>0 10000010 11010000000000000000000</code> → regroupe par 4 : <code>0100 0001 0110 1000 0000 …</code> = <strong>0x41680000</strong>.</li>
+</ol>
+<div class="box tip">
+  <strong>Valeurs à reconnaître d'un coup d'œil</strong>
+  1,0 = <code>0x3F800000</code> · 2,0 = <code>0x40000000</code> · −1,0 = <code>0xBF800000</code> · 0,5 = <code>0x3F000000</code> · +∞ = <code>0x7F800000</code> · −∞ = <code>0xFF800000</code>. Truc : le premier chiffre hexadécimal contient le signe et les 3 bits de poids fort de l'exposant, donc 0x3F… ≈ entre 0,5 et 2, 0x40… ≈ entre 2 et 8, 0x41… ≈ entre 8 et 32, 0x42… ≈ entre 32 et 128 (et 0xBF…, 0xC0…, 0xC1… : les mêmes, en négatif).
+</div>
+<h3>La résolution diminue avec la grandeur</h3>
+<p>L'écart entre deux floats voisins est 2<sup>(E−127)−23</sup> : 2⁻²³ près de 1, mais 1 près de 2²³ ≈ 8,4 millions (au-delà, les entiers impairs ne sont plus représentables). Beaucoup de nombres décimaux simples ne sont <strong>pas</strong> exacts en binaire : 0,1 = 0,000110011001100…₂ (motif infini), donc il est arrondi.</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Valeurs spéciales, sous-normaux, arrondis</h2>
+<p class="goal">🎯 <strong>But :</strong> connaître les cas particuliers (0, infini, NaN, sous-normaux) et les modes d'arrondi.</p>
+<table>
+  <tr><th>Exposant (8 bits)</th><th>Fraction</th><th>Signification</th></tr>
+  <tr><td class="mono">0000 0000</td><td>0</td><td><strong>±0</strong> (deux représentations : +0 et −0)</td></tr>
+  <tr><td class="mono">0000 0000</td><td>≠ 0</td><td><strong>Sous-normal</strong> : (−1)<sup>S</sup> × <strong>0</strong>,Fraction × 2<sup><strong>−126</strong></sup></td></tr>
+  <tr><td class="mono">1 à 254</td><td>quelconque</td><td>Normal : (−1)<sup>S</sup> × 1,Fraction × 2<sup>E−127</sup></td></tr>
+  <tr><td class="mono">1111 1111</td><td>0</td><td><strong>±∞</strong> (ex. 1,0/0,0)</td></tr>
+  <tr><td class="mono">1111 1111</td><td>≠ 0</td><td><strong>NaN</strong> (Not a Number) : √−1, 0/0, ∞ − ∞, log(−10). Le bit de fraction de poids fort distingue un NaN « silencieux » (1) d'un NaN « signalant » (0).</td></tr>
+</table>
+<h3>Pourquoi les sous-normaux ?</h3>
+<p>Pour représenter des nombres entre 0 et le plus petit normal, au lieu de sauter directement à 0 (<em>underflow</em> graduel). Attention : leur exposant vaut −126 (et non 0 − 127 = −127), et le bit implicite vaut 0.</p>
+<table>
+  <tr><th>Valeur extrême (float)</th><th>Motif</th><th>Valeur</th></tr>
+  <tr><td>Plus petit normal positif</td><td class="mono">0 00000001 000…0</td><td>2⁻¹²⁶ ≈ 1,18·10⁻³⁸</td></tr>
+  <tr><td>Plus petit sous-normal positif</td><td class="mono">0 00000000 000…01</td><td>2⁻²³ × 2⁻¹²⁶ = 2⁻¹⁴⁹ ≈ 1,40·10⁻⁴⁵</td></tr>
+  <tr><td>Plus grand</td><td class="mono">0 11111110 111…1</td><td>(2 − 2⁻²³) × 2¹²⁷ ≈ 3,40·10³⁸</td></tr>
+</table>
+
+<h3>Les 4 modes d'arrondi (champ FPSCR[23:22])</h3>
+<table>
+  <tr><th>Code</th><th>Mode</th><th>+0,123456 à 5 décimales</th><th>−0,123456</th></tr>
+  <tr><td class="mono">00</td><td>Au plus proche (défaut), égalité → pair</td><td>+0,12346</td><td>−0,12346</td></tr>
+  <tr><td class="mono">01</td><td>Vers +∞</td><td>+0,12346</td><td>−0,12345</td></tr>
+  <tr><td class="mono">10</td><td>Vers −∞</td><td>+0,12345</td><td>−0,12346</td></tr>
+  <tr><td class="mono">11</td><td>Vers 0 (troncature)</td><td>+0,12345</td><td>−0,12345</td></tr>
+</table>
+<p><strong>Au plus proche pair, avec les bits guard / round / sticky.</strong> Pour garder m bits après la virgule dans 1,b₁…b<sub>m</sub> b<sub>m+1</sub> b<sub>m+2</sub>… :</p>
+<ul>
+  <li><strong>Guard</strong> = b<sub>m+1</sub> (le premier bit qu'on jette) ; <strong>sticky</strong> = OU de tous les bits suivants.</li>
+  <li>Guard = 0 → on tronque.</li>
+  <li>Guard = 1 et sticky = 1 → on arrondit vers le haut (on est au-dessus de la moitié).</li>
+  <li>Guard = 1 et sticky = 0 → égalité parfaite : on arrondit vers le nombre <strong>pair</strong> (b<sub>m</sub> = 0 → on tronque ; b<sub>m</sub> = 1 → on monte).</li>
+</ul>
+<p>Le cours appelle aussi « round » le bit b<sub>m+1</sub> dans un exemple ; retiens surtout la logique : premier bit jeté, puis « reste-t-il quelque chose après ? ».</p>
+<p><strong>Additionner deux floats</strong> : (1) aligner le plus petit sur l'exposant du plus grand en décalant sa mantisse à droite ; (2) additionner les mantisses ; (3) renormaliser (1,xxx) en ajustant l'exposant ; (4) arrondir à 23 bits.</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Question d'ancien examen : un format flottant « jouet » de 8 bits</h2>
+<p class="goal">🎯 <strong>But :</strong> refaire une vraie question d'ancien examen qui combine tout le flottant sur un petit format de 8 bits.</p>
+<div class="q">
+<h4>Question no 3 (3 points, maximum 15 minutes)</h4>
+<p>On définit un format virgule flottante 8 bits comme suit : <strong>X = (−1)<sup>SIGN</sup> × (1 + 0.MANTISSE) × 2<sup>EXP−7</sup></strong></p>
+<p>SIGN est constitué d'un seul bit (le poids fort de l'octet). EXP est constitué des 4 bits suivants ; c'est un entier non signé entre 0 et 15. MANTISSE est constituée des 3 bits suivants.</p>
+<div class="bits"><span class="s">S<small>bit 7</small></span><span class="e">EXP<small>bits 6-3</small></span><span class="f">MANTISSE<small>bits 2-0</small></span></div>
+<p>Dans ce format simplifié, il n'y a pas de format dénormalisé ni de nombre avec un encodage particulier (qui différerait du format susmentionné). On demande :</p>
+<ol type="a">
+  <li>Quel est le plus grand nombre représentable (donner le calcul ET la valeur décimale finale) ?</li>
+  <li>Quel est le plus petit nombre strictement positif représentable (donner le calcul ET la valeur décimale finale) ?</li>
+  <li>Donnez l'encodage du nombre 2,75 en hexadécimal.</li>
+  <li>Quel serait le résultat (en binaire et en décimal) du calcul suivant si le système tronque les bits les moins significatifs qui ne sont pas représentables : 2,75 + 1,875 ?</li>
+  <li>Combien y a-t-il de représentations exactes du nombre 0 dans ce format ?</li>
+  <li>Un nombre rationnel a été encodé comme suit : 0xB2. Quelle est l'erreur absolue maximale qui a été commise si on a choisi la représentation la plus proche du nombre initial ?</li>
+</ol>
+<details class="hint"><summary>Indice</summary>(a) EXP et MANTISSE au maximum. (b) S = 0, EXP et MANTISSE au minimum, en lisant bien l'énoncé : aucun cas spécial. (d) Écris les deux nombres en 1,xxx × 2<sup>e</sup>, aligne, additionne, renormalise, garde 3 bits. (e) Peut-on obtenir 0 avec « 1 + … » ? (f) Décode 0xB2, puis trouve l'écart entre deux valeurs voisines à cet exposant.</details>
+<details><summary>Solution</summary>
+<p><strong>a)</strong> S = 0, EXP = 15, MANTISSE = 111 : (1 + 0,875) × 2<sup>15−7</sup> = 1,875 × 2⁸ = 1,875 × 256 = <strong>480</strong> (encodage 0x7F).</p>
+<p><strong>b)</strong> S = 0, EXP = 0, MANTISSE = 000 : (1 + 0) × 2<sup>0−7</sup> = 2⁻⁷ = <strong>0,0078125</strong> (encodage 0x00). Il n'y a pas de cas spécial, donc 0x00 n'est <em>pas</em> zéro ici.</p>
+<p><strong>c)</strong> 2,75 = 10,11₂ = 1,011₂ × 2¹ → S = 0, EXP = 1 + 7 = 8 = 1000, MANTISSE = 011 → <code>0 1000 011</code> = <code>0100 0011</code> = <strong>0x43</strong>.</p>
+<p><strong>d)</strong> 2,75 = 1,011 × 2¹ et 1,875 = 1,111 × 2⁰ = 0,1111 × 2¹ (alignement sur le plus grand exposant).<br>
+1,0110 + 0,1111 = 10,0101 → 10,0101 × 2¹ = 1,00101 × 2² (renormalisation).<br>
+Troncature à 3 bits de mantisse : 1,001 × 2² = 100,1₂ = <strong>4,5</strong> → encodage <code>0 1001 001</code> = 0x49. (Résultat exact : 4,625. Si on tronque déjà pendant l'alignement, 1,875 devient 0,111 × 2¹ et on obtient aussi 4,5. Même avec un arrondi au plus proche, le premier bit jeté vaut 0 : 4,5.)</p>
+<p><strong>e)</strong> <strong>Aucune.</strong> La valeur vaut toujours au moins 1 × 2⁻⁷ en valeur absolue, puisque (1 + 0.MANTISSE) ≥ 1 et qu'il n'y a pas d'encodage spécial. (À comparer avec IEEE 754, qui en a deux : +0 et −0.)</p>
+<p><strong>f)</strong> 0xB2 = <code>1 0110 010</code> : S = 1, EXP = 6, MANTISSE = 010 → −(1 + 0,25) × 2⁻¹ = <strong>−0,625</strong>. À cet exposant, deux valeurs voisines sont espacées de 2⁻³ × 2⁻¹ = 2⁻⁴ = 0,0625 (les voisins sont −0,5625 et −0,6875). Avec la représentation la plus proche, l'erreur maximale est la moitié de l'écart : <strong>2⁻⁵ = 0,03125</strong>.</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. La FPU du Cortex-M4</h2>
+<p class="goal">🎯 <strong>But :</strong> voir comment le Cortex-M4 calcule en float en assembleur (registres s0-s31, instructions V…).</p>
+<ul>
+  <li>Cortex-M4 = Cortex-M3 + instructions DSP + FPU (optionnelle ; le STM32F446 l'a). La FPU ne fait que de la <strong>simple précision</strong> : les calculs en <code>double</code> sont émulés en logiciel, donc lents.</li>
+  <li>Registres : <strong>s0 à s31</strong> (32 bits), vus aussi comme d0 à d15 (64 bits ; d0 = s1:s0). Registres spéciaux : <strong>FPSCR</strong> (flags N, Z, C, V et mode d'arrondi), FPCCR (lazy stacking), FPCAR.</li>
+  <li><strong>Activer la FPU</strong> (sinon faute NOCP) : <code>SCB-&gt;CPACR |= (0xF &lt;&lt; 20);</code> (accès complet aux coprocesseurs CP10 et CP11).</li>
+  <li><strong>Convention d'appel</strong> : les arguments float vont dans s0, s1, s2… (chacun dans le prochain registre libre de son type), le retour float dans <strong>s0</strong>. s0-s15 peuvent être écrasés par une fonction, s16-s31 doivent être préservés (<code>VPUSH {s16}</code> … <code>VPOP {s16}</code>).</li>
+  <li><strong>Sans FPU</strong> (ou compilé sans FPU) : les float passent dans R0, R1, et une multiplication devient un appel à une fonction de la bibliothèque, <code>BL __aeabi_fmul</code>.</li>
+  <li><strong>Interruptions</strong> : si la FPU est utilisée (CONTROL.FPCA = 1), la trame empilée fait 26 mots et EXC_RETURN se termine par E1/E9/ED. Par défaut, l'empilement est paresseux (<em>lazy stacking</em>) : la place est réservée, mais S0-S15 ne sont écrits que si l'ISR utilise la FPU.</li>
+</ul>
+<table>
+  <tr><th>Rôle</th><th>Entiers</th><th>FPU</th></tr>
+  <tr><td>Mémoire</td><td>LDR, STR, PUSH, POP</td><td>VLDR, VSTR, VLDM, VSTM, VPUSH, VPOP</td></tr>
+  <tr><td>Copie</td><td>MOV, MRS, MSR</td><td>VMOV (aussi entre r et s), VMRS, VMSR</td></tr>
+  <tr><td>Arithmétique</td><td>ADD, SUB, MUL, SDIV</td><td>VADD.F32, VSUB.F32, VMUL.F32, VDIV.F32, VABS, VNEG, VSQRT</td></tr>
+  <tr><td>Multiplication-accumulation</td><td>MLA, MLS</td><td>VMLA (Sd += Sn×Sm), VMLS ; VFMA (fusionnée : pas d'arrondi intermédiaire, plus précise)</td></tr>
+  <tr><td>Comparaison</td><td>CMP</td><td>VCMP.F32 puis <code>VMRS APSR_nzcv, FPSCR</code> (copie les flags vers l'APSR pour pouvoir brancher)</td></tr>
+  <tr><td>Conversion</td><td colspan="2"><code>VCVT.F32.S32 s0, s0</code> (entier → float) · <code>VCVT.S32.F32</code> (float → entier) · <code>VCVT.F32.S32 s0, s0, #10</code> (<strong>virgule fixe</strong> avec 10 bits de fraction → float) · <code>VCVT.S16.F32 s0, s0, #15</code> (float → Q15)</td></tr>
+</table>
+<pre><code><span class="cm">@ float aire(float r) { return 3.14f * r * r; }</span>
+aire:
+    VLDR.F32 s1, =3.14       <span class="cm">@ pseudo-instruction (constante en mémoire)</span>
+    VMUL.F32 s1, s1, s0      <span class="cm">@ s0 = r (argument)</span>
+    VMUL.F32 s0, s1, s0      <span class="cm">@ résultat dans s0</span>
+    BX       LR
+
+<span class="cm">@ float max(float a, float b) { return (a &gt; b) ? a : b; }</span>
+max:
+    VCMP.F32   s0, s1
+    VMRS       APSR_nzcv, FPSCR   <span class="cm">@ sans cette ligne, le branchement lirait de vieux flags</span>
+    IT         LE
+    VMOVLE.F32 s0, s1             <span class="cm">@ si a ≤ b, retourner b</span>
+    BX         LR
+
+<span class="cm">@ Changer le mode d'arrondi pour « vers 0 »</span>
+    VMRS R0, FPSCR
+    ORR  R0, R0, #(3 &lt;&lt; 22)
+    VMSR FPSCR, R0</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples</h3>
+
+<div class="q"><h4>A1. Le motif 0xF0 interprété en Q4.3 vaut :</h4>
+<ol class="choices"><li>30</li><li>−2</li><li>−16</li><li>240</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 0xF0 en complément à 2 sur 8 bits = 240 − 256 = −16 ; −16 / 2³ = −2. (A = 240/8 serait la lecture en UQ5.3.)</details></div>
+
+<div class="q"><h4>A2. Q1.14 × Q3.12 donne directement un résultat au format :</h4>
+<ol class="choices"><li>Q4.26</li><li>Q5.26</li><li>Q3.14</li><li>Q4.168</li><li>Q5.13</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> (1 + 3 + 1).(14 + 12) = Q5.26. Vérification : 16 bits × 16 bits = 32 bits = 5 + 26 + 1.</details></div>
+
+<div class="q"><h4>A3. Quel registre de 32 bits contient le float 1,0 ?</h4>
+<ol class="choices"><li>0x00000001</li><li>0x3F800000</li><li>0x40000000</li><li>0x7F800000</li><li>0x01000000</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> S = 0, E = 127 = 0111 1111, F = 0 → 0 01111111 000… = 0x3F800000. C = 2,0 ; D = +∞.</details></div>
+
+<div class="q"><h4>A4. Le float 0x7FC00000 représente :</h4>
+<ol class="choices"><li>+∞</li><li>Le plus grand float</li><li>Un NaN</li><li>Un sous-normal</li><li>−0</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Exposant 1111 1111 et fraction non nulle (bit 22 à 1) → NaN (silencieux).</details></div>
+
+<div class="q"><h4>A5. Lequel de ces nombres n'est PAS représentable exactement en float ?</h4>
+<ol class="choices"><li>0,5</li><li>−31,875</li><li>0,1</li><li>2⁻¹⁴⁹</li><li>1024</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> 0,1 a une écriture binaire infinie (0,000110011…). Les autres sont des sommes finies de puissances de 2 (2⁻¹⁴⁹ est le plus petit sous-normal).</details></div>
+
+<div class="q"><h4>A6. Avec FPSCR[23:22] = 11, la FPU arrondit :</h4>
+<ol class="choices"><li>Au plus proche</li><li>Vers +∞</li><li>Vers −∞</li><li>Vers 0</li><li>Au plus proche pair seulement en cas d'égalité</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> 00 plus proche, 01 vers +∞, 10 vers −∞, 11 vers 0.</details></div>
+
+<div class="q"><h4>A7. Sur le Cortex-M4, une multiplication de deux <code>double</code> :</h4>
+<ol class="choices"><li>Se fait avec VMUL.F64</li><li>Se fait en logiciel, par une fonction de bibliothèque</li><li>Est impossible</li><li>Utilise SMULL</li><li>Est convertie automatiquement en float</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> La FPU du M4 ne supporte que la simple précision ; le double est émulé (ex. <code>__aeabi_dmul</code>).</details></div>
+
+<div class="q"><h4>A8. Pour additionner deux nombres Q15.16 rangés dans R0 et R1 :</h4>
+<ol class="choices"><li><code>ADD R0, R0, R1</code> suffit</li><li>Il faut d'abord les décaler de 16 bits</li><li>Il faut utiliser VADD.F32</li><li>Il faut UMULL</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> Même format, donc addition entière directe (au risque de déborder, comme pour tout entier).</details></div>
+
+<div class="q"><h4>A9. Quel est le plus petit float strictement positif ?</h4>
+<ol class="choices"><li>2⁻¹²⁶</li><li>2⁻¹²⁷</li><li>2⁻¹⁴⁹</li><li>2⁻¹⁵⁰</li><li>1,18·10⁻³⁸</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Sous-normal 2⁻²³ × 2⁻¹²⁶. A et E sont le plus petit <em>normal</em>.</details></div>
+
+<div class="q"><h4>A10. <code>VCVT.F32.S32 s0, s0, #10</code> :</h4>
+<ol class="choices"><li>Convertit un entier en float puis le multiplie par 10</li><li>Convertit un nombre en virgule fixe signé de 32 bits avec 10 bits de fraction en float</li><li>Convertit un float en entier arrondi à 10 bits</li><li>Décale s0 de 10 bits</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Le <code>#n</code> donne le nombre de bits de fraction du format fixe (ici Q21.10).</details></div>
+
+<div class="q"><h4>A11. Un calcul en Q15 avec QADD16 déborde. Qu'arrive-t-il ?</h4>
+<ol class="choices"><li>Le résultat fait le tour (grand positif → négatif)</li><li>Le résultat est saturé à 0x7FFF ou 0x8000 et le flag Q passe à 1</li><li>Un HardFault</li><li>Le flag V passe à 1 et le résultat est faux</li><li>Rien, QADD16 ne peut pas déborder</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Le Q de QADD veut dire saturation ; le flag Q reste à 1 jusqu'à ce qu'on l'efface. SADD16 aurait donné A.</details></div>
+
+<div class="q"><h4>A12. Laquelle de ces affirmations sur la virgule fixe est vraie ?</h4>
+<ol class="choices"><li>La résolution est constante sur toute la plage</li><li>Elle utilise l'arithmétique entière</li><li>Le programmeur doit gérer l'échelle (position de la virgule)</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> Toutes ces réponses.</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>B1. Encodage IEEE (3 points, maximum 8 minutes)</h4>
+<p>Donne l'encodage simple précision de <strong>−6,625</strong> en hexadécimal, en montrant les étapes.</p>
+<details class="hint"><summary>Indice</summary>6 = 110 ; 0,625 = 0,101. Normalise, puis exposant + 127.</details>
+<details><summary>Solution</summary>
+<p>6,625 = 110,101₂ = 1,10101₂ × 2² → S = 1 ; E = 2 + 127 = 129 = 1000 0001 ; F = 1010 1000 0…</p>
+<p><code>1 10000001 10101000000000000000000</code> → <code>1100 0000 1101 0100 0000 …</code> = <strong>0xC0D40000</strong>.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B2. Décodage IEEE (2 points, maximum 5 minutes)</h4>
+<p>Quelle valeur décimale représente le float <strong>0x42C80000</strong> ?</p>
+<details><summary>Solution</summary>
+<p><code>0100 0010 1100 1000 0…</code> → S = 0 ; E = 1000 0101 = 133 → 2⁶ ; F = 0,1001₂ = 0,5625. Valeur = 1,5625 × 64 = <strong>100</strong>.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B3. Multiplication en virgule fixe (4 points, maximum 10 minutes)</h4>
+<p>R0 = 0x00018000 et R1 = 0x00024000 sont deux nombres UQ16.16. (a) Quelles valeurs représentent-ils ? (b) Écris la fonction assembleur qui retourne leur produit en UQ16.16 dans R0. (c) Quelle valeur hexadécimale obtiens-tu ?</p>
+<details class="hint"><summary>Indice</summary>UQ16.16 × UQ16.16 = UQ32.32 sur 64 bits : quels bits garder ?</details>
+<details><summary>Solution</summary>
+<p>a) 0x18000 / 0x10000 = 1,5 ; 0x24000 / 0x10000 = 2,25.</p>
+<p>b) Voir la section 5 : <code>UMULL R2,R3,R0,R1</code> ; <code>LSLS R3,R3,#16</code> ; <code>LSRS R2,R2,#16</code> ; <code>ORR R0,R2,R3</code> ; <code>BX LR</code>.</p>
+<p>c) Produit 64 bits = 0x0000_0003_6000_0000 ; bits [47:16] = <strong>0x00036000</strong> = 3,375 = 1,5 × 2,25 ✓.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B4. Conversion fixe ⇄ flottant avec la FPU (3 points, maximum 8 minutes)</h4>
+<p>Écris en assembleur <code>float q15_vers_float(int16_t x)</code>, où x est en Q15 et arrive dans R0 (déjà étendu en signe sur 32 bits). Le résultat doit être retourné dans s0.</p>
+<details><summary>Solution</summary>
+<pre><code>q15_vers_float:
+    VMOV         s0, R0            <span class="cm">@ copier l'entier vers la FPU</span>
+    VCVT.F32.S32 s0, s0, #15       <span class="cm">@ fixe (15 bits de fraction) → float</span>
+    BX           LR                <span class="cm">@ retour dans s0</span></code></pre>
+<p>Variante acceptable : <code>VCVT.F32.S32 s0,s0</code> (entier → float), puis multiplier par 2⁻¹⁵ (constante chargée avec VLDR).</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p>Ce type de question apparaît dans les questions développées (ex. « expliquez… », « justifiez… »). Écris ta réponse en 2 ou 3 phrases complètes avant d'ouvrir la solution.</p>
+
+<div class="q">
+<h4>C1. (2 points) Pourquoi choisirait-on la virgule fixe plutôt que la virgule flottante pour un filtre audio sur un microcontrôleur ?</h4>
+<details><summary>Solution type</summary>
+<p>La virgule fixe utilise l'arithmétique entière (et les instructions DSP/SIMD comme SMLAD), qui est rapide, peu coûteuse en matériel et économe en énergie, même sans FPU. Comme la plage d'un signal audio est connue d'avance (ex. [−1, 1[ en Q15), la résolution constante de la virgule fixe suffit. En contrepartie, le programmeur doit gérer lui-même l'échelle, les débordements et la saturation.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>C2. (2 points) À quoi servent les nombres sous-normaux en IEEE 754, et en quoi leur formule diffère-t-elle de celle des nombres normaux ?</h4>
+<details><summary>Solution type</summary>
+<p>Ils comblent le trou entre 0 et le plus petit nombre normal (2⁻¹²⁶), ce qui évite qu'un très petit résultat tombe brusquement à 0 (underflow graduel). Ils sont signalés par un exposant stocké nul avec une fraction non nulle. Leur bit implicite vaut 0 au lieu de 1, et leur exposant vaut −126 : valeur = (−1)<sup>S</sup> × 0,F × 2⁻¹²⁶.</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. Pour ta feuille de notes</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="sheet">
+<ul>
+  <li>UQm.n : m+n bits, [0, 2<sup>m</sup> − 2<sup>−n</sup>]. Qm.n : m+n+1 bits, signe = −2<sup>m</sup>, [−2<sup>m</sup>, 2<sup>m</sup> − 2<sup>−n</sup>]. Q15 = Q0.15.</li>
+  <li>Décoder : entier / 2<sup>n</sup>. Encoder : round(f × 2<sup>n</sup>), puis complément à 2 si négatif. Erreur : ½·2<sup>−n</sup>.</li>
+  <li>Addition : même n ; aligner avec <strong>ASR</strong> (signé) ; somme sûre = max(a, b) + 1 bits entiers.</li>
+  <li>Produit : Qa.b × Qc.d → Q(a+c+1).(b+d) ; UQ → UQ(a+c).(b+d). UQ16.16 : UMULL, garder [47:16]. Division : (A ≪ n) / B.</li>
+  <li>IEEE : (−1)<sup>S</sup>(1+F)2<sup>E−127</sup>, 1/8/23 (double 1/11/52, biais 1023). E=0 : ±0 ou sous-normal 0,F·2⁻¹²⁶. E=255 : ±∞ (F=0) ou NaN.</li>
+  <li>Extrêmes : 2⁻¹²⁶ (normal), 2⁻¹⁴⁹ (sous-normal), ≈ 3,4·10³⁸. 1,0 = 0x3F800000.</li>
+  <li>Arrondi FPSCR[23:22] : 00 proche (pair), 01 +∞, 10 −∞, 11 vers 0. Guard = 1er bit jeté, sticky = OU du reste.</li>
+  <li>FPU : simple seulement, s0-s31, args/retour dans s0, CPACR |= 0xF≪20, VCMP + VMRS APSR_nzcv, VCVT …, #n.</li>
+  <li>Saturation : QADD, QADD16, SSAT ; flag Q (bit 27 de l'APSR, collant).</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s14">14. Liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<ul class="check">
+  <li><input type="checkbox" id="d1"><label for="d1">Je donne le nombre de bits, la plage et la résolution d'un format UQ ou Q.</label></li>
+  <li><input type="checkbox" id="d2"><label for="d2">Je décode et j'encode à la main (y compris les négatifs en complément à 2).</label></li>
+  <li><input type="checkbox" id="d3"><label for="d3">J'aligne deux formats différents avec ASR, sans débordement (Q4 refaite sans aide).</label></li>
+  <li><input type="checkbox" id="d4"><label for="d4">Je donne le format d'un produit et j'écris la multiplication UQ16.16 en assembleur.</label></li>
+  <li><input type="checkbox" id="d5"><label for="d5">J'encode et je décode un float IEEE en hexadécimal.</label></li>
+  <li><input type="checkbox" id="d6"><label for="d6">Je reconnais ±0, ±∞, NaN et les sous-normaux, et je connais les valeurs extrêmes.</label></li>
+  <li><input type="checkbox" id="d7"><label for="d7">J'ai refait la Q3 (format de 8 bits) en moins de 15 minutes.</label></li>
+  <li><input type="checkbox" id="d8"><label for="d8">Je connais les 4 modes d'arrondi et la règle du plus proche pair.</label></li>
+  <li><input type="checkbox" id="d9"><label for="d9">Je sais utiliser VLDR, VMUL, VCMP + VMRS, VCVT et la convention d'appel des float.</label></li>
+</ul>
+<p style="color:var(--quiet)">Prochain thème du plan : les classes C++ ⇄ assembleur (<a href="revision_3_cpp_asm.html">revision_3_cpp_asm.html</a>).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-decimaux-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

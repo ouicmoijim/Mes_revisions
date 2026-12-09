@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 3 : classes C++ et assembleur</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+
+  .mem { border-collapse: collapse; max-width: 520px; }
+  .mem td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .mem td.f { background: #1c2b40; color: var(--accent); font-weight: 600; }
+  .mem td.p { background: repeating-linear-gradient(45deg, #1e222b, #1e222b 6px, #262b35 6px, #262b35 12px); color: var(--quiet); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 3/7 · C++ ⇄ assembleur <span id="cur"></span></span>
+</div>
+
+<h1>Révision 3 : classes C++ ⇄ assembleur (+ instructions DSP)</h1>
+<div class="byline">ELE3312 · Thème prioritaire n° 3 (30 min sur 2 h 30 à la séance de révision, + bonus DSP) · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<span class="now">3. C++ ⇄ assembleur</span>
+<a href="revision_4_timers.html">4. Timers</a>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<a href="revision_6_communication.html">6. Communication</a>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div class="now"><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Tout le projet Pac-Man est écrit en <strong>classes C++</strong>, mais le processeur n'exécute que de l'assembleur. Ce thème montre <em>ce que le compilateur fait d'une classe</em> : où sont rangés les attributs en mémoire, comment une méthode reçoit l'objet (<code>this</code>), comment les noms sont transformés. Avec ça, tu peux traduire du C++ en assembleur à la main, et lire du code optimisé avec les instructions DSP.</p>
+<p><strong>Où on se situe :</strong> C'est le prolongement direct de l'intra (assembleur, conventions d'appel R0-R3, PUSH/POP). Il sert au thème 7 (comprendre les classes de Pac-Man, <code>extern "C"</code>) et utilise les formats Q15 du thème 2 pour la partie DSP.</p>
+<p><strong>Ce que l'examen te demandera :</strong> Calculer les offsets, le padding et le <code>sizeof</code> d'une classe ; écrire ou lire un nom manglé ; traduire une méthode en assembleur (type Counter::update) ; le produit scalaire optimisé avec SMLALD (bonus).</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 2 h 30)</strong>
+  Tu connais déjà la traduction C ⇄ assembleur de l'intra. Ce qui change en C++ tient en trois idées : <strong>this dans R0</strong>, <strong>les attributs à des décalages fixes</strong> (avec du padding) et <strong>le name mangling</strong>. Lis les sections 1 à 5 (≈ 50 min) et fais l'exercice d'ancien examen de la section 6 sans regarder. La section 7 couvre le bonus DSP. Termine par les exercices (section 9) et les questions à réponse courte (section 10).
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Rappels express de l'intra</a></li>
+    <li><a href="#s2">Une méthode = une fonction avec this</a></li>
+    <li><a href="#s3">Les attributs en mémoire (padding)</a></li>
+    <li><a href="#s4">Le name mangling</a></li>
+    <li><a href="#s5">La recette de traduction</a></li>
+    <li><a href="#s6">Exercice d'ancien examen : Counter::update</a></li>
+    <li><a href="#s7">Instructions DSP / SIMD</a></li>
+    <li><a href="#s8">CMSIS-DSP et Q7/Q15/Q31</a></li>
+    <li><a href="#s9">Exercices format examen</a></li>
+    <li><a href="#s10">Questions à réponse courte</a></li>
+    <li><a href="#s11">Pour ta feuille de notes</a></li>
+    <li><a href="#s12">Liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Rappels express de l'intra (ce qui sert ici)</h2>
+<p class="goal">🎯 <strong>But :</strong> rafraîchir les seules notions de l'intra dont tu as besoin ici (registres, conventions d'appel).</p>
+<div class="two">
+<div>
+<h3>Convention d'appel (AAPCS)</h3>
+<table>
+  <tr><th>Registre</th><th>Rôle</th></tr>
+  <tr><td>R0-R3</td><td>4 premiers arguments ; écrasables par la fonction appelée</td></tr>
+  <tr><td>R0 (R1:R0)</td><td>Valeur de retour (64 bits : R0 = bas, R1 = haut)</td></tr>
+  <tr><td>R4-R11</td><td><strong>À préserver</strong> : PUSH/POP si on les utilise</td></tr>
+  <tr><td>R12</td><td>Temporaire, écrasable</td></tr>
+  <tr><td>LR</td><td>Adresse de retour : à sauvegarder si on fait un BL</td></tr>
+  <tr><td>SP</td><td>Pile, alignée sur 8 octets aux appels</td></tr>
+</table>
+</div>
+<div>
+<h3>Charger le bon type</h3>
+<table>
+  <tr><th>Type C</th><th>Taille</th><th>Lecture</th><th>Écriture</th></tr>
+  <tr><td>uint8_t, bool</td><td>1</td><td>LDRB</td><td>STRB</td></tr>
+  <tr><td>int8_t</td><td>1</td><td><strong>LDRSB</strong></td><td>STRB</td></tr>
+  <tr><td>uint16_t</td><td>2</td><td>LDRH</td><td>STRH</td></tr>
+  <tr><td>int16_t</td><td>2</td><td><strong>LDRSH</strong></td><td>STRH</td></tr>
+  <tr><td>int32_t, uint32_t, pointeur</td><td>4</td><td>LDR</td><td>STR</td></tr>
+  <tr><td>int64_t, double</td><td>8</td><td>LDRD</td><td>STRD</td></tr>
+</table>
+</div>
+</div>
+<table>
+  <tr><th>Comparaison</th><th>&lt;</th><th>≤</th><th>&gt;</th><th>≥</th></tr>
+  <tr><td>Signée (int)</td><td>BLT</td><td>BLE</td><td>BGT</td><td>BGE</td></tr>
+  <tr><td>Non signée (unsigned, pointeurs)</td><td>BLO (= BCC)</td><td>BLS</td><td>BHI</td><td>BHS (= BCS)</td></tr>
+</table>
+<p>Adresse d'un élément de tableau : <code>base + i × taille</code>, soit <code>[Rb, Ri]</code> pour 8 bits, <code>[Rb, Ri, LSL #1]</code> pour 16 bits et <code>[Rb, Ri, LSL #2]</code> pour 32 bits. Autres outils utiles : post-incrément <code>LDRSH R6, [R2], #2</code>, <code>CBZ/CBNZ</code> (saut vers l'avant seulement, registre R0-R7), blocs <code>IT</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Une méthode = une fonction dont le 1er argument caché est <code>this</code></h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre qu'une méthode n'est qu'une fonction qui reçoit l'objet en premier argument caché (R0).</p>
+<p>Un objet n'est rien d'autre qu'une <strong>structure</strong> qui contient ses attributs. Une méthode (non virtuelle) est une fonction ordinaire qui reçoit, en plus de ses arguments, un pointeur vers l'objet : <code>this</code>, toujours dans <strong>R0</strong>. Les arguments visibles sont donc décalés : le 1er va dans R1, le 2e dans R2, le 3e dans R3 (au-delà, sur la pile).</p>
+<div class="two">
+<pre><code><span class="cm">// C++</span>
+<span class="kw">class</span> Counter {
+<span class="kw">public</span>:
+    <span class="kw">int</span> value;
+    <span class="kw">int</span> step;
+    <span class="kw">void</span> <span class="fn">increment</span>() { value += step; }
+};
+Counter c = {0, 1};
+c.increment();</code></pre>
+<pre><code><span class="cm">// Équivalent en C</span>
+<span class="kw">typedef struct</span> { <span class="kw">int</span> value; <span class="kw">int</span> step; } Counter;
+<span class="kw">void</span> <span class="fn">increment</span>(Counter *<span class="kw">this</span>) {
+    <span class="kw">this</span>-&gt;value += <span class="kw">this</span>-&gt;step;
+}
+Counter c = {0, 1};
+increment(&amp;c);      <span class="cm">// R0 = &amp;c</span></code></pre>
+</div>
+<pre><code>_ZN7Counter9incrementEv:     <span class="cm">@ R0 = this ; value à +0, step à +4</span>
+    LDR  R1, [R0]            <span class="cm">@ value</span>
+    LDR  R2, [R0, #4]        <span class="cm">@ step</span>
+    ADD  R1, R1, R2
+    STR  R1, [R0]            <span class="cm">@ value += step</span>
+    BX   LR</code></pre>
+<p><strong>Exemple du cours 6</strong> : <code>class Point { int x; int y; public: void move(int dx, int dy) { x += dx; y += dy; } };</code></p>
+<pre><code>    .global _ZN5Point4moveEii
+_ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span>
+    LDR  R3, [R0]           <span class="cm">@ x</span>
+    ADD  R3, R3, R1
+    STR  R3, [R0]
+    LDR  R3, [R0, #4]       <span class="cm">@ y</span>
+    ADD  R3, R3, R2
+    STR  R3, [R0, #4]
+    BX   LR</code></pre>
+
+<div class="box trap">
+  <strong>Si la méthode appelle une autre fonction, this est en danger</strong>
+  R0-R3 sont écrasés par l'appel. Il faut donc copier <code>this</code> dans un registre protégé (R4…) et sauvegarder LR. Exemple : <code>int Point::norm1() { return abs(x) + abs(y); }</code>
+<pre><code>_ZN5Point5norm1Ev:
+    PUSH {R4, LR}
+    MOV  R4, R0            <span class="cm">@ this survit aux appels dans R4</span>
+    LDR  R0, [R4]          <span class="cm">@ x</span>
+    BL   abs               <span class="cm">@ R0 = abs(x)</span>
+    LDR  R1, [R4, #4]      <span class="cm">@ y (lu avant de réutiliser R4)</span>
+    MOV  R4, R0            <span class="cm">@ R4 = abs(x) ; this n'est plus utile</span>
+    MOV  R0, R1
+    BL   abs               <span class="cm">@ R0 = abs(y)</span>
+    ADD  R0, R0, R4
+    POP  {R4, PC}          <span class="cm">@ retour (PC ← LR sauvegardé)</span></code></pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Les attributs en mémoire : ordre, alignement, padding</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer où chaque attribut est rangé en mémoire (offset) et la taille totale de l'objet.</p>
+<div class="box key">
+  <strong>Les 4 règles</strong>
+  <ol style="margin:4px 0">
+    <li>Les attributs (non statiques) sont rangés <strong>dans l'ordre de déclaration</strong>, <strong>peu importe</strong> <code>private</code>, <code>protected</code> ou <code>public</code>. Ces mots-clés n'existent qu'à la compilation.</li>
+    <li><strong>Alignement naturel</strong> : un attribut de taille t commence à un décalage multiple de t (1 → n'importe où, 2 → pair, 4 → multiple de 4, <code>double</code>/<code>int64_t</code> → multiple de 8). Les trous ainsi créés s'appellent le <strong>padding</strong>.</li>
+    <li><strong>sizeof</strong> est arrondi au multiple de l'alignement le plus grand parmi les attributs (pour qu'un tableau d'objets reste aligné).</li>
+    <li>Les méthodes et les attributs <code>static</code> ne sont <strong>pas</strong> dans l'objet. Un pointeur fait 4 octets. (Culture : une classe avec des méthodes <code>virtual</code> a un pointeur caché de 4 octets, le vptr, au début.)</li>
+  </ol>
+</div>
+
+<h3>Exemple du guide de révision</h3>
+<div class="two">
+<pre><code><span class="kw">class</span> Counter {
+<span class="kw">private</span>:
+    uint8_t mode;
+<span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">increment</span>() { value += step; }
+<span class="kw">protected</span>:
+    int32_t value;
+    int16_t step;
+<span class="kw">public</span>:
+    uint8_t enabled;
+    int32_t <span class="fn">getValue</span>() { <span class="kw">return</span> value; }
+<span class="kw">private</span>:
+    int32_t limit;
+};</code></pre>
+<table class="mem">
+  <tr><th>Décalage</th><th>Contenu</th><th>Taille</th></tr>
+  <tr><td>+0</td><td class="f">mode</td><td>1</td></tr>
+  <tr><td>+1</td><td class="p">padding</td><td>3</td></tr>
+  <tr><td>+4</td><td class="f">value</td><td>4</td></tr>
+  <tr><td>+8</td><td class="f">step</td><td>2</td></tr>
+  <tr><td>+10</td><td class="f">enabled</td><td>1</td></tr>
+  <tr><td>+11</td><td class="p">padding</td><td>1</td></tr>
+  <tr><td>+12</td><td class="f">limit</td><td>4</td></tr>
+  <tr><td colspan="3"><strong>sizeof(Counter) = 16</strong></td></tr>
+</table>
+</div>
+<p>La structure C équivalente : <code>typedef struct { uint8_t mode; int32_t value; int16_t step; uint8_t enabled; int32_t limit; } Counter;</code> plus les fonctions <code>increment(Counter *this)</code> et <code>getValue(Counter *this)</code>.</p>
+
+<h3>Exemple du cours 6 : la structure Position</h3>
+<p><code>struct Position { char x; char y; char z; int time; short scale; };</code> → x à 0, y à 1, z à 2, padding à 3, time à 4, scale à 8, padding à 10-11 : <strong>sizeof = 12</strong>. Dans un tableau, <code>array[i]</code> commence à <code>base + 12·i</code>.</p>
+<p>Avec <code>__packed struct Position</code> (optimisée pour l'espace) : aucun padding, x 0, y 1, z 2, time 3, scale 7, <strong>sizeof = 9</strong>. En contrepartie, les accès non alignés sont plus lents. La version par défaut est optimisée pour la vitesse.</p>
+<div class="box tip"><strong>Minimiser la taille</strong> : déclarer les attributs du plus grand au plus petit. Ex. <code>{ int32_t value; int32_t limit; int16_t step; uint8_t mode; uint8_t enabled; }</code> → 4 + 4 + 2 + 1 + 1 = 12 octets au lieu de 16.</div>
+<details class="hint"><summary>Vérifie-toi : offsets et sizeof de <code>struct { char c; double d; short s; }</code> ?</summary>
+c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au multiple de 8 : <strong>sizeof = 24</strong>.</details>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Le name mangling</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir lire et écrire le nom qu'un compilateur C++ donne à une méthode, et pourquoi <code>extern "C"</code> existe.</p>
+<p>En C++, plusieurs fonctions peuvent porter le même nom (surcharge, méthodes de classes différentes). Le compilateur fabrique donc un <strong>nom de symbole unique</strong> qui encode la classe, la méthode et les types des paramètres. Pour écrire une méthode en assembleur (ou l'appeler depuis l'assembleur), il faut utiliser ce nom.</p>
+<div class="box key" style="text-align:center">
+  <code style="font-size:1.05rem">_Z N <em>longueur</em>Classe <em>longueur</em>méthode E <em>types des paramètres</em></code><br>
+  <span style="color:var(--quiet)">Fonction libre (sans classe) : <code>_Z <em>longueur</em>nom <em>types</em></code>, sans N ni E</span>
+</div>
+<div class="two">
+<table>
+  <tr><th>Code</th><th>Type</th><th>Code</th><th>Type</th></tr>
+  <tr><td class="mono">v</td><td>void (aucun paramètre)</td><td class="mono">b</td><td>bool</td></tr>
+  <tr><td class="mono">c</td><td>char</td><td class="mono">a</td><td>signed char (int8_t)</td></tr>
+  <tr><td class="mono">h</td><td>unsigned char (uint8_t)</td><td class="mono">s</td><td>short (int16_t)</td></tr>
+  <tr><td class="mono">t</td><td>unsigned short (uint16_t)</td><td class="mono">i</td><td>int</td></tr>
+  <tr><td class="mono">j</td><td>unsigned int</td><td class="mono">l</td><td>long</td></tr>
+  <tr><td class="mono">m</td><td>unsigned long</td><td class="mono">x / y</td><td>long long / unsigned</td></tr>
+  <tr><td class="mono">f</td><td>float</td><td class="mono">d</td><td>double</td></tr>
+  <tr><td class="mono">P…</td><td>pointeur vers…</td><td class="mono">K… / R…</td><td>const / référence</td></tr>
+</table>
+<table>
+  <tr><th>Méthode</th><th>Symbole</th></tr>
+  <tr><td>Counter::increment()</td><td class="mono">_ZN7Counter9incrementEv</td></tr>
+  <tr><td>Point::move(int, int)</td><td class="mono">_ZN5Point4moveEii</td></tr>
+  <tr><td>DemoTab::percent(int)</td><td class="mono">_ZN7DemoTab7percentEi</td></tr>
+  <tr><td>MyFIR::FIR(int32_t*)</td><td class="mono">_ZN5MyFIR3FIREPl</td></tr>
+  <tr><td>max(int, int) (libre)</td><td class="mono">_Z3maxii</td></tr>
+  <tr><td>max(float, float) (libre)</td><td class="mono">_Z3maxff</td></tr>
+</table>
+</div>
+<div class="box trap">
+  <strong>Petit piège avec int32_t</strong>
+  Avec le compilateur ARM (arm-none-eabi-gcc), <code>int32_t</code> est un <code>long</code> (code <code>l</code>) et <code>uint32_t</code> un <code>unsigned long</code> (code <code>m</code>), d'où le <code>Pl</code> de <code>_ZN5MyFIR3FIREPl</code>. Le guide donne pourtant <code>_ZN7Counter6updateEji</code> pour <code>update(uint32_t, int32_t)</code>, comme si c'étaient <code>unsigned int</code> et <code>int</code>. À l'examen, le symbole est donné dans l'énoncé : il faut surtout savoir le <em>lire</em> et l'utiliser comme étiquette (<code>.global</code> + étiquette).
+</div>
+<h3><code>extern "C"</code></h3>
+<p>En C, les noms ne sont jamais modifiés. Si du code C++ appelle une fonction écrite en C ou en assembleur sous son nom simple, ou si du code C appelle une fonction écrite en C++ (les callbacks HAL, les ISR comme <code>TIM2_IRQHandler</code>), il faut déclarer la fonction <code>extern "C"</code> pour désactiver le mangling : <code>extern "C" int max(int a, int b);</code>. Sinon, l'éditeur de liens ne trouve pas le symbole, ou la table des vecteurs pointe vers la version par défaut.</p>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. La recette de traduction C/C++ → assembleur (cours 6)</h2>
+<p class="goal">🎯 <strong>But :</strong> avoir une méthode pas à pas pour traduire n'importe quelle fonction C/C++ en assembleur.</p>
+<ol class="steps">
+  <li><strong>La méthode appelle-t-elle une autre fonction ?</strong> Si oui : sauvegarder LR, et copier dans R4-R11 les arguments (dont <code>this</code>) qui servent encore après l'appel.</li>
+  <li><strong>Identifier les variables</strong> : type (taille, signé ou non), valeur ou adresse, locale ou statique.</li>
+  <li><strong>Assigner les registres</strong> : arguments déjà dans R0-R3 ; réassigner si nécessaire (R0 est à la fois <code>this</code> et le retour) ; puis les variables locales.</li>
+  <li><strong>Boucles</strong> → un test + un branchement (« goto »). Idéalement, la condition est placée après le corps, avec un saut initial vers la condition.</li>
+  <li><strong>Tests</strong> : choisir la bonne comparaison (signée ou non signée) et le bon sens du saut (souvent la condition inverse pour sauter par-dessus le <em>then</em>).</li>
+  <li><strong>Mémoire</strong> : la bonne taille et le bon signe (LDRSH pour un int16_t !), et l'adresse des tableaux = base + i × taille.</li>
+  <li><strong>PUSH/POP</strong> de tous les registres protégés utilisés (R4-R11, + LR si appel). Résultat dans R0 (R1:R0 en 64 bits).</li>
+</ol>
+
+<h3>Lire du code généré : DemoTab::percent (cours 6)</h3>
+<pre><code><span class="kw">class</span> DemoTab { <span class="kw">int</span> *tab; <span class="kw">int</span> length; <span class="kw">public</span>: <span class="kw">int</span> <span class="fn">percent</span>(<span class="kw">int</span> ref); };   <span class="cm">// tab à +0, length à +4</span>
+<span class="kw">int</span> DemoTab::percent(<span class="kw">int</span> ref) {
+    <span class="kw">int</span> result = 0;
+    <span class="kw">if</span> (length &gt; 0) {
+        <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; length; i++)
+            <span class="kw">if</span> (tab[i] &lt; ref) result++;
+        result = 100 * result / length;
+    }
+    <span class="kw">return</span> result;
+}</code></pre>
+<pre><code>_ZN7DemoTab7percentEi:              <span class="cm">@ R0 = this, R1 = ref</span>
+    PUSH   {R4}
+    LDR    R4, [R0, #4]             <span class="cm">@ R4 = this-&gt;length</span>
+    CMP    R4, #0
+    BLE    vide                     <span class="cm">@ length ≤ 0 (signé)</span>
+    LDR    R3, [R0, #0]             <span class="cm">@ R3 = this-&gt;tab</span>
+    SUBS   R3, #4                   <span class="cm">@ R3 = tab − 4 (pour le pré-incrément)</span>
+    ADD.W  R0, R3, R4, LSL #2       <span class="cm">@ R0 = adresse du dernier élément</span>
+    MOV.W  R12, #0                  <span class="cm">@ R12 = result</span>
+boucle:
+    LDR.W  R2, [R3, #4]!            <span class="cm">@ R2 = tab[i], avance le pointeur</span>
+    CMP    R2, R1
+    IT     LT
+    ADDLT.W R12, R12, #1            <span class="cm">@ si tab[i] &lt; ref : result++</span>
+    CMP    R3, R0                   <span class="cm">@ dernier élément atteint ?</span>
+    BNE    boucle
+    MOVS   R3, #100
+    MUL.W  R0, R3, R12              <span class="cm">@ 100 * result</span>
+    SDIV   R0, R0, R4               <span class="cm">@ / length</span>
+fin:
+    LDR    R4, [SP], #4             <span class="cm">@ = POP {R4}</span>
+    BX     LR
+vide:
+    MOVS   R0, #0
+    B      fin</code></pre>
+<p>Ce qu'on y voit : le compilateur remplace l'indice <code>i</code> par un <strong>pointeur qui avance</strong>, utilise un bloc <code>IT</code> au lieu d'un branchement, et utilise R12 (qu'on n'a pas besoin de sauvegarder) pour éviter de pousser un registre de plus.</p>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Exercice d'ancien examen : Counter::update</h2>
+<p class="goal">🎯 <strong>But :</strong> appliquer la recette sur une vraie question d'ancien examen.</p>
+<div class="q">
+<h4>Question type (≈ 6 points, maximum 20 minutes)</h4>
+<pre><code><span class="kw">class</span> Counter {
+<span class="kw">private</span>:
+    uint8_t enabled;
+    int32_t value;
+    int16_t step;
+<span class="kw">protected</span>:
+    int32_t limit;
+<span class="kw">public</span>:
+    int32_t <span class="fn">update</span>(uint32_t n, int32_t factor);
+};
+
+int32_t Counter::update(uint32_t n, int32_t factor) {
+    <span class="kw">if</span> (!enabled)
+        <span class="kw">return</span> value;
+    <span class="kw">for</span> (uint32_t i = 0; i &lt; n; i++) {
+        value += step * factor;
+        <span class="kw">if</span> (value &gt; limit) {
+            value = limit;
+            <span class="kw">break</span>;
+        }
+    }
+    <span class="kw">return</span> value;
+}</code></pre>
+<ol>
+  <li>Donnez la structure C équivalente à cette classe.</li>
+  <li>Déterminez les décalages (offsets) des attributs et la taille totale de l'objet en mémoire.</li>
+  <li>Identifiez les registres utilisés pour le passage des paramètres et de la valeur de retour.</li>
+  <li>Implémentez cette méthode en assembleur, sachant que le symbole généré par GCC est <code>_ZN7Counter6updateEji</code>.</li>
+</ol>
+<details class="hint"><summary>Indice</summary>(2) Attention au padding après <code>enabled</code> et après <code>step</code>. (4) Quel LDR pour <code>enabled</code> ? pour <code>step</code> ? <code>i &lt; n</code> est une comparaison non signée ; <code>value &gt; limit</code> est signée. La méthode n'appelle personne : pas besoin de sauver LR.</details>
+<details><summary>Solution</summary>
+<p><strong>1.</strong> <code>typedef struct { uint8_t enabled; int32_t value; int16_t step; int32_t limit; } Counter;</code> (même ordre, sans les mots-clés d'accès) et <code>int32_t update(Counter *this, uint32_t n, int32_t factor);</code></p>
+<p><strong>2.</strong></p>
+<table class="mem">
+  <tr><th>Décalage</th><th>Contenu</th><th>Taille</th></tr>
+  <tr><td>+0</td><td class="f">enabled</td><td>1</td></tr>
+  <tr><td>+1</td><td class="p">padding</td><td>3</td></tr>
+  <tr><td>+4</td><td class="f">value</td><td>4</td></tr>
+  <tr><td>+8</td><td class="f">step</td><td>2</td></tr>
+  <tr><td>+10</td><td class="p">padding</td><td>2</td></tr>
+  <tr><td>+12</td><td class="f">limit</td><td>4</td></tr>
+  <tr><td colspan="3"><strong>Taille totale : 16 octets</strong></td></tr>
+</table>
+<p><strong>3.</strong> R0 = <code>this</code>, R1 = n, R2 = factor ; au retour, R0 = valeur de retour.</p>
+<p><strong>4.</strong> Solution du guide :</p>
+<pre><code>_ZN7Counter6updateEji:
+    PUSH  {R4-R7}
+    LDRB  R3, [R0, #0]     <span class="cm">@ enabled (uint8_t)</span>
+    CMP   R3, #0
+    BEQ   fin              <span class="cm">@ if (!enabled)</span>
+    MOV   R3, #0           <span class="cm">@ i = 0</span>
+boucle:
+    CMP   R3, R1           <span class="cm">@ comparer i et n</span>
+    BHS   fin              <span class="cm">@ si i &gt;= n (NON signé : uint32_t)</span>
+    LDR   R4, [R0, #4]     <span class="cm">@ charger value</span>
+    LDRSH R5, [R0, #8]     <span class="cm">@ charger step (int16_t : SIGNÉ)</span>
+    MUL   R6, R5, R2       <span class="cm">@ step * factor</span>
+    ADD   R4, R4, R6       <span class="cm">@ value += step * factor</span>
+    STR   R4, [R0, #4]     <span class="cm">@ sauvegarder value</span>
+    LDR   R7, [R0, #12]    <span class="cm">@ charger limit</span>
+    CMP   R4, R7
+    BLE   suivant          <span class="cm">@ si value &lt;= limit (SIGNÉ)</span>
+    STR   R7, [R0, #4]     <span class="cm">@ value = limit</span>
+    B     fin              <span class="cm">@ break</span>
+suivant:
+    ADD   R3, R3, #1       <span class="cm">@ i++</span>
+    B     boucle
+fin:
+    LDR   R0, [R0, #4]     <span class="cm">@ return value</span>
+    POP   {R4-R7}
+    BX    LR</code></pre>
+<p><strong>Version optimisée</strong> (bonus « avec optimisation ») : <code>step * factor</code> et <code>limit</code> ne changent pas dans la boucle, donc on les calcule une seule fois, on garde <code>value</code> dans un registre et on l'écrit une seule fois à la fin.</p>
+<pre><code>_ZN7Counter6updateEji:
+    PUSH  {R4-R6}
+    LDR   R4, [R0, #4]     <span class="cm">@ R4 = value</span>
+    LDRB  R3, [R0]         <span class="cm">@ enabled</span>
+    CBZ   R3, fin          <span class="cm">@ désactivé : retourner value</span>
+    LDRSH R5, [R0, #8]     <span class="cm">@ step</span>
+    LDR   R6, [R0, #12]    <span class="cm">@ limit</span>
+    MUL   R5, R5, R2       <span class="cm">@ R5 = step * factor (invariant)</span>
+    MOVS  R3, #0           <span class="cm">@ i</span>
+boucle:
+    CMP   R3, R1
+    BHS   sauve
+    ADD   R4, R4, R5
+    CMP   R4, R6
+    BGT   sature
+    ADDS  R3, R3, #1
+    B     boucle
+sature:
+    MOV   R4, R6           <span class="cm">@ value = limit, puis break</span>
+sauve:
+    STR   R4, [R0, #4]     <span class="cm">@ écrire value une seule fois</span>
+fin:
+    MOV   R0, R4
+    POP   {R4-R6}
+    BX    LR</code></pre>
+<p>Les erreurs qui coûtent des points : LDRH ou LDR au lieu de LDRSH pour <code>step</code> ; BGE/BLT (signés) pour <code>i &lt; n</code> au lieu de BHS/BLO ; offsets sans padding (value à 1, step à 5…) ; oublier PUSH/POP de R4-R7.</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Les instructions DSP / SIMD du Cortex-M4</h2>
+<p class="goal">🎯 <strong>But :</strong> découvrir les instructions qui font deux calculs de 16 bits à la fois (traitement du signal).</p>
+<p><strong>SIMD</strong> (<em>Single Instruction, Multiple Data</em>) : une seule instruction traite plusieurs petites données rangées dans un registre de 32 bits, soit deux valeurs de 16 bits (moitiés <strong>T</strong>op = bits 31:16 et <strong>B</strong>ottom = bits 15:0), ou quatre valeurs de 8 bits.</p>
+<div class="box key">
+  <strong>Little-endian : qui va dans quelle moitié ?</strong>
+  Si <code>R0</code> pointe vers un tableau <code>int16_t a[]</code>, alors <code>LDR R7, [R0]</code> met <strong>a[0] dans la moitié B</strong> (bits 15:0) et <strong>a[1] dans la moitié T</strong> (bits 31:16). Ex. a = {1, 2} → R7 = 0x00020001.
+</div>
+<table>
+  <tr><th>Famille</th><th>Instructions</th><th>Effet</th></tr>
+  <tr><td>Addition/soustraction parallèle</td><td class="mono">SADD16, SSUB16, UADD16, SADD8…</td><td>Deux additions de 16 bits (ou quatre de 8 bits) indépendantes, avec repliement en cas de débordement. Positionnent les flags <strong>GE</strong>.</td></tr>
+  <tr><td>Avec saturation</td><td class="mono">QADD16, QSUB16, QADD, QSUB, UQADD16</td><td>Le résultat est bloqué au min/max au lieu de faire le tour ; flag Q à 1.</td></tr>
+  <tr><td>Avec division par 2 (<em>halving</em>)</td><td class="mono">SHADD16, SHSUB16, UHADD16</td><td>(a + b) / 2 sans débordement possible (moyenne).</td></tr>
+  <tr><td>Multiplication 16 × 16</td><td class="mono">SMULBB, SMULBT, SMULTB, SMULTT</td><td>Rd = Rn[B ou T] × Rm[B ou T] (1re lettre = Rn, 2e = Rm). SMULTB : Rn[T] × Rm[B].</td></tr>
+  <tr><td>Multiplication 32 × 16</td><td class="mono">SMULWB, SMULWT</td><td>Rd = (Rn × Rm[B ou T]) &gt;&gt; 16</td></tr>
+  <tr><td>Partie haute 32 × 32</td><td class="mono">SMMUL, SMMULR</td><td>Rd = (Rn × Rm) &gt;&gt; 32 (R : arrondi)</td></tr>
+  <tr><td>Double multiplication-accumulation 32 bits</td><td class="mono">SMLAD Rd,Rn,Rm,Ra</td><td>Rd = Ra + Rn[T]×Rm[T] + Rn[B]×Rm[B] (SMLSD : avec −)</td></tr>
+  <tr><td>Double multiplication-accumulation 64 bits</td><td class="mono">SMLALD RdLo,RdHi,Rn,Rm</td><td>RdHi:RdLo += Rn[T]×Rm[T] + Rn[B]×Rm[B]. SMLSLD : avec −. Suffixe X : croise T et B.</td></tr>
+  <tr><td>Multiplication-accumulation 32 × 32 → 64</td><td class="mono">SMLAL, UMLAL, SMULL, UMULL</td><td>RdHi:RdLo (+)= Rn × Rm</td></tr>
+  <tr><td>Saturation</td><td class="mono">SSAT Rd,#n,Rm · USAT · SSAT16</td><td>Borne à [−2<sup>n−1</sup>, 2<sup>n−1</sup>−1] (USAT : [0, 2<sup>n</sup>−1])</td></tr>
+  <tr><td>Sélection</td><td class="mono">SEL Rd,Rn,Rm</td><td>Pour chaque octet : celui de Rn si son flag GE = 1, sinon celui de Rm.</td></tr>
+  <tr><td>Extension</td><td class="mono">SXTB16, UXTB16</td><td>Étend les octets 0 et 2 en deux valeurs de 16 bits.</td></tr>
+</table>
+
+<h3>Le bonus du guide : produit scalaire</h3>
+<pre><code>int64_t <span class="fn">dotProduct</span>(int16_t *a, int16_t *b, <span class="kw">unsigned int</span> N) {
+    int64_t result = 0;
+    <span class="kw">for</span> (<span class="kw">unsigned int</span> i = 0; i &lt; N; i++)
+        result += (int32_t)a[i] * b[i];
+    <span class="kw">return</span> result;
+}
+<span class="cm">// Hypothèses : N pair, tableaux alignés sur 4 octets, pas de débordement de l'accumulateur.</span></code></pre>
+<div class="two">
+<div>
+<p><strong>1. Traduction directe</strong></p>
+<pre><code>dotProduct:
+    PUSH  {R4-R9}
+    MOV   R3, #0        <span class="cm">@ i</span>
+    MOV   R4, #0        <span class="cm">@ result bas</span>
+    MOV   R5, #0        <span class="cm">@ result haut</span>
+boucle:
+    CMP   R3, R2
+    BHS   fin           <span class="cm">@ i &gt;= N</span>
+    LSL   R6, R3, #1    <span class="cm">@ offset = 2i</span>
+    LDRSH R7, [R0, R6]  <span class="cm">@ a[i]</span>
+    LDRSH R8, [R1, R6]  <span class="cm">@ b[i]</span>
+    MUL   R7, R7, R8    <span class="cm">@ produit 32 bits</span>
+    ASR   R9, R7, #31   <span class="cm">@ extension de signe</span>
+    ADDS  R4, R4, R7    <span class="cm">@ bas + retenue</span>
+    ADC   R5, R5, R9    <span class="cm">@ haut + retenue</span>
+    ADD   R3, R3, #1
+    B     boucle
+fin:
+    MOV   R0, R4        <span class="cm">@ retour 64 bits</span>
+    MOV   R1, R5        <span class="cm">@ dans R1:R0</span>
+    POP   {R4-R9}
+    BX    LR</code></pre>
+</div>
+<div>
+<p><strong>2. Optimisée avec SMLALD (2 éléments par tour)</strong></p>
+<pre><code>dotProduct:
+    PUSH   {R4-R8}
+    MOV    R3, #0
+    MOV    R4, #0       <span class="cm">@ accumulateur bas</span>
+    MOV    R5, #0       <span class="cm">@ accumulateur haut</span>
+boucle:
+    CMP    R3, R2
+    BHS    fin
+    LSL    R6, R3, #1
+    LDR    R7, [R0, R6] <span class="cm">@ a[i] (B) et a[i+1] (T)</span>
+    LDR    R8, [R1, R6] <span class="cm">@ b[i] (B) et b[i+1] (T)</span>
+    SMLALD R4, R5, R7, R8
+                        <span class="cm">@ += a[i+1]b[i+1] + a[i]b[i]</span>
+    ADD    R3, R3, #2   <span class="cm">@ i += 2</span>
+    B      boucle
+fin:
+    MOV    R0, R4
+    MOV    R1, R5
+    POP    {R4-R8}
+    BX     LR</code></pre>
+</div>
+</div>
+<p>Pourquoi les hypothèses ? <strong>N pair</strong> : on traite 2 éléments par tour, sans élément restant. <strong>Alignement sur 4</strong> : un <code>LDR</code> de 32 bits doit lire deux int16 consécutifs proprement. Le passage à 64 bits (ASR #31 + ADDS/ADC) est fait automatiquement par SMLALD.</p>
+
+<h3>Exemples du cours 12 (sur des tableaux Q15)</h3>
+<pre><code><span class="cm">@ vector_negate_Q15(src R0, dst R1, n R2) : dst[i] = -src[i], 2 à la fois</span>
+    PUSH   {R4, R5, LR}
+    MOV    R3, #0              <span class="cm">@ constante 0</span>
+    MOV    R4, #0              <span class="cm">@ compteur</span>
+    B      check
+loop:
+    LDR    R5, [R0], #4        <span class="cm">@ deux Q15, post-incrément</span>
+    QSUB16 R5, R3, R5          <span class="cm">@ 0 - x, en parallèle, AVEC saturation (-(-1) → 0x7FFF)</span>
+    STR    R5, [R1], #4
+    ADDS   R4, R4, #2
+check:
+    CMP    R4, R2
+    BLT    loop
+    POP    {R4, R5, PC}
+
+<span class="cm">@ vector_mean_Q15 : somme avec SMLAD et le multiplicateur 0x00010001 (1 en haut, 1 en bas)</span>
+    LDR    R6, =0x00010001
+loop2:
+    LDR    R5, [R0], #4
+    SMLAD  R3, R5, R6, R3      <span class="cm">@ R3 += 1·R5[T] + 1·R5[B]</span>
+    ...                        <span class="cm">@ à la fin : SDIV R3, R3, R1 (somme / n)</span>
+
+<span class="cm">@ vector_abs_Q15 : valeur absolue avec SSUB16 + SEL (R6 = 0)</span>
+    LDR    R4, [R0], #4
+    SSUB16 R5, R4, R6          <span class="cm">@ x - 0 : GE = 1 pour les moitiés ≥ 0</span>
+    SEL    R7, R5, R6          <span class="cm">@ garde les moitiés positives, 0 ailleurs</span>
+    SSUB16 R5, R6, R4          <span class="cm">@ 0 - x : GE = 1 là où -x ≥ 0</span>
+    SEL    R8, R5, R6          <span class="cm">@ garde -x là où x était négatif</span>
+    ORR    R5, R7, R8          <span class="cm">@ fusionne les deux sélections</span>
+    STR    R5, [R1], #4</code></pre>
+<p>Le flag Q se lit avec <code>MRS R0, APSR</code> puis <code>TST R0, #(1&lt;&lt;27)</code>, et s'efface avec <code>BIC R0, R0, #(1&lt;&lt;27)</code> puis <code>MSR APSR_nzcvq, R0</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. CMSIS-DSP et les formats Q7, Q15, Q31</h2>
+<p class="goal">🎯 <strong>But :</strong> connaître la bibliothèque CMSIS-DSP et ses formats Q7, Q15, Q31.</p>
+<ul>
+  <li>Types : <code>q7_t</code> (int8), <code>q15_t</code> (int16), <code>q31_t</code> (int32), tous dans [−1, 1[. Conversions : Q7 → Q15 : <code>&lt;&lt; 8</code> ; Q15 → Q31 : <code>&lt;&lt; 16</code> ; Q31 → Q15 : <code>&gt;&gt; 16</code> (on perd la précision du bas).</li>
+  <li>La bibliothèque CMSIS-DSP d'ARM fournit des fonctions déjà optimisées avec ces instructions : <code>arm_dot_prod_q15</code> (résultat q63_t), <code>arm_negate_q15</code>, <code>arm_abs_q15</code>, <code>arm_mean_q15</code>, <code>arm_fir_q15</code>, et les versions <code>_f32</code> qui utilisent la FPU.</li>
+  <li>Elles saturent les résultats et utilisent des accumulateurs plus larges (ex. 64 bits) pour éviter les débordements intermédiaires.</li>
+</ul>
+<p><strong>Le défi du cours 12 : un filtre FIR en C++.</strong> Les coefficients et leur nombre sont des attributs : <code>class MyFIR { public: int16_t *fir; int N; int64_t FIR(int32_t *source); };</code>. Différences avec la version C <code>FIR(short *fir, int *audio, unsigned N)</code> : le nom devient <code>_ZN5MyFIR3FIREPl</code> ; R0 = <code>this</code> (fir à +0, N à +4) ; R1 = source ; R0 ne contient plus l'adresse du tableau fir et R2 ne contient plus N, il faut aller les chercher dans les attributs. Voir l'exercice B5.</p>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples</h3>
+
+<div class="q"><h4>A1. Que vaut <code>sizeof(struct { char c; double d; short s; })</code> sur ARM ?</h4>
+<ol class="choices"><li>11</li><li>12</li><li>16</li><li>24</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> c à 0, d à 8, s à 16, fin à 18 → arrondi à un multiple de 8 = 24.</details></div>
+
+<div class="q"><h4>A2. Quel est le symbole de <code>void Snake::move(int dir)</code> ?</h4>
+<ol class="choices"><li><code>_Z5Snake4movei</code></li><li><code>_ZN5Snake4moveEi</code></li><li><code>_ZN5Snake4moveEv</code></li><li><code>_ZN4move5SnakeEi</code></li><li><code>Snake_move</code></li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> _Z N 5Snake 4move E i. (Le type de retour n'apparaît pas.)</details></div>
+
+<div class="q"><h4>A3. Que signifie <code>_ZN5MyFIR3FIREPl</code> ?</h4>
+<ol class="choices"><li>MyFIR::FIR(long)</li><li>MyFIR::FIR(long*), c'est-à-dire int32_t* sur ARM</li><li>MyFIR::FIRE(long)</li><li>Une fonction libre FIR(MyFIR*)</li><li>MyFIR::FIR(void)</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 3FIR = nom de 3 lettres ; E termine le nom ; Pl = pointeur vers long.</details></div>
+
+<div class="q"><h4>A4. Un attribut <code>int16_t step</code> est au décalage 8. Quelle instruction le charge correctement ?</h4>
+<ol class="choices"><li><code>LDR R5, [R0, #8]</code></li><li><code>LDRH R5, [R0, #8]</code></li><li><code>LDRSH R5, [R0, #8]</code></li><li><code>LDRSB R5, [R0, #8]</code></li><li><code>LDRSH R5, [R0, #16]</code></li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> 16 bits signés → LDRSH (sinon −1 deviendrait 65535). Le décalage est en octets : 8.</details></div>
+
+<div class="q"><h4>A5. Dans une méthode <code>int Foo::bar(int a, int b)</code>, où se trouve b à l'entrée ?</h4>
+<ol class="choices"><li>R0</li><li>R1</li><li>R2</li><li>R3</li><li>Sur la pile</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> R0 = this, R1 = a, R2 = b.</details></div>
+
+<div class="q"><h4>A6. Pour une boucle <code>for (uint32_t i = 0; i &lt; n; i++)</code>, quel branchement sort de la boucle après <code>CMP i, n</code> ?</h4>
+<ol class="choices"><li>BGE</li><li>BHS</li><li>BGT</li><li>BLO</li><li>BLE</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> On sort si i ≥ n, en non signé : BHS. (BGE serait la version signée ; BLO resterait dans la boucle.)</details></div>
+
+<div class="q"><h4>A7. Pourquoi déclare-t-on <code>extern "C" void HAL_UART_RxCpltCallback(...)</code> dans un fichier C++ ?</h4>
+<ol class="choices"><li>Pour que la fonction s'exécute plus vite</li><li>Pour que son nom ne soit pas modifié par le mangling et que la HAL (en C) l'appelle bien</li><li>Pour la rendre privée</li><li>Pour qu'elle puisse utiliser this</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Sinon, le C++ produit un nom décoré, et la HAL continue d'appeler sa version faible (vide) du callback.</details></div>
+
+<div class="q"><h4>A8. R7 = 0x00030002, R8 = 0x00050004, R4:R5 = 0. Après <code>SMLALD R4, R5, R7, R8</code>, R4 vaut :</h4>
+<ol class="choices"><li>8</li><li>15</li><li>23</li><li>0x000F0008</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> T×T + B×B = 3×5 + 2×4 = 15 + 8 = 23 (R5 reste à 0).</details></div>
+
+<div class="q"><h4>A9. R5 = 0x80000001 (deux Q15 : −1 en haut, 1 en bas), R3 = 0. Que donne <code>QSUB16 R5, R3, R5</code> ?</h4>
+<ol class="choices"><li>0x80000001</li><li>0x8000FFFF</li><li>0x7FFFFFFF</li><li>0x7FFF0001</li><li>0x00000000</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Haut : 0 − (−32768) = +32768, saturé à 0x7FFF. Bas : 0 − 1 = −1 = 0xFFFF. Avec SSUB16, le haut aurait donné 0x8000 (repliement).</details></div>
+
+<div class="q"><h4>A10. Que calcule <code>SMULTB R0, R1, R2</code> ?</h4>
+<ol class="choices"><li>R1[B] × R2[T]</li><li>R1[T] × R2[B]</li><li>R1[T] × R2[T]</li><li>(R1 × R2[B]) &gt;&gt; 16</li><li>R1 × R2</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 1re lettre (T) pour Rn = R1, 2e lettre (B) pour Rm = R2.</details></div>
+
+<div class="q"><h4>A11. Laquelle de ces affirmations est vraie pour une classe C++ simple (sans virtual) ?</h4>
+<ol class="choices"><li>Les attributs sont rangés dans l'ordre de déclaration, même s'ils sont private, protected ou public</li><li>Les méthodes n'occupent aucune place dans l'objet</li><li>Une méthode écrite en assembleur peut lire un attribut private</li><li>Toutes ces réponses</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>D.</strong> Toutes ces réponses : les contrôles d'accès n'existent qu'à la compilation.</details></div>
+
+<div class="q"><h4>A12. Un tableau <code>int16_t a[]</code> commence à 0x20000000 avec a[0] = 0x1111 et a[1] = 0x2222. Que donne <code>LDR R7, [R0]</code> si R0 = 0x20000000 ?</h4>
+<ol class="choices"><li>0x11112222</li><li>0x22221111</li><li>0x00001111</li><li>0x11110000</li><li>Une faute d'alignement</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Little-endian : a[0] dans la moitié basse, a[1] dans la moitié haute.</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>B1. Bonus du guide : produit scalaire (4 points, maximum 15 minutes)</h4>
+<p>Refais <strong>sans regarder</strong> les deux versions de <code>dotProduct</code> de la section 7 (directe, puis optimisée avec une instruction DSP qui traite deux éléments par itération). Justifie chaque hypothèse.</p>
+<details><summary>Solution</summary>Voir la section 7. Points clés : LDRSH + MUL + ASR #31 + ADDS/ADC dans la version directe ; LDR (deux int16) + SMLALD + i += 2 dans la version optimisée ; retour dans R1:R0 ; PUSH/POP des registres R4 et plus.</details>
+</div>
+
+<div class="q">
+<h4>B2. Classe Thermo (5 points, maximum 15 minutes)</h4>
+<pre><code><span class="kw">class</span> Thermo {
+    int16_t *samples;
+    uint16_t count;
+    int8_t   offset;
+<span class="kw">public</span>:
+    int32_t <span class="fn">average</span>();
+};
+int32_t Thermo::average() {
+    <span class="kw">if</span> (count == 0) <span class="kw">return</span> 0;
+    int32_t sum = 0;
+    <span class="kw">for</span> (uint16_t i = 0; i &lt; count; i++)
+        sum += samples[i] + offset;
+    <span class="kw">return</span> sum / count;
+}</code></pre>
+<p>(a) Offsets et sizeof. (b) Symbole de la méthode. (c) Traduction en assembleur.</p>
+<details class="hint"><summary>Indice</summary>Trois LDR différents pour les trois attributs. <code>samples[i]</code> : base + 2i. La division <code>sum / count</code> : count est promu en <code>int</code> → division signée.</details>
+<details><summary>Solution</summary>
+<p>a) samples à 0 (pointeur, 4 octets), count à 4, offset à 6, padding à 7 → <strong>sizeof = 8</strong>.</p>
+<p>b) <code>_ZN6Thermo7averageEv</code>.</p>
+<pre><code>_ZN6Thermo7averageEv:
+    PUSH  {R4, R5}
+    LDRH  R1, [R0, #4]          <span class="cm">@ count (uint16_t)</span>
+    CBZ   R1, zero              <span class="cm">@ count == 0 → 0</span>
+    LDR   R2, [R0]              <span class="cm">@ samples (pointeur)</span>
+    LDRSB R3, [R0, #6]          <span class="cm">@ offset (int8_t : signé)</span>
+    MOVS  R4, #0                <span class="cm">@ sum</span>
+    MOVS  R5, #0                <span class="cm">@ i</span>
+boucle:                         <span class="cm">@ count &gt; 0 garanti : test en fin de boucle</span>
+    LDRSH R0, [R2, R5, LSL #1]  <span class="cm">@ samples[i]</span>
+    ADD   R0, R0, R3            <span class="cm">@ + offset</span>
+    ADD   R4, R4, R0            <span class="cm">@ sum +=</span>
+    ADDS  R5, R5, #1            <span class="cm">@ i++</span>
+    CMP   R5, R1
+    BLO   boucle                <span class="cm">@ i &lt; count (non signé)</span>
+    SDIV  R0, R4, R1            <span class="cm">@ sum / count (signé)</span>
+    POP   {R4, R5}
+    BX    LR
+zero:
+    MOVS  R0, #0
+    POP   {R4, R5}
+    BX    LR</code></pre>
+</details>
+</div>
+
+<div class="q">
+<h4>B3. De l'assembleur vers le C++ (3 points, maximum 8 minutes)</h4>
+<pre><code>_ZN6Buffer4pushEh:
+    LDRB  R2, [R0, #4]
+    LDR   R3, [R0]
+    STRB  R1, [R3, R2]
+    ADDS  R2, R2, #1
+    AND   R2, R2, #15
+    STRB  R2, [R0, #4]
+    BX    LR</code></pre>
+<p>Donne la déclaration de la classe (types et ordre des attributs) et le code C++ de la méthode.</p>
+<details><summary>Solution</summary>
+<pre><code><span class="kw">class</span> Buffer {
+    uint8_t *data;     <span class="cm">// +0 (LDR : pointeur)</span>
+    uint8_t  head;     <span class="cm">// +4 (LDRB / STRB)</span>
+<span class="kw">public</span>:
+    <span class="kw">void</span> <span class="fn">push</span>(uint8_t v);   <span class="cm">// "h" = unsigned char ; rien n'est retourné</span>
+};
+<span class="kw">void</span> Buffer::push(uint8_t v) {
+    data[head] = v;
+    head = (head + 1) % 16;    <span class="cm">// ou &amp; 15 : buffer circulaire de 16 octets</span>
+}</code></pre>
+<p>C'est le principe du buffer circulaire de Snake et du RingBuffer de Pac-Man. Un modulo par une puissance de 2 devient un simple ET.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B4. Méthode qui appelle une fonction (3 points, maximum 8 minutes)</h4>
+<p>Qu'est-ce qui ne va pas dans cette traduction de <code>int Point::norm1() { return abs(x) + abs(y); }</code> ? Corrige-la.</p>
+<pre><code>_ZN5Point5norm1Ev:
+    LDR  R1, [R0]
+    MOV  R0, R1
+    BL   abs
+    MOV  R2, R0
+    LDR  R0, [R0, #4]
+    BL   abs
+    ADD  R0, R0, R2
+    BX   LR</code></pre>
+<details><summary>Solution</summary>
+<p>(1) LR n'est pas sauvegardé : après le premier BL, le <code>BX LR</code> final reviendrait dans la méthode elle-même. (2) <code>this</code> est perdu : R0 contient abs(x) quand on fait <code>LDR R0, [R0, #4]</code>. (3) R2 (abs(x)) n'est pas préservé par le 2e appel. Il faut garder this, puis abs(x), dans R4, et faire PUSH {R4, LR} / POP {R4, PC}. Version corrigée : voir l'encadré de la section 2.</p>
+</details>
+</div>
+
+<div class="q">
+<h4>B5. Le FIR du cours 12 en C++ (5 points, maximum 15 minutes)</h4>
+<pre><code><span class="kw">class</span> MyFIR {
+<span class="kw">public</span>:
+    int16_t *fir;   <span class="cm">// coefficients Q15</span>
+    <span class="kw">int</span> N;
+    int64_t <span class="fn">FIR</span>(int32_t *source);
+};
+int64_t MyFIR::FIR(int32_t *source) {
+    int64_t acc = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; N; i++)
+        acc += (int64_t)fir[i] * source[i];
+    <span class="kw">return</span> acc;
+}</code></pre>
+<p>Écris <code>_ZN5MyFIR3FIREPl</code> en assembleur, en utilisant une instruction qui multiplie et accumule sur 64 bits.</p>
+<details class="hint"><summary>Indice</summary>fir à +0, N à +4 ; R1 = source. <code>SMLAL RdLo, RdHi, Rn, Rm</code> fait RdHi:RdLo += Rn × Rm (signé). Le retour 64 bits va dans R1:R0, donc l'accumulateur ne peut pas être R0/R1 pendant la boucle (R1 = source).</details>
+<details><summary>Solution</summary>
+<pre><code>_ZN5MyFIR3FIREPl:
+    PUSH  {R4-R6}
+    LDR   R2, [R0]           <span class="cm">@ R2 = this-&gt;fir</span>
+    LDR   R3, [R0, #4]       <span class="cm">@ R3 = this-&gt;N</span>
+    MOVS  R4, #0             <span class="cm">@ acc bas</span>
+    MOVS  R5, #0             <span class="cm">@ acc haut</span>
+    CMP   R3, #0
+    BLE   fin                <span class="cm">@ N est un int (signé)</span>
+boucle:
+    LDRSH R6, [R2], #2       <span class="cm">@ fir[i] (int16 signé), post-incrément</span>
+    LDR   R0, [R1], #4       <span class="cm">@ source[i] (int32)</span>
+    SMLAL R4, R5, R6, R0     <span class="cm">@ acc += fir[i] * source[i] sur 64 bits</span>
+    SUBS  R3, R3, #1         <span class="cm">@ compteur à rebours</span>
+    BNE   boucle
+fin:
+    MOV   R0, R4             <span class="cm">@ retour 64 bits : R1:R0</span>
+    MOV   R1, R5
+    POP   {R4-R6}
+    BX    LR</code></pre>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p>Écris ta réponse en 2 ou 3 phrases complètes avant d'ouvrir la solution.</p>
+
+<div class="q">
+<h4>C1. (2 points) Pourquoi l'ordre de déclaration des attributs d'une classe peut-il changer son sizeof, et comment le minimiser ?</h4>
+<details><summary>Solution type</summary>
+<p>Chaque attribut doit être placé à un décalage multiple de sa taille (alignement naturel), donc le compilateur insère du padding quand un petit attribut est suivi d'un plus grand. La taille totale est aussi arrondie au multiple de l'alignement le plus grand. En déclarant les attributs du plus grand au plus petit, on élimine presque tout le padding (ex. Counter passe de 16 à 12 octets).</p>
+</details>
+</div>
+
+<div class="q">
+<h4>C2. (2 points) Expliquez pourquoi une instruction comme SMLALD accélère un produit scalaire de vecteurs int16_t, et quelles conditions cela impose sur les données.</h4>
+<details><summary>Solution type</summary>
+<p>SMLALD fait deux multiplications 16 × 16 et les ajoute à un accumulateur de 64 bits en une seule instruction. Combinée à un LDR qui charge deux int16 d'un coup, elle remplace environ six instructions par élément et divise le nombre de tours de boucle par deux. Il faut toutefois un nombre d'éléments pair (ou traiter le dernier à part) et des tableaux alignés sur 4 octets.</p>
+</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Pour ta feuille de notes</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="sheet">
+<ul>
+  <li>Méthode : <strong>R0 = this</strong>, args R1-R3, retour R0 (R1:R0 en 64 bits). Si appel : PUSH {R4, LR}, this → R4.</li>
+  <li>Attributs : ordre de déclaration (private/public ignorés), alignement naturel (1/2/4/8), padding, sizeof arrondi à l'alignement max. Méthodes et static hors de l'objet. Pointeur = 4.</li>
+  <li>Mangling : <code>_ZN</code> len Classe len méthode <code>E</code> types ; libre : <code>_Z</code> len nom types. v b c a h s t i j l m x y f d, P = pointeur, K = const. <code>extern "C"</code> = pas de mangling.</li>
+  <li>LDRB / LDRSB / LDRH / <strong>LDRSH</strong> / LDR. Signé : BLT BLE BGT BGE. Non signé : BLO BLS BHI BHS.</li>
+  <li>Tableau : [Rb, Ri, LSL #taille] ; post-index [R0], #4.</li>
+  <li>SIMD : LDR de 2 int16 → a[i] en B, a[i+1] en T. SMLALD Lo,Hi,Rn,Rm : += T×T + B×B. SMLAD Rd,Rn,Rm,Ra. SMULxy : x pour Rn, y pour Rm. QADD16/QSUB16 saturent (flag Q, bit 27). SEL selon GE. SSAT Rd,#n,Rm.</li>
+  <li>dotProduct simple : LDRSH, MUL, ASR #31, ADDS/ADC.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<ul class="check">
+  <li><input type="checkbox" id="k1"><label for="k1">Je donne la structure C équivalente à une classe et la signature avec this.</label></li>
+  <li><input type="checkbox" id="k2"><label for="k2">Je calcule les offsets (avec le padding) et le sizeof d'une classe.</label></li>
+  <li><input type="checkbox" id="k3"><label for="k3">Je lis et j'écris un symbole manglé.</label></li>
+  <li><input type="checkbox" id="k4"><label for="k4">Je choisis le bon LDR et le bon branchement (signé / non signé).</label></li>
+  <li><input type="checkbox" id="k5"><label for="k5">J'ai traduit Counter::update en moins de 20 minutes sans aide.</label></li>
+  <li><input type="checkbox" id="k6"><label for="k6">Je sais protéger this et LR quand une méthode appelle une fonction.</label></li>
+  <li><input type="checkbox" id="k7"><label for="k7">J'écris le produit scalaire avec SMLALD et je justifie les hypothèses.</label></li>
+  <li><input type="checkbox" id="k8"><label for="k8">Je connais l'effet de QADD16, QSUB16, SMULxy, SMLAD, SMLALD, SEL et SSAT.</label></li>
+  <li><input type="checkbox" id="k9"><label for="k9">Je sais traduire de l'assembleur vers le C++ (types déduits des LDR).</label></li>
+</ul>
+<p style="color:var(--quiet)">Prochain thème du plan : les timers (<code>revision_4_timers.html</code>, à demander).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-cppasm-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

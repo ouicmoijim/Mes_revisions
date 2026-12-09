@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Résumés des cours (première lecture)</title>
+<style>
+  :root { --bg:#0f1115; --ink:#e3e6eb; --quiet:#9aa4b2; --line:#2c323d; --accent:#6cb6ff; --tint:#1e222b; --card:#171a21; }
+  html { color-scheme: dark; }
+  a { color: var(--accent); }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); line-height: 1.55; margin: 0; background: var(--bg); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 16px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 24px 0 8px; }
+  nav { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 20px; columns: 2; }
+  nav a { color: var(--accent); text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--tint); }
+  code { background: var(--tint); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  .idee { background: #16273b; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; }
+  .meta { font-size: 0.93rem; color: var(--quiet); }
+  .meta strong { color: var(--ink); }
+  figure { margin: 16px 0; }
+  figcaption { color: var(--quiet); font-size: 0.93rem; margin-top: 6px; }
+  svg { width: 100%; height: auto; }
+  @media print { nav { display: none; } main { padding: 0; } h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ELE3312 – Résumés des cours (première lecture)</h1>
+<div class="byline">Préparé le 8 décembre 2026</div>
+<p>Un résumé court par cours, pour savoir de quoi on parle avant d'étudier en détail. Pour chaque cours : l'idée, les mots-clés à reconnaître et les documents reliés.</p>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#carte">Carte du cours</a></li>
+    <li><a href="#c6">Cours 6 – Mémoire et C++ en asm</a></li>
+    <li><a href="#c7">Cours 7 – Interruptions</a></li>
+    <li><a href="#c8">Cours 8 – Timers et GPIO</a></li>
+    <li><a href="#c9">Cours 9 – DAC, ADC, DMA</a></li>
+    <li><a href="#c10">Cours 10 – UART, I2C, SPI</a></li>
+    <li><a href="#c11">Cours 11 – Virgule fixe et flottante</a></li>
+    <li><a href="#c12">Cours 12 – DSP et CMSIS</a></li>
+    <li><a href="#labos">Hors cours : labos</a></li>
+  </ol>
+</nav>
+
+<h2 id="carte">Carte du cours</h2>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="Les périphériques travaillent seuls et préviennent le CPU" font-family="system-ui, sans-serif" font-size="13">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker></defs>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="#e3e6eb">Les périphériques travaillent seuls et préviennent le CPU</text>
+  <g fill="none" stroke="#5c6573" stroke-width="1.25">
+    <path d="M176 108H224" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <path d="M560 108H512" marker-end="url(#arr)"/>
+    <path d="M648 196V156" marker-end="url(#arr)"/>
+    <path d="M368 156V196" marker-end="url(#arr)"/>
+    <path d="M100 156V212" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <path d="M176 252H216" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  </g>
+  <rect x="24" y="60" width="152" height="96" rx="8" fill="none" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="100" y="84" text-anchor="middle" font-weight="600" fill="#e3e6eb">Mémoire (RAM)</text>
+  <text x="100" y="100" text-anchor="middle" font-size="11.5" fill="#9aa4b2">variables, piles,</text>
+  <text x="100" y="116" text-anchor="middle" font-size="11.5" fill="#9aa4b2">buffers audio</text>
+  <rect x="224" y="60" width="288" height="96" rx="8" fill="none" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="368" y="84" text-anchor="middle" font-weight="600" fill="#e3e6eb">CPU Cortex-M4</text>
+  <text x="368" y="100" text-anchor="middle" font-size="11.5" fill="#9aa4b2">C/C++ traduit en asm (cours 6)</text>
+  <text x="368" y="116" text-anchor="middle" font-size="11.5" fill="#9aa4b2">FPU : virgule fixe et flottante (cours 11)</text>
+  <text x="368" y="132" text-anchor="middle" font-size="11.5" fill="#9aa4b2">DSP / SIMD (cours 12)</text>
+  <rect x="560" y="60" width="176" height="96" rx="8" fill="#16273b" stroke="#6cb6ff" stroke-width="2"/>
+  <text x="648" y="84" text-anchor="middle" font-weight="600" fill="#e3e6eb">NVIC</text>
+  <text x="648" y="100" text-anchor="middle" font-size="11.5" fill="#e3e6eb">interruptions,</text>
+  <text x="648" y="116" text-anchor="middle" font-size="11.5" fill="#e3e6eb">SysTick (cours 7)</text>
+  <rect x="24" y="212" width="152" height="80" rx="8" fill="none" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="100" y="236" text-anchor="middle" font-weight="600" fill="#e3e6eb">DMA (cours 9)</text>
+  <text x="100" y="252" text-anchor="middle" font-size="11.5" fill="#9aa4b2">copie sans le CPU</text>
+  <text x="100" y="268" text-anchor="middle" font-size="11.5" fill="#9aa4b2">mémoire et périph.</text>
+  <rect x="216" y="196" width="520" height="140" rx="8" fill="#171a21" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="232" y="220" font-weight="600" fill="#e3e6eb">Périphériques</text>
+  <rect x="232" y="236" width="152" height="84" rx="8" fill="#1e222b" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="308" y="260" text-anchor="middle" font-weight="600" fill="#e3e6eb">Timers, GPIO</text>
+  <text x="308" y="276" text-anchor="middle" font-size="11.5" fill="#9aa4b2">cours 8</text>
+  <text x="308" y="292" text-anchor="middle" font-size="11.5" fill="#9aa4b2">PWM, capture, clavier</text>
+  <rect x="400" y="236" width="152" height="84" rx="8" fill="#1e222b" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="476" y="260" text-anchor="middle" font-weight="600" fill="#e3e6eb">DAC, ADC</text>
+  <text x="476" y="276" text-anchor="middle" font-size="11.5" fill="#9aa4b2">cours 9</text>
+  <text x="476" y="292" text-anchor="middle" font-size="11.5" fill="#9aa4b2">son, potentiomètre</text>
+  <rect x="568" y="236" width="152" height="84" rx="8" fill="#1e222b" stroke="#5c6573" stroke-width="1.25"/>
+  <text x="644" y="260" text-anchor="middle" font-weight="600" fill="#e3e6eb">UART, I2C, SPI</text>
+  <text x="644" y="276" text-anchor="middle" font-size="11.5" fill="#9aa4b2">cours 10</text>
+  <text x="644" y="292" text-anchor="middle" font-size="11.5" fill="#9aa4b2">PC, capteur, écran</text>
+  <text x="536" y="100" text-anchor="middle" font-size="11.5" fill="#9aa4b2">IRQ</text>
+  <text x="656" y="180" font-size="11.5" fill="#9aa4b2">requête</text>
+  <text x="376" y="180" font-size="11.5" fill="#9aa4b2">configure les registres</text>
+</svg>
+<figcaption>Les cours 7 à 10 décrivent chacun une partie du microcontrôleur ; les cours 6, 11 et 12 se passent dans le CPU. Le CPU configure les périphériques par leurs registres, ceux-ci le préviennent par interruption, et le DMA déplace les données sans lui.</figcaption>
+</figure>
+
+<h2 id="c6">Cours 6 — Mémoire, structures et C++ en assembleur</h2>
+<p class="idee"><strong>L'idée :</strong> comment les données du C et du C++ sont rangées en mémoire, et comment une classe C++ devient de l'assembleur. C'est le pont entre la matière de l'intra et celle du final.</p>
+<ul>
+  <li>Chaque type a une taille et un <strong>alignement</strong> : <code>char</code> 1, <code>short</code> 2, <code>int</code>/pointeur 4, <code>long long</code> 8. Le compilateur ajoute du <strong>padding</strong> dans les structures.</li>
+  <li>Un tableau commence à une adresse de base ; l'élément i est à base + i × taille.</li>
+  <li>Les périphériques sont accédés par pointeur de structure, par exemple <code>SysTick-&gt;LOAD</code>.</li>
+  <li>Une <strong>méthode</strong> C++ est une fonction ordinaire qui reçoit <code>this</code> (l'adresse de l'objet) dans <strong>R0</strong>. Les attributs sont lus à des décalages fixes de <code>this</code>.</li>
+  <li><strong>Name mangling</strong> : le nom de la méthode est encodé avec sa classe et ses types, par exemple <code>_ZN7Counter6updateEji</code>. <code>extern "C"</code> désactive ce codage.</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> alignement, padding, <code>__packed</code>, <code>static</code>, LDRB/LDRSH, <code>this</code>, mangling, <code>extern "C"</code>.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>autres documents du cours/cours6/</code> (<code>DemoTab.cpp</code>, une classe traduite en asm) ; activités pédagogiques AccesMemoire et ConventionsAppelCpp ; guide de révision, diapos 64-78 (exemple <code>Counter</code> et produit scalaire).</p>
+
+<h2 id="c7">Cours 7 — Interruptions et SysTick</h2>
+<p class="idee"><strong>L'idée :</strong> au lieu de vérifier sans arrêt si un périphérique a besoin du CPU (polling), le périphérique <strong>interrompt</strong> le programme. Le CPU sauvegarde son état, exécute une petite fonction (l'ISR), puis reprend où il était.</p>
+<ul>
+  <li>Le <strong>NVIC</strong> gère les interruptions : il les active, les met en attente et choisit la plus prioritaire (valeur plus petite = plus urgente).</li>
+  <li>La <strong>table des vecteurs</strong> au début de la mémoire contient l'adresse de chaque ISR.</li>
+  <li>À l'entrée, le matériel <strong>empile automatiquement 8 registres</strong> (R0-R3, R12, LR, PC, xPSR) et met une valeur spéciale <strong>EXC_RETURN</strong> dans LR. Un <code>BX LR</code> avec cette valeur fait le retour.</li>
+  <li>Deux modes (Thread pour le programme, Handler pour les ISR) et deux piles (MSP et PSP).</li>
+  <li>Le <strong>SysTick</strong> est un petit compteur du cœur qui génère une interruption à intervalle régulier (1 ms dans les labos).</li>
+  <li>Bonne pratique : l'ISR lève un <strong>flag <code>volatile</code></strong>, le <code>main</code> fait le travail.</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> NVIC, IRQn, ISR, vecteur, auto-stacking, EXC_RETURN, MSP/PSP, PRIMASK, SysTick, <code>volatile</code>.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours7/</code> (horloge jour/h/min/s avec <code>HAL_SYSTICK_Callback</code>) ; activité InterruptionsTimers (EXTI, HardFault) ; labo 3 (SysTick qui cadence le jeu) ; guide, diapos 10-20 (exercice Q5 de pile).</p>
+
+<h2 id="c8">Cours 8 — Timers et GPIO</h2>
+<p class="idee"><strong>L'idée :</strong> un timer est un compteur matériel qui avance tout seul au rythme d'une horloge. Il sert à mesurer le temps, à déclencher des événements réguliers et à générer ou mesurer des signaux sur des broches.</p>
+<ul>
+  <li><strong>PSC</strong> (prescaler) ralentit l'horloge ; <strong>ARR</strong> fixe la valeur où le compteur recommence. Fréquence de débordement = f / ((PSC+1)(ARR+1)).</li>
+  <li>Au débordement, le flag <strong>UIF</strong> se lève et peut déclencher une interruption.</li>
+  <li><strong>Output compare</strong> : quand le compteur égale <strong>CCR</strong>, la broche change (haut, bas, bascule).</li>
+  <li><strong>PWM</strong> : signal carré dont on règle le rapport cyclique avec CCR (ex. intensité d'une LED).</li>
+  <li><strong>Input capture</strong> : sur un front d'une broche, la valeur du compteur est copiée dans CCR ; on mesure ainsi une durée (ex. capteur ultrason).</li>
+  <li><strong>GPIO</strong> : broches configurées en entrée, sortie, fonction alternative ou analogique, avec des registres mappés en mémoire (MODER, IDR, ODR, BSRR, PUPDR).</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> PSC, ARR, CNT, CCR, UIF, DIER, output compare, toggle, PWM1/PWM2, rapport cyclique, input capture, MODER, open-drain, pull-up.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours8/</code> (TIM2 et machine à états SOS) ; activité InterruptionsTimers (output compare à 220 Hz, PWM) ; labo 5 (LED RGB en PWM, ultrason) ; guide, diapos 21-31 (QCM toggle et PWM).</p>
+
+<h2 id="c9">Cours 9 — DAC, ADC et DMA</h2>
+<p class="idee"><strong>L'idée :</strong> passer du monde numérique au monde analogique et inversement, sans occuper le CPU.</p>
+<ul>
+  <li><strong>DAC</strong> (numérique → analogique) : un nombre de N bits devient une tension, V = Vref × D / (2^N − 1). Sert à produire du son.</li>
+  <li><strong>ADC</strong> (analogique → numérique) : une tension devient un nombre. L'ADC du cours est à <strong>approximations successives (SAR)</strong> : il échantillonne la tension, puis trouve chaque bit par recherche binaire, un bit par cycle.</li>
+  <li>Temps de conversion = temps d'échantillonnage + N cycles.</li>
+  <li><strong>DMA</strong> : un contrôleur qui copie des données entre mémoire et périphérique sans le CPU. En mode <strong>circulaire</strong> avec deux moitiés de tampon (<strong>double buffer</strong>), le CPU remplit une moitié pendant que le DMA lit l'autre.</li>
+  <li>Pour un son : un timer cadence le DAC, le DMA lui fournit les échantillons, une table (LUT) de sinus donne la forme d'onde.</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> LSB, résolution, Vref, SAR, échantillonneur-bloqueur, Nyquist, DMA, circulaire, half-transfer, transfer complete, LUT, TRGO.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours9/</code> (DAC + DMA + LUT de sinus) ; activité Analogique (ADC/DAC manuels et par DMA) ; labo 4 (musique de Pac-Man et de Snake) et labo 5 (potentiomètre sur l'ADC) ; guide, diapos 45-54 (QCM du temps de conversion, Q6 sur l'ADC SAR).</p>
+
+<h2 id="c10">Cours 10 — UART, I2C et SPI</h2>
+<p class="idee"><strong>L'idée :</strong> trois façons d'échanger des octets bit par bit avec un autre circuit (un PC, un capteur, un écran).</p>
+<table>
+  <tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr>
+  <tr><td>Fils</td><td>TX, RX (croisés) + GND</td><td>SDA, SCL</td><td>SCLK, MOSI, MISO, SS</td></tr>
+  <tr><td>Horloge partagée</td><td>Non (asynchrone, même baud des deux côtés)</td><td>Oui</td><td>Oui</td></tr>
+  <tr><td>Participants</td><td>2</td><td>Plusieurs maîtres et esclaves, adressés</td><td>1 maître, un SS par esclave</td></tr>
+  <tr><td>Accusé de réception</td><td>Non</td><td>Oui (ACK/NACK)</td><td>Non</td></tr>
+  <tr><td>Dans le projet</td><td>Multijoueur (UART5), <code>printf</code> (USART2)</td><td>Accéléromètre MPU-6050 (I2C3)</td><td>Écran (SPI1)</td></tr>
+</table>
+<ul>
+  <li>Trame UART : bit de start à 0, 8 bits de données (bit de poids faible en premier), parité optionnelle, bit de stop à 1.</li>
+  <li>Trois façons d'utiliser un périphérique dans HAL : bloquant, par interruption (<code>_IT</code>) ou par DMA (<code>_DMA</code>).</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> baud, trame, parité, framing error, USARTDIV, START/STOP, adresse 7 bits, R/W, ACK, repeated START, open-drain, CPOL/CPHA, RS-232/485.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours10/</code> (ping-pong d'un octet entre deux cartes par UART en interruption) ; labo 4 (lecture I2C du MPU-6050) et labo 5 (protocole de messages UART) ; guide, diapos 32-44 (QCM débit UART, 9600 contre 19200, séquence I2C).</p>
+
+<h2 id="c11">Cours 11 — Virgule fixe et virgule flottante</h2>
+<p class="idee"><strong>L'idée :</strong> représenter des nombres non entiers (1,5 ; −0,375) avec des bits. Deux approches : la virgule fixe (rapide, sur des entiers) et la virgule flottante (grande plage, demande une FPU).</p>
+<ul>
+  <li><strong>Virgule fixe</strong> : on choisit où est la virgule. En <strong>UQm.n</strong> ou <strong>Qm.n</strong> (signé), il y a n bits après la virgule ; la valeur = entier / 2^n. Les additions et multiplications se font avec les instructions entières, en surveillant le format du résultat.</li>
+  <li><strong>Virgule flottante IEEE 754</strong> : signe, exposant et mantisse, comme une notation scientifique en binaire. En simple précision : 1 + 8 + 23 bits, biais de 127.</li>
+  <li>Cas spéciaux : zéro, infini, NaN et nombres sous-normaux (très petits).</li>
+  <li>La <strong>FPU</strong> du Cortex-M4 fait les calculs float en matériel, en simple précision seulement, avec ses propres registres s0-s31 et des instructions qui commencent par V (VADD, VMUL…).</li>
+  <li>L'examen aime les <strong>formats « jouets »</strong> de 8 bits : plus grand nombre, plus petit, encodage, addition.</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> UQm.n, Qm.n, débordement, troncature, IEEE 754, biais, mantisse, sous-normal, NaN, arrondi au pair, FPU, VCVT, FPSCR.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours11/</code> (débordements float et int8, racine de 2 en UQ1.31) ; activité ArithmEntiere (flags et saturation) ; guide, diapos 55-63 (Q3 format flottant de 8 bits, Q4 addition Q3.28 + Q4.27 en asm).</p>
+
+<h2 id="c12">Cours 12 — DSP, CMSIS et conditions de l'examen</h2>
+<p class="idee"><strong>L'idée :</strong> le Cortex-M4 a des instructions spéciales de traitement du signal (DSP) qui font plusieurs calculs en une seule instruction. Le cours se termine sur les conditions de l'examen final.</p>
+<ul>
+  <li><strong>SIMD</strong> : un registre de 32 bits contient deux valeurs de 16 bits (ou quatre de 8 bits), traitées en même temps (<code>SADD16</code>, <code>QSUB16</code>).</li>
+  <li><strong>Multiplication-accumulation</strong> : <code>SMLAD</code> et <code>SMLALD</code> font deux multiplications 16 bits et additionnent le tout. C'est l'outil des filtres et des produits scalaires.</li>
+  <li><strong>Saturation</strong> : au lieu de déborder, le résultat est bloqué au maximum ou au minimum (<code>QADD</code>, <code>SSAT</code>, flag Q).</li>
+  <li><strong>CMSIS-DSP</strong> : bibliothèque ARM de fonctions déjà optimisées (filtres, FFT, vecteurs) dans les formats Q7, Q15, Q31 et float.</li>
+  <li>Conditions de l'examen : voir <a href="0_plan_etude.html">le plan d'étude</a>.</li>
+</ul>
+<p class="meta"><strong>Mots-clés :</strong> SIMD, SMLAD, SMLALD, SMULBB, QADD16, SSAT, SEL, flags GE, flag Q, Q15, Q31, FIR, CMSIS.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> guide, diapos 75-78 (produit scalaire optimisé avec SMLALD) ; exemples du cours : <code>vector_negate</code>, <code>vector_mean</code>, <code>vector_abs</code>, filtre FIR (<code>_ZN5MyFIR3FIREPl</code>).</p>
+
+<h2 id="labos">Matière hors cours : laboratoires, Pac-Man et Snake</h2>
+<p>Les labos comptent au final. Les questions portent sur la <strong>compréhension du code Pac-Man</strong> (fourni pendant l'examen) et sur les <strong>techniques utilisées dans Snake</strong>. Chaque labo explore d'abord Pac-Man, puis ajoute une fonction à Snake.</p>
+
+<h3>Labo 3 — GPIO, clavier et SysTick</h3>
+<ul>
+  <li>Les périphériques sont <strong>mappés en mémoire</strong> : lire ou écrire une adresse précise lit une broche ou en change l'état.</li>
+  <li><strong>Clavier 4×4</strong> : on met une ligne à 0 à la fois et on lit les colonnes. Les lignes sont en sortie <strong>open-drain</strong>, les colonnes en entrée avec <strong>pull-up</strong>. Une colonne lue à 0 signale une touche.</li>
+  <li>Le <strong>SysTick à 1 ms</strong> cadence deux compteurs : un pour lire le clavier, un pour rafraîchir le jeu. Chacun lève un flag <code>volatile</code>.</li>
+  <li>Snake : le corps du serpent est un <strong>buffer circulaire</strong> (<code>head</code>, <code>tail</code>, <code>% maxLength</code>) ; les directions sont un enum de 0 à 3, la direction opposée vaut (dir + 2) % 4.</li>
+</ul>
+
+<h3>Labo 4 — I2C, accéléromètre et son</h3>
+<ul>
+  <li>Lecture de l'accéléromètre <strong>MPU-6050</strong> en I2C avec <code>HAL_I2C_Mem_Read</code> : 14 octets (accéléromètre, température, gyroscope), chaque valeur sur 2 octets.</li>
+  <li><strong>Son</strong> : TIM4 (40 kHz) déclenche le DAC, le DMA circulaire lui fournit les échantillons d'un <strong>double buffer</strong> rempli dans les callbacks <em>half complete</em> et <em>complete</em>.</li>
+  <li>La note est générée par une LUT avec <strong>continuité de phase</strong>, pour éviter les clics en changeant de note.</li>
+  <li>Snake : contrôle par inclinaison de la carte et mélodie d'au moins 20 notes.</li>
+</ul>
+
+<h3>Labo 5 — UART, ADC, PWM et ultrason</h3>
+<ul>
+  <li><strong>Multijoueur par UART5</strong> : messages de la forme <code>0xAA</code> + type + données + checksum. Réception d'un octet à la fois par interruption vers un buffer circulaire.</li>
+  <li><strong>Potentiomètre</strong> lu par l'ADC (12 bits) pour régler le volume.</li>
+  <li><strong>LED RGB</strong> contrôlée en PWM par TIM1.</li>
+  <li><strong>Capteur ultrason</strong> : TIM2 génère l'impulsion TRIG de 10 µs en PWM et mesure l'écho en input capture ; distance = vitesse du son × durée / 2.</li>
+</ul>
+
+<h3>Activités pédagogiques et démos du cours</h3>
+<ul>
+  <li><strong>InterruptionsTimers</strong> : interruption sur bouton (EXTI), HardFault volontaire (division par zéro), output compare et PWM.</li>
+  <li><strong>Analogique</strong> : ADC et DAC en mode manuel, puis automatique avec DMA et double buffer.</li>
+  <li><strong>AccesMemoire, ArithmEntiere, Branchements, ConventionsAppelCpp</strong> : matière de l'intra (accès mémoire, flags, branchements, appel entre C, C++ et asm). Utiles pour le rappel.</li>
+</ul>
+<p>Le code source de Pac-Man n'est pas dans ton dossier ; il sera fourni en archive pendant l'examen.</p>
+
+</main>
+</body>
+</html>

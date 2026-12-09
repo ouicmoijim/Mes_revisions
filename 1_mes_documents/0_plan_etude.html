@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Plan d'étude pour le final</title>
+<style>
+  :root { --bg:#0f1115; --ink:#e3e6eb; --quiet:#9aa4b2; --line:#2c323d; --accent:#6cb6ff; --tint:#1e222b; --card:#171a21; --hi:#1b1a14; }
+  html { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); line-height: 1.55; margin: 0; background: var(--bg); }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 24px 0 8px; }
+  nav { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 20px; }
+  nav a { color: var(--accent); text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--tint); }
+  code { background: var(--tint); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  .imp { font-weight: 600; white-space: nowrap; }
+  .imp.tres { color: #ff8b80; } .imp.haute { color: #ffa657; } .imp.moy { color: #f2cc60; } .imp.ent { color: var(--quiet); }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .note { background: var(--hi); border-left: 4px solid #f2cc60; padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 4px 16px 8px; background: var(--card); }
+  a { color: var(--accent); }
+  .doc-ok { color: #7ee787; font-weight: 600; } .doc-todo { color: var(--quiet); }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  @media print { nav, .reset { display: none; } main { padding: 0; } h2 { break-after: avoid; } }
+  .reset { font-size: 0.85rem; color: var(--ink); background: var(--tint); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>ELE3312 – Plan d'étude pour le final</h1>
+<div class="byline">Préparé le 8 décembre 2026 · Examen le jeudi 10 décembre 2026, en après-midi</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#vue">Vue d'ensemble</a></li>
+    <li><a href="#docs">Tes documents d'étude</a></li>
+    <li><a href="#prio">Priorités par thème</a></li>
+    <li><a href="#horaire">Horaire jour par jour</a></li>
+    <li><a href="#outils">Outils et habiletés à maîtriser</a></li>
+    <li><a href="#feuille">Feuille de notes</a></li>
+    <li><a href="#controle">Liste de contrôle avant l'examen</a></li>
+  </ol>
+</nav>
+
+<h2 id="vue">1. Vue d'ensemble</h2>
+<p>L'examen final a lieu le <strong>jeudi 10 décembre 2026 en après-midi</strong>, sur Moodle Examen. Il reste environ un jour et demi d'étude utile : le soir du 8, toute la journée du 9 et le matin du 10.</p>
+<p>La stratégie tient en quatre principes :</p>
+<ul>
+  <li><strong>Les trois gros thèmes d'abord.</strong> Interruptions, nombres décimaux et classes C++ en assembleur ont eu 30 minutes chacun à la révision. Ce sont les questions développées les plus payantes.</li>
+  <li><strong>Apprendre puis pratiquer tout de suite.</strong> Chaque bloc = 1/3 de lecture rapide, 2/3 d'exercices. Tout est dans un document de révision par thème (théorie, exercices des anciens examens, solutions cachées).</li>
+  <li><strong>Aucun document du prof à ouvrir.</strong> Les documents de révision recopient tout ce qu'il faut (tableaux, schémas, énoncés, solutions) : tu étudies seulement avec les fichiers de ce dossier.</li>
+  <li><strong>Construire la feuille de notes en étudiant.</strong> Chaque formule apprise va directement sur la feuille recto-verso.</li>
+  <li><strong>Finir par un examen blanc chronométré</strong> au format Moodle (QCM + questions développées notées avec temps maximal).</li>
+</ul>
+
+<h2 id="docs">Tes documents d'étude</h2>
+<p>Tout se fait avec les fichiers <code>.html</code> de ce dossier, en thème sombre et lisibles hors ligne. Tu n'as besoin ni des diapos, ni du guide de révision, ni des énoncés de labo.</p>
+<table>
+  <tr><th>Document</th><th>Rôle</th></tr>
+  <tr><td><a href="0_resumes_cours.html">resumes_cours.html</a></td><td>Survol rapide de tous les cours (première lecture, 30 min).</td></tr>
+  <tr><td><a href="revision_1_interruptions.html">revision_1_interruptions.html</a> <span class="doc-ok">✓</span></td><td>Thème 1 complet : théorie, exemple déroulé, Q5 d'ancien examen, 20 exercices avec indices et solutions cachées, bloc pour la feuille de notes.</td></tr>
+  <tr><td><a href="revision_2_decimaux.html">revision_2_decimaux.html</a> <span class="doc-ok">✓</span></td><td>Thème 2 : virgule fixe, IEEE 754, FPU ; questions d'anciens examens Q3 et Q4 ; exercices et questions à réponse courte.</td></tr>
+  <tr><td><a href="revision_3_cpp_asm.html">revision_3_cpp_asm.html</a> <span class="doc-ok">✓</span></td><td>Thème 3 : classes C++ ⇄ assembleur, padding, mangling, instructions DSP ; exercice Counter::update et bonus dotProduct ; exercices et questions à réponse courte.</td></tr>
+  <tr><td><a href="revision_4_timers.html">revision_4_timers.html</a> <span class="doc-ok">✓</span></td><td>Thème 4 : PSC/ARR, interruption de mise à jour, output compare (toggle), PWM, input capture, ultrason ; questions du guide, exercices et questions à réponse courte.</td></tr>
+  <tr><td><a href="revision_5_convertisseurs.html">revision_5_convertisseurs.html</a> <span class="doc-ok">✓</span></td><td>Thème 5 : DAC, DMA, chaîne audio TIM4 → DAC ← DMA, double buffer et LUT de Pac-Man, ADC SAR ; Q6 d'ancien examen.</td></tr>
+  <tr><td><a href="revision_6_communication.html">revision_6_communication.html</a> <span class="doc-ok">✓</span></td><td>Thème 6 : UART (trame, baudrate, erreur 9600/19200), protocole de messages de Pac-Man, I2C et MPU-6050, SPI et écran.</td></tr>
+  <tr><td><a href="revision_7_labos.html">revision_7_labos.html</a> <span class="doc-ok">✓</span></td><td>Thème 7 : visite guidée du code Pac-Man (démarrage, boucle principale, callbacks, clavier, phases du jeu, classes en assembleur), projet Snake, GPIO du labo 3.</td></tr>
+</table>
+
+<h2 id="prio">2. Priorités par thème</h2>
+<p>L'ordre du tableau est l'ordre d'étude. L'importance vient du temps que la révision de Massil (4 déc.) a consacré à chaque thème et des questions d'anciens examens qu'elle contient.</p>
+<table>
+  <tr><th>#</th><th>Thème</th><th>Importance</th><th>Temps</th><th>Niveau visé</th><th>Document de révision</th></tr>
+  <tr><td>1</td><td>Interruptions (NVIC, table des vecteurs, empilement, EXC_RETURN, SysTick)</td><td class="imp tres">Très haute</td><td>2 h 30</td><td>Refaire Q5 sans aide : pile, MSP/PSP, LR</td><td><a href="revision_1_interruptions.html">revision_1_interruptions.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>2</td><td>Nombres décimaux (Q m.n, IEEE 754, format jouet, FPU)</td><td class="imp tres">Très haute</td><td>2 h 30</td><td>Encoder/décoder à la main ; addition Q en asm</td><td><a href="revision_2_decimaux.html">revision_2_decimaux.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>3</td><td>Classes C++ ⇄ assembleur (+ DSP SMLALD)</td><td class="imp tres">Très haute</td><td>2 h 30</td><td>Offsets + padding, mangling, traduire une méthode</td><td><a href="revision_3_cpp_asm.html">revision_3_cpp_asm.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>4</td><td>Timers (PSC/ARR, output compare, PWM, input capture)</td><td class="imp haute">Haute</td><td>1 h 30</td><td>Calculer fréquences et rapports cycliques sans calculatrice</td><td><a href="revision_4_timers.html">revision_4_timers.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>5</td><td>DAC / ADC / DMA</td><td class="imp haute">Haute</td><td>1 h 30</td><td>ADC SAR étape par étape, T_ADC, double buffer</td><td><a href="revision_5_convertisseurs.html">revision_5_convertisseurs.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>6</td><td>Communication (UART, I2C, SPI)</td><td class="imp moy">Moyenne-haute</td><td>1 h 15</td><td>Trame UART, débit, séquence I2C de lecture</td><td><a href="revision_6_communication.html">revision_6_communication.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>7</td><td>Théorie des labos 3-5 (Pac-Man, Snake)</td><td class="imp moy">Moyenne</td><td>1 h</td><td>Expliquer clavier, SysTick, double buffer, protocole UART, ultrason</td><td><a href="revision_7_labos.html">revision_7_labos.html</a> <span class="doc-ok">✓ prêt</span></td></tr>
+  <tr><td>8</td><td>Rappel de l'intra (jeu d'instructions, C ⇄ asm)</td><td class="imp ent">Entretien</td><td>30 min</td><td>Rester à l'aise : déjà acquis, revient dans le thème 3</td><td>Intégré à <code>revision_3_cpp_asm.html</code></td></tr>
+</table>
+<p>Le DMA n'a pas son propre bloc : il revient avec le DAC (thème 5) et l'UART (thème 6).</p>
+
+<h2 id="horaire">3. Horaire jour par jour</h2>
+<p>Le plan compte environ 15 heures d'étude, pauses comprises. Les heures sont indicatives : décale les blocs selon ton énergie, mais garde l'ordre. Coche chaque bloc une fois terminé (les cases restent cochées dans ce navigateur). <button class="reset" onclick="resetChecks()">Tout décocher</button></p>
+
+<h3>Mardi 8 décembre (soir, environ 3 h)</h3>
+<ul class="check">
+  <li><input type="checkbox" id="c1"><label for="c1"><strong>19 h – 19 h 30</strong> : lire le document « Résumés des cours » (<code>resumes_cours.html</code>) au complet, pour avoir une vue d'ensemble.</label></li>
+  <li><input type="checkbox" id="c2"><label for="c2"><strong>19 h 30 – 22 h</strong> : <strong>Interruptions</strong>. Avec <a href="revision_1_interruptions.html">revision_1_interruptions.html</a> : sections 1 à 9 (≈ 1 h), puis la Q5 d'ancien examen (section 10) sans aide, puis les 20 exercices au format de l'examen (section 14).</label></li>
+  <li><input type="checkbox" id="c3"><label for="c3">Avant de dormir : écrire sur la feuille de notes le bloc interruptions (empilement, EXC_RETURN, adresse du vecteur).</label></li>
+</ul>
+
+<h3>Mercredi 9 décembre (journée complète, environ 10 h)</h3>
+<ul class="check">
+  <li><input type="checkbox" id="c4"><label for="c4"><strong>8 h 30 – 11 h</strong> : <strong>Nombres décimaux</strong>. Formats Q m.n, puis IEEE 754 et le format jouet de 8 bits (Q3), puis l'addition Q3.28 + Q4.27 en asm (Q4).</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5"><strong>11 h – 13 h 30</strong> : <strong>Classes C++ ⇄ assembleur</strong>. Offsets et padding, name mangling, traduction de <code>Counter::update</code>, bonus <code>dotProduct</code> avec SMLALD.</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6"><strong>13 h 30 – 14 h 15</strong> : dîner et pause.</label></li>
+  <li><input type="checkbox" id="c7"><label for="c7"><strong>14 h 15 – 15 h 45</strong> : <strong>Timers</strong>. PSC/ARR à 84 MHz, output compare, PWM1/PWM2, input capture et ultrason, avec les QCM d'anciens examens.</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8"><strong>15 h 45 – 17 h 15</strong> : <strong>DAC / ADC / DMA</strong>. Formules, ADC SAR étape par étape (Q6), chaîne TIM4 → DAC ← DMA du labo 4.</label></li>
+  <li><input type="checkbox" id="c9"><label for="c9"><strong>17 h 15 – 18 h</strong> : souper.</label></li>
+  <li><input type="checkbox" id="c10"><label for="c10"><strong>18 h – 19 h 15</strong> : <strong>Communication</strong>. Trame UART et débit, QCM 9600/19200, séquence I2C, SPI.</label></li>
+  <li><input type="checkbox" id="c11"><label for="c11"><strong>19 h 15 – 20 h 15</strong> : <strong>Théorie des labos 3-5</strong>. Clavier, SysTick, double buffer, protocole UART de Pac-Man, ultrason.</label></li>
+  <li><input type="checkbox" id="c12"><label for="c12"><strong>20 h 15 – 21 h</strong> : rappel de l'intra (traduction C ⇄ asm), puis compléter la feuille de notes.</label></li>
+</ul>
+
+<h3>Jeudi 10 décembre (matin, environ 3 h, avant l'examen de l'après-midi)</h3>
+<ul class="check">
+  <li><input type="checkbox" id="c13"><label for="c13"><strong>8 h 30 – 10 h</strong> : <strong>examen blanc chronométré</strong> complet au format Moodle.</label></li>
+  <li><input type="checkbox" id="c14"><label for="c14"><strong>10 h – 11 h</strong> : correction de l'examen blanc et révision ciblée des erreurs.</label></li>
+  <li><input type="checkbox" id="c15"><label for="c15"><strong>11 h – 11 h 30</strong> : version finale de la feuille de notes, au propre.</label></li>
+  <li><input type="checkbox" id="c16"><label for="c16">Rapporter le kit au L-5720 (le prof suggère jeudi matin ; date limite : 11 décembre).</label></li>
+</ul>
+
+<h2 id="outils">4. Outils et habiletés à maîtriser</h2>
+<p>Pas de calculatrice permise : tout ce qui n'est pas une conversion de base se fait à la main. Les outils ci-dessous sont les seuls disponibles dans Moodle Examen ; il faut savoir s'en servir vite.</p>
+<table>
+  <tr><th>Outil ou habileté</th><th>Pourquoi</th><th>Ce qu'il faut savoir faire</th></tr>
+  <tr><td><code>calc.exe</code>, mode Programmeur</td><td>Seule calculatrice disponible</td><td>Passer de déc. à hex et à bin ; lire un nombre sur 32 bits ; ET/OU/décalages. Elle calcule sur des entiers seulement : les fractions se font à la main.</td></tr>
+  <tr><td>Calcul mental en puissances de 2</td><td>Q m.n, IEEE 754, ADC/DAC, timers</td><td>Connaître 2^0 à 2^16 et 2^-1 à 2^-8 ; diviser 84 MHz par (PSC+1)(ARR+1) ; poser une addition binaire.</td></tr>
+  <tr><td>Datasheets ARM (Cortex-M4)</td><td>Disponibles, mais pas le résumé du jeu d'instructions</td><td>Savoir trouver vite la syntaxe de SMLALD, SMULxy, SSAT, VCVT, LDRSH. Les feuilleter une fois avant l'examen.</td></tr>
+  <tr><td>Acétates du cours (livre de Zhu)</td><td>Disponibles en PDF pendant l'examen</td><td>Inutile de les étudier : tout est dans tes documents de révision. Le jour de l'examen, c'est un filet de sécurité pour retrouver un tableau (vecteurs, registres).</td></tr>
+  <tr><td>Archive du projet Pac-Man</td><td>Questions sur la compréhension du code</td><td>Savoir où sont les callbacks (<code>HAL_*Callback</code>), <code>Keypad</code>, <code>RingBuffer</code>, le protocole UART, <code>Distance::onCapture</code>.</td></tr>
+  <tr><td>Documentation des labos</td><td>Disponible, mais pas les énoncés</td><td>Retrouver un nom de registre ou une fonction HAL. La théorie des énoncés doit être dans ta tête ou sur ta feuille.</td></tr>
+  <tr><td>Traduction C/C++ ⇄ asm à la main</td><td>Une question développée sur trois environ</td><td>Offsets d'attributs, <code>this</code> dans R0, bon LDR (B/SB/H/SH), boucles, PUSH/POP de R4-R11 et LR.</td></tr>
+  <tr><td>Gestion du temps sur Moodle</td><td>Chaque question a un temps maximal</td><td>Faire d'abord les QCM rapides, surveiller le temps indiqué, ne pas rester bloqué.</td></tr>
+</table>
+<div class="note">Le code Pac-Man est maintenant dans le dossier <code>3_projet_pacman/ELE3312PacMan/</code>. Ouvre-le au moins une fois avec <a href="revision_7_labos.html">revision_7_labos.html</a> à côté (section 1 : quels fichiers lire) pour reconnaître les fichiers le jour de l'examen.</div>
+
+<h2 id="feuille">5. Feuille de notes (une page lettre recto-verso, manuscrite)</h2>
+<p>Mets-y ce qui se retrouve mal dans les ressources de l'examen : les formules, les tableaux de valeurs et les pièges. Pas de théorie en phrases.</p>
+<div class="cols">
+  <div class="card">
+    <h3>Recto : interruptions, décimaux, C++/asm</h3>
+    <ul>
+      <li>Empilement : 8 mots (32 octets), R0 à SP+0, R1 +4, R2 +8, R3 +12, R12 +16, LR +20, PC +24, xPSR +28.</li>
+      <li>EXC_RETURN : F1 Handler/MSP, F9 Thread/MSP, FD Thread/PSP (E1/E9/ED avec FPU). CONTROL : nPRIV bit 0, SPSEL bit 1, FPCA bit 2.</li>
+      <li>Adresse du vecteur = 4 × (16 + IRQn) ; SysTick à 0x3C. Registres SysTick et leurs bits.</li>
+      <li>Q m.n : valeur = entier / 2^n ; multiplication Qa.b × Qc.d → Q(a+c+1).(b+d) ; addition = aligner avec ASR.</li>
+      <li>IEEE 754 simple : 1/8/23, biais 127 ; valeurs spéciales ; sous-normal = F × 2^-126 ; modes d'arrondi.</li>
+      <li>C++ : <code>this</code> dans R0 ; règles d'alignement et de padding ; codes du name mangling (v, i, j, l, s, h, P…).</li>
+      <li>Instructions DSP : syntaxe de SMLALD, SMLAD, SMULBB, QADD16, SSAT, SEL.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Verso : périphériques et labos</h3>
+    <ul>
+      <li>Timers : f_cnt = f/(PSC+1), T = (PSC+1)(ARR+1)/f, PWM1 et PWM2, modes OCM 000 à 101, input capture avec débordement.</li>
+      <li>ADC/DAC : V = Vref × D/(2^N−1), T_ADC = échantillonnage + N cycles, erreur ½ LSB.</li>
+      <li>UART : trame, octets/s = baud/bits par trame, formule USARTDIV.</li>
+      <li>I2C : séquence de lecture d'un registre ; START/STOP ; ACK/NACK. SPI : 4 fils, CPOL/CPHA.</li>
+      <li>Labos : double buffer (HalfCplt/Cplt), continuité de phase p[n+1] = p[n] + N·f/fe, protocole 0xAA + type + payload + checksum, clavier (open-drain + pull-up), ultrason (Δt en µs / 58 = cm).</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="controle">6. Liste de contrôle avant l'examen</h2>
+<p>Si tu peux cocher tout ceci jeudi midi, tu es prêt.</p>
+<ul class="check">
+  <li><input type="checkbox" id="k1"><label for="k1">Je dessine la pile après une interruption et je donne SP, LR et l'adresse de l'ancien PC.</label></li>
+  <li><input type="checkbox" id="k2"><label for="k2">Je convertis un nombre en Q m.n et en IEEE 754 dans les deux sens, à la main.</label></li>
+  <li><input type="checkbox" id="k3"><label for="k3">Je calcule les offsets et le sizeof d'une classe, et j'écris une méthode en assembleur.</label></li>
+  <li><input type="checkbox" id="k4"><label for="k4">Je calcule une fréquence de timer, un rapport cyclique PWM et une durée en input capture.</label></li>
+  <li><input type="checkbox" id="k5"><label for="k5">Je déroule un ADC SAR bit par bit et je calcule le temps de conversion.</label></li>
+  <li><input type="checkbox" id="k6"><label for="k6">Je dessine une trame UART et la séquence I2C de lecture d'un registre.</label></li>
+  <li><input type="checkbox" id="k7"><label for="k7">J'explique le double buffer du DAC, le protocole UART de Pac-Man et le balayage du clavier.</label></li>
+  <li><input type="checkbox" id="k8"><label for="k8">J'ai fait un examen blanc chronométré et corrigé mes erreurs.</label></li>
+  <li><input type="checkbox" id="k9"><label for="k9">Ma feuille de notes recto-verso est finie et lisible.</label></li>
+</ul>
+
+</main>
+<script>
+  const KEY = 'ele3312-plan-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+  function resetChecks() {
+    localStorage.removeItem(KEY);
+    document.querySelectorAll('ul.check input').forEach(cb => { cb.checked = false; cb.closest('li').classList.remove('done'); });
+  }
+</script>
+</body>
+</html>

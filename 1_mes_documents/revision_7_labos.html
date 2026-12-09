@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 7 : le code Pac-Man et Snake</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 7/7 · Pac-Man et labos <span id="cur"></span></span>
+</div>
+
+<h1>Révision 7 : comprendre le code Pac-Man (et les techniques de Snake)</h1>
+<div class="byline">ELE3312 · Labos 3, 4 et 5 · « Compréhension du code Pac-Man et des techniques utilisées dans le projet Snake » · Document autonome : le code nécessaire est recopié ici</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<a href="revision_4_timers.html">4. Timers</a>
+<a href="revision_5_convertisseurs.html">5. DAC / ADC / DMA</a>
+<a href="revision_6_communication.html">6. Communication</a>
+<span class="now">7. Pac-Man et labos</span>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div class="now"><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> L'examen pose des questions sur le <strong>code de Pac-Man</strong> et les <strong>techniques de Snake</strong>. Ce document est la <em>synthèse</em> : il montre comment tous les thèmes précédents s'assemblent dans un vrai programme. Le code se trouve dans <code>3_projet_pacman/ELE3312PacMan/</code> (et l'archive sera disponible dans Moodle pendant l'examen).</p>
+<p><strong>Où on se situe :</strong> C'est le dernier thème : il fait appel à tous les autres. Chaque section indique le thème concerné ; si une notion bloque, retourne dans le document de ce thème.</p>
+<p><strong>Ce que l'examen te demandera :</strong> Suivre le chemin d'exécution (d'une interruption jusqu'au jeu) ; dire ce qui s'exécute en interruption ou dans le main ; expliquer le clavier, les callbacks, le protocole ; calculer la disposition mémoire d'une classe du projet ; le buffer circulaire et les directions de Snake ; configurer un GPIO.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Pourquoi ce document existe</strong>
+  Le projet Pac-Man paraît énorme (≈ 10 000 lignes), mais <strong>tu n'as besoin d'en comprendre qu'environ 600</strong>. Le reste est du code généré par CubeMX, la HAL de ST, ou des pilotes de fournisseur (écran, MPU-6050) qu'on ne te demandera pas d'expliquer. L'idée de ce document : te donner une <strong>carte</strong>, puis suivre le chemin d'exécution depuis le reset, en reliant chaque morceau de code à un thème du cours. À l'examen, l'archive du projet est disponible dans Moodle : avec cette carte, tu sauras où chercher.
+</div>
+
+<div class="box tip">
+  <strong>Comment utiliser ce document (≈ 2 h 30)</strong>
+  Lis les sections 1 à 4 d'un trait (la carte et la boucle principale) : c'est le cœur. Les sections 5 à 8 détaillent les mécanismes (callbacks, clavier, phases du jeu). Fais les « Vérifie-toi » au fur et à mesure. Les sections 9 et 10 portent sur Snake et la théorie du labo 3. Termine par les exercices.
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">La carte : quels fichiers lire</a></li>
+    <li><a href="#s2">Du reset à <code>cpp_main</code></a></li>
+    <li><a href="#s3">L'architecture en couches</a></li>
+    <li><a href="#s4">La boucle principale <code>Game::run</code></a></li>
+    <li><a href="#s5">Le patron « callback HAL → objet C++ »</a></li>
+    <li><a href="#s6">Le clavier matriciel (labo 3)</a></li>
+    <li><a href="#s7">Les quatre phases du jeu</a></li>
+    <li><a href="#s8">Les classes Pac-Man vues en assembleur</a></li>
+    <li><a href="#s9">Le projet Snake</a></li>
+    <li><a href="#s10">Théorie du labo 3 : GPIO et memory-mapped I/O</a></li>
+    <li><a href="#s11">Exercices format examen</a></li>
+    <li><a href="#s12">Questions à réponse courte</a></li>
+    <li><a href="#s13">Feuille de notes et liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. La carte : quels fichiers lire (et lesquels ignorer)</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir quels fichiers lire dans le projet (et lesquels ignorer), pour ne pas te perdre dans 10 000 lignes.</p>
+
+<table>
+<tr><th>Fichier</th><th>Lignes</th><th>Contenu</th><th>À lire ?</th></tr>
+<tr><td class="mono">Core/Src/main.c</td><td>952</td><td>Généré par CubeMX. Seules les sections <code>USER CODE</code> sont écrites à la main : variables de flags, appel de <code>cpp_main</code>, <code>HAL_SYSTICK_Callback</code>, redirection de <code>printf</code>.</td><td><span class="pill" style="color:var(--good)">les USER CODE</span></td></tr>
+<tr><td class="mono">Core/Src/cpp_main.cpp</td><td>17</td><td>Le pont C → C++ : crée l'objet <code>Game</code> et le lance.</td><td><span class="pill" style="color:var(--good)">oui</span></td></tr>
+<tr><td class="mono">Core/Src/Game/Game.cpp</td><td>140</td><td><strong>La boucle principale</strong> et la machine à états du jeu.</td><td><span class="pill" style="color:var(--good)">oui, en priorité</span></td></tr>
+<tr><td class="mono">Core/Src/drivers/*.cpp</td><td>≈ 550</td><td>Un pilote (une classe) par périphérique : <code>keypad</code>, <code>sound</code>, <code>distance</code>, <code>uart</code>, <code>adc</code>, <code>rgb_led</code>, <code>motion</code>, <code>display</code>.</td><td><span class="pill" style="color:var(--good)">oui (sauf display)</span></td></tr>
+<tr><td class="mono">Core/Inc/drivers/ring_buffer.h</td><td>38</td><td>Le buffer circulaire de l'UART.</td><td><span class="pill" style="color:var(--good)">oui</span></td></tr>
+<tr><td class="mono">Core/Inc/Game/protocol.h</td><td>86</td><td>Format des messages UART entre les deux cartes.</td><td><span class="pill" style="color:var(--good)">oui</span></td></tr>
+<tr><td class="mono">Core/Src/Game/Sections/*.cpp</td><td>≈ 600</td><td>Les phases : <code>Menu</code>, <code>LabyrinthGame</code>, <code>Combat</code>, <code>VictoryScreen</code>.</td><td><span class="pill" style="color:var(--warn)">survoler</span> (voir section 7)</td></tr>
+<tr><td class="mono">Core/Src/stm32f4xx_it.c</td><td>366</td><td>Les vecteurs d'interruption (<code>XXX_IRQHandler</code>) qui appellent la HAL.</td><td><span class="pill" style="color:var(--warn)">savoir qu'il existe</span></td></tr>
+<tr><td class="mono">Core/Startup/startup_stm32f446retx.s</td><td>—</td><td>Table des vecteurs et <code>Reset_Handler</code>.</td><td><span class="pill" style="color:var(--warn)">savoir qu'il existe</span></td></tr>
+<tr><td class="mono">Game/Graphics/*, assets.h, drivers/vendor/*, stm32f4xx_hal_msp.c, system_stm32f4xx.c, Drivers/</td><td>≈ 6000</td><td>Dessin des sprites, images, pilotes d'écran et du MPU-6050, configuration bas niveau, HAL.</td><td><span class="pill" style="color:var(--bad)">non</span></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Du reset à <code>cpp_main</code></h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment le programme démarre, du reset jusqu'au code du jeu en C++ (thèmes 1 et 3).</p>
+
+<ol class="steps">
+  <li><strong>Reset</strong> : le processeur lit le mot à l'adresse 0x0 (valeur initiale du SP, <code>_estack</code>) puis le mot à 0x4 (adresse de <code>Reset_Handler</code>), et saute (thème 1).</li>
+  <li><strong><code>Reset_Handler</code></strong> (assembleur, fichier startup) : appelle <code>SystemInit</code>, copie la section <code>.data</code> (variables initialisées) de la flash vers la RAM, met <code>.bss</code> à zéro (variables non initialisées), appelle <code>__libc_init_array</code> (<strong>c'est ici que s'exécutent les constructeurs des objets C++ globaux</strong>, comme <code>Game game;</code>), puis <code>bl main</code>.</li>
+  <li><strong><code>main()</code></strong> : <code>HAL_Init()</code> (règle notamment le SysTick à 1 ms), <code>SystemClock_Config()</code> (PLL → 84 MHz), puis les <code>MX_xxx_Init()</code> générés par CubeMX pour chaque périphérique (GPIO, DMA, USART2, DAC, TIM6, TIM2, TIM4, SPI1, UART5, I2C3, ADC1, TIM1, TIM5, TIM12).</li>
+  <li><strong>USER CODE BEGIN 2</strong> : le code écrit à la main.</li>
+</ol>
+
+<pre><code>  <span class="cm">/* USER CODE BEGIN 2 */</span>
+  HAL_TIM_IC_Start_IT(&amp;htim2, TIM_CHANNEL_1);       <span class="cm">// capture de l'écho ultrason, avec interruption</span>
+  peripheral_handles handles = {                     <span class="cm">// une struct C qui regroupe les "handles" HAL</span>
+      .hdac = &amp;hdac,           .htim_dac = &amp;htim4,
+      .hspi_tft = &amp;hspi1,      .htim_distance = &amp;htim2,
+      .htim_led = &amp;htim1,      .hi2c = &amp;hi2c3,
+      .huart = &amp;huart5,        .debug_uart = &amp;huart2,
+      .hadc = &amp;hadc1,          .gpio_keypad = GPIOC
+  };
+  cpp_main(&amp;handles);                                <span class="cm">// ne revient JAMAIS (boucle infinie dans Game::run)</span>
+  <span class="cm">/* USER CODE END 2 */</span></code></pre>
+
+<h3>Le pont C → C++</h3>
+<pre><code><span class="cm">// cpp_main.h (inclus par main.c, compilé en C, ET par cpp_main.cpp, compilé en C++)</span>
+<span class="kw">#ifdef</span> __cplusplus
+<span class="kw">extern</span> <span class="nb">"C"</span> {
+<span class="kw">#endif</span>
+<span class="kw">void</span> cpp_main(peripheral_handles *handlers);
+<span class="kw">#ifdef</span> __cplusplus
+}
+<span class="kw">#endif</span>
+
+<span class="cm">// cpp_main.cpp</span>
+Game game;                                       <span class="cm">// objet global : construit avant main()</span>
+<span class="kw">void</span> cpp_main(peripheral_handles *handles) {
+    game.setup(handles);                         <span class="cm">// donne les handles aux pilotes</span>
+    game.run();                                  <span class="cm">// boucle infinie</span>
+}</code></pre>
+<p><strong>Pourquoi tout ça ?</strong> <code>main.c</code> est régénéré par CubeMX et doit rester en C. Le jeu est écrit en C++ (classes). Pour que le linker trouve <code>cpp_main</code> appelée depuis le C, son nom ne doit pas être « manglé » : d'où <code>extern "C"</code> (thème 3). La macro <code>__cplusplus</code> n'est définie que par le compilateur C++, ce qui permet d'inclure le même en-tête des deux côtés. La struct <code>peripheral_handles</code> évite de rendre les variables globales <code>htim2</code>, <code>huart5</code>… visibles partout : chaque pilote reçoit seulement le handle dont il a besoin (<code>sound.setup(handles-&gt;hdac, handles-&gt;htim_dac, 84000000UL)</code>, etc.).</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. L'architecture en couches</h2>
+<p class="goal">🎯 <strong>But :</strong> voir qui parle à qui : le jeu, les pilotes, la HAL et le matériel, et quel pilote utilise quel périphérique.</p>
+
+<div class="diagram" style="flex-direction:column;align-items:stretch">
+  <div class="blk">main.c (C, CubeMX) → <code>cpp_main()</code> → objet <code>Game</code></div>
+  <div class="blk hl">Sections du jeu : <code>Menu</code> · <code>LabyrinthGame</code> · <code>Combat</code> · <code>VictoryScreen</code> &nbsp;(+ <code>PlayerManager</code> : données des 2 joueurs)</div>
+  <div class="blk hl">Pilotes (drivers) : <code>Keypad</code> · <code>Display</code> · <code>Motion</code> · <code>Sound</code> · <code>Distance</code> · <code>Adc</code> · <code>RgbLed</code> · <code>Uart</code></div>
+  <div class="blk">HAL de ST (<code>HAL_TIM_…</code>, <code>HAL_UART_…</code>, <code>HAL_I2C_…</code>) et accès directs aux registres (<code>gpio-&gt;IDR</code>, <code>htim-&gt;Instance-&gt;CCR2</code>)</div>
+  <div class="blk">Matériel : périphériques du STM32F446 + carte (écran, clavier, MPU-6050, HC-SR04, potentiomètre, LED RGB, haut-parleur)</div>
+</div>
+
+<p>Le tableau le plus utile de ce document :</p>
+<table>
+<tr><th>Pilote</th><th>Périphérique</th><th>Comment</th><th>Utilisé dans</th><th>Thème / labo</th></tr>
+<tr><td class="mono">Keypad</td><td>GPIOC</td><td>Balayage ligne par ligne, registres <code>ODR</code>/<code>IDR</code> directement</td><td>Menu</td><td>GPIO, labo 3</td></tr>
+<tr><td class="mono">Display</td><td>SPI1 + GPIO (CS, D/C)</td><td>Pilote fournisseur ILI9341</td><td>partout</td><td>SPI</td></tr>
+<tr><td class="mono">Motion</td><td>I2C3</td><td><code>HAL_I2C_Mem_Read</code> de 14 octets à partir de 0x3B (bloquant)</td><td>Labyrinthe</td><td>I2C, labo 4</td></tr>
+<tr><td class="mono">Sound</td><td>DAC + TIM4 + DMA1 Stream 5</td><td>TRGO à 40 kHz, DMA circulaire, double buffer, LUT de sinus</td><td>Combat</td><td>DAC/DMA, labo 4</td></tr>
+<tr><td class="mono">Distance</td><td>TIM2 (CH1 capture, CH2 PWM)</td><td>TRIG 10 µs en PWM, ECHO en input capture « both edges »</td><td>Combat</td><td>Timers, labo 5</td></tr>
+<tr><td class="mono">Adc</td><td>ADC1 canal 8</td><td>Une conversion logicielle + polling, 12 bits</td><td>Combat (volume)</td><td>ADC, labo 5</td></tr>
+<tr><td class="mono">RgbLed</td><td>TIM1 CH2-4</td><td>PWM mode 1, CCR = couleur × ARR / 255</td><td>Menu</td><td>PWM, labo 5</td></tr>
+<tr><td class="mono">Uart</td><td>UART5</td><td>Émission bloquante, réception IT 1 octet → buffer circulaire → <code>poll()</code></td><td>toutes les phases</td><td>UART, labo 5</td></tr>
+<tr><td>(main.c)</td><td>SysTick</td><td><code>HAL_SYSTICK_Callback</code> lève les flags du jeu (20 ms) et du clavier (2 ms)</td><td>boucle principale</td><td>Interruptions, labo 3</td></tr>
+<tr><td>(main.c)</td><td>USART2</td><td><code>printf</code> → <code>__io_putchar</code> → <code>HAL_UART_Transmit</code></td><td>débogage</td><td>UART</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. La boucle principale <code>Game::run</code></h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le cœur du programme : la boucle infinie qui fait tourner le jeu (thème 1 : flags du SysTick).</p>
+
+<h3>La machine à états du jeu</h3>
+<svg viewBox="0 0 660 190" role="img" aria-label="Machine à états du jeu">
+  <g fill="#1e222b" stroke="#6cb6ff"><rect x="20" y="70" width="110" height="44" rx="8"/><rect x="190" y="70" width="120" height="44" rx="8"/><rect x="370" y="70" width="110" height="44" rx="8"/><rect x="530" y="70" width="120" height="44" rx="8"/></g>
+  <text x="50" y="97">Menu</text><text x="210" y="97">Labyrinth</text><text x="398" y="97">Combat</text><text x="540" y="97">VictoryScreen</text>
+  <g stroke="#7ee787" fill="none" stroke-width="1.5"><line x1="130" y1="92" x2="188" y2="92"/><line x1="310" y1="92" x2="368" y2="92"/><line x1="480" y1="92" x2="528" y2="92"/>
+  <path d="M590,70 C590,20 250,20 250,68"/><path d="M590,114 C590,175 75,175 75,116"/></g>
+  <text x="132" y="86" style="font-size:10px;fill:#9aa4b2">choix fait</text>
+  <text x="312" y="86" style="font-size:10px;fill:#9aa4b2">rencontre</text>
+  <text x="484" y="86" style="font-size:10px;fill:#9aa4b2">barre</text>
+  <text x="320" y="30" style="font-size:11px;fill:#9aa4b2">5 s écoulées et il reste des vies</text>
+  <text x="240" y="170" style="font-size:11px;fill:#9aa4b2">5 s écoulées et un joueur a 0 vie → labyrinth.restart()</text>
+</svg>
+
+<h3>Le code, annoté</h3>
+<pre><code><span class="kw">extern volatile</span> uint16_t game_delay_flag;     <span class="cm">// définis dans main.c, levés par HAL_SYSTICK_Callback</span>
+<span class="kw">extern volatile</span> uint16_t keypad_delay_flag;
+
+<span class="kw">void</span> Game::<span class="fn">run</span>() {
+  <span class="kw">while</span> (1) {
+    <span class="cm">// ① Messages reçus de l'autre carte (aussi vite que possible)</span>
+    Message msg;
+    <span class="kw">while</span> (uart.poll(msg)) {
+      <span class="kw">switch</span> (msg.type) {
+        <span class="kw">case</span> MsgType::PlayerChoice: <span class="kw">if</span> (state == GameState::Menu)      menu.handleRemote(msg);      <span class="kw">break</span>;
+        <span class="kw">case</span> MsgType::Position:     <span class="kw">if</span> (state == GameState::Labyrinth) labyrinth.handleRemote(msg); <span class="kw">break</span>;
+        <span class="kw">case</span> MsgType::Combat:       <span class="kw">if</span> (state == GameState::Combat)    combat.handleRemote(msg);    <span class="kw">break</span>;
+        <span class="kw">default</span>: <span class="kw">break</span>;
+      }
+    }
+    <span class="cm">// ② Entrées du joueur</span>
+    <span class="kw">switch</span> (state) {
+      <span class="kw">case</span> GameState::Menu:
+        <span class="kw">if</span> (keypad_delay_flag == 1) { keypad_delay_flag = 0; menu.handleUserInput(); }  <span class="cm">// 1 ligne du clavier / 2 ms</span>
+        <span class="kw">break</span>;
+      <span class="kw">case</span> GameState::Combat: combat.handleUserInput(); <span class="kw">break</span>;   <span class="cm">// distance->update_distance()</span>
+      <span class="kw">default</span>: <span class="kw">break</span>;
+    }
+    <span class="cm">// ③ Une image du jeu toutes les 20 ms</span>
+    <span class="kw">if</span> (game_delay_flag == 1) {
+      game_delay_flag = 0;
+      <span class="kw">switch</span> (state) {
+        <span class="kw">case</span> GameState::Menu:      <span class="kw">if</span> (menu.run())      state = GameState::Labyrinth; <span class="kw">break</span>;
+        <span class="kw">case</span> GameState::Labyrinth: <span class="kw">if</span> (labyrinth.run()) state = GameState::Combat;    <span class="kw">break</span>;
+        <span class="kw">case</span> GameState::Combat:    <span class="kw">if</span> (combat.run())    state = GameState::VictoryScreen; <span class="kw">break</span>;
+        <span class="kw">case</span> GameState::VictoryScreen:
+          <span class="kw">if</span> (victoryScreen.run()) {
+            <span class="kw">if</span> (players.player.lives == 0 || players.opponent.lives == 0) { state = GameState::Menu; labyrinth.restart(); }
+            <span class="kw">else</span> state = GameState::Labyrinth;
+          }
+          <span class="kw">break</span>;
+      }
+    }
+  }
+}</code></pre>
+
+<div class="box key">
+  <strong>Les 4 idées à retenir de cette boucle</strong>
+  <ol style="margin:4px 0">
+    <li><strong>Super-loop + flags</strong> : pas de système d'exploitation. Le SysTick (interruption) ne fait que lever des flags <code>volatile</code> ; tout le travail se fait dans la boucle (bonne pratique du thème 1).</li>
+    <li><strong>Deux cadences séparées</strong> : le clavier est balayé toutes les 2 ms (une ligne à la fois → un balayage complet en 8 ms), le jeu est rafraîchi toutes les 20 ms (50 images/s). Le clavier doit être lu plus souvent que le jeu, pour ne manquer aucun appui, mais pas trop vite, pour laisser aux lignes le temps de se stabiliser.</li>
+    <li><strong>Machine à états</strong> : <code>enum class GameState</code>. Chaque section a une méthode <code>run()</code> qui fait <em>une</em> image et renvoie <code>true</code> quand la phase est finie. Chaque section a aussi un booléen <code>needsInit_</code> : à la première image, elle s'initialise (dessine son écran).</li>
+    <li><strong>Les messages sont filtrés selon l'état</strong> : un message <code>Position</code> reçu pendant le menu est ignoré.</li>
+  </ol>
+</div>
+
+<div class="q"><h4>Vérifie-toi V1. Dans <code>HAL_SYSTICK_Callback</code>, <code>GAME_DELAY_COUNT</code> vaut 20 et <code>KEYPAD_DELAY_COUNT</code> 2. Combien d'images par seconde ? Combien de temps pour balayer tout le clavier ? Que se passerait-il si on ajoutait un <code>printf("tick\r\n")</code> dans cette callback ?</h4>
+<details class="hint"><summary>Indice</summary>La callback est appelée toutes les 1 ms. <code>printf</code> passe par <code>HAL_UART_Transmit</code> sur USART2 à 115 200 bauds, en mode bloquant.</details>
+<details><summary>Solution</summary>20 ms par image → <strong>50 images/s</strong>. 4 lignes × 2 ms = <strong>8 ms</strong> par balayage complet. Le <code>printf</code> envoie 6 caractères × 10 bits / 115 200 ≈ 0,52 ms <em>bloquantes dans une interruption</em> qui revient toutes les 1 ms : plus de la moitié du temps CPU serait perdue et la boucle du jeu ralentirait fortement (si le message dépasse 1 ms, des ticks seraient même manqués). C'est l'exemple du labo 3 : <strong>jamais de printf long dans une ISR</strong>.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Le patron « callback HAL → objet C++ »</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre le mécanisme qui relie une interruption de la HAL (en C) à un objet C++ : il revient dans tous les pilotes.</p>
+
+<p>C'est le point qui pose le plus de difficultés, et il revient dans <strong>tous</strong> les pilotes qui utilisent des interruptions. Le problème : la HAL (en C) appelle une fonction de rappel C, par exemple <code>HAL_UART_RxCpltCallback(huart)</code>. Mais nos données sont dans un <em>objet</em> C++ (le buffer circulaire de l'objet <code>Uart</code>), et une fonction C n'a pas de <code>this</code>.</p>
+
+<p>La solution utilisée partout dans Pac-Man (3 lignes) :</p>
+<pre><code><span class="kw">static</span> Uart *activeUart = nullptr;                    <span class="cm">// ① pointeur statique (fichier uart.cpp seulement)</span>
+
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_UART_RxCpltCallback</span>(UART_HandleTypeDef *huart) {   <span class="cm">// ② nom C, remplace la version __weak</span>
+    <span class="kw">if</span> (activeUart) activeUart-&gt;onRxComplete(huart);  <span class="cm">// ③ on "rebondit" vers la méthode de l'objet</span>
+}
+
+<span class="kw">void</span> Uart::setup(UART_HandleTypeDef *h) { … activeUart = <span class="kw">this</span>; … }   <span class="cm">// ① rempli au setup</span></code></pre>
+
+<table>
+<tr><th>Callback (C)</th><th>Fichier</th><th>Rebondit vers</th><th>Déclenchée par (vecteur → HAL)</th></tr>
+<tr><td class="mono">HAL_SYSTICK_Callback</td><td>main.c</td><td>(reste en C : flags)</td><td><code>SysTick_Handler</code> (0x3C) → <code>HAL_IncTick</code> + callback (si activée dans le .ioc)</td></tr>
+<tr><td class="mono">HAL_TIM_IC_CaptureCallback</td><td>distance.cpp</td><td><code>Distance::onCapture</code></td><td><code>TIM2_IRQHandler</code> (IRQn 28, 0xB0) → <code>HAL_TIM_IRQHandler</code></td></tr>
+<tr><td class="mono">HAL_DAC_ConvHalfCpltCallbackCh1<br>HAL_DAC_ConvCpltCallbackCh1</td><td>sound.cpp</td><td><code>Sound::fillHalf(0)</code> / <code>fillHalf(1)</code></td><td><code>DMA1_Stream5_IRQHandler</code> (IRQn 16, 0x80) → <code>HAL_DMA_IRQHandler</code></td></tr>
+<tr><td class="mono">HAL_UART_RxCpltCallback<br>HAL_UART_ErrorCallback</td><td>uart.cpp</td><td><code>Uart::onRxComplete</code> / <code>onRxError</code></td><td><code>UART5_IRQHandler</code> (IRQn 53, 0x114) → <code>HAL_UART_IRQHandler</code></td></tr>
+</table>
+
+<div class="box trap">
+  <strong>Ce qui s'exécute en interruption vs dans le main</strong>
+  En <strong>interruption</strong> : les 6 callbacks ci-dessus et les méthodes qu'elles appellent (<code>onCapture</code>, <code>fillHalf</code>, <code>onRxComplete</code>, <code>onRxError</code>). Tout le reste (<code>Game::run</code>, <code>poll</code>, <code>update_distance</code>, <code>Menu::run</code>…) est dans le <strong>main</strong>. Les variables partagées entre les deux sont <code>volatile</code> : <code>game_delay_flag</code>, <code>keypad_delay_flag</code>, <code>victory_screen_delay</code>, <code>echoDuration</code>, <code>echoReadyFlag</code>, <code>writeIdx</code>/<code>readIdx</code>, <code>phaseIncrement</code>, <code>amplitudePercent</code>, <code>generateSound</code>.
+</div>
+
+<div class="q"><h4>Vérifie-toi V2. On retire <code>extern "C"</code> devant <code>HAL_TIM_IC_CaptureCallback</code>, à la fois dans distance.cpp et dans le bloc <code>extern "C"</code> de distance.h. Le projet compile-t-il ? Que se passe-t-il pendant le combat ?</h4>
+<details class="hint"><summary>Indice</summary>Pense au name mangling et aux fonctions <code>__weak</code> de la HAL.</details>
+<details><summary>Solution</summary>Le projet <strong>compile et se lie sans erreur</strong>, mais la fonction C++ s'appelle maintenant (par exemple) <code>_Z26HAL_TIM_IC_CaptureCallbackP17TIM_HandleTypeDef</code>. La HAL appelle le symbole C <code>HAL_TIM_IC_CaptureCallback</code>, qui est alors sa propre version <code>__weak</code> vide. Résultat : <code>onCapture</code> n'est jamais appelée, <code>echoReadyFlag</code> reste à 0, la distance ne change jamais et le joueur ne peut plus bouger son indicateur pendant le combat. Ce genre de bug silencieux est typique d'une question d'examen. (Si on ne le retirait que dans le .cpp, la déclaration <code>extern "C"</code> de distance.h suffirait : en C++, une fonction garde la liaison de sa première déclaration.)</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Le clavier matriciel (labo 3)</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment le clavier est lu ligne par ligne (labo 3, GPIO).</p>
+
+<h3>Le matériel</h3>
+<p>16 touches mais seulement 8 broches : 4 <strong>lignes</strong> (ROW1-4 = PC4, PC5, PC6, PC8) et 4 <strong>colonnes</strong> (COL1-4 = PC0 à PC3). Une touche relie une ligne à une colonne.</p>
+<ul>
+  <li><strong>Lignes en sortie open-drain</strong> : une ligne peut être tirée à 0 ou laissée flottante, jamais forcée à 1.</li>
+  <li><strong>Colonnes en entrée avec pull-up</strong> : une colonne lit 1 au repos, et 0 si une touche la relie à une ligne tirée à 0.</li>
+  <li>On met <strong>une seule ligne à 0 à la fois</strong>, et on lit les colonnes : un 0 dans la colonne c signale la touche (ligne active, c).</li>
+  <li>Pourquoi open-drain ? Si deux touches de la même colonne sont enfoncées, deux lignes se retrouvent reliées. En push-pull, une ligne à 0 et une ligne à 1 seraient en court-circuit. En open-drain, les lignes inactives flottent : aucun court-circuit. Reste le risque de <strong>touches fantômes</strong> (ghosting) quand 3 touches forment un coin de rectangle.</li>
+</ul>
+
+<table>
+<tr><th></th><th>COL1 (PC0)</th><th>COL2 (PC1)</th><th>COL3 (PC2)</th><th>COL4 (PC3)</th></tr>
+<tr><th>ROW1 (PC4)</th><td>1 → 0x0001</td><td>2 → 0x0002</td><td>3 → 0x0004</td><td>A → 0x0008</td></tr>
+<tr><th>ROW2 (PC5)</th><td>4 → 0x0010</td><td>5 → 0x0020</td><td>6 → 0x0040</td><td>B → 0x0080</td></tr>
+<tr><th>ROW3 (PC6)</th><td>7 → 0x0100</td><td>8 → 0x0200</td><td>9 → 0x0400</td><td>C → 0x0800</td></tr>
+<tr><th>ROW4 (PC8)</th><td>* → 0x1000</td><td>0 → 0x2000</td><td># → 0x4000</td><td>D → 0x8000</td></tr>
+</table>
+<p>Les valeurs sont celles de <code>enum class KeyCode</code> : chaque touche est <strong>un bit</strong> d'un mot de 16 bits. Ligne r, colonne c → bit 4(r − 1) + (c − 1).</p>
+
+<h3>Le code</h3>
+<pre><code><span class="kw">void</span> Keypad::<span class="fn">update</span>() {                          <span class="cm">// appelée toutes les 2 ms (dans le menu)</span>
+    <span class="kw">if</span> (keyPressDetected) <span class="kw">return</span>;                 <span class="cm">// une touche attend d'être lue : on ne balaie plus</span>
+    keysPressed = keysPressed &lt;&lt; numCols;           <span class="cm">// décale de 4 : place pour la ligne suivante</span>
+    keysPressed |= (~gpio-&gt;IDR) &amp; rowMask;          <span class="cm">// colonnes PC0-3, inversées (0 = appuyé) ; rowMask = 0xF</span>
+    currentRow -= 1;
+    <span class="kw">if</span> (currentRow == 0) {                          <span class="cm">// 4 lignes lues : balayage complet</span>
+        currentRow = numRows;
+        <span class="kw">if</span> (keysPressed &gt; 0) keyPressDetected = <span class="kw">true</span>;
+    }
+    selectRow(currentRow);                          <span class="cm">// prépare la ligne lue au PROCHAIN appel</span>
+}
+
+<span class="kw">void</span> Keypad::<span class="fn">selectRow</span>(int32_t row) <span class="kw">const</span> {
+    <span class="kw">constexpr</span> uint32_t allRows = ROW1_Pin | ROW2_Pin | ROW3_Pin | ROW4_Pin;
+    gpio-&gt;ODR |= allRows;                           <span class="cm">// toutes les lignes relâchées (1 = flottant en open-drain)</span>
+    <span class="kw">switch</span> (row) {
+        <span class="kw">case</span> 1: gpio-&gt;ODR &amp;= ~ROW1_Pin; <span class="kw">break</span>;       <span class="cm">// seule la ligne choisie est tirée à 0</span>
+        <span class="kw">case</span> 2: gpio-&gt;ODR &amp;= ~ROW2_Pin; <span class="kw">break</span>;
+        <span class="kw">case</span> 3: gpio-&gt;ODR &amp;= ~ROW3_Pin; <span class="kw">break</span>;
+        <span class="kw">case</span> 4: gpio-&gt;ODR &amp;= ~ROW4_Pin; <span class="kw">break</span>;
+    }
+}
+
+KeyCode Keypad::<span class="fn">getFirstKeyPressed</span>() {           <span class="cm">// appelée par Menu::run (toutes les 20 ms)</span>
+    KeyCode code = KeyCode::UNKNOWN;
+    <span class="kw">if</span> (!keyPressDetected) <span class="kw">return</span> code;
+    <span class="kw">for</span> (uint32_t idx = 0; idx &lt; numKeys; ++idx) {  <span class="cm">// premier bit à 1</span>
+        uint32_t bit = 1u &lt;&lt; idx;
+        <span class="kw">if</span> (keysPressed &amp; bit) { code = <span class="kw">static_cast</span>&lt;KeyCode&gt;(bit); <span class="kw">break</span>; }
+    }
+    keysPressed = 0;  keyPressDetected = <span class="kw">false</span>;     <span class="cm">// touche "consommée" : on peut rebalayer</span>
+    <span class="kw">return</span> code;
+}</code></pre>
+
+<div class="box tip">
+  <strong>Pourquoi lire la ligne au prochain appel ?</strong>
+  <code>selectRow</code> change la ligne active à la <em>fin</em> de <code>update()</code> ; la lecture se fait au début de l'appel suivant, 2 ms plus tard. Cela laisse le temps aux tensions de se stabiliser (capacités parasites, pull-up). Lire immédiatement après avoir changé de ligne pourrait donner la valeur de l'ancienne ligne.
+</div>
+
+<div class="q"><h4>Vérifie-toi V3. On appuie sur la touche 6 et on la maintient. Déroule 4 appels de <code>update()</code> à partir de currentRow = 4 (ligne 4 sélectionnée, keysPressed = 0). Que vaut keysPressed à la fin, et que renvoie <code>getFirstKeyPressed()</code> ?</h4>
+<details class="hint"><summary>Indice</summary>La touche 6 est en ligne 2, colonne 3 : quand la ligne 2 est sélectionnée, IDR[3:0] = 1011, donc (~IDR) &amp; 0xF = 0100.</details>
+<details><summary>Solution</summary>
+Appel 1 : lit la ligne 4 → 0000 ; keysPressed = 0x0000 ; currentRow = 3, sélectionne la ligne 3.<br>
+Appel 2 : décale, lit la ligne 3 → 0000 ; 0x0000 ; currentRow = 2.<br>
+Appel 3 : décale, lit la ligne 2 → 0100 ; keysPressed = 0x0004 ; currentRow = 1.<br>
+Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <strong>0x0040</strong> ; currentRow = 0 → remis à 4, keysPressed &gt; 0 → keyPressDetected = true.<br>
+<code>getFirstKeyPressed()</code> trouve le bit 6 → <strong>KeyCode::SIX (0x40)</strong>. Les décalages successifs rangent la ligne 4 dans les bits 15-12 et la ligne 1 dans les bits 3-0, ce qui correspond au tableau.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. Les quatre phases du jeu (ce qu'il faut savoir de chacune)</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir ce que fait chaque phase du jeu et quels périphériques elle utilise (thèmes 4, 5, 6).</p>
+
+<h3>Menu (clavier, LED RGB, UART)</h3>
+<ul>
+  <li>Les touches <strong>4</strong> et <strong>6</strong> déplacent un curseur de ±2 pixels par image. Si x &lt; 76 : le joueur est le fantôme ; si x &gt; 230 : il est Pac-Man.</li>
+  <li>Le choix est envoyé à l'autre carte : <code>uart-&gt;send(msg_pack_player_choice(...))</code>. Si l'autre carte choisit en premier, <code>Menu::handleRemote</code> attribue automatiquement le personnage restant.</li>
+  <li>La LED RGB prend la couleur du personnage : <code>rgb-&gt;setColorRGB(100, 50, 0)</code> pour Pac-Man (orangé), <code>(50, 0, 0)</code> pour le fantôme (rouge).</li>
+  <li>Détail de C : <code>uint16_t step = -2;</code> donne 65 534, et <code>x += step</code> sur un <code>uint16_t</code> donne bien x − 2 grâce à l'arithmétique modulo 2<sup>16</sup>.</li>
+</ul>
+
+<h3>Labyrinthe (accéléromètre I2C, UART)</h3>
+<ul>
+  <li>À chaque image : <code>input-&gt;update()</code> (lecture I2C du MPU-6050, ≈ 1,5 ms bloquantes à 100 kHz), puis <code>updatePlayerPosition(input-&gt;getY(), input-&gt;getX())</code>.</li>
+  <li>Inclinaison trop faible (|x| et |y| &lt; 0,1 g) → pas de mouvement (zone morte). Sinon on avance d'<strong>un pixel</strong> dans le sens de <code>sign(x)</code> ou <code>sign(y)</code>, selon l'axe le plus incliné, si la case n'est pas un mur (<code>maze.checkPosition</code>). Les bords de l'écran sont des tunnels.</li>
+  <li>Pièce mangée → <code>addCoin()</code>. Rencontre de l'adversaire → fin de phase.</li>
+  <li>À <strong>chaque image</strong>, la position est envoyée : <code>msg_pack_position(x, y, coins, direction, collision)</code> ; l'autre carte met à jour le sprite adverse dans <code>handleRemote</code> (après avoir vérifié que x et y sont dans l'écran).</li>
+</ul>
+
+<h3>Combat (ultrason, son, ADC, UART)</h3>
+<ul>
+  <li><code>distance-&gt;enableMeasurement()</code> au début (lance le PWM TRIG), <code>disableMeasurement()</code> à la fin.</li>
+  <li>Chaque image : l'ADC lit le potentiomètre → <code>sound-&gt;setAmplitude(volume)</code> ; puis <code>updatePlayerBar()</code>.</li>
+  <li>Conversion distance → position à l'écran : <code>playerPos = ceil(distance × 10 − 30)</code>. La distance est limitée à [3, 27] cm, donc playerPos ∈ [0, 240] = hauteur de l'écran.</li>
+  <li>Si l'indicateur du joueur coïncide avec la note cible de sa barre (<code>rightBar.isMatched()</code>) : la barre progresse, sa valeur est envoyée (<code>msg_pack_combat</code>), et le son joue la fréquence de la note (<code>sound-&gt;setFrequency(rightBar.getCurrentFrequency())</code> puis <code>enableSound()</code>). Sinon le son est coupé.</li>
+  <li>Barre pleine → le joueur gagne, l'adversaire perd une vie. Si c'est la barre adverse (mise à jour par <code>handleRemote</code>) qui se remplit en premier → le joueur perd une vie.</li>
+</ul>
+
+<h3>Écran de victoire (SysTick)</h3>
+<p>À l'initialisation, <code>victory_screen_delay = 5000</code> ; <code>HAL_SYSTICK_Callback</code> le décrémente toutes les 1 ms ; quand il atteint 0 (5 s), <code>run()</code> renvoie true. C'est une temporisation non bloquante (au lieu de <code>HAL_Delay(5000)</code>, qui figerait la boucle, y compris la réception des messages).</p>
+
+<div class="q"><h4>Vérifie-toi V4. Pendant le combat, la main est à 15 cm. Calcule la durée de l'écho mesurée (en ticks de TIM2) et playerPos.</h4>
+<details><summary>Solution</summary>Δt = 2 × 15 / 0,034 ≈ 882 µs = <strong>882 ticks</strong> (1 µs par tick). playerPos = ceil(15 × 10 − 30) = <strong>120</strong> : le milieu de l'écran (240 px).</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Les classes Pac-Man vues en assembleur (lien avec le thème 3)</h2>
+<p class="goal">🎯 <strong>But :</strong> faire le lien avec le thème 3 : disposition mémoire et traduction en assembleur de classes du projet.</p>
+<p>L'examen peut combiner les deux sujets : « voici une classe du projet, donnez sa disposition en mémoire / traduisez une méthode ».</p>
+
+<div class="q">
+<h4>Exercice E1 (4 points, maximum 10 minutes). Voici les attributs de <code>Keypad</code> :</h4>
+<pre><code><span class="kw">class</span> Keypad {
+    GPIO_TypeDef *gpio = nullptr;
+    uint32_t keysPressed = 0;
+    uint32_t currentRow = 4;
+    <span class="kw">bool</span> keyPressDetected = <span class="kw">false</span>;
+    <span class="kw">static constexpr</span> uint32_t numKeys = 16;   <span class="cm">// + numRows, numCols, rowMask</span>
+<span class="kw">public</span>:
+    <span class="kw">bool</span> isKeyPressed(KeyCode code) <span class="kw">const</span> {
+        <span class="kw">if</span> (!keyPressDetected) <span class="kw">return false</span>;
+        <span class="kw">return</span> (<span class="kw">static_cast</span>&lt;uint32_t&gt;(code) &amp; keysPressed) &gt; 0;
+    }
+};</code></pre>
+<ol type="a">
+  <li>Donnez l'offset de chaque attribut et <code>sizeof(Keypad)</code>. (1,5 pt)</li>
+  <li>Traduisez <code>isKeyPressed</code> en assembleur ARM Thumb-2. (2 pts)</li>
+  <li>Proposez son nom manglé. (0,5 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>Les membres <code>static</code> ne sont pas stockés dans l'objet. <code>this</code> est dans R0, <code>code</code> dans R1. Un <code>bool</code> se charge avec LDRB.</details>
+<details><summary>Solution</summary>
+a) gpio : 0 (pointeur, 4 octets) ; keysPressed : 4 ; currentRow : 8 ; keyPressDetected : 12 (1 octet). Taille arrondie à l'alignement max (4) → <strong>sizeof = 16</strong>. Les <code>static constexpr</code> n'occupent aucune place dans l'objet.<br>
+b)
+<pre><code>_ZNK6Keypad12isKeyPressedE7KeyCode:
+    LDRB  R2, [R0, #12]      @ keyPressDetected
+    CBZ   R2, faux           @ si false → return false
+    LDR   R2, [R0, #4]       @ keysPressed
+    ANDS  R1, R1, R2         @ code &amp; keysPressed, met à jour Z
+    ITE   NE
+    MOVNE R0, #1             @ &gt; 0 → true
+    MOVEQ R0, #0
+    BX    LR
+faux:
+    MOVS  R0, #0
+    BX    LR</code></pre>
+(Pas de PUSH : la fonction n'en appelle aucune autre et n'utilise que R0-R2.)<br>
+c) <code>_ZNK6Keypad12isKeyPressedE7KeyCode</code> : N…E = nom qualifié, <strong>K</strong> = méthode <code>const</code>, <code>7KeyCode</code> = type énuméré passé en paramètre. (Sans <code>const</code> : <code>_ZN6Keypad12isKeyPressedE7KeyCode</code>.)</details>
+</div>
+
+<div class="q">
+<h4>Exercice E2 (3 points, maximum 8 minutes). Attributs de <code>Distance</code> : <code>float distance; float minDistance; float maxDistance; TIM_HandleTypeDef *htim; volatile uint32_t echoDuration; volatile uint32_t echoReadyFlag; uint32_t startEcho; uint32_t isFirstCaptured;</code></h4>
+<ol type="a">
+  <li>Offsets et taille. (1 pt)</li>
+  <li>Traduisez <code>float Distance::getDistance() const { return distance; }</code> (la FPU est utilisée, ABI « hard float »). (1 pt)</li>
+  <li>Traduisez le début de <code>update_distance</code> : <code>if (echoReadyFlag != 1) return; echoReadyFlag = 0;</code> (1 pt)</li>
+</ol>
+<details><summary>Solution</summary>
+a) distance 0, minDistance 4, maxDistance 8, htim 12, echoDuration 16, echoReadyFlag 20, startEcho 24, isFirstCaptured 28 → <strong>sizeof = 32</strong>.<br>
+b) Un float est retourné dans s0 : <code>VLDR S0, [R0]</code> puis <code>BX LR</code>.<br>
+c)
+<pre><code>    LDR   R1, [R0, #20]      @ echoReadyFlag (volatile : on le relit vraiment en mémoire)
+    CMP   R1, #1
+    BNE   fin                @ != 1 → return
+    MOVS  R1, #0
+    STR   R1, [R0, #20]      @ echoReadyFlag = 0
+    ...
+fin:
+    BX    LR</code></pre></details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Le projet Snake : les techniques à connaître</h2>
+<p class="goal">🎯 <strong>But :</strong> connaître les techniques du projet Snake : buffer circulaire, directions, accéléromètre, multijoueur.</p>
+<p>Snake est le projet que tu as construit pendant les labos 3 à 5, en réutilisant les pilotes de Pac-Man. L'examen porte sur les <strong>techniques</strong> utilisées.</p>
+
+<h3>Labo 3 : le serpent dans un buffer circulaire</h3>
+<p>Le corps du serpent est un tableau <code>body[maxLength]</code> de positions, avec deux indices : <code>head</code> (la tête) et <code>tail</code> (la queue). On ne décale jamais le tableau : on avance les indices modulo <code>maxLength</code>.</p>
+<pre><code><span class="kw">if</span> (!fruit_eaten) {
+    erase(body[tail]);                  <span class="cm">// effacer l'ancienne queue à l'écran</span>
+    tail = (tail + 1) % maxLength;      <span class="cm">// la queue avance</span>
+}
+draw_body(body[head]);                  <span class="cm">// l'ancienne tête devient un morceau du corps</span>
+head = (head + 1) % maxLength;
+body[head] = nouvelle_position;
+draw_head(body[head]);                  <span class="cm">// fruit mangé : tail ne bouge pas → le serpent grandit d'une case</span></code></pre>
+<p>Avantage : un déplacement coûte O(1) (deux indices et deux dessins), au lieu de décaler tout le tableau (O(n)). On ne redessine aussi que 3 tuiles par image, ce qui est essentiel avec un écran SPI lent.</p>
+
+<h3>Les directions</h3>
+<pre><code><span class="kw">enum</span> Direction { Right = 0, Down = 1, Left = 2, Up = 3 };   <span class="cm">// sens horaire</span>
+<span class="cm">// direction opposée de d : (d + 2) % 4  → Right ↔ Left, Down ↔ Up</span>
+<span class="kw">void</span> Snake::setDirection(Direction d) {
+    <span class="kw">if</span> (d != (direction + 2) % 4) direction = d;   <span class="cm">// interdit le demi-tour (on se mordrait)</span>
+}</code></pre>
+<p>Touches 2, 4, 6, 8 = haut, gauche, droite, bas (une croix sur le clavier). Bord de l'écran : la tête réapparaît de l'autre côté (modulo la largeur ou la hauteur de la grille). Il faut aussi une fonction « cette case est-elle occupée par le serpent ? » : pour détecter la morsure et pour ne pas faire apparaître un fruit sur le serpent.</p>
+<p>Cadencement : comme dans Pac-Man, deux compteurs dans <code>HAL_SYSTICK_Callback</code> (clavier et jeu). Mais le serpent avance d'une <strong>tuile entière</strong> par image : la fréquence du jeu doit être beaucoup plus basse (quelques images par seconde) pour que ce soit jouable.</p>
+
+<h3>Labo 4 : accéléromètre et mélodie</h3>
+<ul>
+  <li>Contrôle par inclinaison : lire acc_x et acc_y (I2C, MPU-6050) et choisir la direction selon l'axe le plus incliné, avec une zone morte (comme Pac-Man avec 0,1 g). Un menu au clavier choisit le mode (clavier ou accéléromètre).</li>
+  <li>Mélodie d'au moins 20 notes en boucle, <strong>indépendante du jeu</strong> : on réutilise <code>Sound</code> (DAC + DMA + TIM4). Il suffit d'appeler <code>setFrequency(note)</code> au bon moment (par exemple quand un compteur de durée de note, décrémenté dans le SysTick, atteint 0) ; le DMA et le double buffer continuent de jouer sans bloquer le jeu, et la continuité de phase évite les clics entre les notes.</li>
+</ul>
+
+<h3>Labo 5 : Snake multijoueur par UART</h3>
+<ul>
+  <li>On réutilise <code>uart.cpp</code>, <code>uart.h</code>, <code>RingBuffer.h</code> et on adapte <code>protocol.h</code> : il faut définir ses propres types de messages et payloads.</li>
+  <li>Exemple de protocole simple : <code>Direction</code> (payload : nouvelle direction, ou position de la tête), <code>Fruit</code> (position du nouveau fruit), <code>GameOver</code> (qui a perdu). Chaque carte affiche deux serpents ; une fin de partie doit être envoyée pour que les deux cartes restent cohérentes.</li>
+</ul>
+
+<div class="q"><h4>Vérifie-toi V5. maxLength = 8, head = 6, tail = 3 (le serpent occupe les cases 3, 4, 5, 6 du tableau). Il avance deux fois : d'abord sans fruit, puis en mangeant un fruit. Donne head, tail et la longueur après chaque étape.</h4>
+<details class="hint"><summary>Indice</summary>Longueur = (head − tail + maxLength) % maxLength + 1.</details>
+<details><summary>Solution</summary>Étape 1 (sans fruit) : tail = 4, head = 7 → longueur 4 (cases 4, 5, 6, 7). Étape 2 (fruit) : tail reste à 4, head = (7 + 1) % 8 = <strong>0</strong> → cases 4, 5, 6, 7, 0 → longueur (0 − 4 + 8) % 8 + 1 = <strong>5</strong>. L'indice head a fait le tour du tableau grâce au modulo.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Théorie du labo 3 : GPIO et memory-mapped I/O</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment le CPU accède aux périphériques par des adresses mémoire, et configurer un GPIO (labo 3).</p>
+
+<p>Le processeur ne fait que des lectures et écritures à des adresses. Un <strong>décodeur d'adresses</strong> envoie chaque accès à la mémoire ou au périphérique correspondant : c'est le <strong>memory-mapped I/O</strong>. Les registres des périphériques s'utilisent donc comme des variables (d'où les structs C <code>GPIO_TypeDef</code>, <code>TIM_TypeDef</code>, superposées à ces adresses).</p>
+
+<table>
+<tr><th>Plage</th><th>Contenu</th></tr>
+<tr><td class="mono">0x0800 0000 …</td><td>Flash (le programme)</td></tr>
+<tr><td class="mono">0x2000 0000 – 0x2001 FFFF</td><td>SRAM (128 Ko : variables, pile, tas)</td></tr>
+<tr><td class="mono">0x4000 0000 …</td><td>Périphériques (APB1 : TIM2-7, USART2, UART5, I2C3, DAC… ; APB2 : TIM1, ADC1, SPI1…)</td></tr>
+<tr><td class="mono">0x4002 0000 …</td><td>GPIOA (0x4002 0000), GPIOB (0x4002 0400), <strong>GPIOC (0x4002 0800)</strong>, … sur le bus AHB1</td></tr>
+<tr><td class="mono">0xE000 E000 …</td><td>Périphériques du cœur : SysTick (0xE000 E010), NVIC (0xE000 E100), SCB</td></tr>
+</table>
+
+<h3>Les registres d'un port GPIO</h3>
+<table>
+<tr><th>Registre</th><th>Offset</th><th>Rôle</th></tr>
+<tr><td class="mono">MODER</td><td>0x00</td><td>2 bits par broche : 00 entrée, 01 sortie, 10 fonction alternative (UART, TIM, SPI…), 11 analogique (ADC, DAC)</td></tr>
+<tr><td class="mono">OTYPER</td><td>0x04</td><td>1 bit par broche : 0 push-pull, 1 <strong>open-drain</strong></td></tr>
+<tr><td class="mono">PUPDR</td><td>0x0C</td><td>2 bits par broche : 00 aucune, 01 <strong>pull-up</strong>, 10 pull-down</td></tr>
+<tr><td class="mono">IDR</td><td>0x10</td><td>Lecture de l'état des broches</td></tr>
+<tr><td class="mono">ODR</td><td>0x14</td><td>Valeur écrite sur les broches de sortie</td></tr>
+<tr><td class="mono">BSRR</td><td>0x18</td><td>Écriture atomique : bits 0-15 mettent la broche à 1, bits 16-31 la mettent à 0</td></tr>
+</table>
+
+<div class="box trap">
+  <strong>ODR |= … n'est pas atomique</strong>
+  <code>gpio-&gt;ODR &amp;= ~ROW1_Pin;</code> compile en lecture, modification, écriture (LDR, BIC, STR). Si une interruption modifie une autre broche du même port entre le LDR et le STR, sa modification est écrasée. <code>gpio-&gt;BSRR = ROW1_Pin &lt;&lt; 16;</code> fait la même chose en une seule écriture, sans risque. (Pac-Man utilise ODR ; c'est sans danger ici car aucune ISR ne touche GPIOC.)
+</div>
+
+<div class="q"><h4>Vérifie-toi V6. Écris les instructions C (niveau registres) pour configurer PC4 en sortie open-drain et PC0 en entrée avec pull-up, puis lire PC0.</h4>
+<details class="hint"><summary>Indice</summary>Broche n : bits 2n+1:2n dans MODER et PUPDR, bit n dans OTYPER. Efface toujours le champ avant d'écrire.</details>
+<details><summary>Solution</summary>
+<pre><code>GPIOC-&gt;MODER  &amp;= ~(3u &lt;&lt; 8);   GPIOC-&gt;MODER |= (1u &lt;&lt; 8);    <span class="cm">// PC4 : 01 = sortie</span>
+GPIOC-&gt;OTYPER |=  (1u &lt;&lt; 4);                                   <span class="cm">// PC4 : open-drain</span>
+GPIOC-&gt;MODER  &amp;= ~(3u &lt;&lt; 0);                                   <span class="cm">// PC0 : 00 = entrée</span>
+GPIOC-&gt;PUPDR  &amp;= ~(3u &lt;&lt; 0);   GPIOC-&gt;PUPDR |= (1u &lt;&lt; 0);    <span class="cm">// PC0 : 01 = pull-up</span>
+uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <span class="cm">// 0 = touche appuyée</span></code></pre>
+(Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples sur Pac-Man</h3>
+
+<div class="q"><h4>A1. Où les constructeurs des objets globaux C++ (comme <code>Game game;</code>) sont-ils exécutés ?</h4>
+<ol class="choices"><li>Dans <code>main()</code>, à l'appel de <code>cpp_main</code></li><li>Dans <code>Reset_Handler</code>, par <code>__libc_init_array</code>, avant <code>main()</code></li><li>Dans <code>Game::setup</code></li><li>Jamais : les objets globaux n'ont pas de constructeur</li><li>Dans <code>HAL_Init</code></li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> D'où la séparation constructeur / <code>setup()</code> : au moment du constructeur, les périphériques ne sont pas encore initialisés, donc le vrai travail est fait dans <code>setup</code>, appelé après les <code>MX_xxx_Init</code>.</details></div>
+
+<div class="q"><h4>A2. Pourquoi <code>cpp_main.h</code> contient-il <code>extern "C"</code> entouré de <code>#ifdef __cplusplus</code> ?</h4>
+<ol class="choices"><li>Pour que <code>main.c</code> (C) puisse appeler une fonction définie en C++</li><li>Pour accélérer la fonction</li><li>Pour que la fonction s'exécute en mode Handler</li><li>Pour placer la fonction en RAM</li><li>Pour la rendre <code>volatile</code></li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> Pas de name mangling pour <code>cpp_main</code> ; le <code>#ifdef</code> cache <code>extern "C"</code> au compilateur C qui ne le connaît pas.</details></div>
+
+<div class="q"><h4>A3. Dans la boucle <code>Game::run</code>, à quelle fréquence <code>menu.run()</code> est-elle appelée ?</h4>
+<ol class="choices"><li>1 kHz</li><li>500 Hz</li><li>50 Hz</li><li>Aussi vite que possible</li><li>Seulement quand une touche est appuyée</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> À chaque <code>game_delay_flag</code>, soit toutes les 20 ms. B (500 Hz) est la cadence de <code>menu.handleUserInput()</code> (balayage d'une ligne du clavier).</details></div>
+
+<div class="q"><h4>A4. Pourquoi <code>game_delay_flag</code> est-il déclaré <code>volatile</code> ?</h4>
+<ol class="choices"><li>Pour qu'il soit placé en flash</li><li>Parce qu'il est modifié par une ISR et lu par le main : le compilateur doit le relire en mémoire à chaque test</li><li>Pour qu'il soit atomique</li><li>Pour qu'il soit initialisé à 0</li><li>Parce qu'il est de type uint16_t</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Sans volatile, le compilateur pourrait garder sa valeur dans un registre et la boucle ne verrait jamais le flag passer à 1.</details></div>
+
+<div class="q"><h4>A5. Dans <code>Keypad::update</code>, pourquoi l'expression <code>(~gpio-&gt;IDR) &amp; 0xF</code> ?</h4>
+<ol class="choices"><li>Les colonnes sont actives au niveau bas (pull-up) : on inverse pour avoir 1 = appuyé, et on garde PC0-PC3</li><li>Pour lire les lignes PC4-PC8</li><li>Pour effacer le flag d'interruption du GPIO</li><li>Pour convertir en ASCII</li><li>Pour mettre les lignes à 0</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong></details></div>
+
+<div class="q"><h4>A6. Laquelle de ces fonctions s'exécute en contexte d'interruption ?</h4>
+<ol class="choices"><li><code>Uart::poll</code></li><li><code>Distance::update_distance</code></li><li><code>Sound::fillHalf</code></li><li><code>Menu::run</code></li><li><code>Keypad::update</code></li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Appelée par les callbacks du DMA du DAC. Les autres sont appelées depuis <code>Game::run</code>. (<code>Keypad::update</code> est cadencée par un flag du SysTick, mais exécutée dans le main.)</details></div>
+
+<div class="q"><h4>A7. Pourquoi les pilotes utilisent-ils un pointeur statique (<code>activeUart</code>, <code>activeSound</code>, <code>activeDistance</code>) ?</h4>
+<ol class="choices"><li>Parce que la callback C de la HAL n'a pas de <code>this</code> : il faut retrouver l'objet C++</li><li>Pour économiser de la RAM</li><li>Pour rendre l'objet <code>volatile</code></li><li>Parce que les classes ne peuvent pas avoir de constructeur</li><li>Pour permettre plusieurs UART en même temps</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> (Limite : une seule instance active par type ; E est donc faux.)</details></div>
+
+<div class="q"><h4>A8. Que fait la HAL si l'on n'écrit pas de fonction <code>HAL_UART_RxCpltCallback</code> ?</h4>
+<ol class="choices"><li>Erreur de compilation</li><li>Erreur d'édition des liens</li><li>Elle appelle sa propre version <code>__weak</code>, qui ne fait rien</li><li>HardFault</li><li>Elle désactive l'UART</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong></details></div>
+
+<div class="q"><h4>A9. Pendant le combat, la distance mesurée est 3 cm (le minimum). Que vaut <code>playerPos</code> ?</h4>
+<ol class="choices"><li>0</li><li>3</li><li>30</li><li>240</li><li>−27</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> ceil(3 × 10 − 30) = 0. Pour 27 cm : 240.</details></div>
+
+<div class="q"><h4>A10. L'écran de victoire dure 5 s. Comment est-ce réalisé ?</h4>
+<ol class="choices"><li><code>HAL_Delay(5000)</code></li><li>Un compteur volatile mis à 5000 et décrémenté par <code>HAL_SYSTICK_Callback</code></li><li>Un timer TIM6 en mode one-shot</li><li>Une boucle vide calibrée</li><li>Le DMA</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Non bloquant : la boucle continue de tourner (messages UART, etc.).</details></div>
+
+<div class="q"><h4>A11. Snake : direction courante = Down (1). Le joueur appuie sur 8 (Up = 3). Que se passe-t-il ?</h4>
+<ol class="choices"><li>Le serpent monte</li><li>Rien : (1 + 2) % 4 = 3 est la direction opposée, refusée</li><li>Le serpent se mord et la partie recommence</li><li>Le serpent tourne à gauche</li><li>Le jeu plante</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong></details></div>
+
+<div class="q"><h4>A12. Pourquoi Snake utilise-t-il un buffer circulaire pour le corps du serpent ?</h4>
+<ol class="choices"><li>Pour éviter de décaler tout le tableau à chaque déplacement</li><li>Parce que le DMA l'exige</li><li>Pour que le serpent puisse traverser les bords</li><li>Pour réduire la taille du tableau</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> Le passage des bords se fait avec un modulo sur les <em>coordonnées</em>, pas sur les indices du tableau.</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>Question B1 (5 points, maximum 12 minutes) : suivre un octet</h4>
+<p>L'autre carte envoie un message <code>Combat</code>. Décrivez, dans l'ordre, le chemin d'un octet depuis la broche RX de UART5 jusqu'à l'appel de <code>combat.handleRemote(msg)</code>. Pour chaque étape, nommez la fonction, le fichier si vous le connaissez, et précisez si elle s'exécute en interruption ou dans le main.</p>
+<details class="hint"><summary>Indice</summary>Vecteur → gestionnaire HAL → callback C → méthode de l'objet → buffer circulaire… puis, plus tard, le main.</details>
+<details><summary>Solution</summary>
+<ol>
+  <li>Le périphérique UART5 reçoit la trame, met l'octet dans DR et lève RXNE ; l'interruption (armée par <code>HAL_UART_Receive_IT</code>) devient pendante dans le NVIC.</li>
+  <li><strong>Interruption</strong> : <code>UART5_IRQHandler</code> (stm32f4xx_it.c, vecteur IRQn 53) → <code>HAL_UART_IRQHandler(&amp;huart5)</code> (HAL : lit DR dans <code>rxByte</code>, constate que l'octet demandé est reçu) → <code>HAL_UART_RxCpltCallback</code> (uart.cpp, <code>extern "C"</code>) → <code>activeUart-&gt;onRxComplete(huart)</code> → <code>rx.writeByte(rxByte)</code> (buffer circulaire) → <code>HAL_UART_Receive_IT(handle, &amp;rxByte, 1)</code> (re-armement). Retour d'interruption.</li>
+  <li><strong>Main</strong> : au prochain tour de <code>Game::run</code>, <code>uart.poll(msg)</code> lit les octets du buffer (<code>readByte</code>), attend 0xAA, accumule 10 octets, vérifie le checksum, remplit <code>msg</code> (type + <code>memcpy</code> du payload) et renvoie true.</li>
+  <li><strong>Main</strong> : le <code>switch</code> voit <code>MsgType::Combat</code> ; si <code>state == GameState::Combat</code>, il appelle <code>combat.handleRemote(msg)</code>, qui décode avec <code>msg_unpack_combat</code> et met à jour la barre adverse (<code>leftBar.updateValue</code>).</li>
+</ol></details>
+</div>
+
+<div class="q">
+<h4>Question B2 (4 points, maximum 10 minutes) : quelle ressource pour quel besoin ?</h4>
+<p>Pour chacun des besoins suivants de Pac-Man, nommez le périphérique utilisé, le mode (polling, interruption, DMA, matériel seul) et justifiez ce choix en une phrase : (a) envoyer un échantillon au haut-parleur toutes les 25 µs ; (b) produire l'impulsion TRIG de 10 µs ; (c) lire le potentiomètre ; (d) savoir quand un octet arrive de l'autre carte.</p>
+<details><summary>Solution</summary>
+(a) DAC déclenché par TRGO de TIM4 + DMA circulaire : à 40 kHz, une interruption par échantillon coûterait trop cher ; le CPU n'est averti que 2 fois par tour de buffer.<br>
+(b) TIM2 CH2 en PWM (CCR = 10 à 1 µs/tick) : le matériel seul produit une impulsion précise et périodique, sans CPU.<br>
+(c) ADC1 en polling (<code>HAL_ADC_PollForConversion</code>) : la conversion dure moins de 1 µs et le volume n'est lu qu'une fois par image ; une attente aussi courte ne vaut pas la complexité d'une interruption.<br>
+(d) UART5 en interruption, un octet à la fois : les octets arrivent à des moments imprévisibles ; l'ISR les range dans un buffer circulaire sans bloquer le jeu.</details>
+</div>
+
+<div class="q">
+<h4>Question B3 (4 points, maximum 10 minutes) : Snake</h4>
+<p>Écrivez la méthode <code>Point Snake::nextHead() const</code> qui renvoie la prochaine position de la tête selon <code>direction</code> (Right = 0, Down = 1, Left = 2, Up = 3), avec réapparition de l'autre côté de la grille de <code>COLS</code> × <code>ROWS</code> tuiles. La tête est <code>body[head]</code>, de type <code>Point { int16_t x, y; }</code>.</p>
+<details class="hint"><summary>Indice</summary>Attention au modulo d'un nombre négatif en C : (−1) % COLS vaut −1. Ajoute COLS avant de prendre le modulo.</details>
+<details><summary>Solution</summary>
+<pre><code>Point Snake::<span class="fn">nextHead</span>() <span class="kw">const</span> {
+    Point p = body[head];
+    <span class="kw">switch</span> (direction) {
+        <span class="kw">case</span> Right: p.x = (p.x + 1) % COLS;          <span class="kw">break</span>;
+        <span class="kw">case</span> Left:  p.x = (p.x - 1 + COLS) % COLS;   <span class="kw">break</span>;
+        <span class="kw">case</span> Down:  p.y = (p.y + 1) % ROWS;          <span class="kw">break</span>;
+        <span class="kw">case</span> Up:    p.y = (p.y - 1 + ROWS) % ROWS;   <span class="kw">break</span>;
+    }
+    <span class="kw">return</span> p;
+}</code></pre>
+Barème indicatif : 1 pt par direction correcte, dont le « + COLS / + ROWS » pour les directions négatives.</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+
+<div class="q"><h4>C1. Pourquoi le SysTick de Pac-Man ne fait-il que lever des flags au lieu d'appeler directement <code>menu.run()</code> ou <code>labyrinth.run()</code> ?</h4>
+<details><summary>Réponse type</summary>Ces méthodes sont longues (dessin sur l'écran SPI, lecture I2C bloquante, envoi UART bloquant) : exécutées dans l'ISR, elles dépasseraient la période de 1 ms, bloqueraient les interruptions de même priorité ou moins prioritaires et retarderaient le SysTick lui-même. En levant un flag volatile et en faisant le travail dans la boucle principale, l'ISR reste très courte.</details></div>
+
+<div class="q"><h4>C2. Pourquoi les lignes du clavier sont-elles configurées en open-drain et les colonnes en entrée avec pull-up ?</h4>
+<details><summary>Réponse type</summary>On active une ligne à la fois en la tirant à 0 ; les colonnes, maintenues à 1 par les pull-up, lisent 0 seulement si une touche les relie à la ligne active. En open-drain, les lignes inactives flottent au lieu d'être forcées à 1, ce qui évite un court-circuit entre deux lignes quand plusieurs touches d'une même colonne sont enfoncées.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s13">13. Pour ta feuille de notes, et liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="sheet">
+<pre><code>Démarrage : Reset_Handler (copie .data, zéro .bss, __libc_init_array = constructeurs C++) → main
+  → HAL_Init, SystemClock (84 MHz), MX_*_Init → IC_Start_IT(TIM2 CH1) → peripheral_handles → cpp_main
+cpp_main.h : #ifdef __cplusplus extern "C" ; Game game (global) ; setup(handles) ; run() infini
+Game::run : ① while(uart.poll) dispatch selon type+état ② entrées (clavier /2 ms au menu, distance)
+  ③ si game_delay_flag (/20 ms) : section.run() → true = phase finie (Menu→Laby→Combat→Victoire)
+Callbacks (extern "C" + pointeur statique activeX = this) — EN INTERRUPTION :
+  SYSTICK (main.c, flags) | TIM_IC_Capture → Distance::onCapture | DAC HalfCplt/Cplt → Sound::fillHalf
+  UART RxCplt → Uart::onRxComplete (writeByte + re-Receive_IT) | UART Error → clear ORE + re-arm
+Clavier GPIOC : lignes PC4,5,6,8 OD (sortie), colonnes PC0-3 entrée pull-up ; 1 ligne/2 ms
+  keys &lt;&lt;= 4 ; keys |= ~IDR &amp; 0xF ; bit = 4(ligne−1)+(col−1) ; KeyCode = 1 bit/touche
+Combat : playerPos = ceil(10·d − 30), d ∈ [3,27] cm → [0,240] ; ADC → volume ; note → setFrequency
+Victoire : victory_screen_delay = 5000, décrémenté par le SysTick (non bloquant)
+Snake : body[] circulaire, head/tail (+1) % maxLength ; fruit → tail ne bouge pas
+  Direction R0 D1 L2 U3 ; opposée (d+2)%4 ; bords : (x−1+COLS)%COLS
+GPIO : MODER 00 in 01 out 10 AF 11 analog ; OTYPER 1 = OD ; PUPDR 01 up 10 down ; BSRR atomique
+  SRAM 0x20000000-0x2001FFFF ; GPIOC 0x40020800 ; SysTick 0xE000E010</code></pre>
+</div>
+
+<ul class="check">
+  <li><input type="checkbox" id="l1"><label for="l1">Je sais quels fichiers de Pac-Man lire et lesquels ignorer.</label></li>
+  <li><input type="checkbox" id="l2"><label for="l2">Je décris le démarrage du reset jusqu'à <code>Game::run</code>, et le rôle de <code>extern "C"</code> dans <code>cpp_main.h</code>.</label></li>
+  <li><input type="checkbox" id="l3"><label for="l3">J'associe chaque pilote à son périphérique et à son thème du cours.</label></li>
+  <li><input type="checkbox" id="l4"><label for="l4">J'explique la boucle principale : flags, deux cadences, machine à états, filtrage des messages.</label></li>
+  <li><input type="checkbox" id="l5"><label for="l5">J'explique le patron callback HAL → objet C++, et je sais ce qui tourne en interruption.</label></li>
+  <li><input type="checkbox" id="l6"><label for="l6">Je déroule le balayage du clavier et je retrouve le KeyCode d'une touche.</label></li>
+  <li><input type="checkbox" id="l7"><label for="l7">Je calcule la disposition mémoire d'une classe du projet et je traduis une méthode courte.</label></li>
+  <li><input type="checkbox" id="l8"><label for="l8">J'explique le buffer circulaire du serpent, la direction opposée et le passage des bords.</label></li>
+  <li><input type="checkbox" id="l9"><label for="l9">Je configure un GPIO au niveau registres (MODER, OTYPER, PUPDR, IDR, ODR, BSRR).</label></li>
+</ul>
+<p style="color:var(--quiet)">Tu as maintenant fait le tour des 7 thèmes. Prochaine étape : les examens pratiques chronométrés au format Moodle.</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-labos-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

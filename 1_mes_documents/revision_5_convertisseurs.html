@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Révision 5 : DAC, ADC et DMA</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+</style>
+</head>
+<body>
+<main>
+
+<div class="toolbar">
+  <button onclick="toggleAll(true)">Ouvrir toutes les solutions</button>
+  <button onclick="toggleAll(false)">Fermer toutes les solutions</button>
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Thème 5/7 · DAC / ADC / DMA <span id="cur"></span></span>
+</div>
+
+<h1>Révision 5 : les convertisseurs DAC et ADC, et le DMA</h1>
+<div class="byline">ELE3312 · Cours 9, labos 4 et 5 · 20 min à la séance de révision · Document autonome : aucune diapo à ouvrir</div>
+
+<div class="reperes">
+<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<div class="map">
+<a href="revision_1_interruptions.html">1. Interruptions</a>
+<a href="revision_2_decimaux.html">2. Nombres décimaux</a>
+<a href="revision_3_cpp_asm.html">3. C++ ⇄ assembleur</a>
+<a href="revision_4_timers.html">4. Timers</a>
+<span class="now">5. DAC / ADC / DMA</span>
+<a href="revision_6_communication.html">6. Communication</a>
+<a href="revision_7_labos.html">7. Pac-Man et labos</a>
+</div>
+<p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
+<div class="big">
+  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+</div>
+<div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
+<p><strong>À quoi sert ce thème ?</strong> Le monde réel est <strong>analogique</strong> (des tensions qui varient continûment : un son, la position d'un potentiomètre), alors que le CPU ne connaît que des nombres. Il faut donc des traducteurs : le <strong>DAC</strong> transforme un nombre en tension (pour <em>jouer du son</em>), l'<strong>ADC</strong> transforme une tension en nombre (pour <em>lire un capteur</em>). Le <strong>DMA</strong> déplace les données entre la mémoire et ces périphériques sans occuper le CPU.</p>
+<p><strong>Où on se situe :</strong> Il réutilise les timers (thème 4 : TIM4 déclenche le DAC) et les interruptions (thème 1 : interruptions du DMA). Dans Pac-Man : le son du combat (DAC + DMA + TIM4) et le réglage du volume (ADC + potentiomètre).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Formules du DAC et de l'ADC, LSB et erreur maximale ; dérouler une conversion à approximations successives (Q6 d'ancien examen) ; temps de conversion (question du guide) ; expliquer la chaîne audio, le double buffer et la continuité de phase.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+</div>
+
+
+<div class="box key">
+  <strong>Comment utiliser ce document (≈ 2 h)</strong>
+  Trois blocs. (1) Le DAC (sections 1 et 2) : la formule, le LSB, l'erreur. (2) Le DMA et la chaîne audio de Pac-Man (sections 3 à 5) : c'est la partie la plus « labo », très probable à l'examen. (3) L'ADC à approximations successives (sections 6 à 8), avec la question Q6 d'un ancien examen à refaire seul. Pas de calculatrice : entraîne-toi aux divisions par puissances de 2.
+</div>
+
+<nav>
+  <strong>Sommaire</strong>
+  <ol>
+    <li><a href="#s1">Le DAC : du nombre à la tension</a></li>
+    <li><a href="#s2">Comment un DAC est construit</a></li>
+    <li><a href="#s3">Le DMA</a></li>
+    <li><a href="#s4">La chaîne audio : TIM4 → DAC ← DMA</a></li>
+    <li><a href="#s5">Le double buffer et la LUT (code Pac-Man)</a></li>
+    <li><a href="#s6">L'ADC : de la tension au nombre</a></li>
+    <li><a href="#s7">L'ADC à approximations successives (SAR)</a></li>
+    <li><a href="#s8">Temps de conversion et modes de l'ADC</a></li>
+    <li><a href="#s9">Q6 d'ancien examen (SAR 5 bits)</a></li>
+    <li><a href="#s10">Exercices format examen</a></li>
+    <li><a href="#s11">Questions à réponse courte</a></li>
+    <li><a href="#s12">Feuille de notes et liste de contrôle</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. Le DAC : du nombre à la tension</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer la tension produite par un DAC pour un nombre donné, et l'erreur possible.</p>
+
+<p>Un <strong>DAC</strong> (Digital-to-Analog Converter, CNA en français) reçoit un nombre de N bits et produit une tension. Le STM32F446 a un DAC de <strong>12 bits</strong> (valeurs 0 à 4095) sur les broches PA4 (canal 1) et PA5 (canal 2).</p>
+
+<div class="box key">
+  <strong>La formule du cours</strong>
+  V<sub>out</sub> = V<sub>ref</sub> × D / (2<sup>N</sup> − 1)<br>
+  1 LSB (la plus petite variation de tension) = V<sub>ref</sub> / (2<sup>N</sup> − 1)
+</div>
+
+<p>Avec cette convention, D = 0 donne 0 V et D = 2<sup>N</sup> − 1 (tous les bits à 1) donne exactement V<sub>ref</sub>.</p>
+
+<h3>Exemple résolu</h3>
+<p>DAC de 12 bits, V<sub>ref</sub> = 3,3 V. 1 LSB = 3,3 / 4095 ≈ 0,806 mV. Pour D = 2048 (milieu) : V ≈ 3,3 × 2048 / 4095 ≈ 1,65 V. C'est le « silence » de Pac-Man (<code>DAC_MID_SCALE = 2048</code>) : le son oscille autour de ce milieu.</p>
+
+<h3>L'erreur de quantification</h3>
+<p>On veut produire une tension quelconque, mais le DAC ne peut produire que des multiples du LSB. Il faut donc choisir un D entier :</p>
+<ul>
+  <li>Si on <strong>arrondit</strong> D au plus proche, l'erreur maximale est <strong>½ LSB</strong>.</li>
+  <li>Si on <strong>tronque</strong> (on garde la partie entière, comme <code>static_cast&lt;uint32_t&gt;</code> en C), l'erreur maximale est presque <strong>1 LSB</strong>.</li>
+</ul>
+
+<div class="q"><h4>Vérifie-toi V1. DAC 8 bits, V<sub>ref</sub> = 2,55 V. Quel code D pour 1 V ? Quelle tension réelle sort, et quelle est l'erreur ?</h4>
+<details class="hint"><summary>Indice</summary>2⁸ − 1 = 255, donc 1 LSB = 2,55 / 255 = 10 mV. Le calcul devient facile.</details>
+<details><summary>Solution</summary>D = 1 / 0,01 = 100 exactement → V = 1,00 V, erreur nulle. Pour 1,004 V, on aurait D = 100,4 → arrondi à 100 → erreur de 4 mV (&lt; ½ LSB = 5 mV).</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Comment un DAC est construit</h2>
+<p class="goal">🎯 <strong>But :</strong> avoir une idée de ce qu'il y a dans un DAC (moins prioritaire pour l'examen).</p>
+
+<h3>DAC à résistances pondérées (binary-weighted)</h3>
+<svg viewBox="0 0 620 230" role="img" aria-label="DAC à résistances pondérées">
+  <line x1="60" y1="40" x2="420" y2="40" stroke="#9aa4b2"/><text x="10" y="44">−Vref</text>
+  <g stroke="#6cb6ff" fill="none" stroke-width="1.5">
+    <line x1="100" y1="40" x2="100" y2="70"/><line x1="200" y1="40" x2="200" y2="70"/><line x1="300" y1="40" x2="300" y2="70"/><line x1="400" y1="40" x2="400" y2="70"/>
+    <rect x="90" y="80" width="20" height="50"/><rect x="190" y="80" width="20" height="50"/><rect x="290" y="80" width="20" height="50"/><rect x="390" y="80" width="20" height="50"/>
+    <line x1="100" y1="70" x2="100" y2="80"/><line x1="200" y1="70" x2="200" y2="80"/><line x1="300" y1="70" x2="300" y2="80"/><line x1="400" y1="70" x2="400" y2="80"/>
+    <line x1="100" y1="130" x2="100" y2="160"/><line x1="200" y1="130" x2="200" y2="160"/><line x1="300" y1="130" x2="300" y2="160"/><line x1="400" y1="130" x2="400" y2="160"/>
+    <line x1="100" y1="160" x2="470" y2="160"/>
+    <polygon points="470,130 470,190 530,160" stroke="#d2a8ff"/>
+    <line x1="530" y1="160" x2="600" y2="160"/>
+    <rect x="480" y="90" width="40" height="14"/><line x1="450" y1="97" x2="480" y2="97"/><line x1="450" y1="97" x2="450" y2="160"/><line x1="520" y1="97" x2="560" y2="97"/><line x1="560" y1="97" x2="560" y2="160"/>
+  </g>
+  <text x="80" y="64">D3</text><text x="180" y="64">D2</text><text x="280" y="64">D1</text><text x="380" y="64">D0</text>
+  <text x="116" y="110">R/8</text><text x="216" y="110">R/4</text><text x="316" y="110">R/2</text><text x="416" y="110">R</text>
+  <text x="486" y="86">Rref</text><text x="560" y="180">Vout</text>
+  <text x="60" y="215" style="fill:#f2cc60">Vout = Vref × (Rref/R) × (8·D3 + 4·D2 + 2·D1 + D0)</text>
+</svg>
+<p>Chaque bit ferme un interrupteur qui injecte un courant d'autant plus grand que le bit est de poids fort (résistance R/2<sup>i</sup>). L'ampli-op additionne ces courants. Limite : il faut des résistances très précises sur une plage énorme (R à R/2048 pour 12 bits). Le <strong>réseau R-2R</strong> résout ce problème avec seulement deux valeurs de résistance. Le PWM filtré est une autre façon de faire un « DAC ».</p>
+
+<h3>L'effet de charge et le buffer de sortie</h3>
+<p>Le DAC a une résistance de sortie R<sub>DAC</sub>. Si on y branche une charge R<sub>LOAD</sub> (un écouteur), on obtient un diviseur de tension : V<sub>OUT</sub> = V<sub>désirée</sub> × R<sub>LOAD</sub> / (R<sub>DAC</sub> + R<sub>LOAD</sub>), donc une tension trop basse. Le <strong>buffer de sortie</strong> (un ampli-op suiveur intégré, activable dans la config du DAC) supprime cet effet : V<sub>OUT</sub> ≈ V<sub>désirée</sub>.</p>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. Le DMA : déplacer des données sans le CPU</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre pourquoi on a besoin du DMA et ce qu'il faut lui dire (source, destination, nombre, mode).</p>
+
+<p><strong>Le problème.</strong> Pour jouer du son à 40 kHz, il faut écrire un nouvel échantillon dans le DAC toutes les 25 µs. Si le CPU le fait lui-même (une interruption par échantillon), il est interrompu 40 000 fois par seconde juste pour copier un nombre de la RAM vers un registre. C'est du gaspillage.</p>
+
+<p><strong>La solution.</strong> Le <strong>DMA</strong> (Direct Memory Access) est un petit circuit qui fait des copies tout seul. Le CPU le configure une fois :</p>
+<table>
+<tr><th>Registre (nom du cours)</th><th>Contenu</th><th>Pour le son de Pac-Man</th></tr>
+<tr><td class="mono">CPAR</td><td>adresse du registre du <strong>périphérique</strong></td><td>registre de données du DAC (DHR12R1)</td></tr>
+<tr><td class="mono">CMAR</td><td>adresse en <strong>mémoire</strong></td><td>le tableau <code>buffer</code> en RAM</td></tr>
+<tr><td class="mono">CNDTR</td><td><strong>nombre</strong> de données à transférer</td><td>BUFFER_SIZE = 512</td></tr>
+<tr><td class="mono">CCR</td><td>configuration : direction, incrément, taille, mode circulaire, priorité, interruptions</td><td>mémoire → périph., incrément mémoire seulement, Word (32 bits), <strong>circulaire</strong>, priorité haute</td></tr>
+</table>
+<p>Ensuite, <strong>chaque fois que le périphérique est prêt</strong> (il envoie une <em>DMA request</em>), le DMA copie une donnée et avance. Le CPU n'intervient pas.</p>
+
+<h3>Les options à connaître</h3>
+<ul>
+  <li><strong>Incrément</strong> : on incrémente l'adresse mémoire (on parcourt le tableau) mais pas l'adresse du périphérique (c'est toujours le même registre).</li>
+  <li><strong>Taille</strong> : byte (8), half-word (16) ou word (32 bits), indépendante pour la source et la destination.</li>
+  <li><strong>Mode normal</strong> : CNDTR descend jusqu'à 0, puis le DMA s'arrête. <strong>Mode circulaire</strong> : CNDTR est rechargé automatiquement et le DMA recommence au début du tableau, indéfiniment.</li>
+  <li><strong>3 interruptions</strong> : <strong>Half Transfer</strong> (la moitié du tableau est faite), <strong>Transfer Complete</strong> (tout est fait), <strong>Transfer Error</strong>.</li>
+  <li><strong>Priorités</strong> logicielles : très haute, haute, moyenne, basse.</li>
+  <li>Chaque périphérique est câblé à un stream/canal DMA précis (table de correspondance du fabricant). Pac-Man : DAC canal 1 → <strong>DMA1 Stream 5, Channel 7</strong>.</li>
+</ul>
+
+<div class="box tip">
+  <strong>Le DMA est transversal</strong>
+  Le même mécanisme sert au DAC (labo 4), à l'UART (labo 5 : réception et émission configurées dans Pac-Man, voir le document sur la communication), à l'ADC (le cours montre « ADC déclenché par timer + DMA ») et au SPI de l'écran.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. La chaîne audio : TIM4 → DAC ← DMA</h2>
+<p class="goal">🎯 <strong>But :</strong> suivre le trajet d'un échantillon sonore dans Pac-Man, du tableau en mémoire jusqu'au haut-parleur.</p>
+
+<div class="diagram">
+  <div class="blk">TIM4<br><small>update event à 40 kHz</small></div><span class="arrow">→ TRGO →</span>
+  <div class="blk hl">DAC<br><small>convertit DHR → tension</small></div><span class="arrow">→</span>
+  <div class="blk">PA4 → écouteur</div>
+</div>
+<div class="diagram">
+  <div class="blk">buffer[512] en RAM<br><small>uint32_t</small></div><span class="arrow">→</span>
+  <div class="blk hl">DMA1 Stream 5<br><small>circulaire, Word</small></div><span class="arrow">→</span>
+  <div class="blk">DHR du DAC<br><small>(prochain échantillon)</small></div>
+</div>
+
+<ol class="steps">
+  <li>TIM4 (PSC = 83, ARR = 24) produit un update event toutes les 25 µs. Comme il est configuré avec <code>MasterOutputTrigger = TIM_TRGO_UPDATE</code>, cet événement sort sur le signal matériel <strong>TRGO</strong> (Trigger Output).</li>
+  <li>Le DAC est configuré avec <code>DAC_TRIGGER_T4_TRGO</code> : à chaque TRGO, il convertit la valeur de son registre DHR.</li>
+  <li>Le DAC émet alors une <strong>requête DMA</strong>.</li>
+  <li>Le DMA prend le prochain échantillon dans <code>buffer</code> et l'écrit dans DHR.</li>
+  <li>On attend le prochain TRGO. Aucune instruction du CPU dans cette boucle.</li>
+</ol>
+
+<p>Démarrage dans <code>Sound::setup</code> :</p>
+<pre><code>HAL_DAC_Start_DMA(hdac, DAC_CHANNEL_1, buffer, BUFFER_SIZE, DAC_ALIGN_12B_R);  <span class="cm">// configure et lance le DMA</span>
+HAL_TIM_Base_Start(htim);                                                       <span class="cm">// lance TIM4 (sans interruption !)</span></code></pre>
+<p><code>DAC_ALIGN_12B_R</code> : la valeur de 12 bits est alignée à droite (bits 11..0) dans le mot. On utilise <code>HAL_TIM_Base_Start</code> et non <code>_IT</code> : on n'a pas besoin d'interruption du timer, seulement de son signal TRGO.</p>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Le double buffer et la LUT (code de Pac-Man)</h2>
+<p class="goal">🎯 <strong>But :</strong> comprendre comment Pac-Man change de note sans couper le son : double buffer, table de sinus, phase.</p>
+
+<h3>Pourquoi un double buffer ?</h3>
+<p>En mode circulaire, le DMA rejoue le même tableau sans fin. Si on veut <strong>changer de note</strong>, il faut modifier les échantillons… pendant que le DMA les lit. La solution (« ping-pong ») : un tableau de taille 2K vu comme deux moitiés de K.</p>
+
+<svg viewBox="0 0 640 150" role="img" aria-label="Double buffer">
+  <rect x="40" y="30" width="270" height="44" fill="#1c2b40" stroke="#6cb6ff"/><text x="110" y="57">1re moitié [0..255]</text>
+  <rect x="310" y="30" width="270" height="44" fill="#1e222b" stroke="#7ee787"/><text x="380" y="57">2e moitié [256..511]</text>
+  <text x="250" y="100" style="fill:#f2cc60">↑ Half Transfer</text>
+  <text x="520" y="100" style="fill:#f2cc60">↑ Transfer Complete</text>
+  <text x="40" y="130" style="fill:#9aa4b2">Quand le DMA finit la 1re moitié → le CPU remplit la 1re pendant que le DMA lit la 2e, et vice versa.</text>
+</svg>
+
+<ul>
+  <li>Interruption <strong>Half Transfer</strong> → <code>HAL_DAC_ConvHalfCpltCallbackCh1</code> → le DMA lit maintenant la 2e moitié, donc on <strong>remplit la 1re</strong>.</li>
+  <li>Interruption <strong>Transfer Complete</strong> → <code>HAL_DAC_ConvCpltCallbackCh1</code> → le DMA est revenu au début (mode circulaire), donc on <strong>remplit la 2e</strong>.</li>
+</ul>
+<p>Dans Pac-Man : <code>HALF_SIZE = 256</code>, <code>BUFFER_SIZE = 512</code>. Une moitié dure 256 / 40 000 = <strong>6,4 ms</strong> : le CPU a 6,4 ms pour calculer 256 échantillons, et n'est interrompu que 2 fois toutes les 12,8 ms au lieu de 512 fois.</p>
+
+<pre><code><span class="kw">static</span> Sound *activeSound = nullptr;
+
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_DAC_ConvHalfCpltCallbackCh1</span>(DAC_HandleTypeDef *) { <span class="kw">if</span> (activeSound) activeSound-&gt;fillHalf(0); }
+<span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_DAC_ConvCpltCallbackCh1</span>(DAC_HandleTypeDef *)     { <span class="kw">if</span> (activeSound) activeSound-&gt;fillHalf(1); }</code></pre>
+<p>Chaîne d'appel complète : <code>DMA1_Stream5_IRQHandler</code> (vecteur, IRQn 16 → adresse 0x80) → <code>HAL_DMA_IRQHandler(&amp;hdma_dac1)</code> → callback du DAC → <code>Sound::fillHalf</code>. Même patron <code>extern "C"</code> + pointeur statique que pour l'ultrason.</p>
+
+<h3>La LUT (table de correspondance)</h3>
+<p>Calculer <code>sinf()</code> 40 000 fois par seconde est coûteux. On calcule <strong>une fois</strong> une période de sinus dans un tableau de <code>LUT_SIZE = 256</code> cases (<code>generateLUT</code> : <code>lut[k] = sinf(2π·k/256)</code>), puis on ne fait que lire ce tableau.</p>
+
+<h3>La phase et sa continuité</h3>
+<p>Pour jouer une fréquence f avec une fréquence d'échantillonnage f<sub>e</sub>, on avance dans la LUT d'un pas (en cases) de :</p>
+<div class="box key">
+  <strong>Incrément de phase</strong>
+  Δp = N × f / f<sub>e</sub> &nbsp;&nbsp;(N = taille de la LUT) &nbsp;&nbsp;→&nbsp;&nbsp; p[n+1] = p[n] + Δp (modulo N), &nbsp; x[n] = LUT[⌊p[n]⌋]
+</div>
+<p>Exemple : La 440 Hz, N = 256, f<sub>e</sub> = 40 kHz → Δp = 256 × 440 / 40 000 = <strong>2,816 cases</strong> par échantillon. Il faut 256 / 2,816 ≈ 90,9 échantillons par période, soit 90,9 × 25 µs = 2,27 ms = 1/440 s. ✔</p>
+
+<pre><code><span class="kw">void</span> Sound::<span class="fn">setFrequency</span>(<span class="kw">float</span> freq) {
+    <span class="kw">float</span> maxFreq = sampleFrequency / 2.0f;            <span class="cm">// Nyquist : f ≤ fe/2</span>
+    <span class="kw">if</span> (freq &gt; maxFreq) freq = maxFreq;
+    phaseIncrement = LUT_SIZE * freq / sampleFrequency;  <span class="cm">// Δp</span>
+}
+
+<span class="kw">void</span> Sound::<span class="fn">fillHalf</span>(uint32_t half) {
+    uint32_t *destination = &amp;buffer[half * HALF_SIZE];   <span class="cm">// 1re ou 2e moitié</span>
+    <span class="kw">float</span> increment = phaseIncrement;
+    <span class="kw">float</span> target = generateSound ? amplitudePercent / 100.0f : 0.0f;
+    <span class="kw">for</span> (uint32_t i = 0; i &lt; HALF_SIZE; ++i) {
+        amplitude += (target - amplitude) * VOLUME_SMOOTHING;   <span class="cm">// lissage (évite les « clics »)</span>
+        destination[i] = (uint32_t)(DAC_MID_SCALE + DAC_FULL_SCALE * amplitude * lut[(uint32_t)phase]);
+        phase += increment;
+        <span class="kw">if</span> (phase &gt;= LUT_SIZE) phase -= LUT_SIZE;               <span class="cm">// modulo, SANS remise à zéro</span>
+    }
+}</code></pre>
+
+<table class="codewalk">
+<tr><th>Élément</th><th>Explication</th></tr>
+<tr><td>2048 + 2047 × a × lut</td><td>lut ∈ [−1, 1] ; on centre sur le milieu de l'échelle (2048) avec une amplitude max de 2047 → valeurs entre 1 et 4095, dans les 12 bits du DAC.</td></tr>
+<tr><td>phase (membre)</td><td>La phase est un <strong>attribut</strong> de l'objet : elle survit d'un appel de <code>fillHalf</code> à l'autre et d'une note à l'autre. On ne la remet <strong>jamais</strong> à 0 → pas de saut brusque du signal (discontinuité = « clic ») quand on change de note ou de moitié de buffer.</td></tr>
+<tr><td>amplitude += (target − amplitude) × 0,001</td><td>Filtre du 1er ordre (comme l'ADSR du cours : A[n] = g·cible + (1 − g)·A[n−1]). Le volume suit doucement la cible au lieu de sauter.</td></tr>
+<tr><td>volatile</td><td><code>phaseIncrement</code>, <code>amplitudePercent</code> et <code>generateSound</code> sont <code>volatile</code> : écrits par le jeu (main), lus dans la callback (interruption DMA).</td></tr>
+<tr><td>(uint32_t)phase</td><td>Troncature de la phase : on prend la case inférieure de la LUT (pas d'interpolation).</td></tr>
+</table>
+
+<h3>Notes de musique</h3>
+<p>Note MIDI p → f = 440 × 2<sup>(p − 69)/12</sup>. Monter d'un demi-ton = multiplier par 2<sup>1/12</sup> ≈ 1,0595 ; monter d'une octave = ×2. Le La4 (p = 69) vaut 440 Hz, le Do4 (p = 60) ≈ 261,6 Hz. Changer de <strong>forme d'onde</strong> (carrée, triangle) revient à remplir la LUT autrement ; tout le reste est identique.</p>
+
+<div class="q"><h4>Vérifie-toi V2. Pourquoi le buffer est-il de type <code>uint32_t</code> alors que le DAC n'a que 12 bits ?</h4>
+<details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. L'ADC : de la tension au nombre</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer le nombre que donne un ADC pour une tension, et connaître la règle de Nyquist.</p>
+
+<p>Un <strong>ADC</strong> (CAN) fait l'inverse : il échantillonne une tension et la transforme en nombre de N bits. Trois caractéristiques : la <strong>résolution</strong> (N bits), l'<strong>erreur de quantification</strong>, la <strong>fréquence d'échantillonnage</strong>.</p>
+
+<div class="box key">
+  <strong>Formule du cours</strong>
+  D = round( (2<sup>N</sup> − 1) × V<sub>in</sub> / V<sub>ref</sub> ) &nbsp;&nbsp;;&nbsp;&nbsp; 1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) &nbsp;&nbsp;;&nbsp;&nbsp; erreur max = ± ½ LSB
+</div>
+<p>Exemple du cours : ADC 10 bits, V<sub>ref</sub> = 5 V, V<sub>in</sub> = 1 V → D = round(1023 / 5) = round(204,6) = <strong>205 = 0xCD</strong>. Autre exemple : ADC 3 bits sur [0, 5 V] → erreur max = 5 / (2 × 7) = ± 0,357 V.</p>
+
+<div class="box trap">
+  <strong>Deux conventions</strong>
+  Le cours utilise 2<sup>N</sup> − 1 au dénominateur (le code max vaut V<sub>ref</sub>). Certaines questions (comme la Q6 de la section 9) précisent plutôt que V<sub>ref</sub> correspondrait au code 2<sup>N</sup> (non représentable) : alors 1 LSB = V<sub>ref</sub> / 2<sup>N</sup> et le code max vaut V<sub>ref</sub> − 1 LSB. <strong>Lis bien l'énoncé</strong> et utilise la convention qu'il impose.
+</div>
+
+<p><strong>Théorème de Nyquist-Shannon</strong> : pour reconstruire un signal de fréquence f<sub>signal</sub>, il faut échantillonner à <strong>f<sub>e</sub> ≥ 2 f<sub>signal</sub></strong>. Sinon on obtient du repliement (aliasing). Pac-Man limite la fréquence des notes à f<sub>e</sub>/2 = 20 kHz pour la même raison.</p>
+
+<h3>L'ADC dans Pac-Man</h3>
+<p>ADC1, canal IN8 (le potentiomètre règle le volume du combat), 12 bits, une conversion déclenchée par logiciel, échantillonnage de 3 cycles, horloge ADC = PCLK2 / 4 = 84 / 4 = 21 MHz.</p>
+<pre><code><span class="kw">void</span> Adc::<span class="fn">update</span>() {                          <span class="cm">// appelée à chaque image du combat</span>
+    HAL_ADC_Start(hadc);                         <span class="cm">// lance UNE conversion</span>
+    <span class="kw">if</span> (HAL_ADC_PollForConversion(hadc, 10) == HAL_OK)   <span class="cm">// attente active (polling), timeout 10 ms</span>
+        raw = HAL_ADC_GetValue(hadc);            <span class="cm">// lit le registre DR</span>
+}
+uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</span> { <span class="kw">return</span> (raw * 100) / maxValue; }  <span class="cm">// maxValue = 4096</span></code></pre>
+<p>La résolution est lue dans le registre : <code>(hadc-&gt;Instance-&gt;CR1 &gt;&gt; 24) &amp; 0x3</code> (champ RES : 00 = 12 bits, 01 = 10, 10 = 8, 11 = 6 bits ; le code du projet écrit 4 pour le cas 11, ce qui est une petite erreur sans conséquence ici). Puis <code>Combat::run</code> fait <code>sound-&gt;setAmplitude(volume)</code>.</p>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. L'ADC à approximations successives (SAR)</h2>
+<p class="goal">🎯 <strong>But :</strong> savoir dérouler à la main une conversion par approximations successives (bit par bit).</p>
+
+<div class="diagram">
+  <div class="blk">V<sub>in</sub></div><span class="arrow">→</span>
+  <div class="blk hl">Échantillonneur-bloqueur<br><small>interrupteur + R + condensateur C</small></div><span class="arrow">→ V<sub>sample</sub> →</span>
+  <div class="blk hl">Comparateur</div><span class="arrow">⇄</span>
+  <div class="blk">Logique SAR + DAC interne<br><small>essaie un code, garde ou rejette le bit</small></div>
+</div>
+
+<h3>Étape 1 : l'échantillonnage (sampling)</h3>
+<p>L'interrupteur se ferme et le condensateur se charge à travers la résistance : V<sub>C</sub>(t) = V<sub>in</sub> (1 − e<sup>−t/RC</sup>). Il faut laisser l'interrupteur fermé assez longtemps pour que V<sub>C</sub> arrive à <strong>moins de ½ LSB</strong> de V<sub>in</sub>. Ce temps est programmable (registres SMPR1/SMPR2, en nombre de cycles d'horloge ADC). Puis l'interrupteur s'ouvre : la tension est « bloquée » pendant la conversion.</p>
+
+<h3>Étape 2 : la conversion = recherche binaire</h3>
+<p>Le SAR détermine les bits un par un, du poids fort au poids faible. À chaque cycle : mettre le bit courant à 1, faire convertir le code par le DAC interne, comparer à V<sub>sample</sub> ; si V<sub>dac</sub> ≤ V<sub>sample</sub>, <strong>garder</strong> le bit à 1, sinon le remettre à 0. <strong>N bits → N cycles.</strong></p>
+
+<p>Exemple du cours (4 bits, V<sub>ref</sub> = 1, V<sub>in</sub> = 0,690) :</p>
+<table>
+<tr><th>Cycle</th><th>Essai</th><th>V<sub>dac</sub></th><th>Comparaison</th><th>Résultat</th></tr>
+<tr><td>1</td><td class="mono">1000</td><td>0,500</td><td>0,500 ≤ 0,690</td><td>garde → 1000</td></tr>
+<tr><td>2</td><td class="mono">1100</td><td>0,750</td><td>0,750 &gt; 0,690</td><td>rejette → 1000</td></tr>
+<tr><td>3</td><td class="mono">1010</td><td>0,625</td><td>0,625 ≤ 0,690</td><td>garde → 1010</td></tr>
+<tr><td>4</td><td class="mono">1011</td><td>0,6875</td><td>0,6875 ≤ 0,690</td><td>garde → <strong>1011</strong></td></tr>
+</table>
+
+<div class="box tip">
+  <strong>Astuce de calcul sans calculatrice</strong>
+  Chaque bit vaut une puissance de 2 fois le LSB. Avec V<sub>ref</sub>/2<sup>N</sup> comme LSB : le bit de poids fort vaut V<sub>ref</sub>/2, le suivant V<sub>ref</sub>/4, etc. Additionne au fur et à mesure.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. Temps de conversion et modes de l'ADC</h2>
+<p class="goal">🎯 <strong>But :</strong> calculer la vitesse maximale d'un ADC et reconnaître ses différents modes.</p>
+
+<div class="box key">
+  <strong>Temps total</strong>
+  T<sub>ADC</sub> = T<sub>échantillonnage</sub> + T<sub>conversion</sub> = (cycles d'échantillonnage + N) / f<sub>ADC</sub> &nbsp;&nbsp;→&nbsp;&nbsp; f<sub>e,max</sub> = 1 / T<sub>ADC</sub>
+</div>
+<p>Exemple du cours : f<sub>ADC</sub> = 16 MHz, 4 cycles d'échantillonnage. 12 bits : 4 + 12 = 16 cycles = 1 µs. 6 bits : 4 + 6 = 10 cycles = 0,625 µs. La résolution se paie en vitesse.</p>
+
+<div class="q"><h4>Question du guide de révision (ancien examen). HSI à 16 MHz, prescaler /4, sample time de 9 cycles, précision de 10 bits. Fréquence d'échantillonnage maximale ?</h4>
+<ol class="choices"><li>16 MHz</li><li>16 MHz/4 = 4 MHz</li><li>16 MHz/4/9 = 0,44 MHz</li><li>16 MHz/4/10 = 0,4 MHz</li><li>16 MHz/4/9/10 = 0,044 MHz</li><li>16 MHz/4/19 = 0,21 MHz</li><li>Aucune de ces réponses</li></ol>
+<details class="hint"><summary>Indice</summary>Les cycles d'échantillonnage et de conversion s'<em>additionnent</em>.</details>
+<details><summary>Réponse</summary><strong>F.</strong> f<sub>ADC</sub> = 16/4 = 4 MHz ; une conversion = 9 + 10 = 19 cycles → 4 MHz / 19 ≈ 0,21 MHz. Les pièges : C et D oublient une des deux étapes, E multiplie au lieu d'additionner.</details></div>
+
+<h3>Les modes (à reconnaître dans un QCM)</h3>
+<table>
+<tr><th>Option</th><th>Signification</th></tr>
+<tr><td>Canal unique / <strong>scan</strong></td><td>Convertir un seul canal, ou une séquence de canaux l'un après l'autre.</td></tr>
+<tr><td>Conversion unique / <strong>continue</strong></td><td>Une seule conversion par démarrage, ou redémarrage automatique en boucle.</td></tr>
+<tr><td>Regular / <strong>injected</strong></td><td>Groupe normal, ou groupe prioritaire qui peut interrompre le groupe regular (comme une interruption).</td></tr>
+<tr><td>Déclenchement</td><td>Par logiciel (Pac-Man) ou par un événement matériel, ex. TRGO d'un timer → échantillonnage parfaitement régulier.</td></tr>
+<tr><td>Lecture du résultat</td><td>Polling (attendre le flag EOC, comme Pac-Man), interruption (EOC → ISR qui lit DR) ou <strong>DMA</strong> (le DMA copie DR en mémoire après chaque conversion).</td></tr>
+<tr><td>Analog watchdog</td><td>Le matériel compare chaque résultat à deux seuils (haut, bas) et lève une interruption si on sort de la zone, sans logiciel.</td></tr>
+<tr><td>Alignement</td><td>Résultat aligné à droite ou à gauche dans le registre de 16 bits.</td></tr>
+</table>
+
+<div class="q"><h4>Vérifie-toi V3. ADC de Pac-Man : f<sub>ADC</sub> = 21 MHz, 3 cycles d'échantillonnage, 12 bits. Fréquence maximale ? (Le STM32F4 compte 12 cycles de conversion pour 12 bits.)</h4>
+<details><summary>Solution</summary>3 + 12 = 15 cycles → 21 MHz / 15 = <strong>1,4 MHz</strong>, soit 0,71 µs par conversion. Bien plus que nécessaire pour un potentiomètre lu 50 fois par seconde.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. Question no 6 d'un ancien examen (5 points, maximum 15 minutes)</h2>
+<p class="goal">🎯 <strong>But :</strong> refaire seul une vraie question d'ancien examen sur l'ADC.</p>
+<div class="q">
+<p>Un convertisseur analogique-numérique par approximations successives a <strong>5 bits</strong> et une tension de référence <strong>V<sub>ref</sub> = 4 V</strong>. On considère toutefois que la tension 4 V correspondrait à la valeur 32 (2<sup>5</sup>, non représentable), de sorte que la valeur binaire 11111 <strong>ne représente pas</strong> une tension de 4 V. On demande :</p>
+<ol type="a">
+  <li>Quelle est la tension représentée par la valeur binaire 11111 ?</li>
+  <li>Donnez les 5 étapes de conversion pour une tension d'entrée de 3,267 V. Pour chaque étape, donnez la valeur binaire générée et la tension correspondante.</li>
+  <li>Quelle est la valeur finale retournée par le convertisseur ?</li>
+  <li>Quelle est l'erreur maximale de ce convertisseur (en volts) ?</li>
+  <li>Si le convertisseur fonctionne à 10 MHz et que l'acquisition du signal (dans le condensateur) nécessite 1,5 µs, avez-vous assez d'information pour calculer la fréquence d'échantillonnage maximale ? Si oui, laquelle (avec le calcul) ? Sinon, que manque-t-il (justifiez) ?</li>
+</ol>
+<details class="hint"><summary>Indice 1</summary>1 LSB = 4 V / 32 = 0,125 V. Les poids des bits : 2 V, 1 V, 0,5 V, 0,25 V, 0,125 V.</details>
+<details class="hint"><summary>Indice 2</summary>Pour e), combien de cycles faut-il au SAR pour 5 bits ?</details>
+<details><summary>Solution</summary>
+a) 11111 = 31 → 31 × 0,125 = <strong>3,875 V</strong>.<br>
+b)
+<table>
+<tr><th>Étape</th><th>Code essayé</th><th>Tension</th><th>Décision</th></tr>
+<tr><td>1</td><td class="mono">10000</td><td>2,000 V</td><td>2 ≤ 3,267 → garde</td></tr>
+<tr><td>2</td><td class="mono">11000</td><td>3,000 V</td><td>3 ≤ 3,267 → garde</td></tr>
+<tr><td>3</td><td class="mono">11100</td><td>3,500 V</td><td>3,5 &gt; 3,267 → rejette</td></tr>
+<tr><td>4</td><td class="mono">11010</td><td>3,250 V</td><td>3,25 ≤ 3,267 → garde</td></tr>
+<tr><td>5</td><td class="mono">11011</td><td>3,375 V</td><td>3,375 &gt; 3,267 → rejette</td></tr>
+</table>
+<svg viewBox="0 0 640 300" role="img" aria-label="Approximations successives">
+<line x1="70" y1="260" x2="600" y2="260" stroke="#2c323d"/>
+<text x="30" y="264" style="fill:#9aa4b2">0 V</text>
+<line x1="70" y1="205" x2="600" y2="205" stroke="#2c323d"/>
+<text x="30" y="209" style="fill:#9aa4b2">1 V</text>
+<line x1="70" y1="150" x2="600" y2="150" stroke="#2c323d"/>
+<text x="30" y="154" style="fill:#9aa4b2">2 V</text>
+<line x1="70" y1="95" x2="600" y2="95" stroke="#2c323d"/>
+<text x="30" y="99" style="fill:#9aa4b2">3 V</text>
+<line x1="70" y1="40" x2="600" y2="40" stroke="#2c323d"/>
+<text x="30" y="44" style="fill:#9aa4b2">4 V</text>
+<line x1="70" y1="80.315" x2="600" y2="80.315" stroke="#7ee787" stroke-dasharray="6 4"/>
+<text x="604" y="84.315" style="fill:#7ee787">Vin=3,267</text>
+<text x="98" y="142.0" style="fill:#6cb6ff">10000</text>
+<text x="102" y="285" style="fill:#6cb6ff;font-size:11px">garde</text>
+<text x="198" y="87.0" style="fill:#6cb6ff">11000</text>
+<text x="202" y="285" style="fill:#6cb6ff;font-size:11px">garde</text>
+<text x="298" y="59.5" style="fill:#ff8b80">11100</text>
+<text x="302" y="285" style="fill:#ff8b80;font-size:11px">rejette</text>
+<text x="398" y="73.25" style="fill:#6cb6ff">11010</text>
+<text x="402" y="285" style="fill:#6cb6ff;font-size:11px">garde</text>
+<text x="498" y="66.375" style="fill:#ff8b80">11011</text>
+<text x="502" y="285" style="fill:#ff8b80;font-size:11px">rejette</text>
+<polyline fill="none" stroke="#f2cc60" stroke-width="2" points="80,150.0 180,150.0 180,95.0 280,95.0 280,67.5 380,67.5 380,81.25 480,81.25 480,74.375 580,74.375"/>
+</svg>
+c) <strong>11010</strong> (= 26), soit 3,25 V.<br>
+d) La recherche binaire garde toujours le code juste en dessous de V<sub>in</sub> (troncature) : l'erreur est comprise entre 0 et 1 LSB, donc <strong>erreur maximale ≈ 1 LSB = 0,125 V</strong> (exemple : 3,267 − 3,25 = 0,017 V ici). Si l'énoncé suppose un arrondi (décalage d'un demi-LSB), on répondrait ½ LSB = 0,0625 V : justifie ta convention.<br>
+e) <strong>Oui.</strong> Le SAR fait 1 bit par cycle : 5 cycles à 10 MHz = 0,5 µs de conversion. T<sub>total</sub> = 1,5 + 0,5 = 2 µs → <strong>f<sub>e,max</sub> = 500 kHz</strong>. (Hypothèse à écrire : un bit par cycle d'horloge, pas de temps mort entre deux conversions.)</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. Exercices au format de l'examen</h2>
+<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<h3>Partie A : choix multiples</h3>
+
+<div class="q"><h4>A1. DAC de 10 bits, V<sub>ref</sub> = 3,069 V. Tension pour D = 512 (convention du cours) ?</h4>
+<ol class="choices"><li>1,5345 V</li><li>1,536 V</li><li>1,5 V</li><li>3 mV</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 1 LSB = 3,069 / 1023 = 3 mV ; 512 × 3 mV = 1,536 V.</details></div>
+
+<div class="q"><h4>A2. Un DAC dont on <em>tronque</em> la valeur à convertir a une erreur maximale de :</h4>
+<ol class="choices"><li>½ LSB</li><li>1 LSB</li><li>2 LSB</li><li>V<sub>ref</sub>/2</li><li>0</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> (Arrondi : ½ LSB.)</details></div>
+
+<div class="q"><h4>A3. Dans la chaîne audio de Pac-Man, qui déclenche chaque conversion du DAC ?</h4>
+<ol class="choices"><li>Le CPU, dans une interruption de TIM4</li><li>Le signal TRGO de TIM4, produit à chaque update event</li><li>Le DMA, à la fin de chaque transfert</li><li>Le SysTick</li><li>La callback <code>HAL_DAC_ConvCpltCallbackCh1</code></li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> C'est un déclenchement matériel ; aucune interruption de TIM4 n'est activée (<code>HAL_TIM_Base_Start</code> sans _IT).</details></div>
+
+<div class="q"><h4>A4. Le DMA du DAC est en mode circulaire, 512 échantillons, f<sub>e</sub> = 40 kHz. Fréquence des appels à <code>fillHalf</code> ?</h4>
+<ol class="choices"><li>40 kHz</li><li>78,125 Hz</li><li>156,25 Hz</li><li>512 Hz</li><li>Aucune de ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Deux appels (half + complete) par tour de 512 échantillons : 40 000 / 512 × 2 = 156,25 Hz (un toutes les 6,4 ms).</details></div>
+
+<div class="q"><h4>A5. Pourquoi ne remet-on jamais <code>phase</code> à 0 quand on change de note ?</h4>
+<ol class="choices"><li>Pour économiser du temps de calcul</li><li>Pour éviter une discontinuité du signal (un « clic »)</li><li>Parce que la LUT serait sinon recalculée</li><li>Pour respecter Nyquist</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> Continuité de phase : le nouveau sinus démarre là où l'ancien s'est arrêté.</details></div>
+
+<div class="q"><h4>A6. LUT de 256 points, f<sub>e</sub> = 32 kHz. Incrément de phase pour 1 kHz ?</h4>
+<ol class="choices"><li>4</li><li>8</li><li>32</li><li>0,125</li><li>256</li></ol>
+<details><summary>Réponse</summary><strong>B.</strong> 256 × 1000 / 32 000 = 8 cases par échantillon (32 échantillons par période).</details></div>
+
+<div class="q"><h4>A7. Avec f<sub>e</sub> = 40 kHz, quelle est la plus haute fréquence qu'on peut produire correctement ?</h4>
+<ol class="choices"><li>40 kHz</li><li>80 kHz</li><li>20 kHz</li><li>10 kHz</li><li>Aucune limite avec une LUT</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Nyquist : f ≤ f<sub>e</sub>/2. C'est la limite <code>maxFreq</code> de <code>setFrequency</code>.</details></div>
+
+<div class="q"><h4>A8. Un ADC SAR de 12 bits a besoin de combien de cycles de <em>conversion</em> (sans l'échantillonnage) ?</h4>
+<ol class="choices"><li>1</li><li>4</li><li>12</li><li>4096</li><li>Cela dépend de V<sub>in</sub></li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Un bit par cycle, indépendamment de V<sub>in</sub> (contrairement à un ADC « à rampe » qui pourrait en prendre jusqu'à 4096).</details></div>
+
+<div class="q"><h4>A9. Le temps d'échantillonnage d'un ADC doit être assez long pour que :</h4>
+<ol class="choices"><li>Le condensateur se charge à ½ LSB près de V<sub>in</sub></li><li>Le DMA ait fini son transfert</li><li>Le CPU ait lu le registre DR</li><li>Le signal ait fait une période complète</li><li>Toutes ces réponses</li></ol>
+<details><summary>Réponse</summary><strong>A.</strong> V<sub>C</sub>(t) = V<sub>in</sub>(1 − e<sup>−t/RC</sup>) doit être à moins de ½ LSB de V<sub>in</sub>.</details></div>
+
+<div class="q"><h4>A10. Registre du DMA qui contient le nombre de données restant à transférer :</h4>
+<ol class="choices"><li>CPAR</li><li>CMAR</li><li>CNDTR</li><li>CCR</li><li>DHR</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> En mode circulaire, il est rechargé automatiquement quand il atteint 0.</details></div>
+
+<div class="q"><h4>A11. Pac-Man lit le potentiomètre avec <code>HAL_ADC_Start</code> puis <code>HAL_ADC_PollForConversion</code>. C'est :</h4>
+<ol class="choices"><li>Une lecture par interruption</li><li>Une lecture par DMA</li><li>Une lecture bloquante (polling)</li><li>Une conversion continue</li><li>Une conversion injectée</li></ol>
+<details><summary>Réponse</summary><strong>C.</strong> Le CPU attend la fin de la conversion (≈ 0,7 µs ici, donc sans conséquence).</details></div>
+
+<h3>Partie B : questions développées</h3>
+
+<div class="q">
+<h4>Question B1 (5 points, maximum 12 minutes)</h4>
+<p>On veut jouer un sinus avec le DAC de 12 bits (V<sub>ref</sub> = 3,3 V), une LUT de 128 points, TIM6 cadencé à 84 MHz comme déclencheur et un double buffer de 2 × 200 échantillons.</p>
+<ol type="a">
+  <li>Donnez PSC et ARR pour f<sub>e</sub> = 48 kHz. (1 pt)</li>
+  <li>Incrément de phase pour un La à 440 Hz ? (1 pt)</li>
+  <li>Combien de temps le CPU a-t-il pour remplir une moitié ? Quelles callbacks remplissent quelle moitié ? (1,5 pt)</li>
+  <li>Que se passe-t-il si le calcul d'une moitié prend plus longtemps que ce temps ? (1,5 pt)</li>
+</ol>
+<details class="hint"><summary>Indice</summary>84 MHz / 48 kHz = 1750 = (PSC+1)(ARR+1).</details>
+<details><summary>Solution</summary>
+a) 1750 = 1 × 1750 → PSC = 0, ARR = 1749 (ou PSC = 1, ARR = 874 ; ou PSC = 6, ARR = 249).<br>
+b) Δp = 128 × 440 / 48 000 ≈ <strong>1,173</strong> case par échantillon.<br>
+c) 200 / 48 000 ≈ <strong>4,17 ms</strong>. Half Transfer (<code>HAL_DAC_ConvHalfCpltCallbackCh1</code>) → remplir la 1re moitié ; Transfer Complete (<code>HAL_DAC_ConvCpltCallbackCh1</code>) → remplir la 2e moitié.<br>
+d) Le DMA, qui ne s'arrête jamais (mode circulaire), lira une moitié pas encore mise à jour : on entendra des morceaux de l'ancien signal mêlés au nouveau (glitchs, discontinuités). Il faut alléger le calcul (LUT, entiers) ou agrandir les moitiés.</details>
+</div>
+
+<div class="q">
+<h4>Question B2 (4 points, maximum 10 minutes)</h4>
+<p>Un ADC SAR de 4 bits, V<sub>ref</sub> = 3,2 V, convention « V<sub>ref</sub> correspondrait au code 2<sup>N</sup> ».</p>
+<ol type="a">
+  <li>LSB et tension du code 1111 ? (1 pt)</li>
+  <li>Étapes de conversion pour V<sub>in</sub> = 1,5 V. (2 pts)</li>
+  <li>f<sub>ADC</sub> = 8 MHz, échantillonnage de 4 cycles : fréquence d'échantillonnage maximale ? (1 pt)</li>
+</ol>
+<details><summary>Solution</summary>
+a) LSB = 3,2 / 16 = 0,2 V ; 1111 = 15 × 0,2 = 3,0 V.<br>
+b) Poids : 1,6 / 0,8 / 0,4 / 0,2 V. 1000 = 1,6 &gt; 1,5 → rejette (0000). 0100 = 0,8 ≤ 1,5 → garde. 0110 = 1,2 ≤ 1,5 → garde. 0111 = 1,4 ≤ 1,5 → garde. Résultat <strong>0111</strong> = 1,4 V (erreur 0,1 V &lt; 1 LSB).<br>
+c) 4 + 4 = 8 cycles → 8 MHz / 8 = <strong>1 MHz</strong>.</details>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11">11. Questions à réponse courte (2 ou 3 phrases)</h2>
+<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+
+<div class="q"><h4>C1. Pourquoi utiliser le DMA plutôt qu'une interruption par échantillon pour alimenter le DAC ?</h4>
+<details><summary>Réponse type</summary>À 40 kHz, une interruption par échantillon interromprait le CPU 40 000 fois par seconde, chaque fois avec le coût de l'empilement et du dépilement, juste pour copier un mot. Le DMA fait ces copies en matériel au rythme des requêtes du DAC ; le CPU n'est averti que deux fois par tour de buffer (half et complete) pour préparer de nouveaux échantillons.</details></div>
+
+<div class="q"><h4>C2. À quoi sert le double buffer dans la génération du son ?</h4>
+<details><summary>Réponse type</summary>Il permet de modifier le signal sans arrêter le DMA : pendant que le DMA lit une moitié du tableau, le CPU remplit l'autre moitié avec les échantillons suivants. Les interruptions half-transfer et transfer-complete indiquent quelle moitié vient d'être libérée, ce qui donne un flux continu d'échantillons vers le DAC.</details></div>
+
+<!-- ============================================================ -->
+<h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
+<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="sheet">
+<pre><code>DAC : V = Vref·D/(2^N−1) ; LSB = Vref/(2^N−1) ; erreur ½ LSB (arrondi), 1 LSB (troncature)
+DAC pondéré : V = Vref·(Rref/R)·Σ Di·2^i ; charge → buffer de sortie ; 12 bits, milieu 2048
+ADC : D = round((2^N−1)·Vin/Vref) ; ±½ LSB ; Nyquist fe ≥ 2f ; (si "Vref ↔ 2^N" : LSB = Vref/2^N)
+SAR : échantillonneur RC (Vc = Vin(1−e^(−t/RC)), à ½ LSB près) + N cycles (recherche binaire)
+T_ADC = T_sample + T_conv ; fmax = f_ADC/(cycles_sample + N)  (guide : 16M/4/(9+10) = 0,21 MHz)
+DMA : CPAR (périph), CMAR (mémoire), CNDTR (nombre), CCR (config) ; circulaire ; HT / TC / TE
+Audio : TIM4 (40 kHz) --TRGO--> DAC <--DMA1 S5 (circulaire, Word)-- buffer[2×256]
+  HalfCplt → remplir 1re moitié ; Cplt → remplir 2e ; moitié = 256/40k = 6,4 ms
+  Δp = N_LUT·f/fe (440 Hz : 2,816) ; phase jamais remise à 0 ; f ≤ fe/2
+  note : f = 440·2^((p−69)/12) ; ½ ton = ×2^(1/12)
+ADC Pac-Man : ADC1 IN8 (potentiomètre → volume), 12 bits, polling, f_ADC = 21 MHz</code></pre>
+</div>
+
+<ul class="check">
+  <li><input type="checkbox" id="c1"><label for="c1">Je calcule une tension de DAC, un LSB et l'erreur maximale (arrondi vs troncature).</label></li>
+  <li><input type="checkbox" id="c2"><label for="c2">J'explique les 4 registres du DMA et le mode circulaire.</label></li>
+  <li><input type="checkbox" id="c3"><label for="c3">Je dessine la chaîne TIM4 → TRGO → DAC ← DMA ← buffer et j'en explique chaque maillon.</label></li>
+  <li><input type="checkbox" id="c4"><label for="c4">J'explique le double buffer et quelle callback remplit quelle moitié.</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5">Je calcule un incrément de phase et j'explique la continuité de phase.</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6">Je déroule une conversion SAR à la main (Q6 refaite seul en moins de 15 min).</label></li>
+  <li><input type="checkbox" id="c7"><label for="c7">Je calcule T<sub>ADC</sub> et f<sub>e,max</sub> (question du guide).</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8">Je reconnais les modes de l'ADC (scan, continu, injected, trigger, DMA, watchdog).</label></li>
+</ul>
+<p style="color:var(--quiet)">Thème suivant : la communication UART, I2C et SPI (<a href="revision_6_communication.html">revision_6_communication.html</a>).</p>
+
+</main>
+<script>
+  function toggleAll(open) { document.querySelectorAll('details').forEach(d => d.open = open); }
+  const KEY = 'ele3312-convertisseurs-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll('ul.check input').forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[cb.id] = cb.checked;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      cb.closest('li').classList.toggle('done', cb.checked);
+    });
+  });
+
+  (function(){
+    const cur = document.getElementById('cur');
+    const hs = [...document.querySelectorAll('h2[id]')];
+    function upd(){ let t=''; for (const h of hs) { if (h.getBoundingClientRect().top < 90) t = h.textContent; } cur.textContent = t ? '› ' + t : ''; }
+    document.addEventListener('scroll', upd, {passive:true}); upd();
+  })();
+</script>
+</body>
+</html>

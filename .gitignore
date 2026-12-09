@@ -1,0 +1,22 @@
+# Sorties de compilation STM32CubeIDE
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+.metadata/
+
+# Historique git original du projet Pac-Man (dépôt de Massil), gardé en local seulement
+3_projet_pacman/.ELE3312PacMan_git_origine/
+
+# Fichiers locaux
+.claude/settings.local.json
+*.log
+.DS_Store
+*~
