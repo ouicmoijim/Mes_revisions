@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -209,6 +215,7 @@
 
 <details class="hint"><summary>Vérifie-toi : nomme les 4 états du NVIC, sans regarder.</summary>
 Enable, Pending, Active, Priority. (L'adresse de retour n'est <em>pas</em> gardée par le NVIC : elle va sur la pile.)</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le NVIC est le « standard téléphonique » des interruptions. Pour chaque source, il doit savoir : a-t-elle le droit de sonner (<strong>Enable</strong>) ? a-t-elle sonné et attend-elle (<strong>Pending</strong>) ? est-on en train de lui répondre (<strong>Active</strong>) ? passe-t-elle avant les autres (<strong>Priority</strong>) ? Ce sont les seules informations dont il a besoin pour décider quelle ISR lancer. Le contexte du programme (PC, registres), lui, n'est pas gardé par le NVIC : c'est le processeur qui le met sur la pile.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. Les 6 étapes d'une interruption (côté processeur)</h2>
@@ -385,6 +392,7 @@ Enable, Pending, Active, Priority. (L'adresse de retour n'est <em>pas</em> gard�
 
 <details class="hint"><summary>Vérifie-toi : à quelle adresse est le vecteur de TIM2 (TIM2_IRQn = 28) ? Quelle valeur aura l'IPSR pendant son ISR ?</summary>
 Numéro d'exception = 16 + 28 = 44. Adresse = 4 × 44 = 176 = <code>0xB0</code>. L'IPSR vaut 44 (0x2C).</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody"><strong>Pourquoi +16 ?</strong> La table des vecteurs commence par 16 cases réservées au cœur ARM (case 0 = SP initial, 1 = Reset, 2 = NMI, 3 = HardFault, …, 15 = SysTick). Les interruptions des périphériques de ST viennent <em>après</em>, et CMSIS les numérote à partir de 0 (IRQn = 0 est la case 16). TIM2_IRQn = 28 est donc la case 16 + 28 = <strong>44</strong> (le « numéro d'exception »).<br><strong>Pourquoi × 4 ?</strong> Chaque case contient une adresse de 32 bits = 4 octets, et la table commence à l'adresse 0 : c'est un tableau de pointeurs, donc adresse = base + indice × taille = 0 + 44 × 4 = 176 = <code>0xB0</code>.<br><strong>D'où sort 0x2C ?</strong> Pendant une ISR, le registre IPSR contient le numéro d'exception en cours, ici 44 ; 44 = 2 × 16 + 12, donc en hexadécimal <code>0x2C</code> (C = 12). Vérifie la méthode avec le SysTick : IRQn = −1 → case 15 → 4 × 15 = 60 = <code>0x3C</code>.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s5">5. L'empilement automatique (auto-stacking)</h2>
@@ -465,6 +473,7 @@ ISB                  <span class="cm">@ barrière : vider le pipeline avant de c
 
 <details class="hint"><summary>Vérifie-toi : Thread, SPSEL = 1, interruption. Sur quelle pile se fait l'empilement ? Et un PUSH {R4} dans l'ISR ?</summary>
 L'empilement se fait sur le <strong>PSP</strong> (pile active en Thread avec SPSEL = 1). Le PUSH dans l'ISR va sur le <strong>MSP</strong> (mode Handler). Le MSP ne change donc pas pendant l'empilement automatique.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Il y a deux règles distinctes. Règle 1 : l'empilement automatique se fait sur la pile <em>qu'utilisait le programme interrompu</em> ; en mode Thread, c'est SPSEL qui la choisit, et SPSEL = 1 → PSP. Règle 2 : dès que l'ISR commence, le processeur est en mode Handler, qui utilise <em>toujours</em> le MSP ; tout PUSH écrit dans l'ISR va donc sur le MSP. Retiens : « avant l'entrée = pile du programme ; dans l'ISR = MSP ».</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Le rôle de LR au retour d'interruption (EXC_RETURN)</h2>
@@ -525,6 +534,7 @@ L'empilement se fait sur le <strong>PSP</strong> (pile active en Thread avec SPS
 
 <details class="hint"><summary>Vérifie-toi : Thread, SPSEL = 0, FPCA = 1. Une interruption arrive. Que vaut LR au début de l'ISR ?</summary>
 Thread + MSP + FPU → <code>0xFFFFFFE9</code>.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">EXC_RETURN encode trois informations : le mode où revenir, la pile à dépiler et la présence ou non des registres de la FPU sur la pile. On interrompait du code en Thread qui utilisait le MSP (SPSEL = 0) : c'est la famille « …9 ». FPCA = 1 signifie que la FPU était active, donc le cadre empilé est étendu et le F devient un E : <code>0xFFFFFFE9</code>. Truc mnémotechnique : dernier chiffre 1 = Handler, 9 = Thread/MSP, D = Thread/PSP ; avant-dernier F sans FPU, E avec FPU.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Exemple déroulé pas à pas</h2>
@@ -742,6 +752,7 @@ NVIC-&gt;IP[6] = 0xF0;                <span class="cm">// EXTI0 (IRQn 6) : prior
 
 <details class="hint"><summary>Vérifie-toi : PRIMASK = 1 et on fait une division par zéro (trap activé). Le HardFault s'exécute-t-il ?</summary>
 Oui : PRIMASK ne bloque ni la NMI ni le HardFault. Seul FAULTMASK bloque le HardFault.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">PRIMASK = 1 bloque toutes les exceptions dont la priorité est <em>configurable</em> (valeurs ≥ 0). NMI (−2) et HardFault (−1) ont des priorités fixes négatives, donc plus urgentes que tout ce que PRIMASK peut masquer. La division par zéro produit une faute ; comme la UsageFault (priorité configurable) est masquée ou désactivée, elle est escaladée en HardFault, qui, lui, passe. Pour bloquer aussi le HardFault, il faudrait FAULTMASK.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s13">13. Le SysTick, « machine à interruptions », et le lien avec les labos</h2>

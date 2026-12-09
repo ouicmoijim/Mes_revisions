@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -198,6 +204,7 @@
 </div>
 <details class="hint"><summary>Vérifie-toi : combien de bits pour Q3.12 ? Plage et résolution de UQ8.8 ?</summary>
 Q3.12 : 3 + 12 + 1 = <strong>16 bits</strong>. UQ8.8 : 16 bits, résolution 2<sup>−8</sup> = 0,00390625, plage 0 à 256 − 2<sup>−8</sup> = 255,99609375.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Dans Qm.n, m compte les bits de la partie entière et n ceux de la fraction ; le format signé (Q) ajoute 1 bit de signe, d'où 3 + 12 + 1 = 16. Le format non signé (UQ) n'a pas de bit de signe : 8 + 8 = 16. La résolution est le poids du plus petit bit, 2<sup>−n</sup> = 2<sup>−8</sup>. La plus grande valeur s'obtient avec tous les bits à 1 : l'entier 2<sup>16</sup> − 1, divisé par 2<sup>8</sup>, vaut 256 − 2<sup>−8</sup>.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. Décoder et encoder</h2>
@@ -220,6 +227,7 @@ Q3.12 : 3 + 12 + 1 = <strong>16 bits</strong>. UQ8.8 : 16 bits, résolution 2<su
 <p><strong>Erreur maximale de conversion</strong> : avec arrondi au plus proche, ½ × 2<sup>−n</sup> ; avec troncature, presque 2<sup>−n</sup>.</p>
 <details class="hint"><summary>Vérifie-toi : encode 0,75 en UQ1.7 et −2,5 en Q3.4 (en hexadécimal).</summary>
 0,75 × 128 = 96 = <code>0x60</code>. −2,5 × 16 = −40 → sur 8 bits : 256 − 40 = 216 = <code>0xD8</code>.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Encoder avec n bits de fraction revient à multiplier par 2<sup>n</sup> et garder l'entier : c'est « décaler la virgule » de n positions vers la droite. UQ1.7 a 7 bits de fraction : 0,75 × 2<sup>7</sup> = 0,75 × 128 = 96 = <code>0x60</code>. Q3.4 a 4 bits de fraction : −2,5 × 16 = −40 ; c'est négatif, donc on l'écrit en complément à 2 sur 3 + 4 + 1 = 8 bits : 256 − 40 = 216 = <code>0xD8</code>. Vérification : 1101 1000 = −128 + 64 + 16 + 8 = −40, et −40 / 16 = −2,5.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Addition et soustraction</h2>

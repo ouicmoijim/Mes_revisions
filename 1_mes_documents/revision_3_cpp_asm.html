@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -290,6 +296,7 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
 <div class="box tip"><strong>Minimiser la taille</strong> : déclarer les attributs du plus grand au plus petit. Ex. <code>{ int32_t value; int32_t limit; int16_t step; uint8_t mode; uint8_t enabled; }</code> → 4 + 4 + 2 + 1 + 1 = 12 octets au lieu de 16.</div>
 <details class="hint"><summary>Vérifie-toi : offsets et sizeof de <code>struct { char c; double d; short s; }</code> ?</summary>
 c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au multiple de 8 : <strong>sizeof = 24</strong>.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Règle : chaque champ commence à une adresse multiple de sa propre taille (char 1, short 2, double 8). c occupe l'octet 0 ; d doit commencer à un multiple de 8, donc on saute à 8 (octets 1 à 7 = padding) et il occupe 8 à 15 ; s (2 octets) peut commencer à 16 et occupe 16-17. Enfin, la taille totale est arrondie au multiple de l'alignement le plus grand (8), pour que dans un tableau le double de l'élément suivant soit lui aussi aligné : 18 → <strong>24</strong>.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Le name mangling</h2>

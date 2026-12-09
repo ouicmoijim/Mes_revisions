@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -175,7 +181,8 @@
 
 <div class="q"><h4>Vérifie-toi V1. DAC 8 bits, V<sub>ref</sub> = 2,55 V. Quel code D pour 1 V ? Quelle tension réelle sort, et quelle est l'erreur ?</h4>
 <details class="hint"><summary>Indice</summary>2⁸ − 1 = 255, donc 1 LSB = 2,55 / 255 = 10 mV. Le calcul devient facile.</details>
-<details><summary>Solution</summary>D = 1 / 0,01 = 100 exactement → V = 1,00 V, erreur nulle. Pour 1,004 V, on aurait D = 100,4 → arrondi à 100 → erreur de 4 mV (&lt; ½ LSB = 5 mV).</details></div>
+<details><summary>Solution</summary>D = 1 / 0,01 = 100 exactement → V = 1,00 V, erreur nulle. Pour 1,004 V, on aurait D = 100,4 → arrondi à 100 → erreur de 4 mV (&lt; ½ LSB = 5 mV).</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Un DAC de N bits découpe V<sub>ref</sub> en 2<sup>N</sup> − 1 marches égales (le code maximal, 255, donne V<sub>ref</sub>). Une marche (1 LSB) vaut 2,55 / 255 = 10 mV, donc le code est D = V / LSB = 1 V / 10 mV = 100. Comme 100 est entier, la tension produite est exactement 1 V. Si le quotient n'est pas entier, on arrondit, et l'erreur vaut au plus ½ LSB (ici 5 mV).</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Comment un DAC est construit</h2>
@@ -332,7 +339,8 @@ HAL_TIM_Base_Start(htim);                                                       
 <p>Note MIDI p → f = 440 × 2<sup>(p − 69)/12</sup>. Monter d'un demi-ton = multiplier par 2<sup>1/12</sup> ≈ 1,0595 ; monter d'une octave = ×2. Le La4 (p = 69) vaut 440 Hz, le Do4 (p = 60) ≈ 261,6 Hz. Changer de <strong>forme d'onde</strong> (carrée, triangle) revient à remplir la LUT autrement ; tout le reste est identique.</p>
 
 <div class="q"><h4>Vérifie-toi V2. Pourquoi le buffer est-il de type <code>uint32_t</code> alors que le DAC n'a que 12 bits ?</h4>
-<details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details></div>
+<details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le DMA copie une case de la mémoire vers le registre du DAC à chaque déclenchement ; la taille d'une case doit correspondre à la taille de transfert configurée. Dans Pac-Man, le DMA est réglé en <em>Word</em> (32 bits) des deux côtés, donc chaque élément du tableau doit faire 32 bits. Le registre DHR12R1 est de toute façon un registre de 32 bits dont seuls les 12 bits du bas servent. Le type du tableau suit donc la configuration du DMA, pas la résolution du DAC.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. L'ADC : de la tension au nombre</h2>
@@ -422,7 +430,8 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 </table>
 
 <div class="q"><h4>Vérifie-toi V3. ADC de Pac-Man : f<sub>ADC</sub> = 21 MHz, 3 cycles d'échantillonnage, 12 bits. Fréquence maximale ? (Le STM32F4 compte 12 cycles de conversion pour 12 bits.)</h4>
-<details><summary>Solution</summary>3 + 12 = 15 cycles → 21 MHz / 15 = <strong>1,4 MHz</strong>, soit 0,71 µs par conversion. Bien plus que nécessaire pour un potentiomètre lu 50 fois par seconde.</details></div>
+<details><summary>Solution</summary>3 + 12 = 15 cycles → 21 MHz / 15 = <strong>1,4 MHz</strong>, soit 0,71 µs par conversion. Bien plus que nécessaire pour un potentiomètre lu 50 fois par seconde.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une conversion se fait en deux temps : échantillonner (charger le condensateur, ici 3 cycles), puis convertir par recherche binaire, à raison d'un cycle par bit (12 cycles). Il faut donc 3 + 12 = 15 cycles d'horloge ADC par conversion. La fréquence maximale est f<sub>ADC</sub> / cycles = 21 MHz / 15 = 1,4 MHz. (Les 21 MHz viennent de PCLK2 = 84 MHz divisé par 4.)</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Question no 6 d'un ancien examen (5 points, maximum 15 minutes)</h2>

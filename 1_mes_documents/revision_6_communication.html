@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -237,7 +243,8 @@
 
 <div class="q"><h4>Vérifie-toi V1. Dessine (en 0/1) la ligne TX pour l'octet 0x3C en 8N1 (8 bits, pas de parité, 1 stop).</h4>
 <details class="hint"><summary>Indice</summary>0x3C = 0011 1100. Envoyer en commençant par le bit 0.</details>
-<details><summary>Solution</summary>repos 1 | start <strong>0</strong> | b0..b7 = <strong>0 0 1 1 1 1 0 0</strong> | stop <strong>1</strong> | repos 1. Durée à 9600 bauds : 10 bits × 104,17 µs ≈ 1,04 ms.</details></div>
+<details><summary>Solution</summary>repos 1 | start <strong>0</strong> | b0..b7 = <strong>0 0 1 1 1 1 0 0</strong> | stop <strong>1</strong> | repos 1. Durée à 9600 bauds : 10 bits × 104,17 µs ≈ 1,04 ms.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une trame UART suit toujours le même gabarit : ligne à 1 au repos, un bit de start à 0 qui annonce l'octet, les 8 bits de données en commençant par b0 (le LSB), puis un bit de stop à 1. 0x3C s'écrit 0011 1100 en binaire ; lu de droite à gauche (b0 → b7), cela donne 0 0 1 1 1 1 0 0. Durée : 10 bits (1 start + 8 données + 1 stop), chacun de 1/9600 s ≈ 104 µs.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. L'UART : débit et baudrate</h2>
@@ -433,7 +440,8 @@
 
 <div class="q"><h4>Vérifie-toi V2. Donne les 11 octets (en hexadécimal) envoyés par <code>uart.send(msg_pack_combat(300))</code>, et la durée de la trame à 115 200 bauds.</h4>
 <details class="hint"><summary>Indice</summary>300 = 0x012C. En little-endian, l'octet de poids faible est rangé en premier. Le payload a toujours 8 octets (complété par des 0, car <code>Message</code> initialise <code>payload</code> à <code>{}</code>).</details>
-<details><summary>Solution</summary><code>AA 03 2C 01 00 00 00 00 00 00 30</code>. Checksum = 0x03 + 0x2C + 0x01 = 0x30. Durée : 11 octets × 10 bits = 110 bits / 115 200 ≈ <strong>0,95 ms</strong>. Comme l'envoi est bloquant (<code>HAL_UART_Transmit</code>), la boucle du jeu est bloquée près de 1 ms à chaque envoi ; c'est acceptable avec une image toutes les 20 ms.</details></div>
+<details><summary>Solution</summary><code>AA 03 2C 01 00 00 00 00 00 00 30</code>. Checksum = 0x03 + 0x2C + 0x01 = 0x30. Durée : 11 octets × 10 bits = 110 bits / 115 200 ≈ <strong>0,95 ms</strong>. Comme l'envoi est bloquant (<code>HAL_UART_Transmit</code>), la boucle du jeu est bloquée près de 1 ms à chaque envoi ; c'est acceptable avec une image toutes les 20 ms.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une trame = 0xAA (synchro) + type + 8 octets de payload + checksum. Le type « combat » vaut 0x03. 300 = 0x012C et l'ARM est little-endian : <code>memcpy</code> range d'abord l'octet faible 0x2C, puis 0x01, et le reste du payload vaut 0. Checksum = type + somme du payload (mod 256) = 0x03 + 0x2C + 0x01 = 0x30. Pour la durée, chaque octet coûte 10 bits sur la ligne (start + 8 + stop) : 110 bits / 115 200 bit/s.</div></details></div>
 
 <div class="box tip">
   <strong>Question du labo 5 : quels modes sont vraiment utilisés ?</strong>
@@ -510,7 +518,8 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 
 <div class="q"><h4>Vérifie-toi V3. buff[0] = 0xC0, buff[1] = 0x00, et acc_lsb = 16 384 (plage ±2 g). Que vaut acc_x ? Et sans le cast <code>(int16_t)</code> ?</h4>
 <details class="hint"><summary>Indice</summary>0xC000 en complément à 2 sur 16 bits…</details>
-<details><summary>Solution</summary>0xC000 = −16 384 en int16 → acc_x = <strong>−1,0 g</strong> (la carte est inclinée à fond dans ce sens). Sans le cast, <code>buff[0] &lt;&lt; 8 | buff[1]</code> est calculé en <code>int</code> (32 bits) et vaut +49 152 → +3 g, une valeur fausse. Le cast réinterprète les 16 bits comme un nombre signé.</details></div>
+<details><summary>Solution</summary>0xC000 = −16 384 en int16 → acc_x = <strong>−1,0 g</strong> (la carte est inclinée à fond dans ce sens). Sans le cast, <code>buff[0] &lt;&lt; 8 | buff[1]</code> est calculé en <code>int</code> (32 bits) et vaut +49 152 → +3 g, une valeur fausse. Le cast réinterprète les 16 bits comme un nombre signé.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le capteur envoie chaque mesure de 16 bits en deux octets : on les recolle avec octet haut &lt;&lt; 8 | octet bas = 0xC000. Le bit 15 vaut 1, donc en complément à 2 sur 16 bits le nombre est négatif : 0xC000 − 0x10000 = 49 152 − 65 536 = −16 384. Divisé par 16 384 LSB/g, cela donne −1 g. Sans le cast, le C calcule en <code>int</code> de 32 bits, où 0x0000C000 est positif (+49 152), d'où un faux +3 g.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Le SPI et l'écran</h2>
@@ -532,7 +541,8 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <p>Dans Pac-Man, l'écran ILI9341 (320 × 240 pixels, 16 bits par pixel) est sur <strong>SPI1</strong> en maître, prescaler 2 : 84 MHz / 2 = <strong>42 Mbit/s</strong>. En plus des fils SPI, deux GPIO : <code>TFT_CS</code> (le SS̄) et <code>TFT_DC</code> (Data/Command : indique si l'octet envoyé est une commande ou des données de pixel).</p>
 
 <div class="q"><h4>Vérifie-toi V4. Combien de temps faut-il, au minimum, pour remplir tout l'écran ? Pourquoi le jeu redessine-t-il seulement ce qui change ?</h4>
-<details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details></div>
+<details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Temps = nombre de bits / débit. Un écran complet = 320 × 240 pixels × 16 bits ≈ 1,23 Mbit ; à 42 Mbit/s, cela prend ≈ 29 ms. On compare ensuite au budget d'une image : à 50 images/s, on dispose de 20 ms par image pour tout faire (logique + dessin). Comme 29 ms &gt; 20 ms, redessiner tout l'écran est impossible à cette cadence, d'où le dessin partiel.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. RS-232, RS-422, RS-485 (matière secondaire)</h2>

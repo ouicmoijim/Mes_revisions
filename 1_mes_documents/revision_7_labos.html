@@ -40,6 +40,12 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
+  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
+  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+  details.why summary::-webkit-details-marker { display: none; }
+  details.why summary:hover { filter: brightness(1.12); }
+  details.why[open] summary { margin-bottom: 8px; }
+  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -312,7 +318,8 @@ Game game;                                       <span class="cm">// objet globa
 
 <div class="q"><h4>Vérifie-toi V1. Dans <code>HAL_SYSTICK_Callback</code>, <code>GAME_DELAY_COUNT</code> vaut 20 et <code>KEYPAD_DELAY_COUNT</code> 2. Combien d'images par seconde ? Combien de temps pour balayer tout le clavier ? Que se passerait-il si on ajoutait un <code>printf("tick\r\n")</code> dans cette callback ?</h4>
 <details class="hint"><summary>Indice</summary>La callback est appelée toutes les 1 ms. <code>printf</code> passe par <code>HAL_UART_Transmit</code> sur USART2 à 115 200 bauds, en mode bloquant.</details>
-<details><summary>Solution</summary>20 ms par image → <strong>50 images/s</strong>. 4 lignes × 2 ms = <strong>8 ms</strong> par balayage complet. Le <code>printf</code> envoie 6 caractères × 10 bits / 115 200 ≈ 0,52 ms <em>bloquantes dans une interruption</em> qui revient toutes les 1 ms : plus de la moitié du temps CPU serait perdue et la boucle du jeu ralentirait fortement (si le message dépasse 1 ms, des ticks seraient même manqués). C'est l'exemple du labo 3 : <strong>jamais de printf long dans une ISR</strong>.</details></div>
+<details><summary>Solution</summary>20 ms par image → <strong>50 images/s</strong>. 4 lignes × 2 ms = <strong>8 ms</strong> par balayage complet. Le <code>printf</code> envoie 6 caractères × 10 bits / 115 200 ≈ 0,52 ms <em>bloquantes dans une interruption</em> qui revient toutes les 1 ms : plus de la moitié du temps CPU serait perdue et la boucle du jeu ralentirait fortement (si le message dépasse 1 ms, des ticks seraient même manqués). C'est l'exemple du labo 3 : <strong>jamais de printf long dans une ISR</strong>.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">La callback est appelée toutes les 1 ms ; un compteur qui déclenche une action tous les N appels donne donc une période de N ms. 20 ms par image → 1000 / 20 = 50 images/s. Le clavier passe à la ligne suivante toutes les 2 ms et il y a 4 lignes : 8 ms par balayage. Pour le <code>printf</code>, on calcule son temps d'envoi (6 caractères × 10 bits / 115 200 ≈ 0,5 ms) et on le compare à la période de l'interruption (1 ms) : il occuperait la moitié du CPU.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s5">5. Le patron « callback HAL → objet C++ »</h2>
@@ -344,7 +351,8 @@ Game game;                                       <span class="cm">// objet globa
 
 <div class="q"><h4>Vérifie-toi V2. On retire <code>extern "C"</code> devant <code>HAL_TIM_IC_CaptureCallback</code>, à la fois dans distance.cpp et dans le bloc <code>extern "C"</code> de distance.h. Le projet compile-t-il ? Que se passe-t-il pendant le combat ?</h4>
 <details class="hint"><summary>Indice</summary>Pense au name mangling et aux fonctions <code>__weak</code> de la HAL.</details>
-<details><summary>Solution</summary>Le projet <strong>compile et se lie sans erreur</strong>, mais la fonction C++ s'appelle maintenant (par exemple) <code>_Z26HAL_TIM_IC_CaptureCallbackP17TIM_HandleTypeDef</code>. La HAL appelle le symbole C <code>HAL_TIM_IC_CaptureCallback</code>, qui est alors sa propre version <code>__weak</code> vide. Résultat : <code>onCapture</code> n'est jamais appelée, <code>echoReadyFlag</code> reste à 0, la distance ne change jamais et le joueur ne peut plus bouger son indicateur pendant le combat. Ce genre de bug silencieux est typique d'une question d'examen. (Si on ne le retirait que dans le .cpp, la déclaration <code>extern "C"</code> de distance.h suffirait : en C++, une fonction garde la liaison de sa première déclaration.)</details></div>
+<details><summary>Solution</summary>Le projet <strong>compile et se lie sans erreur</strong>, mais la fonction C++ s'appelle maintenant (par exemple) <code>_Z26HAL_TIM_IC_CaptureCallbackP17TIM_HandleTypeDef</code>. La HAL appelle le symbole C <code>HAL_TIM_IC_CaptureCallback</code>, qui est alors sa propre version <code>__weak</code> vide. Résultat : <code>onCapture</code> n'est jamais appelée, <code>echoReadyFlag</code> reste à 0, la distance ne change jamais et le joueur ne peut plus bouger son indicateur pendant le combat. Ce genre de bug silencieux est typique d'une question d'examen. (Si on ne le retirait que dans le .cpp, la déclaration <code>extern "C"</code> de distance.h suffirait : en C++, une fonction garde la liaison de sa première déclaration.)</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">En C++, le compilateur « décore » les noms de fonctions (name mangling) ; <code>extern "C"</code> garde le nom brut. La HAL, écrite en C, appelle le nom brut <code>HAL_TIM_IC_CaptureCallback</code>, et elle en fournit une version <code>__weak</code> vide, utilisée si personne d'autre ne définit ce nom. Sans <code>extern "C"</code>, ta fonction porte un autre nom (décoré) : pas de conflit, donc pas d'erreur, mais la HAL appelle la version vide. Résultat : ça compile, mais le capteur semble mort.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. Le clavier matriciel (labo 3)</h2>
@@ -415,7 +423,8 @@ Appel 1 : lit la ligne 4 → 0000 ; keysPressed = 0x0000 ; currentRow = 3, séle
 Appel 2 : décale, lit la ligne 3 → 0000 ; 0x0000 ; currentRow = 2.<br>
 Appel 3 : décale, lit la ligne 2 → 0100 ; keysPressed = 0x0004 ; currentRow = 1.<br>
 Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <strong>0x0040</strong> ; currentRow = 0 → remis à 4, keysPressed &gt; 0 → keyPressDetected = true.<br>
-<code>getFirstKeyPressed()</code> trouve le bit 6 → <strong>KeyCode::SIX (0x40)</strong>. Les décalages successifs rangent la ligne 4 dans les bits 15-12 et la ligne 1 dans les bits 3-0, ce qui correspond au tableau.</details></div>
+<code>getFirstKeyPressed()</code> trouve le bit 6 → <strong>KeyCode::SIX (0x40)</strong>. Les décalages successifs rangent la ligne 4 dans les bits 15-12 et la ligne 1 dans les bits 3-0, ce qui correspond au tableau.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Chaque appel de <code>update()</code> fait trois choses : décaler <code>keysPressed</code> de 4 bits vers la gauche, lire les 4 colonnes de la ligne sélectionnée (un 0 = touche appuyée, d'où le <code>~</code>), puis sélectionner la ligne suivante (4 → 3 → 2 → 1). La touche 6 est en ligne 2, colonne 3 : seule la lecture de la ligne 2 donne un bit à 1 (0100). Au 4e appel, ce groupe est décalé de 4 bits vers la gauche → 0x0040, c'est-à-dire le bit 6 = touche 6.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Les quatre phases du jeu (ce qu'il faut savoir de chacune)</h2>
@@ -450,7 +459,8 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 <p>À l'initialisation, <code>victory_screen_delay = 5000</code> ; <code>HAL_SYSTICK_Callback</code> le décrémente toutes les 1 ms ; quand il atteint 0 (5 s), <code>run()</code> renvoie true. C'est une temporisation non bloquante (au lieu de <code>HAL_Delay(5000)</code>, qui figerait la boucle, y compris la réception des messages).</p>
 
 <div class="q"><h4>Vérifie-toi V4. Pendant le combat, la main est à 15 cm. Calcule la durée de l'écho mesurée (en ticks de TIM2) et playerPos.</h4>
-<details><summary>Solution</summary>Δt = 2 × 15 / 0,034 ≈ 882 µs = <strong>882 ticks</strong> (1 µs par tick). playerPos = ceil(15 × 10 − 30) = <strong>120</strong> : le milieu de l'écran (240 px).</details></div>
+<details><summary>Solution</summary>Δt = 2 × 15 / 0,034 ≈ 882 µs = <strong>882 ticks</strong> (1 µs par tick). playerPos = ceil(15 × 10 − 30) = <strong>120</strong> : le milieu de l'écran (240 px).</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le son fait l'aller-retour entre le capteur et la main : il parcourt 2 × 15 = 30 cm. À 0,034 cm/µs, cela prend 30 / 0,034 ≈ 882 µs. TIM2 compte à 1 MHz (84 MHz / (83 + 1)), donc 1 tick = 1 µs → 882 ticks. Il reste à appliquer la formule du code : playerPos = ceil(15 × 10 − 30) = 120.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Les classes Pac-Man vues en assembleur (lien avec le thème 3)</h2>
@@ -557,7 +567,8 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 
 <div class="q"><h4>Vérifie-toi V5. maxLength = 8, head = 6, tail = 3 (le serpent occupe les cases 3, 4, 5, 6 du tableau). Il avance deux fois : d'abord sans fruit, puis en mangeant un fruit. Donne head, tail et la longueur après chaque étape.</h4>
 <details class="hint"><summary>Indice</summary>Longueur = (head − tail + maxLength) % maxLength + 1.</details>
-<details><summary>Solution</summary>Étape 1 (sans fruit) : tail = 4, head = 7 → longueur 4 (cases 4, 5, 6, 7). Étape 2 (fruit) : tail reste à 4, head = (7 + 1) % 8 = <strong>0</strong> → cases 4, 5, 6, 7, 0 → longueur (0 − 4 + 8) % 8 + 1 = <strong>5</strong>. L'indice head a fait le tour du tableau grâce au modulo.</details></div>
+<details><summary>Solution</summary>Étape 1 (sans fruit) : tail = 4, head = 7 → longueur 4 (cases 4, 5, 6, 7). Étape 2 (fruit) : tail reste à 4, head = (7 + 1) % 8 = <strong>0</strong> → cases 4, 5, 6, 7, 0 → longueur (0 − 4 + 8) % 8 + 1 = <strong>5</strong>. L'indice head a fait le tour du tableau grâce au modulo.</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">head désigne la tête et tail la queue ; avancer, c'est donner une case de plus à la tête (head + 1). Sans fruit, la queue avance aussi (tail + 1), donc la longueur ne change pas ; avec un fruit, la queue reste en place, donc le serpent grandit d'une case. Le <code>% maxLength</code> ramène l'indice à 0 après 7 : le tableau est circulaire. Dans la formule de la longueur, le <code>+ maxLength</code> évite un résultat négatif quand head a fait le tour et se retrouve « avant » tail.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Théorie du labo 3 : GPIO et memory-mapped I/O</h2>
@@ -598,7 +609,8 @@ GPIOC-&gt;OTYPER |=  (1u &lt;&lt; 4);                                   <span cl
 GPIOC-&gt;MODER  &amp;= ~(3u &lt;&lt; 0);                                   <span class="cm">// PC0 : 00 = entrée</span>
 GPIOC-&gt;PUPDR  &amp;= ~(3u &lt;&lt; 0);   GPIOC-&gt;PUPDR |= (1u &lt;&lt; 0);    <span class="cm">// PC0 : 01 = pull-up</span>
 uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <span class="cm">// 0 = touche appuyée</span></code></pre>
-(Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details></div>
+(Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details>
+<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Chaque broche n possède un champ de 2 bits dans MODER et PUPDR (bits 2n+1:2n) et un seul bit dans OTYPER (bit n) : PC4 → décalage 2 × 4 = 8 dans MODER, PC0 → décalage 0. On efface toujours le champ (<code>&amp;= ~(3u &lt;&lt; pos)</code>) avant d'écrire le code voulu (<code>|=</code>), sinon d'anciens bits resteraient. Les codes à connaître : MODER 01 = sortie, 00 = entrée ; OTYPER 1 = open-drain ; PUPDR 01 = pull-up ; pour lire, on prend le bit n de IDR.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
