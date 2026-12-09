@@ -38,6 +38,8 @@
 
 Réorganisé le 8 déc. 2026 (demande de l'étudiant) : `00_COMMENCER_ICI.html` (page d'accueil : ordre d'étude, carte du dossier, commande `r`) ; `1_mes_documents/` (tous les documents préparés pour lui) ; `2_documents_du_prof/` (originaux) ; `3_projet_pacman/` (code). Garder cette structure ; tout nouveau document va dans `1_mes_documents/` et doit être ajouté à la page d'accueil.
 
+**Git** (mis en place le 8 déc. 2026) : ce dossier est un dépôt git sur la branche `ELE3312-microcontroleur` du dépôt privé `github.com/ouicmoijim/Mes_revisions` (une branche par cours ; `main` = index des cours dans son README). Le `.git` d'origine du projet Pac-Man (dépôt de Massil) a été déplacé dans `3_projet_pacman/.ELE3312PacMan_git_origine/` (ignoré). Faire un commit et un push après chaque nouveau document ou modification importante, seulement si l'étudiant le demande.
+
 | Dossier / fichier | Contenu |
 |---|---|
 | `2_documents_du_prof/guide_de_revision.pdf` | **Le document le plus important.** Séance de révision de Massil (4 déc. 2026), 79 diapos, contenant des questions d'anciens examens avec solutions. Beaucoup de diapos sont des images : il faut les lire avec `Read` et `pages` (pdftotext ne les voit pas). |
