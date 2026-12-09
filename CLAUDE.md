@@ -39,7 +39,7 @@
 
 Réorganisé le 8 déc. 2026 (demande de l'étudiant) : `00_COMMENCER_ICI.html` (page d'accueil : ordre d'étude, carte du dossier, commande `r`) ; `1_mes_documents/` (tous les documents préparés pour lui) ; `2_documents_du_prof/` (originaux) ; `3_projet_pacman/` (code). Garder cette structure ; tout nouveau document va dans `1_mes_documents/` et doit être ajouté à la page d'accueil.
 
-**Git** (mis en place le 8 déc. 2026) : ce dossier est un dépôt git sur la branche `ELE3312-microcontroleur` du dépôt privé `github.com/ouicmoijim/Mes_revisions` (une branche par cours ; `main` = index des cours dans son README). Le `.git` d'origine du projet Pac-Man (dépôt de Massil) a été déplacé dans `3_projet_pacman/.ELE3312PacMan_git_origine/` (ignoré). Faire un commit et un push après chaque nouveau document ou modification importante, seulement si l'étudiant le demande.
+**Git** (mis en place le 8 déc. 2026) : ce dossier est un dépôt git sur la branche `ELE3312-microcontroleur` du dépôt privé `github.com/ouicmoijim/Mes_revisions` (une branche par cours ; `main` = index des cours dans son README). Le `.git` d'origine du projet Pac-Man (dépôt de Massil) a été déplacé dans `3_projet_pacman/.ELE3312PacMan_git_origine/` (ignoré). Faire un commit et un push après chaque nouveau document ou modification importante, seulement si l'étudiant le demande. **Le dépôt devient public** (8 déc. 2026) : `2_documents_du_prof/` et `3_projet_pacman/` sont dans le `.gitignore` et ont été effacés de l'historique de la branche. Ils restent seulement en local. Ne jamais les rajouter au dépôt.
 
 | Dossier / fichier | Contenu |
 |---|---|
