@@ -1,0 +1,22 @@
+#!/bin/bash
+# r : questions rapides, réponses très simples, SANS historique de conversation.
+#   r "Qu'est-ce que l'ISR ?"   → une question, une réponse
+#   r                           → mode questions en boucle (Entrée vide pour quitter)
+# Installation : copier dans ~/.local/bin/r, chmod +x, puis adapter COURS ci-dessous au cours en cours.
+COURS="[SIGLE – nom du cours, et les grands thèmes : ...]"
+
+PROMPT="Tu es un tuteur pour le cours $COURS. L'étudiant prépare son examen. Réponds en français, en 2 à 4 phrases très simples, avec un petit exemple concret si c'est utile. Explique tout sigle la première fois. Pas de titres, pas de longues listes, pas de tableaux."
+
+ask() {
+  ( cd /tmp && claude -p --model haiku --tools "" --strict-mcp-config \
+      --no-session-persistence --system-prompt "$PROMPT" "$1" < /dev/null )
+}
+
+if [ $# -gt 0 ]; then
+  ask "$*"
+else
+  echo "Questions rapides (Entrée vide pour quitter)"
+  while IFS= read -r -p $'\n? ' q && [ -n "$q" ]; do
+    ask "$q"
+  done
+fi
