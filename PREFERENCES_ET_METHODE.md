@@ -93,6 +93,8 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 - **Le plus de représentations visuelles possible**, avec des **animations pas à pas** : les schémas SVG se construisent étape par étape, avec une légende par étape (j'ai beaucoup aimé ces animations).
 - Quelques petites questions (QCM, calcul) dans certaines diapos.
 - Une ligne « Sigles introduits ici » sur chaque diapo et un lexique à la fin.
+- En plus d'un diaporama par thème : un **diaporama 0 des prérequis** (ce que j'étais censé savoir avant, ex. la matière de l'intra) et un **grand diaporama de synthèse finale** qui montre le système entier (ex. tout ce qui se passe dans le microcontrôleur en même temps, sur l'exemple du projet). Demandé le 9 déc. 2026.
+- Technique : un script générateur par diaporama et **un moteur commun** (`outils/diapo_commun.py` : CSS, JS de navigation et d'animation, aides `slide`, `caps`, `sig`, `lexique`, `T`, `codebox`). Corriger le moteur une fois corrige tous les diaporamas ; adapter la liste `THEMES` au cours.
 - Vérifier le rendu par captures d'écran : `firefox --headless --no-remote --profile <dossier> --window-size=1290,790 --screenshot sortie.png "file:///chemin.html#5.3"`.
 
 ## 7. Examens pratiques

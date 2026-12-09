@@ -13,6 +13,8 @@ Cette branche contient **ce qui est réutilisable d'un cours à l'autre** : ma m
 | [`outils/ajouter_sigles.py`](outils/ajouter_sigles.py) | Ajoute la signification de chaque sigle à sa première apparition et un lexique en fin de document. Le dictionnaire actuel vient d'ELE3312 : le compléter pour chaque cours. |
 | [`outils/r`](outils/r) | Commande de terminal pour les questions rapides (réponse en 2 à 4 phrases, petit modèle, sans historique). |
 | [`exemples/construire_diaporama_ELE3312.py`](exemples/construire_diaporama_ELE3312.py) | Exemple complet : le script qui génère le diaporama des interruptions d'ELE3312 (schémas SVG animés). |
+| [`outils/diapo_commun.py`](outils/diapo_commun.py) | Moteur commun des diaporamas animés (style sombre, navigation, animations pas à pas, QCM, lexique). Adapter `THEMES` au cours. |
+| [`exemples/construire_diaporama_synthese_ELE3312.py`](exemples/construire_diaporama_synthese_ELE3312.py) | Exemple d'un script qui utilise le moteur commun : la grande synthèse finale d'ELE3312 (15 diapos). |
 
 Ouvrir les deux gabarits dans un navigateur : tous les exemples fonctionnent, hors ligne.
 
