@@ -207,6 +207,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-communication-checks">
@@ -235,21 +239,21 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
-<p><strong>À quoi sert ce thème ?</strong> Une carte seule ne sert pas à grand-chose : il faut qu'elle <strong>parle à d'autres circuits</strong>. Un capteur (l'accéléromètre, en I2C), un écran (en SPI), une autre carte ou le PC (en UART). Ce thème explique comment des bits voyagent sur quelques fils, et comment on reconstruit des messages complets à partir de ces bits.</p>
+<p><strong>À quoi sert ce thème ?</strong> Une carte seule ne sert pas à grand-chose : il faut qu'elle <strong>parle à d'autres circuits</strong>. Un capteur (l'accéléromètre, en I2C), un écran (en SPI), une autre carte ou le PC <span class="sigle">(<i>Personal Computer</i> : ici, l'ordinateur relié à la carte)</span> (en UART). Ce thème explique comment des bits voyagent sur quelques fils, et comment on reconstruit des messages complets à partir de ces bits.</p>
 <p><strong>Où on se situe :</strong> Il utilise les interruptions (thème 1 : réception de chaque octet), le DMA (thème 5) et la disposition des struct en mémoire (thème 3 : les messages sont des struct copiées avec <code>memcpy</code>). Dans Pac-Man : le jeu à deux cartes (UART5), l'accéléromètre (I2C3) et l'écran (SPI1).</p>
-<p><strong>Ce que l'examen te demandera :</strong> Dessiner une trame UART, calculer un débit (19200/11) ; l'erreur de baudrate 9600 → 19200 (reçoit 254) ; calculer BRR ; bloquant vs IT vs DMA ; expliquer le protocole de messages de Pac-Man ; la séquence I2C de lecture d'un registre ; les caractéristiques du SPI.</p>
+<p><strong>Ce que l'examen te demandera :</strong> Dessiner une trame UART, calculer un débit (19200/11) ; l'erreur de baudrate 9600 → 19200 (reçoit 254) ; calculer BRR <span class="sigle">(<i>Baud Rate Register</i> : registre qui fixe la vitesse de l'UART)</span> ; bloquant vs IT <span class="sigle">(<i>InTerrupt</i> : mode par interruption [suffixe <code>_IT</code> des fonctions HAL])</span> vs DMA ; expliquer le protocole de messages de Pac-Man ; la séquence I2C de lecture d'un registre ; les caractéristiques du SPI.</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
 <div class="box key">
   <strong>Comment utiliser ce document (≈ 2 h)</strong>
-  Section 1 : la carte mentale des trois protocoles. Sections 2 à 5 : l'UART en profondeur (c'est le plus questionné : trame, débit, erreur de baudrate, modes bloquant/IT/DMA) puis <strong>le protocole de messages de Pac-Man</strong>, ligne par ligne. Section 6 : l'I2C et le MPU-6050. Section 7 : le SPI et l'écran. Termine par les exercices.
+  Section 1 : la carte mentale des trois protocoles. Sections 2 à 5 : l'UART en profondeur (c'est le plus questionné : trame, débit, erreur de baudrate, modes bloquant/IT/DMA) puis <strong>le protocole de messages de Pac-Man</strong>, ligne par ligne. Section 6 : l'I2C et le MPU-6050 <span class="sigle">(MPU : <i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope])</span>. Section 7 : le SPI et l'écran. Termine par les exercices.
 </div>
 
 <nav>
@@ -273,7 +277,7 @@
 <!-- ============================================================ -->
 <h2 id="s1">1. Carte mentale des trois protocoles</h2>
 <p class="goal"><strong>But :</strong> avoir une vue d'ensemble des trois protocoles et savoir les distinguer.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> dire, pour l'UART, l'I2C et le SPI : synchrone ou non, nombre de fils, nombre de maîtres et d'esclaves, présence d'un ACK.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour l'UART, l'I2C et le SPI : synchrone ou non, nombre de fils, nombre de maîtres et d'esclaves, présence d'un ACK <span class="sigle">(<i>ACKnowledge</i> : accusé de réception)</span>.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
 
 <div class="ix mcq first">
@@ -290,14 +294,14 @@
 
 <table>
 <tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr>
-<tr><td>Horloge</td><td><strong>Asynchrone</strong> : pas d'horloge, les deux côtés doivent avoir le même baudrate</td><td>Synchrone (SCL, fournie par le maître)</td><td>Synchrone (SCLK, fournie par le maître)</td></tr>
-<tr><td>Fils</td><td>TX, RX (croisés) + GND</td><td>SDA, SCL + GND (open-drain, pull-up)</td><td>SCLK, MOSI, MISO + 1 SS̄ par esclave + GND</td></tr>
+<tr><td>Horloge</td><td><strong>Asynchrone</strong> : pas d'horloge, les deux côtés doivent avoir le même baudrate</td><td>Synchrone (SCL <span class="sigle">(<i>Serial CLock</i> : la ligne d'horloge de l'I2C)</span>, fournie par le maître)</td><td>Synchrone (SCLK <span class="sigle">(<i>Serial CLocK</i> : l'horloge du SPI)</span>, fournie par le maître)</td></tr>
+<tr><td>Fils</td><td>TX <span class="sigle">(<i>Transmit</i> : le fil d'émission)</span>, RX <span class="sigle">(<i>Receive</i> : le fil de réception)</span> (croisés) + GND <span class="sigle">(<i>GrouND</i> : la masse [0 V commun])</span></td><td>SDA <span class="sigle">(<i>Serial DAta</i> : la ligne de données de l'I2C)</span>, SCL + GND (open-drain, pull-up)</td><td>SCLK, MOSI <span class="sigle">(<i>Master Out Slave In</i> : données du maître vers l'esclave)</span>, MISO <span class="sigle">(<i>Master In Slave Out</i> : données de l'esclave vers le maître)</span> + 1 SS̄ <span class="sigle">(<i>Slave Select</i> : ligne qui choisit l'esclave [active à 0])</span> par esclave + GND</td></tr>
 <tr><td>Appareils</td><td>Point à point (2)</td><td>Multi-maître, multi-esclave, <strong>adresses</strong> de 7 bits</td><td>1 maître, plusieurs esclaves (choisis par SS̄)</td></tr>
 <tr><td>Sens</td><td>Full-duplex</td><td>Half-duplex (une seule ligne de données)</td><td>Full-duplex</td></tr>
-<tr><td>Acquittement</td><td>Non</td><td><strong>Oui</strong> (ACK/NACK après chaque octet)</td><td>Non</td></tr>
-<tr><td>Ordre des bits</td><td><strong>LSB d'abord</strong></td><td><strong>MSB d'abord</strong></td><td>Configurable (souvent MSB)</td></tr>
+<tr><td>Acquittement</td><td>Non</td><td><strong>Oui</strong> (ACK/NACK <span class="sigle">(<i>Not ACKnowledge</i> : pas d'accusé de réception)</span> après chaque octet)</td><td>Non</td></tr>
+<tr><td>Ordre des bits</td><td><strong>LSB <span class="sigle">(<i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension)</span> d'abord</strong></td><td><strong>MSB <span class="sigle">(<i>Most Significant Bit</i> : bit de poids fort)</span> d'abord</strong></td><td>Configurable (souvent MSB)</td></tr>
 <tr><td>Vitesse typique</td><td>9600 à 115 200 bauds (et plus)</td><td>100 k, 400 k, 3,4 Mbit/s</td><td>Dizaines de Mbit/s (le plus rapide)</td></tr>
-<tr><td>Dans Pac-Man</td><td>UART5 : carte ↔ carte ; USART2 : <code>printf</code> vers le PC</td><td>I2C3 : accéléromètre MPU-6050</td><td>SPI1 : écran ILI9341</td></tr>
+<tr><td>Dans Pac-Man</td><td>UART5 : carte ↔ carte ; USART2 <span class="sigle">(<i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge)</span> : <code>printf</code> vers le PC</td><td>I2C3 : accéléromètre MPU-6050</td><td>SPI1 : écran ILI9341</td></tr>
 </table>
 
 
@@ -322,7 +326,7 @@
     <li><span>L'autre carte (multijoueur)</span><span>UART5</span></li>
     <li><span>printf vers le PC</span><span>USART2</span></li>
   </ul>
-  <div class="fb">L'écran a besoin de beaucoup de débit (SPI). Le capteur est un appareil à adresse sur un bus partagé (I2C). Deux cartes point à point : UART. USART2 passe par le câble USB vers le PC.</div>
+  <div class="fb">L'écran a besoin de beaucoup de débit (SPI). Le capteur est un appareil à adresse sur un bus partagé (I2C). Deux cartes point à point : UART. USART2 passe par le câble USB <span class="sigle">(<i>Universal Serial Bus</i>)</span> vers le PC.</div>
 </div>
 <!-- ============================================================ -->
 <h2 id="s2">2. L'UART : la trame</h2>
@@ -468,8 +472,8 @@
 
 <h3>Régler le baudrate (registre BRR)</h3>
 <div class="box key">
-  <strong>Formule du STM32</strong>
-  baud = f<sub>PCLK</sub> / (8 × (2 − OVER8) × USARTDIV)<br>
+  <strong>Formule du STM32 <span class="sigle">(famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE)</span></strong>
+  baud = f<sub>PCLK</sub> <span class="sigle">(<i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2])</span> / (8 × (2 − OVER8 <span class="sigle">(<i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16)</span>) × USARTDIV <span class="sigle">(<i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate)</span>)<br>
   Avec OVER8 = 0 (suréchantillonnage par 16) : baud = f<sub>PCLK</sub> / (16 × USARTDIV), et BRR = mantisse (12 bits) | fraction (4 bits, en 16<sup>e</sup>).
 </div>
 <p>Exemple du cours (lecture) : BRR = 0x1BC, OVER8 = 0 → mantisse 0x1B = 27, fraction 0xC = 12/16 → USARTDIV = 27,75.</p>
@@ -555,7 +559,7 @@
         cnt = (cnt + 1) % TAILLE;             <span class="cm">// buffer circulaire</span>
     }
 }</code></pre>
-<p>Flags à connaître : <strong>TXE</strong> (on peut écrire le prochain octet), <strong>TC</strong> (tout est sorti, utile avant de couper l'UART), <strong>RXNE</strong> (un octet reçu attend dans DR), <strong>ORE</strong> (overrun : un octet est arrivé alors que le précédent n'avait pas été lu, il est perdu).</p>
+<p>Flags à connaître : <strong>TXE <span class="sigle">(<i>Transmit data register Empty</i> : on peut écrire l'octet suivant)</span></strong> (on peut écrire le prochain octet), <strong>TC <span class="sigle">(<i>Transfer Complete</i> : transfert [ou transmission] terminé)</span></strong> (tout est sorti, utile avant de couper l'UART), <strong>RXNE <span class="sigle">(<i>Receive data register Not Empty</i> : un octet reçu attend d'être lu)</span></strong> (un octet reçu attend dans DR <span class="sigle">(<i>Data Register</i> : registre de données du périphérique)</span>), <strong>ORE <span class="sigle">(<i>OverRun Error</i> : un octet est arrivé avant que le précédent soit lu)</span></strong> (overrun : un octet est arrivé alors que le précédent n'avait pas été lu, il est perdu).</p>
 
 
 
@@ -665,7 +669,7 @@
 };</code></pre>
 <ul>
   <li><strong>Vide</strong> : writeIdx == readIdx. <strong>Plein</strong> : (writeIdx + 1) % N == readIdx. Une case reste toujours inutilisée pour distinguer « plein » de « vide » → capacité réelle = N − 1 = <strong>255</strong> octets.</li>
-  <li>Pas besoin de désactiver les interruptions : un seul producteur (ISR) écrit <code>writeIdx</code>, un seul consommateur (main) écrit <code>readIdx</code>. Chaque index n'a qu'un écrivain.</li>
+  <li>Pas besoin de désactiver les interruptions : un seul producteur (ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span>) écrit <code>writeIdx</code>, un seul consommateur (main) écrit <code>readIdx</code>. Chaque index n'a qu'un écrivain.</li>
   <li><code>volatile</code> : le main relit vraiment <code>writeIdx</code> en mémoire à chaque test (l'ISR le modifie « dans son dos »).</li>
   <li>Le même principe (indices + modulo) sert au corps du serpent dans Snake (head, tail).</li>
 </ul>
@@ -718,7 +722,7 @@
 <div class="q"><h4>Vérifie-toi V2. Donne les 11 octets (en hexadécimal) envoyés par <code>uart.send(msg_pack_combat(300))</code>, et la durée de la trame à 115 200 bauds.</h4>
 <details class="hint"><summary>Indice</summary>300 = 0x012C. En little-endian, l'octet de poids faible est rangé en premier. Le payload a toujours 8 octets (complété par des 0, car <code>Message</code> initialise <code>payload</code> à <code>{}</code>).</details>
 <details><summary>Solution</summary><code>AA 03 2C 01 00 00 00 00 00 00 30</code>. Checksum = 0x03 + 0x2C + 0x01 = 0x30. Durée : 11 octets × 10 bits = 110 bits / 115 200 ≈ <strong>0,95 ms</strong>. Comme l'envoi est bloquant (<code>HAL_UART_Transmit</code>), la boucle du jeu est bloquée près de 1 ms à chaque envoi ; c'est acceptable avec une image toutes les 20 ms.</details>
-<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une trame = 0xAA (synchro) + type + 8 octets de payload + checksum. Le type « combat » vaut 0x03. 300 = 0x012C et l'ARM est little-endian : <code>memcpy</code> range d'abord l'octet faible 0x2C, puis 0x01, et le reste du payload vaut 0. Checksum = type + somme du payload (mod 256) = 0x03 + 0x2C + 0x01 = 0x30. Pour la durée, chaque octet coûte 10 bits sur la ligne (start + 8 + stop) : 110 bits / 115 200 bit/s.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une trame = 0xAA (synchro) + type + 8 octets de payload + checksum. Le type « combat » vaut 0x03. 300 = 0x012C et l'ARM <span class="sigle">(<i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions)</span> est little-endian : <code>memcpy</code> range d'abord l'octet faible 0x2C, puis 0x01, et le reste du payload vaut 0. Checksum = type + somme du payload (mod 256) = 0x03 + 0x2C + 0x01 = 0x30. Pour la durée, chaque octet coûte 10 bits sur la ligne (start + 8 + stop) : 110 bits / 115 200 bit/s.</div></details></div>
 
 <div class="box tip">
   <strong>Question du labo 5 : quels modes sont vraiment utilisés ?</strong>
@@ -752,7 +756,7 @@
     <button class="opt">Parce que l'UART ne peut recevoir qu'un octet.</button>
     <button class="opt">Pour aller plus vite qu'avec le DMA.</button>
   </div>
-  <div class="fb">Recevoir 11 octets d'un coup bloquerait ou se décalerait si on démarre au milieu d'un message. L'ISR courte range l'octet (patron producteur/consommateur), et il faut relancer la réception à chaque fois, car la HAL l'arrête après le nombre d'octets demandé.</div>
+  <div class="fb">Recevoir 11 octets d'un coup bloquerait ou se décalerait si on démarre au milieu d'un message. L'ISR courte range l'octet (patron producteur/consommateur), et il faut relancer la réception à chaque fois, car la HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span> l'arrête après le nombre d'octets demandé.</div>
 </div>
 <!-- ============================================================ -->
 <h2 id="s6">6. L'I2C et le MPU-6050</h2>
@@ -818,12 +822,12 @@
 
 <div class="box key">
   <strong>Trois sortes de « registres » à ne pas confondre</strong>
-  (1) Les registres du <strong>CPU</strong> (R0-R15) : pas d'adresse mémoire. (2) Les registres des <strong>périphériques du STM32</strong> (ex. <code>I2C3-&gt;DR</code>, <code>TIM2-&gt;CCR1</code>) : adresses mémoire (memory-mapped, 0x4000 0000…). (3) Les registres <strong>internes du capteur</strong> (ex. 0x3B dans le MPU-6050) : adresses locales au capteur, accessibles seulement par une transaction I2C.
+  (1) Les registres du <strong>CPU</strong> (R0-R15) : pas d'adresse mémoire. (2) Les registres des <strong>périphériques du STM32</strong> (ex. <code>I2C3-&gt;DR</code>, <code>TIM2-&gt;CCR1</code> <span class="sigle">(TIM2 : <i>TIMer</i> numéro 2 : un des périphériques timers ; CCR1 : <i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span>) : adresses mémoire (memory-mapped, 0x4000 0000…). (3) Les registres <strong>internes du capteur</strong> (ex. 0x3B dans le MPU-6050) : adresses locales au capteur, accessibles seulement par une transaction I2C.
 </div>
 
 <h3>Le MPU-6050 dans Pac-Man</h3>
 <ul>
-  <li>Adresse 7 bits <strong>0x68</strong> si la broche AD0 est à 0 (0x69 si AD0 = 1). La HAL veut l'adresse <strong>décalée</strong> d'un bit : le pilote utilise directement <code>MPU6050_ADDR0 = 0b11010000</code> = 0xD0 = 0x68 &lt;&lt; 1.</li>
+  <li>Adresse 7 bits <strong>0x68</strong> si la broche AD0 <span class="sigle">(<i>ADdress bit 0</i> : broche du MPU-6050 qui choisit le dernier bit de son adresse)</span> est à 0 (0x69 si AD0 = 1). La HAL veut l'adresse <strong>décalée</strong> d'un bit : le pilote utilise directement <code>MPU6050_ADDR0 = 0b11010000</code> = 0xD0 = 0x68 &lt;&lt; 1.</li>
   <li>À l'initialisation : lecture de <code>WHO_AM_I</code> (0x75), qui doit valoir 0x68 ; écriture de 0x80 dans <code>PWR_MGMT_1</code> (reset du capteur).</li>
   <li>À chaque image du labyrinthe, <code>Motion::update()</code> appelle :</li>
 </ul>
@@ -898,12 +902,12 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
   <text x="140" y="52">SCLK</text><text x="140" y="72">MOSI</text><text x="140" y="92">MISO</text><text x="140" y="112">SS̄1</text><text x="140" y="148">SS̄2</text>
 </svg>
 <ul>
-  <li><strong>SCLK</strong> : horloge du maître. <strong>MOSI</strong> : Master Out Slave In. <strong>MISO</strong> : Master In Slave Out. <strong>SS̄</strong> (ou CS̄) : Slave Select, <strong>actif bas</strong>, une ligne par esclave (pas d'adresse comme en I2C).</li>
+  <li><strong>SCLK</strong> : horloge du maître. <strong>MOSI</strong> : Master Out Slave In. <strong>MISO</strong> : Master In Slave Out. <strong>SS̄</strong> (ou CS̄ <span class="sigle">(<i>Chip Select</i> : sélection de puce [même rôle que SS] ; dans un paquet, CS veut aussi dire <i>checksum</i> [somme de contrôle])</span>) : Slave Select, <strong>actif bas</strong>, une ligne par esclave (pas d'adresse comme en I2C).</li>
   <li>Synchrone, <strong>full-duplex</strong> : à chaque coup d'horloge, un bit part sur MOSI et un bit revient sur MISO (deux registres à décalage en anneau).</li>
   <li>Pas d'acquittement, pas de contrôle de flux, les esclaves ne se parlent pas entre eux. En échange : simple et <strong>plus rapide que l'I2C</strong> (pas de pull-up, lignes push-pull).</li>
-  <li><strong>4 modes</strong> selon CPOL (niveau de repos de l'horloge) et CPHA (front d'échantillonnage) : maître et esclave doivent utiliser le même.</li>
+  <li><strong>4 modes</strong> selon CPOL <span class="sigle">(<i>Clock POLarity</i> : niveau de l'horloge au repos)</span> (niveau de repos de l'horloge) et CPHA <span class="sigle">(<i>Clock PHAse</i> : front sur lequel on lit les données)</span> (front d'échantillonnage) : maître et esclave doivent utiliser le même.</li>
 </ul>
-<p>Dans Pac-Man, l'écran ILI9341 (320 × 240 pixels, 16 bits par pixel) est sur <strong>SPI1</strong> en maître, prescaler 2 : 84 MHz / 2 = <strong>42 Mbit/s</strong>. En plus des fils SPI, deux GPIO : <code>TFT_CS</code> (le SS̄) et <code>TFT_DC</code> (Data/Command : indique si l'octet envoyé est une commande ou des données de pixel).</p>
+<p>Dans Pac-Man, l'écran ILI9341 (320 × 240 pixels, 16 bits par pixel) est sur <strong>SPI1</strong> en maître, prescaler 2 : 84 MHz / 2 = <strong>42 Mbit/s</strong>. En plus des fils SPI, deux GPIO <span class="sigle">(<i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…])</span> : <code>TFT_CS</code> (le SS̄) et <code>TFT_DC</code> (Data/Command : indique si l'octet envoyé est une commande ou des données de pixel).</p>
 
 <div class="q"><h4>Vérifie-toi V4. Combien de temps faut-il, au minimum, pour remplir tout l'écran ? Pourquoi le jeu redessine-t-il seulement ce qui change ?</h4>
 <details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details>
@@ -933,7 +937,7 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <!-- ============================================================ -->
 <h2 id="s8">8. RS-232, RS-422, RS-485 (matière secondaire)</h2>
 <p class="goal"><strong>But :</strong> culture générale sur les normes électriques (matière secondaire).</p>
-<div class="task"><strong>Tu dois être capable de :</strong> citer les différences de distance et de vitesse entre RS-232, RS-422 et RS-485.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> citer les différences de distance et de vitesse entre RS-232 <span class="sigle">(RS : <i>Recommended Standard</i> : normes de liaison série [RS-232, RS-422, RS-485])</span>, RS-422 et RS-485.</div>
 <div class="diff">Difficulté : 1/5 · très facile</div>
 
 <div class="ix mcq first">
@@ -1022,7 +1026,7 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
@@ -1150,7 +1154,7 @@ c) 11 520 octets/s / 11 ≈ <strong>1047 messages/s</strong>.</details>
 <details class="hint"><summary>Indice</summary>Le 0x3C initial est ignoré (on cherche 0xAA). Ensuite : type, 8 octets de payload en little-endian, checksum.</details>
 <details><summary>Solution</summary>
 a) 0x3C ignoré. 0xAA → début. Type = 0x02 (Position). Payload <code>0A 00 14 00 05 00 01 00</code> : x = 0x000A = 10, y = 0x0014 = 20, coins = 5, direction = 1 (Right), collision = 0. Checksum reçu 0x28 ; calculé : 2 + 10 + 20 + 5 + 1 = 38 = 0x26. 0x26 ≠ 0x28 → <strong>message rejeté</strong> ; le récepteur repart à la recherche d'un 0xAA (il trouve le suivant). (Avec un checksum de 0x26, il aurait été accepté.)<br>
-b) Il n'y a qu'un écrivain par indice : l'ISR n'écrit que <code>writeIdx</code>, le main n'écrit que <code>readIdx</code>. Chacun ne fait que lire l'indice de l'autre, et les deux sont <code>volatile</code>. Les écritures d'un mot de 32 bits sont atomiques sur le Cortex-M4.<br>
+b) Il n'y a qu'un écrivain par indice : l'ISR n'écrit que <code>writeIdx</code>, le main n'écrit que <code>readIdx</code>. Chacun ne fait que lire l'indice de l'autre, et les deux sont <code>volatile</code>. Les écritures d'un mot de 32 bits sont atomiques sur le Cortex-M4 <span class="sigle">(le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU)</span>.<br>
 c) Le buffer se remplit ; quand il est plein (255 octets), <code>writeByte</code> renvoie false et les nouveaux octets sont <strong>perdus</strong>. Les messages tronqués seront ensuite rejetés par le checksum.</details>
 </div>
 
@@ -1250,6 +1254,61 @@ SPI : SCLK, MOSI, MISO, SS̄ actif bas/esclave ; full-duplex ; pas d'ACK ; 4 mod
 </ul>
 <p style="color:var(--quiet)">Thème suivant : le code Pac-Man en entier et les techniques du projet Snake (<a href="revision_7_labos.html">revision_7_labos.html</a>).</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ACK</td><td><i>ACKnowledge</i> : accusé de réception</td></tr>
+<tr><td>AD0</td><td><i>ADdress bit 0</i> : broche du MPU-6050 qui choisit le dernier bit de son adresse</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>ARM</td><td><i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions</td></tr>
+<tr><td>BRR</td><td><i>Baud Rate Register</i> : registre qui fixe la vitesse de l'UART</td></tr>
+<tr><td>CCR1</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>Cortex-M4</td><td>le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU</td></tr>
+<tr><td>CPHA</td><td><i>Clock PHAse</i> : front sur lequel on lit les données</td></tr>
+<tr><td>CPOL</td><td><i>Clock POLarity</i> : niveau de l'horloge au repos</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>CS</td><td><i>Chip Select</i> : sélection de puce [même rôle que SS] ; dans un paquet, CS veut aussi dire <i>checksum</i> [somme de contrôle]</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DR</td><td><i>Data Register</i> : registre de données du périphérique</td></tr>
+<tr><td>GND</td><td><i>GrouND</i> : la masse [0 V commun]</td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…]</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>IT</td><td><i>InTerrupt</i> : mode par interruption [suffixe <code>_IT</code> des fonctions HAL]</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>MISO</td><td><i>Master In Slave Out</i> : données de l'esclave vers le maître</td></tr>
+<tr><td>MOSI</td><td><i>Master Out Slave In</i> : données du maître vers l'esclave</td></tr>
+<tr><td>MPU</td><td><i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope]</td></tr>
+<tr><td>MSB</td><td><i>Most Significant Bit</i> : bit de poids fort</td></tr>
+<tr><td>NACK</td><td><i>Not ACKnowledge</i> : pas d'accusé de réception</td></tr>
+<tr><td>ORE</td><td><i>OverRun Error</i> : un octet est arrivé avant que le précédent soit lu</td></tr>
+<tr><td>OVER8</td><td><i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16</td></tr>
+<tr><td>PC</td><td><i>Personal Computer</i> : ici, l'ordinateur relié à la carte</td></tr>
+<tr><td>PCLK</td><td><i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2]</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>RS</td><td><i>Recommended Standard</i> : normes de liaison série [RS-232, RS-422, RS-485]</td></tr>
+<tr><td>RX</td><td><i>Receive</i> : le fil de réception</td></tr>
+<tr><td>RXNE</td><td><i>Receive data register Not Empty</i> : un octet reçu attend d'être lu</td></tr>
+<tr><td>SCL</td><td><i>Serial CLock</i> : la ligne d'horloge de l'I2C</td></tr>
+<tr><td>SCLK</td><td><i>Serial CLocK</i> : l'horloge du SPI</td></tr>
+<tr><td>SDA</td><td><i>Serial DAta</i> : la ligne de données de l'I2C</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>SR</td><td><i>Status Register</i> : registre des flags du périphérique</td></tr>
+<tr><td>SS</td><td><i>Slave Select</i> : ligne qui choisit l'esclave [active à 0]</td></tr>
+<tr><td>STM32</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>TC</td><td><i>Transfer Complete</i> : transfert [ou transmission] terminé</td></tr>
+<tr><td>TIM2</td><td><i>TIMer</i> numéro 2 : un des périphériques timers</td></tr>
+<tr><td>TX</td><td><i>Transmit</i> : le fil d'émission</td></tr>
+<tr><td>TXE</td><td><i>Transmit data register Empty</i> : on peut écrire l'octet suivant</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+<tr><td>USART2</td><td><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</td></tr>
+<tr><td>USARTDIV</td><td><i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate</td></tr>
+<tr><td>USB</td><td><i>Universal Serial Bus</i></td></tr>
+</table>
 </main>
 <script>
 (function () {

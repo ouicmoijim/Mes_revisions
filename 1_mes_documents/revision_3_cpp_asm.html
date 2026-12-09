@@ -208,6 +208,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-cppasm-checks">
@@ -221,7 +225,7 @@
 </div>
 
 <h1>Révision 3 : classes C++ ⇄ assembleur (+ instructions DSP)</h1>
-<div class="byline">ELE3312 · Thème prioritaire n° 3 (30 min sur 2 h 30 à la séance de révision, + bonus DSP) · Document autonome : aucune diapo à ouvrir</div>
+<div class="byline">ELE3312 · Thème prioritaire n° 3 (30 min sur 2 h 30 à la séance de révision, + bonus DSP <span class="sigle">(<i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer])</span>) · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
 <h2 id="reperes">Repères : où tu es et pourquoi</h2>
@@ -236,13 +240,13 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div class="now"><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div class="now"><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
 <p><strong>À quoi sert ce thème ?</strong> Tout le projet Pac-Man est écrit en <strong>classes C++</strong>, mais le processeur n'exécute que de l'assembleur. Ce thème montre <em>ce que le compilateur fait d'une classe</em> : où sont rangés les attributs en mémoire, comment une méthode reçoit l'objet (<code>this</code>), comment les noms sont transformés. Avec ça, tu peux traduire du C++ en assembleur à la main, et lire du code optimisé avec les instructions DSP.</p>
-<p><strong>Où on se situe :</strong> C'est le prolongement direct de l'intra (assembleur, conventions d'appel R0-R3, PUSH/POP). Il sert au thème 7 (comprendre les classes de Pac-Man, <code>extern "C"</code>) et utilise les formats Q15 du thème 2 pour la partie DSP.</p>
+<p><strong>Où on se situe :</strong> C'est le prolongement direct de l'intra (assembleur, conventions d'appel R0-R3, PUSH/POP). Il sert au thème 7 (comprendre les classes de Pac-Man, <code>extern "C"</code>) et utilise les formats Q15 <span class="sigle">(format virgule fixe signé de CMSIS avec 15 bits de fraction [valeurs entre −1 et 1])</span> du thème 2 pour la partie DSP.</p>
 <p><strong>Ce que l'examen te demandera :</strong> Calculer les offsets, le padding et le <code>sizeof</code> d'une classe ; écrire ou lire un nom manglé ; traduire une méthode en assembleur (type Counter::update) ; le produit scalaire optimisé avec SMLALD (bonus).</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
@@ -285,7 +289,7 @@
     <button class="opt">Sur la pile</button>
     <button class="opt">a dans R4, b dans R5, c dans R6</button>
   </div>
-  <div class="fb">Convention AAPCS : les 4 premiers arguments vont dans R0 à R3, dans l'ordre ; le retour revient dans R0. C'est la base de tout ce thème : une méthode C++ ajoute un argument caché devant les autres, ce qui décale tout d'un registre.</div>
+  <div class="fb">Convention AAPCS <span class="sigle">(<i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions [registres des arguments, registres à préserver])</span> : les 4 premiers arguments vont dans R0 à R3, dans l'ordre ; le retour revient dans R0. C'est la base de tout ce thème : une méthode C++ ajoute un argument caché devant les autres, ce qui décale tout d'un registre.</div>
 </div>
 
 <div class="two">
@@ -297,8 +301,8 @@
   <tr><td>R0 (R1:R0)</td><td>Valeur de retour (64 bits : R0 = bas, R1 = haut)</td></tr>
   <tr><td>R4-R11</td><td><strong>À préserver</strong> : PUSH/POP si on les utilise</td></tr>
   <tr><td>R12</td><td>Temporaire, écrasable</td></tr>
-  <tr><td>LR</td><td>Adresse de retour : à sauvegarder si on fait un BL</td></tr>
-  <tr><td>SP</td><td>Pile, alignée sur 8 octets aux appels</td></tr>
+  <tr><td>LR <span class="sigle">(<i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour)</span></td><td>Adresse de retour : à sauvegarder si on fait un BL</td></tr>
+  <tr><td>SP <span class="sigle">(<i>Stack Pointer</i> : pointeur de pile [registre R13])</span></td><td>Pile, alignée sur 8 octets aux appels</td></tr>
 </table>
 </div>
 <div>
@@ -319,7 +323,7 @@
   <tr><td>Signée (int)</td><td>BLT</td><td>BLE</td><td>BGT</td><td>BGE</td></tr>
   <tr><td>Non signée (unsigned, pointeurs)</td><td>BLO (= BCC)</td><td>BLS</td><td>BHI</td><td>BHS (= BCS)</td></tr>
 </table>
-<p>Adresse d'un élément de tableau : <code>base + i × taille</code>, soit <code>[Rb, Ri]</code> pour 8 bits, <code>[Rb, Ri, LSL #1]</code> pour 16 bits et <code>[Rb, Ri, LSL #2]</code> pour 32 bits. Autres outils utiles : post-incrément <code>LDRSH R6, [R2], #2</code>, <code>CBZ/CBNZ</code> (saut vers l'avant seulement, registre R0-R7), blocs <code>IT</code>.</p>
+<p>Adresse d'un élément de tableau : <code>base + i × taille</code>, soit <code>[Rb, Ri]</code> pour 8 bits, <code>[Rb, Ri, LSL #1]</code> pour 16 bits et <code>[Rb, Ri, LSL #2]</code> pour 32 bits. Autres outils utiles : post-incrément <code>LDRSH R6, [R2], #2</code>, <code>CBZ/CBNZ</code> (saut vers l'avant seulement, registre R0-R7), blocs <code>IT</code> <span class="sigle">(<i>If-Then</i> : instruction qui rend conditionnelles les 1 à 4 instructions suivantes)</span>.</p>
 
 
 
@@ -466,7 +470,7 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="ix mcq first">
-  <p class="ix-q"><code>struct { uint8_t a; int32_t b; }</code> : 1 + 4 = 5 octets d'information. Que vaut à ton avis <code>sizeof</code> sur ARM ?</p>
+  <p class="ix-q"><code>struct { uint8_t a; int32_t b; }</code> : 1 + 4 = 5 octets d'information. Que vaut à ton avis <code>sizeof</code> sur ARM <span class="sigle">(<i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions)</span> ?</p>
   <div class="opts">
     <button class="opt">5</button>
     <button class="opt">6</button>
@@ -597,7 +601,7 @@ c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au mu
   <tr><td>Counter::increment()</td><td class="mono">_ZN7Counter9incrementEv</td></tr>
   <tr><td>Point::move(int, int)</td><td class="mono">_ZN5Point4moveEii</td></tr>
   <tr><td>DemoTab::percent(int)</td><td class="mono">_ZN7DemoTab7percentEi</td></tr>
-  <tr><td>MyFIR::FIR(int32_t*)</td><td class="mono">_ZN5MyFIR3FIREPl</td></tr>
+  <tr><td>MyFIR::FIR <span class="sigle">(<i>Finite Impulse Response</i> : filtre numérique qui fait une somme pondérée des derniers échantillons)</span>(int32_t*)</td><td class="mono">_ZN5MyFIR3FIREPl</td></tr>
   <tr><td>max(int, int) (libre)</td><td class="mono">_Z3maxii</td></tr>
   <tr><td>max(float, float) (libre)</td><td class="mono">_Z3maxff</td></tr>
 </table>
@@ -607,7 +611,7 @@ c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au mu
   Avec le compilateur ARM (arm-none-eabi-gcc), <code>int32_t</code> est un <code>long</code> (code <code>l</code>) et <code>uint32_t</code> un <code>unsigned long</code> (code <code>m</code>), d'où le <code>Pl</code> de <code>_ZN5MyFIR3FIREPl</code>. Le guide donne pourtant <code>_ZN7Counter6updateEji</code> pour <code>update(uint32_t, int32_t)</code>, comme si c'étaient <code>unsigned int</code> et <code>int</code>. À l'examen, le symbole est donné dans l'énoncé : il faut surtout savoir le <em>lire</em> et l'utiliser comme étiquette (<code>.global</code> + étiquette).
 </div>
 <h3><code>extern "C"</code></h3>
-<p>En C, les noms ne sont jamais modifiés. Si du code C++ appelle une fonction écrite en C ou en assembleur sous son nom simple, ou si du code C appelle une fonction écrite en C++ (les callbacks HAL, les ISR comme <code>TIM2_IRQHandler</code>), il faut déclarer la fonction <code>extern "C"</code> pour désactiver le mangling : <code>extern "C" int max(int a, int b);</code>. Sinon, l'éditeur de liens ne trouve pas le symbole, ou la table des vecteurs pointe vers la version par défaut.</p>
+<p>En C, les noms ne sont jamais modifiés. Si du code C++ appelle une fonction écrite en C ou en assembleur sous son nom simple, ou si du code C appelle une fonction écrite en C++ (les callbacks HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span>, les ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span> comme <code>TIM2_IRQHandler</code>), il faut déclarer la fonction <code>extern "C"</code> pour désactiver le mangling : <code>extern "C" int max(int a, int b);</code>. Sinon, l'éditeur de liens ne trouve pas le symbole, ou la table des vecteurs pointe vers la version par défaut.</p>
 
 
 
@@ -768,7 +772,7 @@ int32_t Counter::update(uint32_t n, int32_t factor) {
   <li>Donnez la structure C équivalente à cette classe.</li>
   <li>Déterminez les décalages (offsets) des attributs et la taille totale de l'objet en mémoire.</li>
   <li>Identifiez les registres utilisés pour le passage des paramètres et de la valeur de retour.</li>
-  <li>Implémentez cette méthode en assembleur, sachant que le symbole généré par GCC est <code>_ZN7Counter6updateEji</code>.</li>
+  <li>Implémentez cette méthode en assembleur, sachant que le symbole généré par GCC <span class="sigle">(<i>GNU Compiler Collection</i> : le compilateur C/C++)</span> est <code>_ZN7Counter6updateEji</code>.</li>
 </ol>
 <details class="hint"><summary>Indice</summary>(2) Attention au padding après <code>enabled</code> et après <code>step</code>. (4) Quel LDR pour <code>enabled</code> ? pour <code>step</code> ? <code>i &lt; n</code> est une comparaison non signée ; <code>value &gt; limit</code> est signée. La méthode n'appelle personne : pas besoin de sauver LR.</details>
 <details><summary>Solution</summary>
@@ -905,7 +909,7 @@ fin:
 </div>
 <table>
   <tr><th>Famille</th><th>Instructions</th><th>Effet</th></tr>
-  <tr><td>Addition/soustraction parallèle</td><td class="mono">SADD16, SSUB16, UADD16, SADD8…</td><td>Deux additions de 16 bits (ou quatre de 8 bits) indépendantes, avec repliement en cas de débordement. Positionnent les flags <strong>GE</strong>.</td></tr>
+  <tr><td>Addition/soustraction parallèle</td><td class="mono">SADD16, SSUB16, UADD16, SADD8…</td><td>Deux additions de 16 bits (ou quatre de 8 bits) indépendantes, avec repliement en cas de débordement. Positionnent les flags <strong>GE <span class="sigle">(<i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot)</span></strong>.</td></tr>
   <tr><td>Avec saturation</td><td class="mono">QADD16, QSUB16, QADD, QSUB, UQADD16</td><td>Le résultat est bloqué au min/max au lieu de faire le tour ; flag Q à 1.</td></tr>
   <tr><td>Avec division par 2 (<em>halving</em>)</td><td class="mono">SHADD16, SHSUB16, UHADD16</td><td>(a + b) / 2 sans débordement possible (moyenne).</td></tr>
   <tr><td>Multiplication 16 × 16</td><td class="mono">SMULBB, SMULBT, SMULTB, SMULTT</td><td>Rd = Rn[B ou T] × Rm[B ou T] (1re lettre = Rn, 2e = Rm). SMULTB : Rn[T] × Rm[B].</td></tr>
@@ -1010,7 +1014,7 @@ loop2:
     SEL    R8, R5, R6          <span class="cm">@ garde -x là où x était négatif</span>
     ORR    R5, R7, R8          <span class="cm">@ fusionne les deux sélections</span>
     STR    R5, [R1], #4</code></pre>
-<p>Le flag Q se lit avec <code>MRS R0, APSR</code> puis <code>TST R0, #(1&lt;&lt;27)</code>, et s'efface avec <code>BIC R0, R0, #(1&lt;&lt;27)</code> puis <code>MSR APSR_nzcvq, R0</code>.</p>
+<p>Le flag Q se lit avec <code>MRS R0, APSR</code> <span class="sigle">(<i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V)</span> puis <code>TST R0, #(1&lt;&lt;27)</code>, et s'efface avec <code>BIC R0, R0, #(1&lt;&lt;27)</code> puis <code>MSR APSR_nzcvq, R0</code>.</p>
 
 
 
@@ -1049,7 +1053,7 @@ loop2:
 </div>
 <!-- ============================================================ -->
 <h2 id="s8">8. CMSIS-DSP et les formats Q7, Q15, Q31</h2>
-<p class="goal"><strong>But :</strong> connaître la bibliothèque CMSIS-DSP et ses formats Q7, Q15, Q31.</p>
+<p class="goal"><strong>But :</strong> connaître la bibliothèque CMSIS-DSP <span class="sigle">(CMSIS : <i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP])</span> et ses formats Q7, Q15, Q31.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> dire ce que représentent les formats Q7, Q15 et Q31 de CMSIS-DSP et convertir 0,5 en Q15 (0x4000).</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
 
@@ -1066,7 +1070,7 @@ loop2:
 
 <ul>
   <li>Types : <code>q7_t</code> (int8), <code>q15_t</code> (int16), <code>q31_t</code> (int32), tous dans [−1, 1[. Conversions : Q7 → Q15 : <code>&lt;&lt; 8</code> ; Q15 → Q31 : <code>&lt;&lt; 16</code> ; Q31 → Q15 : <code>&gt;&gt; 16</code> (on perd la précision du bas).</li>
-  <li>La bibliothèque CMSIS-DSP d'ARM fournit des fonctions déjà optimisées avec ces instructions : <code>arm_dot_prod_q15</code> (résultat q63_t), <code>arm_negate_q15</code>, <code>arm_abs_q15</code>, <code>arm_mean_q15</code>, <code>arm_fir_q15</code>, et les versions <code>_f32</code> qui utilisent la FPU.</li>
+  <li>La bibliothèque CMSIS-DSP d'ARM fournit des fonctions déjà optimisées avec ces instructions : <code>arm_dot_prod_q15</code> (résultat q63_t), <code>arm_negate_q15</code>, <code>arm_abs_q15</code>, <code>arm_mean_q15</code>, <code>arm_fir_q15</code>, et les versions <code>_f32</code> qui utilisent la FPU <span class="sigle">(<i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code>)</span>.</li>
   <li>Elles saturent les résultats et utilisent des accumulateurs plus larges (ex. 64 bits) pour éviter les débordements intermédiaires.</li>
 </ul>
 <p><strong>Le défi du cours 12 : un filtre FIR en C++.</strong> Les coefficients et leur nombre sont des attributs : <code>class MyFIR { public: int16_t *fir; int N; int64_t FIR(int32_t *source); };</code>. Différences avec la version C <code>FIR(short *fir, int *audio, unsigned N)</code> : le nom devient <code>_ZN5MyFIR3FIREPl</code> ; R0 = <code>this</code> (fir à +0, N à +4) ; R1 = source ; R0 ne contient plus l'adresse du tableau fir et R2 ne contient plus N, il faut aller les chercher dans les attributs. Voir l'exercice B5.</p>
@@ -1094,7 +1098,7 @@ loop2:
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
@@ -1287,7 +1291,7 @@ zero:
     ADD  R0, R0, R2
     BX   LR</code></pre>
 <details><summary>Solution</summary>
-<p>(1) LR n'est pas sauvegardé : après le premier BL, le <code>BX LR</code> final reviendrait dans la méthode elle-même. (2) <code>this</code> est perdu : R0 contient abs(x) quand on fait <code>LDR R0, [R0, #4]</code>. (3) R2 (abs(x)) n'est pas préservé par le 2e appel. Il faut garder this, puis abs(x), dans R4, et faire PUSH {R4, LR} / POP {R4, PC}. Version corrigée : voir l'encadré de la section 2.</p>
+<p>(1) LR n'est pas sauvegardé : après le premier BL, le <code>BX LR</code> final reviendrait dans la méthode elle-même. (2) <code>this</code> est perdu : R0 contient abs(x) quand on fait <code>LDR R0, [R0, #4]</code>. (3) R2 (abs(x)) n'est pas préservé par le 2e appel. Il faut garder this, puis abs(x), dans R4, et faire PUSH {R4, LR} / POP {R4, PC <span class="sigle">(<i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours)</span>}. Version corrigée : voir l'encadré de la section 2.</p>
 </details>
 </div>
 
@@ -1428,6 +1432,39 @@ fin:
 </ul>
 <p style="color:var(--quiet)">Prochain thème du plan : les timers (<code>revision_4_timers.html</code>, à demander).</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>AAPCS</td><td><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions [registres des arguments, registres à préserver]</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>APSR</td><td><i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V</td></tr>
+<tr><td>ARM</td><td><i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions</td></tr>
+<tr><td>CMSIS</td><td><i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP]</td></tr>
+<tr><td>Cortex-M4</td><td>le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DSP</td><td><i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer]</td></tr>
+<tr><td>FIR</td><td><i>Finite Impulse Response</i> : filtre numérique qui fait une somme pondérée des derniers échantillons</td></tr>
+<tr><td>FPU</td><td><i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code></td></tr>
+<tr><td>GCC</td><td><i>GNU Compiler Collection</i> : le compilateur C/C++</td></tr>
+<tr><td>GE</td><td><i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>IT</td><td><i>If-Then</i> : instruction qui rend conditionnelles les 1 à 4 instructions suivantes</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour</td></tr>
+<tr><td>PC</td><td><i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours</td></tr>
+<tr><td>Q0.15</td><td>notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</td></tr>
+<tr><td>Q15</td><td>format virgule fixe signé de CMSIS avec 15 bits de fraction [valeurs entre −1 et 1]</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>SIMD</td><td><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</td></tr>
+<tr><td>SP</td><td><i>Stack Pointer</i> : pointeur de pile [registre R13]</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+</table>
 </main>
 <script>
 (function () {

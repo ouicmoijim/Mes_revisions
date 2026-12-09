@@ -207,6 +207,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-timers-checks">
@@ -220,7 +224,7 @@
 </div>
 
 <h1>Révision 4 : les timers (compteur, output compare, PWM, input capture)</h1>
-<div class="byline">ELE3312 · Cours 8 et labo 5 · 15 min à la séance de révision, mais le sujet revient avec le DAC, l'ultrason et la LED RGB de Pac-Man · Document autonome : aucune diapo à ouvrir</div>
+<div class="byline">ELE3312 · Cours 8 et labo 5 · 15 min à la séance de révision, mais le sujet revient avec le DAC <span class="sigle">(<i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension)</span>, l'ultrason et la LED <span class="sigle">(<i>Light-Emitting Diode</i> : diode électroluminescente)</span> RGB <span class="sigle">(<i>Red Green Blue</i> : rouge, vert, bleu)</span> de Pac-Man · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
 <h2 id="reperes">Repères : où tu es et pourquoi</h2>
@@ -235,14 +239,14 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
-<p><strong>À quoi sert ce thème ?</strong> Un microcontrôleur doit souvent <strong>gérer le temps</strong> : faire quelque chose toutes les 20 ms, produire un signal (luminosité d'une DEL, impulsion de 10 µs), mesurer une durée (l'écho d'un ultrason). Le faire avec des boucles d'attente bloquerait le CPU et serait imprécis. Le <strong>timer</strong> est un périphérique qui compte tout seul, ce qui laisse le CPU libre.</p>
-<p><strong>Où on se situe :</strong> C'est le premier périphérique étudié. Il utilise les interruptions (thème 1) pour prévenir le CPU, et il sert à cadencer le DAC (thème 5). Dans Pac-Man : TIM1 (LED RGB), TIM2 (ultrason), TIM4 (son) et le SysTick (rythme du jeu).</p>
-<p><strong>Ce que l'examen te demandera :</strong> Calculer PSC/ARR et une fréquence ; rapports cycliques en PWM1/PWM2 (questions de « puissance » du guide) ; pourquoi le mode toggle donne toujours 50 % ; une durée en input capture, avec débordement ; expliquer <code>Distance::onCapture</code>.</p>
+<p><strong>À quoi sert ce thème ?</strong> Un microcontrôleur doit souvent <strong>gérer le temps</strong> : faire quelque chose toutes les 20 ms, produire un signal (luminosité d'une DEL <span class="sigle">(diode électroluminescente [LED en anglais])</span>, impulsion de 10 µs), mesurer une durée (l'écho d'un ultrason). Le faire avec des boucles d'attente bloquerait le CPU et serait imprécis. Le <strong>timer</strong> est un périphérique qui compte tout seul, ce qui laisse le CPU libre.</p>
+<p><strong>Où on se situe :</strong> C'est le premier périphérique étudié. Il utilise les interruptions (thème 1) pour prévenir le CPU, et il sert à cadencer le DAC (thème 5). Dans Pac-Man : TIM1 <span class="sigle">(<i>TIMer</i> numéro 1 : un des périphériques timers)</span> (LED RGB), TIM2 (ultrason), TIM4 (son) et le SysTick (rythme du jeu).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Calculer PSC/ARR <span class="sigle">(PSC : <i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1 ; ARR : <i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0)</span> et une fréquence ; rapports cycliques en PWM1/PWM2 <span class="sigle">(PWM1 : <i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span> (questions de « puissance » du guide) ; pourquoi le mode toggle donne toujours 50 % ; une durée en input capture, avec débordement ; expliquer <code>Distance::onCapture</code>.</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
@@ -272,7 +276,7 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Un timer, c'est un compteur</h2>
-<p class="goal"><strong>But :</strong> comprendre ce qu'est un timer et connaître ses registres (PSC, CNT, ARR, CCR, SR, DIER).</p>
+<p class="goal"><strong>But :</strong> comprendre ce qu'est un timer et connaître ses registres (PSC, CNT <span class="sigle">(<i>CouNTer</i> : le compteur du timer)</span>, ARR, CCR <span class="sigle">(<i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span>, SR <span class="sigle">(<i>Status Register</i> : registre des flags du périphérique)</span>, DIER <span class="sigle">(<i>DMA/Interrupt Enable Register</i> : autorise chaque flag du timer à déclencher une interruption [ou un DMA])</span>).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> décrire le rôle de PSC, CNT, ARR, CCR, SR et DIER, et dire lesquels sont écrits par le matériel.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
 
@@ -287,7 +291,7 @@
 </div>
 
 
-<p>Un <strong>timer</strong> est un périphérique (comme le GPIO ou l'UART) qui contient un registre <code>CNT</code> qui s'incrémente tout seul, au rythme d'une horloge, <strong>sans que le processeur fasse quoi que ce soit</strong>. C'est ce qui le rend utile : le CPU peut faire autre chose pendant que le timer mesure le temps.</p>
+<p>Un <strong>timer</strong> est un périphérique (comme le GPIO <span class="sigle">(<i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…])</span> ou l'UART) qui contient un registre <code>CNT</code> qui s'incrémente tout seul, au rythme d'une horloge, <strong>sans que le processeur fasse quoi que ce soit</strong>. C'est ce qui le rend utile : le CPU peut faire autre chose pendant que le timer mesure le temps.</p>
 
 <div class="diagram">
   <div class="blk">Horloge<br><small>f<sub>CK_PSC</sub> = 84 MHz</small></div><span class="arrow">→</span>
@@ -304,9 +308,9 @@
 <tr><td class="mono">CNT</td><td>Le compteur lui-même. En mode « up », il compte de 0 jusqu'à ARR, puis revient à 0.</td></tr>
 <tr><td class="mono">ARR</td><td><strong>Auto-Reload Register</strong>. Valeur maximale du compteur. Le passage ARR → 0 s'appelle un <strong>débordement</strong> (overflow) et produit un <strong>update event</strong> (UEV).</td></tr>
 <tr><td class="mono">CCR1…CCR4</td><td><strong>Capture/Compare Registers</strong>, un par canal. En sortie (output compare, PWM), c'est une valeur comparée à CNT. En entrée (input capture), c'est là que le matériel copie CNT lors d'un front.</td></tr>
-<tr><td class="mono">SR</td><td><strong>Status Register</strong> : les flags. <code>UIF</code> (bit 0) = débordement ; <code>CC1IF</code> (bit 1) à <code>CC4IF</code> = événement sur un canal. <strong>Mis à 1 par le matériel, remis à 0 par le logiciel.</strong></td></tr>
-<tr><td class="mono">DIER</td><td><strong>DMA/Interrupt Enable Register</strong> : <code>UIE</code> (bit 0), <code>CC1IE</code> (bit 1)… autorisent chaque flag à déclencher une interruption.</td></tr>
-<tr><td class="mono">CR1</td><td>Contrôle : <code>CEN</code> (démarre le compteur), sens de comptage, mode centré, <code>ARPE</code>.</td></tr>
+<tr><td class="mono">SR</td><td><strong>Status Register</strong> : les flags. <code>UIF</code> <span class="sigle">(<i>Update Interrupt Flag</i> : flag levé quand le compteur déborde)</span> (bit 0) = débordement ; <code>CC1IF</code> <span class="sigle">(<i>Capture/Compare 1 Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal 1)</span> (bit 1) à <code>CC4IF</code> = événement sur un canal. <strong>Mis à 1 par le matériel, remis à 0 par le logiciel.</strong></td></tr>
+<tr><td class="mono">DIER</td><td><strong>DMA/Interrupt Enable Register</strong> : <code>UIE</code> <span class="sigle">(<i>Update Interrupt Enable</i> : autorise UIF à déclencher une interruption)</span> (bit 0), <code>CC1IE</code> (bit 1)… autorisent chaque flag à déclencher une interruption.</td></tr>
+<tr><td class="mono">CR1 <span class="sigle">(<i>Control Register 1</i> : registre de configuration principal du périphérique)</span></td><td>Contrôle : <code>CEN</code> <span class="sigle">(<i>Counter ENable</i> : bit qui démarre le compteur)</span> (démarre le compteur), sens de comptage, mode centré, <code>ARPE</code> <span class="sigle">(<i>Auto-Reload Preload Enable</i> : la nouvelle valeur d'ARR ne s'applique qu'au prochain débordement)</span>.</td></tr>
 </table>
 
 <div class="box tip">
@@ -317,7 +321,7 @@
 <h3>Les familles de timers du STM32F446</h3>
 <table>
 <tr><th>Famille</th><th>Timers</th><th>Particularités</th></tr>
-<tr><td>Avancés (advanced)</td><td class="mono">TIM1, TIM8</td><td>4 canaux, sorties complémentaires, temps mort, compteur de répétition (RCR). Pac-Man : <strong>TIM1 = LED RGB</strong> en PWM (canaux 2, 3, 4).</td></tr>
+<tr><td>Avancés (advanced)</td><td class="mono">TIM1, TIM8</td><td>4 canaux, sorties complémentaires, temps mort, compteur de répétition (RCR <span class="sigle">(<i>Repetition Counter Register</i> : compte les débordements avant un update [timers avancés])</span>). Pac-Man : <strong>TIM1 = LED RGB</strong> en PWM (canaux 2, 3, 4).</td></tr>
 <tr><td>Usage général (general purpose)</td><td class="mono">TIM2 à TIM5</td><td>4 canaux. <strong>TIM2 et TIM5 ont un compteur de 32 bits</strong>, TIM3 et TIM4 de 16 bits. Pac-Man : <strong>TIM2 = ultrason</strong>, <strong>TIM4 = cadence du DAC</strong>.</td></tr>
 <tr><td>De base (basic)</td><td class="mono">TIM6, TIM7</td><td>Aucun canal, aucune broche. Servent à générer des interruptions périodiques ou à déclencher le DAC.</td></tr>
 <tr><td>Réduits</td><td class="mono">TIM9 à TIM14</td><td>1 ou 2 canaux.</td></tr>
@@ -334,7 +338,7 @@
     <li>Update event : UIF passe à 1 dans TIMx_SR</li>
     <li>Si UIE = 1 dans TIMx_DIER : interruption vers le NVIC</li>
   </ul>
-  <div class="fb">Le prescaler ralentit l'horloge, le compteur avance à ce rythme ; quand il déborde (ARR → 0), le matériel lève UIF. Ce flag ne devient une interruption que si on l'a autorisée (UIE), puis le NVIC doit aussi l'autoriser (thème 1).</div>
+  <div class="fb">Le prescaler ralentit l'horloge, le compteur avance à ce rythme ; quand il déborde (ARR → 0), le matériel lève UIF. Ce flag ne devient une interruption que si on l'a autorisée (UIE), puis le NVIC <span class="sigle">(<i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions)</span> doit aussi l'autoriser (thème 1).</div>
 </div>
 <div class="ix match">
   <p class="ix-q">Relie chaque registre à son rôle.</p>
@@ -355,7 +359,7 @@
     <li data-a="1">Remet UIF à 0</li>
     <li data-a="1">Met UIE à 1</li>
   </ul>
-  <div class="fb">Règle générale des périphériques STM32 : les flags sont levés par le matériel et effacés par le logiciel (écriture dans SR). Les bits d'autorisation (DIER) sont configurés par le logiciel.</div>
+  <div class="fb">Règle générale des périphériques STM32 <span class="sigle">(famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE)</span> : les flags sont levés par le matériel et effacés par le logiciel (écriture dans SR). Les bits d'autorisation (DIER) sont configurés par le logiciel.</div>
 </div>
 <!-- ============================================================ -->
 <h2 id="s2">2. Calculer une période (PSC, ARR)</h2>
@@ -384,7 +388,7 @@
 <p>Pourquoi les « +1 » ? Parce que le compteur passe par les valeurs 0, 1, …, ARR, soit <strong>ARR + 1</strong> valeurs. De même, le prescaler compte de 0 à PSC.</p>
 
 <h3>D'où vient le 84 MHz de la carte ?</h3>
-<p>Dans Pac-Man (<code>SystemClock_Config</code>), le HSI de 16 MHz passe par la PLL : 16 MHz / M(16) × N(336) / P(4) = <strong>84 MHz</strong> pour le CPU. Le bus APB1 est divisé par 2 (42 MHz), mais quand le diviseur APB n'est pas 1, l'horloge des timers est doublée : les timers de l'APB1 (TIM2 à TIM7) reçoivent donc 84 MHz. Le bus APB2 n'est pas divisé, donc TIM1 reçoit aussi 84 MHz. <strong>Retiens : tous les timers du projet tournent à 84 MHz.</strong></p>
+<p>Dans Pac-Man (<code>SystemClock_Config</code>), le HSI <span class="sigle">(<i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz)</span> de 16 MHz passe par la PLL <span class="sigle">(<i>Phase-Locked Loop</i> : circuit qui multiplie la fréquence d'horloge)</span> : 16 MHz / M(16) × N(336) / P(4) = <strong>84 MHz</strong> pour le CPU. Le bus APB1 <span class="sigle">(<i>Advanced Peripheral Bus</i> : bus plus lent des périphériques [APB1 et APB2])</span> est divisé par 2 (42 MHz), mais quand le diviseur APB n'est pas 1, l'horloge des timers est doublée : les timers de l'APB1 (TIM2 à TIM7) reçoivent donc 84 MHz. Le bus APB2 n'est pas divisé, donc TIM1 reçoit aussi 84 MHz. <strong>Retiens : tous les timers du projet tournent à 84 MHz.</strong></p>
 
 <h3>Exemple résolu 1 : décoder une configuration</h3>
 <p>TIM2 dans Pac-Man : PSC = 83, ARR = 199 999.</p>
@@ -409,7 +413,7 @@
 <h3>Vérifie-toi</h3>
 <div class="q"><h4>V1. TIM4 de Pac-Man : PSC = 83, ARR = 24. À quelle fréquence produit-il des update events ? À quoi sert-il ?</h4>
 <details class="hint"><summary>Indice</summary>Calcule d'abord f<sub>CNT</sub>, puis divise par ARR + 1.</details>
-<details><summary>Solution</summary>f<sub>CNT</sub> = 84 MHz / 84 = 1 MHz ; f<sub>update</sub> = 1 MHz / 25 = <strong>40 kHz</strong>. Chaque update event déclenche une conversion du DAC (signal TRGO) : c'est la fréquence d'échantillonnage du son. Le code la recalcule d'ailleurs dans <code>Sound::setup</code> : <code>timerClock / (prescaler * period)</code> = 84 000 000 / (84 × 25) = 40 000.</details>
+<details><summary>Solution</summary>f<sub>CNT</sub> = 84 MHz / 84 = 1 MHz ; f<sub>update</sub> = 1 MHz / 25 = <strong>40 kHz</strong>. Chaque update event déclenche une conversion du DAC (signal TRGO <span class="sigle">(<i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC])</span>) : c'est la fréquence d'échantillonnage du son. Le code la recalcule d'ailleurs dans <code>Sound::setup</code> : <code>timerClock / (prescaler * period)</code> = 84 000 000 / (84 × 25) = 40 000.</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un timer est une chaîne de deux diviseurs. Le prescaler divise l'horloge par PSC + 1 : 84 MHz / 84 = 1 MHz, soit un tick par µs. Le compteur compte ensuite de 0 à ARR, donc ARR + 1 = 25 ticks par période, et chaque débordement produit un update event : 1 MHz / 25 = 40 kHz. Les « +1 » viennent du fait que le prescaler et le compteur partent de 0.</div></details></div>
 
 <div class="q"><h4>V2. TIM1 de Pac-Man : PSC = 0, ARR = 65 535. Quelle est la fréquence du PWM de la LED RGB ?</h4>
@@ -449,7 +453,7 @@
 <!-- ============================================================ -->
 <h2 id="s3">3. L'interruption de mise à jour</h2>
 <p class="goal"><strong>But :</strong> faire réagir le programme à chaque débordement (interruption), sans oublier d'effacer le flag.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> écrire une ISR de timer qui teste UIF, efface le flag et lève un flag volatile pour le main, et dire ce qui arrive si on oublie d'effacer le flag.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire une ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span> de timer qui teste UIF, efface le flag et lève un flag volatile pour le main, et dire ce qui arrive si on oublie d'effacer le flag.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="ix mcq first">
@@ -494,10 +498,10 @@
   <div class="blk"><code>HAL_TIM_IRQHandler(&amp;htim2)</code><br><small>lit SR, efface les flags</small></div><span class="arrow">→</span>
   <div class="blk hl">callback <em>weak</em> :<br><code>HAL_TIM_PeriodElapsedCallback</code><br><code>HAL_TIM_IC_CaptureCallback</code><br><code>HAL_TIM_PWM_PulseFinishedCallback</code>…</div>
 </div>
-<p>Les callbacks sont déclarées <code>__weak</code> dans la HAL : si tu écris une fonction du même nom, le linker prend la tienne. C'est exactement ce que fait Pac-Man avec <code>HAL_TIM_IC_CaptureCallback</code> (section 6). Le vecteur de TIM2 : IRQn = 28, donc adresse 4 × (16 + 28) = <strong>0xB0</strong>.</p>
+<p>Les callbacks sont déclarées <code>__weak</code> dans la HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span> : si tu écris une fonction du même nom, le linker prend la tienne. C'est exactement ce que fait Pac-Man avec <code>HAL_TIM_IC_CaptureCallback</code> (section 6). Le vecteur de TIM2 : IRQn <span class="sigle">(<i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS)</span> = 28, donc adresse 4 × (16 + 28) = <strong>0xB0</strong>.</p>
 
 <h3>Le SysTick n'est pas un « timer » de la même famille</h3>
-<p>Le SysTick (thème 1) fait partie du cœur Cortex-M4, pas des périphériques ST. Il <strong>décompte</strong> sur 24 bits, avec LOAD/VAL/CTRL. La HAL le règle à 1 ms ; Pac-Man s'en sert pour cadencer le jeu (section 7). Les TIMx, eux, sont des périphériques ST avec canaux et broches.</p>
+<p>Le SysTick (thème 1) fait partie du cœur Cortex-M4, pas des périphériques ST <span class="sigle">(<i>STMicroelectronics</i> : le fabricant du microcontrôleur [il ajoute les périphériques autour du cœur ARM])</span>. Il <strong>décompte</strong> sur 24 bits, avec LOAD/VAL/CTRL <span class="sigle">(<i>ConTRoL</i> : registre de contrôle du SysTick)</span>. La HAL le règle à 1 ms ; Pac-Man s'en sert pour cadencer le jeu (section 7). Les TIMx, eux, sont des périphériques ST avec canaux et broches.</p>
 
 
 
@@ -520,7 +524,7 @@
     <button class="opt">Rien, le NVIC efface le flag.</button>
     <button class="opt">L'interruption ne se produit plus jamais.</button>
   </div>
-  <div class="fb">Le NVIC ne connaît pas les flags du périphérique : tant que la source réclame (UIF ET UIE), l'IRQ reste pendante. C'est une question à réponse courte classique.</div>
+  <div class="fb">Le NVIC ne connaît pas les flags du périphérique : tant que la source réclame (UIF ET UIE), l'IRQ <span class="sigle">(<i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique)</span> reste pendante. C'est une question à réponse courte classique.</div>
 </div>
 <div class="ix order">
   <p class="ix-q">Avec la HAL (Pac-Man), remets dans l'ordre la chaîne d'appels lors d'un débordement.</p>
@@ -549,7 +553,7 @@
 </div>
 
 
-<p>Chaque canal contient un <strong>comparateur</strong> : à chaque tick, le matériel compare CNT au registre CCR du canal. Quand <code>CNT == CCR</code>, il peut (1) lever le flag CCxIF (et donc une interruption si CCxIE = 1) et (2) modifier la broche de sortie du canal (signal <strong>OCREF</strong>) selon le mode <strong>OCM</strong> :</p>
+<p>Chaque canal contient un <strong>comparateur</strong> : à chaque tick, le matériel compare CNT au registre CCR du canal. Quand <code>CNT == CCR</code>, il peut (1) lever le flag CCxIF (et donc une interruption si CCxIE = 1) et (2) modifier la broche de sortie du canal (signal <strong>OCREF <span class="sigle">(<i>Output Compare REFerence</i> : le signal interne produit par la comparaison, avant la polarité)</span></strong>) selon le mode <strong>OCM <span class="sigle">(<i>Output Compare Mode</i> : les bits qui choisissent ce que fait la sortie quand CNT = CCR)</span></strong> :</p>
 
 <table>
 <tr><th class="mono">OCM</th><th>Effet sur la sortie OCREF</th></tr>
@@ -714,7 +718,7 @@
 <div class="q"><h4>V3. Dans Pac-Man, <code>RgbLed::setColorRGB(100, 50, 0)</code> (couleur de Pac-Man) écrit quelles valeurs dans CCR2, CCR3 et CCR4 ? Quel est le rapport cyclique du rouge ?</h4>
 <pre><code>uint32_t RgbLed::scaleToArr(uint8_t v) const { <span class="kw">return</span> v * arr / 255; }  <span class="cm">// arr = TIM1-&gt;ARR = 65535</span></code></pre>
 <details><summary>Solution</summary>Rouge : 100 × 65535 / 255 = 25 700 → CCR2 = 25 700. Vert : 50 × 65535 / 255 = 12 850 → CCR3. Bleu : 0 → CCR4 = 0. Rapport cyclique du rouge en PWM mode 1 : 25 700 / 65 536 ≈ <strong>39 %</strong>. Le code met à l'échelle une valeur 0-255 vers 0-ARR : la valeur d'ARR est lue dans le registre (<code>htim-&gt;Instance-&gt;ARR</code>) plutôt que codée en dur.</details>
-<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On suit le code : <code>scaleToArr</code> est une règle de trois qui convertit l'échelle des couleurs (0 à 255) vers l'échelle du timer (0 à ARR). Par exemple, 100/255 de 65 535 donne 25 700, et cette valeur va dans le CCR du canal de la couleur (rouge = CH2, vert = CH3, bleu = CH4). En PWM mode 1, la sortie est active tant que CNT &lt; CCR, donc pendant CCR ticks sur ARR + 1 : rapport cyclique = 25 700 / 65 536 ≈ 39 %.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On suit le code : <code>scaleToArr</code> est une règle de trois qui convertit l'échelle des couleurs (0 à 255) vers l'échelle du timer (0 à ARR). Par exemple, 100/255 de 65 535 donne 25 700, et cette valeur va dans le CCR du canal de la couleur (rouge = CH2 <span class="sigle">(<i>CHannel</i> : canal 2 du timer, relié à une broche)</span>, vert = CH3, bleu = CH4). En PWM mode 1, la sortie est active tant que CNT &lt; CCR, donc pendant CCR ticks sur ARR + 1 : rapport cyclique = 25 700 / 65 536 ≈ 39 %.</div></details></div>
 
 
 
@@ -993,7 +997,7 @@ Points notés : le PWM est fait par le matériel (pas de boucle d'attente pour f
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
@@ -1149,7 +1153,7 @@ c) Non : le toggle donne toujours 50 %. Il faut le PWM (CCR = 250 en mode 1).</d
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="ix write" data-label="C1">
-  <p class="ix-q">Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI déclenchée par le front ?</p>
+  <p class="ix-q">Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI <span class="sigle">(<i>EXTernal Interrupt</i> : contrôleur qui déclenche une interruption sur un front d'une broche)</span> déclenchée par le front ?</p>
   <div class="fb">Avec l'input capture, c'est le matériel qui copie CNT dans CCR au moment exact du front, donc la mesure ne dépend pas de la latence d'interruption ni d'autres ISR plus prioritaires. Avec une EXTI, on lit CNT seulement quand l'ISR démarre, avec un retard variable (empilement, autres interruptions), ce qui fausse la mesure.</div>
 </div>
 
@@ -1227,6 +1231,58 @@ SysTick 1 ms : flag jeu /20 ms, flag clavier /2 ms ; TIM2 vecteur 0xB0 (IRQn 28)
 </ul>
 <p style="color:var(--quiet)">Thème suivant : les convertisseurs DAC/ADC et le DMA (<a href="revision_5_convertisseurs.html">revision_5_convertisseurs.html</a>).</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>APB1</td><td><i>Advanced Peripheral Bus</i> : bus plus lent des périphériques [APB1 et APB2]</td></tr>
+<tr><td>ARPE</td><td><i>Auto-Reload Preload Enable</i> : la nouvelle valeur d'ARR ne s'applique qu'au prochain débordement</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>CC1IE</td><td><i>Capture/Compare 1 Interrupt Enable</i> : autorise ce flag à déclencher une interruption</td></tr>
+<tr><td>CC1IF</td><td><i>Capture/Compare 1 Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal 1</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>CEN</td><td><i>Counter ENable</i> : bit qui démarre le compteur</td></tr>
+<tr><td>CH2</td><td><i>CHannel</i> : canal 2 du timer, relié à une broche</td></tr>
+<tr><td>CNT</td><td><i>CouNTer</i> : le compteur du timer</td></tr>
+<tr><td>Cortex-M4</td><td>le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>CR1</td><td><i>Control Register 1</i> : registre de configuration principal du périphérique</td></tr>
+<tr><td>CTRL</td><td><i>ConTRoL</i> : registre de contrôle du SysTick</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DEL</td><td>diode électroluminescente [LED en anglais]</td></tr>
+<tr><td>DIER</td><td><i>DMA/Interrupt Enable Register</i> : autorise chaque flag du timer à déclencher une interruption [ou un DMA]</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>EXTI</td><td><i>EXTernal Interrupt</i> : contrôleur qui déclenche une interruption sur un front d'une broche</td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…]</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>HSI</td><td><i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz</td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IRQ</td><td><i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique</td></tr>
+<tr><td>IRQn</td><td><i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>LED</td><td><i>Light-Emitting Diode</i> : diode électroluminescente</td></tr>
+<tr><td>NVIC</td><td><i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions</td></tr>
+<tr><td>OCM</td><td><i>Output Compare Mode</i> : les bits qui choisissent ce que fait la sortie quand CNT = CCR</td></tr>
+<tr><td>OCREF</td><td><i>Output Compare REFerence</i> : le signal interne produit par la comparaison, avant la polarité</td></tr>
+<tr><td>PLL</td><td><i>Phase-Locked Loop</i> : circuit qui multiplie la fréquence d'horloge</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PWM1</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>RCR</td><td><i>Repetition Counter Register</i> : compte les débordements avant un update [timers avancés]</td></tr>
+<tr><td>RGB</td><td><i>Red Green Blue</i> : rouge, vert, bleu</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>SR</td><td><i>Status Register</i> : registre des flags du périphérique</td></tr>
+<tr><td>ST</td><td><i>STMicroelectronics</i> : le fabricant du microcontrôleur [il ajoute les périphériques autour du cœur ARM]</td></tr>
+<tr><td>STM32</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>TIM1</td><td><i>TIMer</i> numéro 1 : un des périphériques timers</td></tr>
+<tr><td>TRGO</td><td><i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC]</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+<tr><td>UEV</td><td><i>Update EVent</i> : l'événement de débordement du compteur</td></tr>
+<tr><td>UIE</td><td><i>Update Interrupt Enable</i> : autorise UIF à déclencher une interruption</td></tr>
+<tr><td>UIF</td><td><i>Update Interrupt Flag</i> : flag levé quand le compteur déborde</td></tr>
+</table>
 </main>
 <script>
 (function () {

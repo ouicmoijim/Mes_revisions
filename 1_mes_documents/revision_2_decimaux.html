@@ -212,6 +212,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-decimaux-checks">
@@ -240,14 +244,14 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div class="now"><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div class="now"><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
-<p><strong>À quoi sert ce thème ?</strong> Le processeur ne manipule que des <strong>entiers</strong> (des bits). Pourtant, on a constamment besoin de nombres à virgule : une accélération de −0,98 g, une tension de 1,65 V, un échantillon de sinus entre −1 et 1. Ce thème répond à la question : <em>comment ranger un nombre à virgule dans des bits, et comment calculer avec ?</em> Deux réponses : la <strong>virgule fixe</strong> (un entier avec une échelle qu'on garde en tête, rapide) et la <strong>virgule flottante</strong> (IEEE 754, calculée par la FPU).</p>
-<p><strong>Où on se situe :</strong> Il s'appuie sur ce que tu sais de l'intra (binaire, complément à 2, instructions ADD/ASR/MUL). Il sert ensuite au thème 3 (les instructions DSP travaillent en Q15) et au thème 5 (le son de Pac-Man est calculé en <code>float</code>, l'accéléromètre donne des <code>float</code>).</p>
-<p><strong>Ce que l'examen te demandera :</strong> Décoder/encoder un nombre en Qm.n et en IEEE 754 à la main ; additionner deux formats différents en assembleur (Q4 d'ancien examen) ; le format flottant « jouet » de 8 bits (Q3 d'ancien examen) ; reconnaître les instructions de la FPU.</p>
+<p><strong>À quoi sert ce thème ?</strong> Le processeur ne manipule que des <strong>entiers</strong> (des bits). Pourtant, on a constamment besoin de nombres à virgule : une accélération de −0,98 g, une tension de 1,65 V, un échantillon de sinus entre −1 et 1. Ce thème répond à la question : <em>comment ranger un nombre à virgule dans des bits, et comment calculer avec ?</em> Deux réponses : la <strong>virgule fixe</strong> (un entier avec une échelle qu'on garde en tête, rapide) et la <strong>virgule flottante</strong> (IEEE <span class="sigle">(<i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants)</span> 754, calculée par la FPU <span class="sigle">(<i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code>)</span>).</p>
+<p><strong>Où on se situe :</strong> Il s'appuie sur ce que tu sais de l'intra (binaire, complément à 2, instructions ADD/ASR/MUL). Il sert ensuite au thème 3 (les instructions DSP <span class="sigle">(<i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer])</span> travaillent en Q15 <span class="sigle">(format virgule fixe signé de CMSIS avec 15 bits de fraction [valeurs entre −1 et 1])</span>) et au thème 5 (le son de Pac-Man est calculé en <code>float</code>, l'accéléromètre donne des <code>float</code>).</p>
+<p><strong>Ce que l'examen te demandera :</strong> Décoder/encoder un nombre en Qm.n <span class="sigle">(notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction)</span> et en IEEE 754 à la main ; additionner deux formats différents en assembleur (Q4 d'ancien examen) ; le format flottant « jouet » de 8 bits (Q3 d'ancien examen) ; reconnaître les instructions de la FPU.</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
@@ -300,7 +304,7 @@
   <tr><td>Résolution</td><td><strong>Constante</strong> : les valeurs sont réparties uniformément</td><td><strong>Variable</strong> : fine près de 0, grossière pour les grands nombres</td></tr>
   <tr><td>Plage</td><td>Limitée ; c'est au programmeur de gérer l'échelle</td><td>Très grande grâce à l'exposant</td></tr>
   <tr><td>Calculs</td><td>Arithmétique <strong>entière</strong> ordinaire (ADD, MUL…) : rapide, peu coûteuse</td><td>Plus complexes ; accélérés par une FPU, sinon émulés en logiciel</td></tr>
-  <tr><td>En DSP</td><td>Instructions SIMD/DSP, faible coût matériel, très économe en énergie, mais difficile à programmer</td><td>Facile à programmer, convient aux plages inconnues, coût matériel et énergie plus élevés</td></tr>
+  <tr><td>En DSP</td><td>Instructions SIMD/DSP <span class="sigle">(SIMD : <i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois)</span>, faible coût matériel, très économe en énergie, mais difficile à programmer</td><td>Facile à programmer, convient aux plages inconnues, coût matériel et énergie plus élevés</td></tr>
 </table>
 
 
@@ -367,7 +371,7 @@
 </div>
 </div>
 <div class="box trap">
-  <strong>Piège de notation : Q15, Q31, Q7 (CMSIS-DSP)</strong>
+  <strong>Piège de notation : Q15, Q31, Q7 (CMSIS-DSP <span class="sigle">(CMSIS : <i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP])</span>)</strong>
   Quand on écrit un seul nombre, <strong>Qn = Q0.n</strong> : n bits de fraction, 1 bit de signe, aucun bit entier. Q7 = 8 bits, Q15 = 16 bits, Q31 = 32 bits, tous dans la plage [−1, 1 − 2<sup>−n</sup>]. Ex. Q15 : [−1 ; 0,999969482421875].
 </div>
 <details class="hint"><summary>Vérifie-toi : combien de bits pour Q3.12 ? Plage et résolution de UQ8.8 ?</summary>
@@ -502,7 +506,7 @@ SUB R3, R0, R1</code></pre>
 </div>
 
 <h3>Saturation</h3>
-<p>Sans précaution, un débordement « fait le tour » : un grand positif devient très négatif (on garde les bits de poids faible, les bits de poids fort disparaissent). La <strong>saturation</strong> bloque plutôt le résultat au maximum ou au minimum représentable, ce qui est bien moins grave pour un signal audio. Instructions : <code>QADD</code>, <code>QSUB</code>, <code>QADD16</code>, <code>SSAT Rd, #n, Rm</code> (borne entre −2<sup>n−1</sup> et 2<sup>n−1</sup>−1), <code>USAT</code>. Quand une saturation se produit, le <strong>flag Q</strong> (bit 27 de l'APSR) passe à 1 et y <strong>reste</strong> jusqu'à ce qu'on l'efface (on dit qu'il est « collant »).</p>
+<p>Sans précaution, un débordement « fait le tour » : un grand positif devient très négatif (on garde les bits de poids faible, les bits de poids fort disparaissent). La <strong>saturation</strong> bloque plutôt le résultat au maximum ou au minimum représentable, ce qui est bien moins grave pour un signal audio. Instructions : <code>QADD</code>, <code>QSUB</code>, <code>QADD16</code>, <code>SSAT Rd, #n, Rm</code> (borne entre −2<sup>n−1</sup> et 2<sup>n−1</sup>−1), <code>USAT</code>. Quand une saturation se produit, le <strong>flag Q</strong> (bit 27 de l'APSR <span class="sigle">(<i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V)</span>) passe à 1 et y <strong>reste</strong> jusqu'à ce qu'on l'efface (on dit qu'il est « collant »).</p>
 
 
 
@@ -649,7 +653,7 @@ SUB R3, R0, R1</code></pre>
     ASR  R0, R0, #2          <span class="cm">@ a : Q3.28 → Q5.26 (perte de 2 LSB, signe conservé)</span>
     ADD  R0, R0, R1, ASR #1  <span class="cm">@ b : Q4.27 → Q5.26, puis somme en Q5.26</span>
     BX   LR                  <span class="cm">@ résultat Q5.26 dans R0</span></code></pre>
-<p>Version en 4 instructions également acceptée : <code>ASR R0,R0,#2</code> ; <code>ASR R1,R1,#1</code> ; <code>ADD R0,R0,R1</code> ; <code>BX LR</code>. Erreur classique pénalisée : utiliser <code>LSR</code>, qui rend positif un nombre négatif.</p>
+<p>Version en 4 instructions également acceptée : <code>ASR R0,R0,#2</code> ; <code>ASR R1,R1,#1</code> ; <code>ADD R0,R0,R1</code> ; <code>BX LR</code> <span class="sigle">(<i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour)</span>. Erreur classique pénalisée : utiliser <code>LSR</code>, qui rend positif un nombre négatif.</p>
 </details>
 </div>
 
@@ -756,7 +760,7 @@ SUB R3, R0, R1</code></pre>
 </div>
 <!-- ============================================================ -->
 <h2 id="s8">8. Valeurs spéciales, sous-normaux, arrondis</h2>
-<p class="goal"><strong>But :</strong> connaître les cas particuliers (0, infini, NaN, sous-normaux) et les modes d'arrondi.</p>
+<p class="goal"><strong>But :</strong> connaître les cas particuliers (0, infini, NaN <span class="sigle">(<i>Not a Number</i> : résultat invalide [ex. 0/0])</span>, sous-normaux) et les modes d'arrondi.</p>
 <div class="task"><strong>Tu dois être capable de :</strong> reconnaître dans un motif de bits un zéro, un infini, un NaN ou un sous-normal, et appliquer un mode d'arrondi.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
@@ -905,7 +909,7 @@ Troncature à 3 bits de mantisse : 1,001 × 2² = 100,1₂ = <strong>4,5</strong
 </div>
 <!-- ============================================================ -->
 <h2 id="s10">10. La FPU du Cortex-M4</h2>
-<p class="goal"><strong>But :</strong> voir comment le Cortex-M4 calcule en float en assembleur (registres s0-s31, instructions V…).</p>
+<p class="goal"><strong>But :</strong> voir comment le Cortex-M4 <span class="sigle">(le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU)</span> calcule en float en assembleur (registres s0-s31, instructions V…).</p>
 <div class="task"><strong>Tu dois être capable de :</strong> écrire en assembleur une fonction float simple (ex. y = a·x + b) avec VLDR, VMUL, VADD, en respectant les registres s0, s1…</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
@@ -920,12 +924,12 @@ Troncature à 3 bits de mantisse : 1,001 × 2² = 100,1₂ = <strong>4,5</strong
 </div>
 
 <ul>
-  <li>Cortex-M4 = Cortex-M3 + instructions DSP + FPU (optionnelle ; le STM32F446 l'a). La FPU ne fait que de la <strong>simple précision</strong> : les calculs en <code>double</code> sont émulés en logiciel, donc lents.</li>
-  <li>Registres : <strong>s0 à s31</strong> (32 bits), vus aussi comme d0 à d15 (64 bits ; d0 = s1:s0). Registres spéciaux : <strong>FPSCR</strong> (flags N, Z, C, V et mode d'arrondi), FPCCR (lazy stacking), FPCAR.</li>
-  <li><strong>Activer la FPU</strong> (sinon faute NOCP) : <code>SCB-&gt;CPACR |= (0xF &lt;&lt; 20);</code> (accès complet aux coprocesseurs CP10 et CP11).</li>
+  <li>Cortex-M4 = Cortex-M3 + instructions DSP + FPU (optionnelle ; le STM32F446 <span class="sigle">(famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE)</span> l'a). La FPU ne fait que de la <strong>simple précision</strong> : les calculs en <code>double</code> sont émulés en logiciel, donc lents.</li>
+  <li>Registres : <strong>s0 à s31</strong> (32 bits), vus aussi comme d0 à d15 (64 bits ; d0 = s1:s0). Registres spéciaux : <strong>FPSCR <span class="sigle">(<i>Floating-Point Status and Control Register</i> : registre d'état et de configuration de la FPU [flags, mode d'arrondi])</span></strong> (flags N, Z, C, V et mode d'arrondi), FPCCR <span class="sigle">(<i>Floating-Point Context Control / Address Register</i> : registres qui règlent l'empilement des registres de la FPU)</span> (lazy stacking), FPCAR.</li>
+  <li><strong>Activer la FPU</strong> (sinon faute NOCP <span class="sigle">(<i>NO CoProcessor</i> : faute levée si on utilise la FPU sans l'avoir activée)</span>) : <code>SCB-&gt;CPACR |= (0xF &lt;&lt; 20);</code> <span class="sigle">(SCB : <i>System Control Block</i> : bloc de registres de configuration du processeur ; CPACR : <i>CoProcessor Access Control Register</i> : registre qui donne accès à la FPU [l'active])</span> (accès complet aux coprocesseurs CP10 et CP11).</li>
   <li><strong>Convention d'appel</strong> : les arguments float vont dans s0, s1, s2… (chacun dans le prochain registre libre de son type), le retour float dans <strong>s0</strong>. s0-s15 peuvent être écrasés par une fonction, s16-s31 doivent être préservés (<code>VPUSH {s16}</code> … <code>VPOP {s16}</code>).</li>
   <li><strong>Sans FPU</strong> (ou compilé sans FPU) : les float passent dans R0, R1, et une multiplication devient un appel à une fonction de la bibliothèque, <code>BL __aeabi_fmul</code>.</li>
-  <li><strong>Interruptions</strong> : si la FPU est utilisée (CONTROL.FPCA = 1), la trame empilée fait 26 mots et EXC_RETURN se termine par E1/E9/ED. Par défaut, l'empilement est paresseux (<em>lazy stacking</em>) : la place est réservée, mais S0-S15 ne sont écrits que si l'ISR utilise la FPU.</li>
+  <li><strong>Interruptions</strong> : si la FPU est utilisée (CONTROL <span class="sigle">(registre spécial du processeur qui choisit la pile [bit SPSEL], le niveau de privilège [nPRIV] et indique si la FPU est utilisée [FPCA])</span>.FPCA = 1), la trame empilée fait 26 mots et EXC_RETURN <span class="sigle">(<i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption)</span> se termine par E1/E9/ED. Par défaut, l'empilement est paresseux (<em>lazy stacking</em>) : la place est réservée, mais S0-S15 ne sont écrits que si l'ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span> utilise la FPU.</li>
 </ul>
 <table>
   <tr><th>Rôle</th><th>Entiers</th><th>FPU</th></tr>
@@ -982,7 +986,7 @@ max:
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
@@ -1246,6 +1250,41 @@ max:
 </ul>
 <p style="color:var(--quiet)">Prochain thème du plan : les classes C++ ⇄ assembleur (<a href="revision_3_cpp_asm.html">revision_3_cpp_asm.html</a>).</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>APSR</td><td><i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V</td></tr>
+<tr><td>CMSIS</td><td><i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP]</td></tr>
+<tr><td>CONTROL</td><td>registre spécial du processeur qui choisit la pile [bit SPSEL], le niveau de privilège [nPRIV] et indique si la FPU est utilisée [FPCA]</td></tr>
+<tr><td>Cortex-M4</td><td>le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU</td></tr>
+<tr><td>CPACR</td><td><i>CoProcessor Access Control Register</i> : registre qui donne accès à la FPU [l'active]</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DSP</td><td><i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer]</td></tr>
+<tr><td>EXC_RETURN</td><td><i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption</td></tr>
+<tr><td>FPCCR</td><td><i>Floating-Point Context Control / Address Register</i> : registres qui règlent l'empilement des registres de la FPU</td></tr>
+<tr><td>FPSCR</td><td><i>Floating-Point Status and Control Register</i> : registre d'état et de configuration de la FPU [flags, mode d'arrondi]</td></tr>
+<tr><td>FPU</td><td><i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code></td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IEEE</td><td><i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>NaN</td><td><i>Not a Number</i> : résultat invalide [ex. 0/0]</td></tr>
+<tr><td>NOCP</td><td><i>NO CoProcessor</i> : faute levée si on utilise la FPU sans l'avoir activée</td></tr>
+<tr><td>Q15</td><td>format virgule fixe signé de CMSIS avec 15 bits de fraction [valeurs entre −1 et 1]</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>Qm.n</td><td>notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</td></tr>
+<tr><td>SCB</td><td><i>System Control Block</i> : bloc de registres de configuration du processeur</td></tr>
+<tr><td>SIMD</td><td><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>STM32F446</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+</table>
 </main>
 <script>
 (function () {

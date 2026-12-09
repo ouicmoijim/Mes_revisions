@@ -29,6 +29,10 @@
   figcaption { color: var(--quiet); font-size: 0.93rem; margin-top: 6px; }
   svg { width: 100%; height: auto; }
   @media print { nav { display: none; } main { padding: 0; } h2 { break-after: avoid; } }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body>
@@ -101,7 +105,7 @@
   <text x="656" y="180" font-size="11.5" fill="#9aa4b2">requête</text>
   <text x="376" y="180" font-size="11.5" fill="#9aa4b2">configure les registres</text>
 </svg>
-<figcaption>Les cours 7 à 10 décrivent chacun une partie du microcontrôleur ; les cours 6, 11 et 12 se passent dans le CPU. Le CPU configure les périphériques par leurs registres, ceux-ci le préviennent par interruption, et le DMA déplace les données sans lui.</figcaption>
+<figcaption>Les cours 7 à 10 décrivent chacun une partie du microcontrôleur ; les cours 6, 11 et 12 se passent dans le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span>. Le CPU configure les périphériques par leurs registres, ceux-ci le préviennent par interruption, et le DMA <span class="sigle">(<i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span> déplace les données sans lui.</figcaption>
 </figure>
 
 <h2 id="c6">Cours 6 — Mémoire, structures et C++ en assembleur</h2>
@@ -117,82 +121,82 @@
 <p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>autres documents du cours/cours6/</code> (<code>DemoTab.cpp</code>, une classe traduite en asm) ; activités pédagogiques AccesMemoire et ConventionsAppelCpp ; guide de révision, diapos 64-78 (exemple <code>Counter</code> et produit scalaire).</p>
 
 <h2 id="c7">Cours 7 — Interruptions et SysTick</h2>
-<p class="idee"><strong>L'idée :</strong> au lieu de vérifier sans arrêt si un périphérique a besoin du CPU (polling), le périphérique <strong>interrompt</strong> le programme. Le CPU sauvegarde son état, exécute une petite fonction (l'ISR), puis reprend où il était.</p>
+<p class="idee"><strong>L'idée :</strong> au lieu de vérifier sans arrêt si un périphérique a besoin du CPU (polling), le périphérique <strong>interrompt</strong> le programme. Le CPU sauvegarde son état, exécute une petite fonction (l'ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span>), puis reprend où il était.</p>
 <ul>
-  <li>Le <strong>NVIC</strong> gère les interruptions : il les active, les met en attente et choisit la plus prioritaire (valeur plus petite = plus urgente).</li>
+  <li>Le <strong>NVIC <span class="sigle">(<i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions)</span></strong> gère les interruptions : il les active, les met en attente et choisit la plus prioritaire (valeur plus petite = plus urgente).</li>
   <li>La <strong>table des vecteurs</strong> au début de la mémoire contient l'adresse de chaque ISR.</li>
-  <li>À l'entrée, le matériel <strong>empile automatiquement 8 registres</strong> (R0-R3, R12, LR, PC, xPSR) et met une valeur spéciale <strong>EXC_RETURN</strong> dans LR. Un <code>BX LR</code> avec cette valeur fait le retour.</li>
-  <li>Deux modes (Thread pour le programme, Handler pour les ISR) et deux piles (MSP et PSP).</li>
+  <li>À l'entrée, le matériel <strong>empile automatiquement 8 registres</strong> (R0-R3, R12, LR <span class="sigle">(<i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour)</span>, PC <span class="sigle">(<i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours)</span>, xPSR <span class="sigle">(<i>Program Status Register</i> : registre d'état [flags N, Z, C, V et numéro de l'exception])</span>) et met une valeur spéciale <strong>EXC_RETURN <span class="sigle">(<i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption)</span></strong> dans LR. Un <code>BX LR</code> avec cette valeur fait le retour.</li>
+  <li>Deux modes (Thread pour le programme, Handler pour les ISR) et deux piles (MSP <span class="sigle">(<i>Main Stack Pointer</i> : le pointeur de la pile principale)</span> et PSP <span class="sigle">(<i>Process Stack Pointer</i> : le pointeur de la pile des tâches [processus])</span>).</li>
   <li>Le <strong>SysTick</strong> est un petit compteur du cœur qui génère une interruption à intervalle régulier (1 ms dans les labos).</li>
   <li>Bonne pratique : l'ISR lève un <strong>flag <code>volatile</code></strong>, le <code>main</code> fait le travail.</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> NVIC, IRQn, ISR, vecteur, auto-stacking, EXC_RETURN, MSP/PSP, PRIMASK, SysTick, <code>volatile</code>.</p>
-<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours7/</code> (horloge jour/h/min/s avec <code>HAL_SYSTICK_Callback</code>) ; activité InterruptionsTimers (EXTI, HardFault) ; labo 3 (SysTick qui cadence le jeu) ; guide, diapos 10-20 (exercice Q5 de pile).</p>
+<p class="meta"><strong>Mots-clés :</strong> NVIC, IRQn <span class="sigle">(<i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS)</span>, ISR, vecteur, auto-stacking, EXC_RETURN, MSP/PSP, PRIMASK <span class="sigle">(<i>PRIority MASK</i> : bit qui bloque toutes les interruptions sauf NMI et HardFault)</span>, SysTick, <code>volatile</code>.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours7/</code> (horloge jour/h/min/s avec <code>HAL_SYSTICK_Callback</code>) ; activité InterruptionsTimers (EXTI <span class="sigle">(<i>EXTernal Interrupt</i> : contrôleur qui déclenche une interruption sur un front d'une broche)</span>, HardFault) ; labo 3 (SysTick qui cadence le jeu) ; guide, diapos 10-20 (exercice Q5 de pile).</p>
 
 <h2 id="c8">Cours 8 — Timers et GPIO</h2>
 <p class="idee"><strong>L'idée :</strong> un timer est un compteur matériel qui avance tout seul au rythme d'une horloge. Il sert à mesurer le temps, à déclencher des événements réguliers et à générer ou mesurer des signaux sur des broches.</p>
 <ul>
-  <li><strong>PSC</strong> (prescaler) ralentit l'horloge ; <strong>ARR</strong> fixe la valeur où le compteur recommence. Fréquence de débordement = f / ((PSC+1)(ARR+1)).</li>
-  <li>Au débordement, le flag <strong>UIF</strong> se lève et peut déclencher une interruption.</li>
-  <li><strong>Output compare</strong> : quand le compteur égale <strong>CCR</strong>, la broche change (haut, bas, bascule).</li>
-  <li><strong>PWM</strong> : signal carré dont on règle le rapport cyclique avec CCR (ex. intensité d'une LED).</li>
+  <li><strong>PSC</strong> (prescaler) ralentit l'horloge ; <strong>ARR <span class="sigle">(<i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0)</span></strong> fixe la valeur où le compteur recommence. Fréquence de débordement = f / ((PSC+1)(ARR+1)).</li>
+  <li>Au débordement, le flag <strong>UIF <span class="sigle">(<i>Update Interrupt Flag</i> : flag levé quand le compteur déborde)</span></strong> se lève et peut déclencher une interruption.</li>
+  <li><strong>Output compare</strong> : quand le compteur égale <strong>CCR <span class="sigle">(<i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span></strong>, la broche change (haut, bas, bascule).</li>
+  <li><strong>PWM <span class="sigle">(<i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span></strong> : signal carré dont on règle le rapport cyclique avec CCR (ex. intensité d'une LED <span class="sigle">(<i>Light-Emitting Diode</i> : diode électroluminescente)</span>).</li>
   <li><strong>Input capture</strong> : sur un front d'une broche, la valeur du compteur est copiée dans CCR ; on mesure ainsi une durée (ex. capteur ultrason).</li>
-  <li><strong>GPIO</strong> : broches configurées en entrée, sortie, fonction alternative ou analogique, avec des registres mappés en mémoire (MODER, IDR, ODR, BSRR, PUPDR).</li>
+  <li><strong>GPIO <span class="sigle">(<i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…])</span></strong> : broches configurées en entrée, sortie, fonction alternative ou analogique, avec des registres mappés en mémoire (MODER <span class="sigle">(<i>MODE Register</i> : choisit entrée, sortie, fonction alternative ou analogique pour chaque broche)</span>, IDR <span class="sigle">(<i>Input Data Register</i> : on y lit l'état des broches)</span>, ODR <span class="sigle">(<i>Output Data Register</i> : on y écrit l'état des sorties)</span>, BSRR <span class="sigle">(<i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres)</span>, PUPDR <span class="sigle">(<i>Pull-Up/Pull-Down Register</i> : active une résistance de rappel vers 1 ou vers 0)</span>).</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> PSC, ARR, CNT, CCR, UIF, DIER, output compare, toggle, PWM1/PWM2, rapport cyclique, input capture, MODER, open-drain, pull-up.</p>
-<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours8/</code> (TIM2 et machine à états SOS) ; activité InterruptionsTimers (output compare à 220 Hz, PWM) ; labo 5 (LED RGB en PWM, ultrason) ; guide, diapos 21-31 (QCM toggle et PWM).</p>
+<p class="meta"><strong>Mots-clés :</strong> PSC, ARR, CNT <span class="sigle">(<i>CouNTer</i> : le compteur du timer)</span>, CCR, UIF, DIER <span class="sigle">(<i>DMA/Interrupt Enable Register</i> : autorise chaque flag du timer à déclencher une interruption [ou un DMA])</span>, output compare, toggle, PWM1/PWM2, rapport cyclique, input capture, MODER, open-drain, pull-up.</p>
+<p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours8/</code> (TIM2 et machine à états SOS) ; activité InterruptionsTimers (output compare à 220 Hz, PWM) ; labo 5 (LED RGB <span class="sigle">(<i>Red Green Blue</i> : rouge, vert, bleu)</span> en PWM, ultrason) ; guide, diapos 21-31 (QCM <span class="sigle">(Questions à Choix Multiples)</span> toggle et PWM).</p>
 
 <h2 id="c9">Cours 9 — DAC, ADC et DMA</h2>
 <p class="idee"><strong>L'idée :</strong> passer du monde numérique au monde analogique et inversement, sans occuper le CPU.</p>
 <ul>
-  <li><strong>DAC</strong> (numérique → analogique) : un nombre de N bits devient une tension, V = Vref × D / (2^N − 1). Sert à produire du son.</li>
-  <li><strong>ADC</strong> (analogique → numérique) : une tension devient un nombre. L'ADC du cours est à <strong>approximations successives (SAR)</strong> : il échantillonne la tension, puis trouve chaque bit par recherche binaire, un bit par cycle.</li>
+  <li><strong>DAC <span class="sigle">(<i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension)</span></strong> (numérique → analogique) : un nombre de N bits devient une tension, V = Vref × D / (2^N − 1). Sert à produire du son.</li>
+  <li><strong>ADC <span class="sigle">(<i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre)</span></strong> (analogique → numérique) : une tension devient un nombre. L'ADC du cours est à <strong>approximations successives (SAR <span class="sigle">(<i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle)</span>)</strong> : il échantillonne la tension, puis trouve chaque bit par recherche binaire, un bit par cycle.</li>
   <li>Temps de conversion = temps d'échantillonnage + N cycles.</li>
   <li><strong>DMA</strong> : un contrôleur qui copie des données entre mémoire et périphérique sans le CPU. En mode <strong>circulaire</strong> avec deux moitiés de tampon (<strong>double buffer</strong>), le CPU remplit une moitié pendant que le DMA lit l'autre.</li>
-  <li>Pour un son : un timer cadence le DAC, le DMA lui fournit les échantillons, une table (LUT) de sinus donne la forme d'onde.</li>
+  <li>Pour un son : un timer cadence le DAC, le DMA lui fournit les échantillons, une table (LUT <span class="sigle">(<i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus])</span>) de sinus donne la forme d'onde.</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> LSB, résolution, Vref, SAR, échantillonneur-bloqueur, Nyquist, DMA, circulaire, half-transfer, transfer complete, LUT, TRGO.</p>
+<p class="meta"><strong>Mots-clés :</strong> LSB <span class="sigle">(<i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension)</span>, résolution, Vref, SAR, échantillonneur-bloqueur, Nyquist, DMA, circulaire, half-transfer, transfer complete, LUT, TRGO <span class="sigle">(<i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC])</span>.</p>
 <p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours9/</code> (DAC + DMA + LUT de sinus) ; activité Analogique (ADC/DAC manuels et par DMA) ; labo 4 (musique de Pac-Man et de Snake) et labo 5 (potentiomètre sur l'ADC) ; guide, diapos 45-54 (QCM du temps de conversion, Q6 sur l'ADC SAR).</p>
 
 <h2 id="c10">Cours 10 — UART, I2C et SPI</h2>
-<p class="idee"><strong>L'idée :</strong> trois façons d'échanger des octets bit par bit avec un autre circuit (un PC, un capteur, un écran).</p>
+<p class="idee"><strong>L'idée :</strong> trois façons d'échanger des octets bit par bit avec un autre circuit (un PC <span class="sigle">(<i>Personal Computer</i> : ici, l'ordinateur relié à la carte)</span>, un capteur, un écran).</p>
 <table>
   <tr><th></th><th>UART</th><th>I2C</th><th>SPI</th></tr>
-  <tr><td>Fils</td><td>TX, RX (croisés) + GND</td><td>SDA, SCL</td><td>SCLK, MOSI, MISO, SS</td></tr>
+  <tr><td>Fils</td><td>TX <span class="sigle">(<i>Transmit</i> : le fil d'émission)</span>, RX <span class="sigle">(<i>Receive</i> : le fil de réception)</span> (croisés) + GND <span class="sigle">(<i>GrouND</i> : la masse [0 V commun])</span></td><td>SDA <span class="sigle">(<i>Serial DAta</i> : la ligne de données de l'I2C)</span>, SCL <span class="sigle">(<i>Serial CLock</i> : la ligne d'horloge de l'I2C)</span></td><td>SCLK <span class="sigle">(<i>Serial CLocK</i> : l'horloge du SPI)</span>, MOSI <span class="sigle">(<i>Master Out Slave In</i> : données du maître vers l'esclave)</span>, MISO <span class="sigle">(<i>Master In Slave Out</i> : données de l'esclave vers le maître)</span>, SS <span class="sigle">(<i>Slave Select</i> : ligne qui choisit l'esclave [active à 0])</span></td></tr>
   <tr><td>Horloge partagée</td><td>Non (asynchrone, même baud des deux côtés)</td><td>Oui</td><td>Oui</td></tr>
   <tr><td>Participants</td><td>2</td><td>Plusieurs maîtres et esclaves, adressés</td><td>1 maître, un SS par esclave</td></tr>
-  <tr><td>Accusé de réception</td><td>Non</td><td>Oui (ACK/NACK)</td><td>Non</td></tr>
-  <tr><td>Dans le projet</td><td>Multijoueur (UART5), <code>printf</code> (USART2)</td><td>Accéléromètre MPU-6050 (I2C3)</td><td>Écran (SPI1)</td></tr>
+  <tr><td>Accusé de réception</td><td>Non</td><td>Oui (ACK/NACK <span class="sigle">(ACK : <i>ACKnowledge</i> : accusé de réception ; NACK : <i>Not ACKnowledge</i> : pas d'accusé de réception)</span>)</td><td>Non</td></tr>
+  <tr><td>Dans le projet</td><td>Multijoueur (UART5 <span class="sigle">(<i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX])</span>), <code>printf</code> (USART2 <span class="sigle">(<i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge)</span>)</td><td>Accéléromètre MPU-6050 <span class="sigle">(MPU : <i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope])</span> (I2C3 <span class="sigle">(<i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses)</span>)</td><td>Écran (SPI1 <span class="sigle">(<i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span>)</td></tr>
 </table>
 <ul>
   <li>Trame UART : bit de start à 0, 8 bits de données (bit de poids faible en premier), parité optionnelle, bit de stop à 1.</li>
-  <li>Trois façons d'utiliser un périphérique dans HAL : bloquant, par interruption (<code>_IT</code>) ou par DMA (<code>_DMA</code>).</li>
+  <li>Trois façons d'utiliser un périphérique dans HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span> : bloquant, par interruption (<code>_IT</code>) ou par DMA (<code>_DMA</code>).</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> baud, trame, parité, framing error, USARTDIV, START/STOP, adresse 7 bits, R/W, ACK, repeated START, open-drain, CPOL/CPHA, RS-232/485.</p>
+<p class="meta"><strong>Mots-clés :</strong> baud, trame, parité, framing error, USARTDIV <span class="sigle">(<i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate)</span>, START/STOP, adresse 7 bits, R/W, ACK, repeated START, open-drain, CPOL/CPHA <span class="sigle">(CPOL : <i>Clock POLarity</i> : niveau de l'horloge au repos ; CPHA : <i>Clock PHAse</i> : front sur lequel on lit les données)</span>, RS-232 <span class="sigle">(RS : <i>Recommended Standard</i> : normes de liaison série [RS-232, RS-422, RS-485])</span>/485.</p>
 <p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours10/</code> (ping-pong d'un octet entre deux cartes par UART en interruption) ; labo 4 (lecture I2C du MPU-6050) et labo 5 (protocole de messages UART) ; guide, diapos 32-44 (QCM débit UART, 9600 contre 19200, séquence I2C).</p>
 
 <h2 id="c11">Cours 11 — Virgule fixe et virgule flottante</h2>
-<p class="idee"><strong>L'idée :</strong> représenter des nombres non entiers (1,5 ; −0,375) avec des bits. Deux approches : la virgule fixe (rapide, sur des entiers) et la virgule flottante (grande plage, demande une FPU).</p>
+<p class="idee"><strong>L'idée :</strong> représenter des nombres non entiers (1,5 ; −0,375) avec des bits. Deux approches : la virgule fixe (rapide, sur des entiers) et la virgule flottante (grande plage, demande une FPU <span class="sigle">(<i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code>)</span>).</p>
 <ul>
   <li><strong>Virgule fixe</strong> : on choisit où est la virgule. En <strong>UQm.n</strong> ou <strong>Qm.n</strong> (signé), il y a n bits après la virgule ; la valeur = entier / 2^n. Les additions et multiplications se font avec les instructions entières, en surveillant le format du résultat.</li>
-  <li><strong>Virgule flottante IEEE 754</strong> : signe, exposant et mantisse, comme une notation scientifique en binaire. En simple précision : 1 + 8 + 23 bits, biais de 127.</li>
-  <li>Cas spéciaux : zéro, infini, NaN et nombres sous-normaux (très petits).</li>
-  <li>La <strong>FPU</strong> du Cortex-M4 fait les calculs float en matériel, en simple précision seulement, avec ses propres registres s0-s31 et des instructions qui commencent par V (VADD, VMUL…).</li>
+  <li><strong>Virgule flottante IEEE <span class="sigle">(<i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants)</span> 754</strong> : signe, exposant et mantisse, comme une notation scientifique en binaire. En simple précision : 1 + 8 + 23 bits, biais de 127.</li>
+  <li>Cas spéciaux : zéro, infini, NaN <span class="sigle">(<i>Not a Number</i> : résultat invalide [ex. 0/0])</span> et nombres sous-normaux (très petits).</li>
+  <li>La <strong>FPU</strong> du Cortex-M4 <span class="sigle">(le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU)</span> fait les calculs float en matériel, en simple précision seulement, avec ses propres registres s0-s31 et des instructions qui commencent par V (VADD, VMUL…).</li>
   <li>L'examen aime les <strong>formats « jouets »</strong> de 8 bits : plus grand nombre, plus petit, encodage, addition.</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> UQm.n, Qm.n, débordement, troncature, IEEE 754, biais, mantisse, sous-normal, NaN, arrondi au pair, FPU, VCVT, FPSCR.</p>
+<p class="meta"><strong>Mots-clés :</strong> UQm.n, Qm.n, débordement, troncature, IEEE 754, biais, mantisse, sous-normal, NaN, arrondi au pair, FPU, VCVT, FPSCR <span class="sigle">(<i>Floating-Point Status and Control Register</i> : registre d'état et de configuration de la FPU [flags, mode d'arrondi])</span>.</p>
 <p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> démo <code>cours11/</code> (débordements float et int8, racine de 2 en UQ1.31) ; activité ArithmEntiere (flags et saturation) ; guide, diapos 55-63 (Q3 format flottant de 8 bits, Q4 addition Q3.28 + Q4.27 en asm).</p>
 
 <h2 id="c12">Cours 12 — DSP, CMSIS et conditions de l'examen</h2>
-<p class="idee"><strong>L'idée :</strong> le Cortex-M4 a des instructions spéciales de traitement du signal (DSP) qui font plusieurs calculs en une seule instruction. Le cours se termine sur les conditions de l'examen final.</p>
+<p class="idee"><strong>L'idée :</strong> le Cortex-M4 a des instructions spéciales de traitement du signal (DSP <span class="sigle">(<i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer])</span>) qui font plusieurs calculs en une seule instruction. Le cours se termine sur les conditions de l'examen final.</p>
 <ul>
-  <li><strong>SIMD</strong> : un registre de 32 bits contient deux valeurs de 16 bits (ou quatre de 8 bits), traitées en même temps (<code>SADD16</code>, <code>QSUB16</code>).</li>
+  <li><strong>SIMD <span class="sigle">(<i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois)</span></strong> : un registre de 32 bits contient deux valeurs de 16 bits (ou quatre de 8 bits), traitées en même temps (<code>SADD16</code>, <code>QSUB16</code>).</li>
   <li><strong>Multiplication-accumulation</strong> : <code>SMLAD</code> et <code>SMLALD</code> font deux multiplications 16 bits et additionnent le tout. C'est l'outil des filtres et des produits scalaires.</li>
   <li><strong>Saturation</strong> : au lieu de déborder, le résultat est bloqué au maximum ou au minimum (<code>QADD</code>, <code>SSAT</code>, flag Q).</li>
-  <li><strong>CMSIS-DSP</strong> : bibliothèque ARM de fonctions déjà optimisées (filtres, FFT, vecteurs) dans les formats Q7, Q15, Q31 et float.</li>
+  <li><strong>CMSIS-DSP <span class="sigle">(CMSIS : <i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP])</span></strong> : bibliothèque ARM <span class="sigle">(<i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions)</span> de fonctions déjà optimisées (filtres, FFT <span class="sigle">(<i>Fast Fourier Transform</i> : calcul rapide du spectre d'un signal)</span>, vecteurs) dans les formats Q7 <span class="sigle">(format virgule fixe signé de CMSIS avec 7 bits de fraction [valeurs entre −1 et 1])</span>, Q15, Q31 et float.</li>
   <li>Conditions de l'examen : voir <a href="0_plan_etude.html">le plan d'étude</a>.</li>
 </ul>
-<p class="meta"><strong>Mots-clés :</strong> SIMD, SMLAD, SMLALD, SMULBB, QADD16, SSAT, SEL, flags GE, flag Q, Q15, Q31, FIR, CMSIS.</p>
+<p class="meta"><strong>Mots-clés :</strong> SIMD, SMLAD, SMLALD, SMULBB, QADD16, SSAT, SEL, flags GE <span class="sigle">(<i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot)</span>, flag Q, Q15, Q31, FIR <span class="sigle">(<i>Finite Impulse Response</i> : filtre numérique qui fait une somme pondérée des derniers échantillons)</span>, CMSIS.</p>
 <p class="meta"><strong>Pour aller plus loin (facultatif, tout est repris dans les documents de révision) :</strong> guide, diapos 75-78 (produit scalaire optimisé avec SMLALD) ; exemples du cours : <code>vector_negate</code>, <code>vector_mean</code>, <code>vector_abs</code>, filtre FIR (<code>_ZN5MyFIR3FIREPl</code>).</p>
 
 <h2 id="labos">Matière hors cours : laboratoires, Pac-Man et Snake</h2>
@@ -230,6 +234,86 @@
 </ul>
 <p>Le code source de Pac-Man n'est pas dans ton dossier ; il sera fourni en archive pendant l'examen.</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ACK</td><td><i>ACKnowledge</i> : accusé de réception</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>ARM</td><td><i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>BSRR</td><td><i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>CMSIS</td><td><i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP]</td></tr>
+<tr><td>CNT</td><td><i>CouNTer</i> : le compteur du timer</td></tr>
+<tr><td>Cortex-M4</td><td>le cœur de processeur conçu par ARM et intégré au microcontrôleur ; M = gamme microcontrôleur, le M4 ajoute des instructions DSP et une FPU</td></tr>
+<tr><td>CPHA</td><td><i>Clock PHAse</i> : front sur lequel on lit les données</td></tr>
+<tr><td>CPOL</td><td><i>Clock POLarity</i> : niveau de l'horloge au repos</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DIER</td><td><i>DMA/Interrupt Enable Register</i> : autorise chaque flag du timer à déclencher une interruption [ou un DMA]</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DSP</td><td><i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer]</td></tr>
+<tr><td>EXC_RETURN</td><td><i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption</td></tr>
+<tr><td>EXTI</td><td><i>EXTernal Interrupt</i> : contrôleur qui déclenche une interruption sur un front d'une broche</td></tr>
+<tr><td>FFT</td><td><i>Fast Fourier Transform</i> : calcul rapide du spectre d'un signal</td></tr>
+<tr><td>FIR</td><td><i>Finite Impulse Response</i> : filtre numérique qui fait une somme pondérée des derniers échantillons</td></tr>
+<tr><td>FPSCR</td><td><i>Floating-Point Status and Control Register</i> : registre d'état et de configuration de la FPU [flags, mode d'arrondi]</td></tr>
+<tr><td>FPU</td><td><i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code></td></tr>
+<tr><td>GE</td><td><i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot</td></tr>
+<tr><td>GND</td><td><i>GrouND</i> : la masse [0 V commun]</td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…]</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>I2C3</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IDR</td><td><i>Input Data Register</i> : on y lit l'état des broches</td></tr>
+<tr><td>IEEE</td><td><i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants</td></tr>
+<tr><td>IRQ</td><td><i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique</td></tr>
+<tr><td>IRQn</td><td><i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>LED</td><td><i>Light-Emitting Diode</i> : diode électroluminescente</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>LUT</td><td><i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus]</td></tr>
+<tr><td>MISO</td><td><i>Master In Slave Out</i> : données de l'esclave vers le maître</td></tr>
+<tr><td>MODER</td><td><i>MODE Register</i> : choisit entrée, sortie, fonction alternative ou analogique pour chaque broche</td></tr>
+<tr><td>MOSI</td><td><i>Master Out Slave In</i> : données du maître vers l'esclave</td></tr>
+<tr><td>MPU</td><td><i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope]</td></tr>
+<tr><td>MSP</td><td><i>Main Stack Pointer</i> : le pointeur de la pile principale</td></tr>
+<tr><td>NACK</td><td><i>Not ACKnowledge</i> : pas d'accusé de réception</td></tr>
+<tr><td>NaN</td><td><i>Not a Number</i> : résultat invalide [ex. 0/0]</td></tr>
+<tr><td>NVIC</td><td><i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions</td></tr>
+<tr><td>ODR</td><td><i>Output Data Register</i> : on y écrit l'état des sorties</td></tr>
+<tr><td>PC</td><td><i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours</td></tr>
+<tr><td>PC</td><td><i>Personal Computer</i> : ici, l'ordinateur relié à la carte</td></tr>
+<tr><td>PRIMASK</td><td><i>PRIority MASK</i> : bit qui bloque toutes les interruptions sauf NMI et HardFault</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PSP</td><td><i>Process Stack Pointer</i> : le pointeur de la pile des tâches [processus]</td></tr>
+<tr><td>PUPDR</td><td><i>Pull-Up/Pull-Down Register</i> : active une résistance de rappel vers 1 ou vers 0</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>Q7</td><td>format virgule fixe signé de CMSIS avec 7 bits de fraction [valeurs entre −1 et 1]</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>RAM</td><td><i>Random Access Memory</i> : mémoire vive, où sont les variables</td></tr>
+<tr><td>RGB</td><td><i>Red Green Blue</i> : rouge, vert, bleu</td></tr>
+<tr><td>RS</td><td><i>Recommended Standard</i> : normes de liaison série [RS-232, RS-422, RS-485]</td></tr>
+<tr><td>RX</td><td><i>Receive</i> : le fil de réception</td></tr>
+<tr><td>SAR</td><td><i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle</td></tr>
+<tr><td>SCL</td><td><i>Serial CLock</i> : la ligne d'horloge de l'I2C</td></tr>
+<tr><td>SCLK</td><td><i>Serial CLocK</i> : l'horloge du SPI</td></tr>
+<tr><td>SDA</td><td><i>Serial DAta</i> : la ligne de données de l'I2C</td></tr>
+<tr><td>SIMD</td><td><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</td></tr>
+<tr><td>SPI1</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>SS</td><td><i>Slave Select</i> : ligne qui choisit l'esclave [active à 0]</td></tr>
+<tr><td>TIM2</td><td><i>TIMer</i> numéro 2 : un des périphériques timers</td></tr>
+<tr><td>TRGO</td><td><i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC]</td></tr>
+<tr><td>TX</td><td><i>Transmit</i> : le fil d'émission</td></tr>
+<tr><td>UART5</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+<tr><td>UIF</td><td><i>Update Interrupt Flag</i> : flag levé quand le compteur déborde</td></tr>
+<tr><td>UQm.n</td><td>notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</td></tr>
+<tr><td>USART2</td><td><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</td></tr>
+<tr><td>USARTDIV</td><td><i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate</td></tr>
+<tr><td>xPSR</td><td><i>Program Status Register</i> : registre d'état [flags N, Z, C, V et numéro de l'exception]</td></tr>
+</table>
 </main>
 </body>
 </html>

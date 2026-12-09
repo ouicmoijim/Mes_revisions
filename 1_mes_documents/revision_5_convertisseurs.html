@@ -207,6 +207,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-convertisseurs-checks">
@@ -235,14 +239,14 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div class="now"><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
 <p><strong>À quoi sert ce thème ?</strong> Le monde réel est <strong>analogique</strong> (des tensions qui varient continûment : un son, la position d'un potentiomètre), alors que le CPU ne connaît que des nombres. Il faut donc des traducteurs : le <strong>DAC</strong> transforme un nombre en tension (pour <em>jouer du son</em>), l'<strong>ADC</strong> transforme une tension en nombre (pour <em>lire un capteur</em>). Le <strong>DMA</strong> déplace les données entre la mémoire et ces périphériques sans occuper le CPU.</p>
 <p><strong>Où on se situe :</strong> Il réutilise les timers (thème 4 : TIM4 déclenche le DAC) et les interruptions (thème 1 : interruptions du DMA). Dans Pac-Man : le son du combat (DAC + DMA + TIM4) et le réglage du volume (ADC + potentiomètre).</p>
-<p><strong>Ce que l'examen te demandera :</strong> Formules du DAC et de l'ADC, LSB et erreur maximale ; dérouler une conversion à approximations successives (Q6 d'ancien examen) ; temps de conversion (question du guide) ; expliquer la chaîne audio, le double buffer et la continuité de phase.</p>
+<p><strong>Ce que l'examen te demandera :</strong> Formules du DAC et de l'ADC, LSB <span class="sigle">(<i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension)</span> et erreur maximale ; dérouler une conversion à approximations successives (Q6 d'ancien examen) ; temps de conversion (question du guide) ; expliquer la chaîne audio, le double buffer et la continuité de phase.</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
@@ -287,7 +291,7 @@
 </div>
 
 
-<p>Un <strong>DAC</strong> (Digital-to-Analog Converter, CNA en français) reçoit un nombre de N bits et produit une tension. Le STM32F446 a un DAC de <strong>12 bits</strong> (valeurs 0 à 4095) sur les broches PA4 (canal 1) et PA5 (canal 2).</p>
+<p>Un <strong>DAC</strong> (Digital-to-Analog Converter, CNA <span class="sigle">(Convertisseur Numérique-Analogique [DAC en anglais])</span> en français) reçoit un nombre de N bits et produit une tension. Le STM32F446 <span class="sigle">(famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE)</span> a un DAC de <strong>12 bits</strong> (valeurs 0 à 4095) sur les broches PA4 (canal 1) et PA5 (canal 2).</p>
 
 <div class="box key">
   <strong>La formule du cours</strong>
@@ -372,7 +376,7 @@
   <text x="486" y="86">Rref</text><text x="560" y="180">Vout</text>
   <text x="60" y="215" style="fill:#f2cc60">Vout = Vref × (Rref/R) × (8·D3 + 4·D2 + 2·D1 + D0)</text>
 </svg>
-<p>Chaque bit ferme un interrupteur qui injecte un courant d'autant plus grand que le bit est de poids fort (résistance R/2<sup>i</sup>). L'ampli-op additionne ces courants. Limite : il faut des résistances très précises sur une plage énorme (R à R/2048 pour 12 bits). Le <strong>réseau R-2R</strong> résout ce problème avec seulement deux valeurs de résistance. Le PWM filtré est une autre façon de faire un « DAC ».</p>
+<p>Chaque bit ferme un interrupteur qui injecte un courant d'autant plus grand que le bit est de poids fort (résistance R/2<sup>i</sup>). L'ampli-op additionne ces courants. Limite : il faut des résistances très précises sur une plage énorme (R à R/2048 pour 12 bits). Le <strong>réseau R-2R</strong> résout ce problème avec seulement deux valeurs de résistance. Le PWM <span class="sigle">(<i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span> filtré est une autre façon de faire un « DAC ».</p>
 
 <h3>L'effet de charge et le buffer de sortie</h3>
 <p>Le DAC a une résistance de sortie R<sub>DAC</sub>. Si on y branche une charge R<sub>LOAD</sub> (un écouteur), on obtient un diviseur de tension : V<sub>OUT</sub> = V<sub>désirée</sub> × R<sub>LOAD</sub> / (R<sub>DAC</sub> + R<sub>LOAD</sub>), donc une tension trop basse. Le <strong>buffer de sortie</strong> (un ampli-op suiveur intégré, activable dans la config du DAC) supprime cet effet : V<sub>OUT</sub> ≈ V<sub>désirée</sub>.</p>
@@ -405,7 +409,7 @@
 <div class="ix mcq first">
   <p class="ix-q">Pour jouer du son à 40 kHz, on doit écrire un nombre dans le DAC toutes les 25 µs. Le faire dans une interruption à chaque fois, c'est 40 000 interruptions par seconde. Quelle meilleure idée ?</p>
   <div class="opts">
-    <button class="opt" data-ok>Un circuit dédié qui copie tout seul les données de la RAM vers le DAC, sans le CPU (le DMA).</button>
+    <button class="opt" data-ok>Un circuit dédié qui copie tout seul les données de la RAM <span class="sigle">(<i>Random Access Memory</i> : mémoire vive, où sont les variables)</span> vers le DAC, sans le CPU (le DMA).</button>
     <button class="opt">Écrire les 40 000 valeurs d'un coup.</button>
     <button class="opt">Réduire la qualité à 1 kHz.</button>
   </div>
@@ -418,10 +422,10 @@
 <p><strong>La solution.</strong> Le <strong>DMA</strong> (Direct Memory Access) est un petit circuit qui fait des copies tout seul. Le CPU le configure une fois :</p>
 <table>
 <tr><th>Registre (nom du cours)</th><th>Contenu</th><th>Pour le son de Pac-Man</th></tr>
-<tr><td class="mono">CPAR</td><td>adresse du registre du <strong>périphérique</strong></td><td>registre de données du DAC (DHR12R1)</td></tr>
-<tr><td class="mono">CMAR</td><td>adresse en <strong>mémoire</strong></td><td>le tableau <code>buffer</code> en RAM</td></tr>
-<tr><td class="mono">CNDTR</td><td><strong>nombre</strong> de données à transférer</td><td>BUFFER_SIZE = 512</td></tr>
-<tr><td class="mono">CCR</td><td>configuration : direction, incrément, taille, mode circulaire, priorité, interruptions</td><td>mémoire → périph., incrément mémoire seulement, Word (32 bits), <strong>circulaire</strong>, priorité haute</td></tr>
+<tr><td class="mono">CPAR <span class="sigle">(<i>Channel Peripheral Address Register</i> : adresse du périphérique pour le DMA)</span></td><td>adresse du registre du <strong>périphérique</strong></td><td>registre de données du DAC (DHR12R1 <span class="sigle">(<i>Data Holding Register</i> : registre où l'on écrit la valeur à convertir [12R1 = 12 bits, alignée à droite, canal 1])</span>)</td></tr>
+<tr><td class="mono">CMAR <span class="sigle">(<i>Channel Memory Address Register</i> : adresse en mémoire du transfert DMA)</span></td><td>adresse en <strong>mémoire</strong></td><td>le tableau <code>buffer</code> en RAM</td></tr>
+<tr><td class="mono">CNDTR <span class="sigle">(<i>Channel Number of Data To transfer Register</i> : nombre de données à transférer)</span></td><td><strong>nombre</strong> de données à transférer</td><td>BUFFER_SIZE = 512</td></tr>
+<tr><td class="mono">CCR <span class="sigle">(<i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span></td><td>configuration : direction, incrément, taille, mode circulaire, priorité, interruptions</td><td>mémoire → périph., incrément mémoire seulement, Word (32 bits), <strong>circulaire</strong>, priorité haute</td></tr>
 </table>
 <p>Ensuite, <strong>chaque fois que le périphérique est prêt</strong> (il envoie une <em>DMA request</em>), le DMA copie une donnée et avance. Le CPU n'intervient pas.</p>
 
@@ -472,7 +476,7 @@
 <!-- ============================================================ -->
 <h2 id="s4">4. La chaîne audio : TIM4 → DAC ← DMA</h2>
 <p class="goal"><strong>But :</strong> suivre le trajet d'un échantillon sonore dans Pac-Man, du tableau en mémoire jusqu'au haut-parleur.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> décrire le trajet d'un échantillon : TIM4 (TRGO à 40 kHz) → DAC ← DMA circulaire ← buffer en RAM.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> décrire le trajet d'un échantillon : TIM4 (TRGO <span class="sigle">(<i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC])</span> à 40 kHz) → DAC ← DMA circulaire ← buffer en RAM.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="ix mcq first">
@@ -482,7 +486,7 @@
     <button class="opt">Le CPU dans une boucle.</button>
     <button class="opt">Le DMA lui-même.</button>
   </div>
-  <div class="fb">TIM4 (PSC = 83, ARR = 24) déborde à 40 kHz. Configuré avec TRGO = update, il envoie une impulsion matérielle au DAC, qui convertit puis demande la donnée suivante au DMA. Aucune instruction du CPU.</div>
+  <div class="fb">TIM4 (PSC <span class="sigle">(<i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1)</span> = 83, ARR <span class="sigle">(<i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0)</span> = 24) déborde à 40 kHz. Configuré avec TRGO = update, il envoie une impulsion matérielle au DAC, qui convertit puis demande la donnée suivante au DMA. Aucune instruction du CPU.</div>
 </div>
 
 
@@ -570,13 +574,13 @@ HAL_TIM_Base_Start(htim);                                                       
 
 <span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_DAC_ConvHalfCpltCallbackCh1</span>(DAC_HandleTypeDef *) { <span class="kw">if</span> (activeSound) activeSound-&gt;fillHalf(0); }
 <span class="kw">extern</span> <span class="nb">"C"</span> <span class="kw">void</span> <span class="fn">HAL_DAC_ConvCpltCallbackCh1</span>(DAC_HandleTypeDef *)     { <span class="kw">if</span> (activeSound) activeSound-&gt;fillHalf(1); }</code></pre>
-<p>Chaîne d'appel complète : <code>DMA1_Stream5_IRQHandler</code> (vecteur, IRQn 16 → adresse 0x80) → <code>HAL_DMA_IRQHandler(&amp;hdma_dac1)</code> → callback du DAC → <code>Sound::fillHalf</code>. Même patron <code>extern "C"</code> + pointeur statique que pour l'ultrason.</p>
+<p>Chaîne d'appel complète : <code>DMA1_Stream5_IRQHandler</code> (vecteur, IRQn <span class="sigle">(<i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS)</span> 16 → adresse 0x80) → <code>HAL_DMA_IRQHandler(&amp;hdma_dac1)</code> → callback du DAC → <code>Sound::fillHalf</code>. Même patron <code>extern "C"</code> + pointeur statique que pour l'ultrason.</p>
 
 <h3>La LUT (table de correspondance)</h3>
 <p>Calculer <code>sinf()</code> 40 000 fois par seconde est coûteux. On calcule <strong>une fois</strong> une période de sinus dans un tableau de <code>LUT_SIZE = 256</code> cases (<code>generateLUT</code> : <code>lut[k] = sinf(2π·k/256)</code>), puis on ne fait que lire ce tableau.</p>
 
 <h3>La phase et sa continuité</h3>
-<p>Pour jouer une fréquence f avec une fréquence d'échantillonnage f<sub>e</sub>, on avance dans la LUT d'un pas (en cases) de :</p>
+<p>Pour jouer une fréquence f avec une fréquence d'échantillonnage f<sub>e</sub>, on avance dans la LUT <span class="sigle">(<i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus])</span> d'un pas (en cases) de :</p>
 <div class="box key">
   <strong>Incrément de phase</strong>
   Δp = N × f / f<sub>e</sub> &nbsp;&nbsp;(N = taille de la LUT) &nbsp;&nbsp;→&nbsp;&nbsp; p[n+1] = p[n] + Δp (modulo N), &nbsp; x[n] = LUT[⌊p[n]⌋]
@@ -611,7 +615,7 @@ HAL_TIM_Base_Start(htim);                                                       
 </table>
 
 <h3>Notes de musique</h3>
-<p>Note MIDI p → f = 440 × 2<sup>(p − 69)/12</sup>. Monter d'un demi-ton = multiplier par 2<sup>1/12</sup> ≈ 1,0595 ; monter d'une octave = ×2. Le La4 (p = 69) vaut 440 Hz, le Do4 (p = 60) ≈ 261,6 Hz. Changer de <strong>forme d'onde</strong> (carrée, triangle) revient à remplir la LUT autrement ; tout le reste est identique.</p>
+<p>Note MIDI <span class="sigle">(<i>Musical Instrument Digital Interface</i> : norme qui numérote les notes de musique)</span> p → f = 440 × 2<sup>(p − 69)/12</sup>. Monter d'un demi-ton = multiplier par 2<sup>1/12</sup> ≈ 1,0595 ; monter d'une octave = ×2. Le La4 (p = 69) vaut 440 Hz, le Do4 (p = 60) ≈ 261,6 Hz. Changer de <strong>forme d'onde</strong> (carrée, triangle) revient à remplir la LUT autrement ; tout le reste est identique.</p>
 
 <div class="q"><h4>Vérifie-toi V2. Pourquoi le buffer est-il de type <code>uint32_t</code> alors que le DAC n'a que 12 bits ?</h4>
 <details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details>
@@ -671,7 +675,7 @@ HAL_TIM_Base_Start(htim);                                                       
 </div>
 
 
-<p>Un <strong>ADC</strong> (CAN) fait l'inverse : il échantillonne une tension et la transforme en nombre de N bits. Trois caractéristiques : la <strong>résolution</strong> (N bits), l'<strong>erreur de quantification</strong>, la <strong>fréquence d'échantillonnage</strong>.</p>
+<p>Un <strong>ADC</strong> (CAN <span class="sigle">(Convertisseur Analogique-Numérique [ADC en anglais])</span>) fait l'inverse : il échantillonne une tension et la transforme en nombre de N bits. Trois caractéristiques : la <strong>résolution</strong> (N bits), l'<strong>erreur de quantification</strong>, la <strong>fréquence d'échantillonnage</strong>.</p>
 
 <div class="box key">
   <strong>Formule du cours</strong>
@@ -687,14 +691,14 @@ HAL_TIM_Base_Start(htim);                                                       
 <p><strong>Théorème de Nyquist-Shannon</strong> : pour reconstruire un signal de fréquence f<sub>signal</sub>, il faut échantillonner à <strong>f<sub>e</sub> ≥ 2 f<sub>signal</sub></strong>. Sinon on obtient du repliement (aliasing). Pac-Man limite la fréquence des notes à f<sub>e</sub>/2 = 20 kHz pour la même raison.</p>
 
 <h3>L'ADC dans Pac-Man</h3>
-<p>ADC1, canal IN8 (le potentiomètre règle le volume du combat), 12 bits, une conversion déclenchée par logiciel, échantillonnage de 3 cycles, horloge ADC = PCLK2 / 4 = 84 / 4 = 21 MHz.</p>
+<p>ADC1, canal IN8 <span class="sigle">(<i>INput</i> 8 : entrée [canal] 8 de l'ADC)</span> (le potentiomètre règle le volume du combat), 12 bits, une conversion déclenchée par logiciel, échantillonnage de 3 cycles, horloge ADC = PCLK2 <span class="sigle">(<i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2])</span> / 4 = 84 / 4 = 21 MHz.</p>
 <pre><code><span class="kw">void</span> Adc::<span class="fn">update</span>() {                          <span class="cm">// appelée à chaque image du combat</span>
     HAL_ADC_Start(hadc);                         <span class="cm">// lance UNE conversion</span>
     <span class="kw">if</span> (HAL_ADC_PollForConversion(hadc, 10) == HAL_OK)   <span class="cm">// attente active (polling), timeout 10 ms</span>
         raw = HAL_ADC_GetValue(hadc);            <span class="cm">// lit le registre DR</span>
 }
 uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</span> { <span class="kw">return</span> (raw * 100) / maxValue; }  <span class="cm">// maxValue = 4096</span></code></pre>
-<p>La résolution est lue dans le registre : <code>(hadc-&gt;Instance-&gt;CR1 &gt;&gt; 24) &amp; 0x3</code> (champ RES : 00 = 12 bits, 01 = 10, 10 = 8, 11 = 6 bits ; le code du projet écrit 4 pour le cas 11, ce qui est une petite erreur sans conséquence ici). Puis <code>Combat::run</code> fait <code>sound-&gt;setAmplitude(volume)</code>.</p>
+<p>La résolution est lue dans le registre : <code>(hadc-&gt;Instance-&gt;CR1 &gt;&gt; 24) &amp; 0x3</code> <span class="sigle">(<i>Control Register 1</i> : registre de configuration principal du périphérique)</span> (champ RES : 00 = 12 bits, 01 = 10, 10 = 8, 11 = 6 bits ; le code du projet écrit 4 pour le cas 11, ce qui est une petite erreur sans conséquence ici). Puis <code>Combat::run</code> fait <code>sound-&gt;setAmplitude(volume)</code>.</p>
 
 
 
@@ -718,7 +722,7 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 <!-- ============================================================ -->
 <h2 id="s7">7. L'ADC à approximations successives (SAR)</h2>
 <p class="goal"><strong>But :</strong> savoir dérouler à la main une conversion par approximations successives (bit par bit).</p>
-<div class="task"><strong>Tu dois être capable de :</strong> dérouler à la main les 5 étapes d'une conversion SAR de 5 bits (Vref = 4 V, Vin = 2,7 V).</div>
+<div class="task"><strong>Tu dois être capable de :</strong> dérouler à la main les 5 étapes d'une conversion SAR <span class="sigle">(<i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle)</span> de 5 bits (Vref = 4 V, Vin = 2,7 V).</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 
 <div class="ix mcq first">
@@ -740,7 +744,7 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 </div>
 
 <h3>Étape 1 : l'échantillonnage (sampling)</h3>
-<p>L'interrupteur se ferme et le condensateur se charge à travers la résistance : V<sub>C</sub>(t) = V<sub>in</sub> (1 − e<sup>−t/RC</sup>). Il faut laisser l'interrupteur fermé assez longtemps pour que V<sub>C</sub> arrive à <strong>moins de ½ LSB</strong> de V<sub>in</sub>. Ce temps est programmable (registres SMPR1/SMPR2, en nombre de cycles d'horloge ADC). Puis l'interrupteur s'ouvre : la tension est « bloquée » pendant la conversion.</p>
+<p>L'interrupteur se ferme et le condensateur se charge à travers la résistance : V<sub>C</sub>(t) = V<sub>in</sub> (1 − e<sup>−t/RC</sup>). Il faut laisser l'interrupteur fermé assez longtemps pour que V<sub>C</sub> arrive à <strong>moins de ½ LSB</strong> de V<sub>in</sub>. Ce temps est programmable (registres SMPR1/SMPR2 <span class="sigle">(SMPR1 : <i>SaMPle time Register</i> : règle la durée d'échantillonnage de chaque canal)</span>, en nombre de cycles d'horloge ADC). Puis l'interrupteur s'ouvre : la tension est « bloquée » pendant la conversion.</p>
 
 <h3>Étape 2 : la conversion = recherche binaire</h3>
 <p>Le SAR détermine les bits un par un, du poids fort au poids faible. À chaque cycle : mettre le bit courant à 1, faire convertir le code par le DAC interne, comparer à V<sub>sample</sub> ; si V<sub>dac</sub> ≤ V<sub>sample</sub>, <strong>garder</strong> le bit à 1, sinon le remettre à 0. <strong>N bits → N cycles.</strong></p>
@@ -810,7 +814,7 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 <p>Exemple du cours : f<sub>ADC</sub> = 16 MHz, 4 cycles d'échantillonnage. 12 bits : 4 + 12 = 16 cycles = 1 µs. 6 bits : 4 + 6 = 10 cycles = 0,625 µs. La résolution se paie en vitesse.</p>
 
 <div class="ix mcq">
-  <p class="ix-q">Question du guide de révision (ancien examen). HSI à 16 MHz, prescaler /4, sample time de 9 cycles, précision de 10 bits. Fréquence d'échantillonnage maximale ?</p>
+  <p class="ix-q">Question du guide de révision (ancien examen). HSI <span class="sigle">(<i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz)</span> à 16 MHz, prescaler /4, sample time de 9 cycles, précision de 10 bits. Fréquence d'échantillonnage maximale ?</p>
   
   <div class="opts"><button class="opt">16 MHz</button><button class="opt">16 MHz/4 = 4 MHz</button><button class="opt">16 MHz/4/9 = 0,44 MHz</button><button class="opt">16 MHz/4/10 = 0,4 MHz</button><button class="opt">16 MHz/4/9/10 = 0,044 MHz</button><button class="opt" data-ok>16 MHz/4/19 = 0,21 MHz</button><button class="opt">Aucune de ces réponses</button></div>
   <details class="hint"><summary>Indice</summary>Les cycles d'échantillonnage et de conversion s'<em>additionnent</em>.</details>
@@ -824,7 +828,7 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 <tr><td>Conversion unique / <strong>continue</strong></td><td>Une seule conversion par démarrage, ou redémarrage automatique en boucle.</td></tr>
 <tr><td>Regular / <strong>injected</strong></td><td>Groupe normal, ou groupe prioritaire qui peut interrompre le groupe regular (comme une interruption).</td></tr>
 <tr><td>Déclenchement</td><td>Par logiciel (Pac-Man) ou par un événement matériel, ex. TRGO d'un timer → échantillonnage parfaitement régulier.</td></tr>
-<tr><td>Lecture du résultat</td><td>Polling (attendre le flag EOC, comme Pac-Man), interruption (EOC → ISR qui lit DR) ou <strong>DMA</strong> (le DMA copie DR en mémoire après chaque conversion).</td></tr>
+<tr><td>Lecture du résultat</td><td>Polling (attendre le flag EOC <span class="sigle">(<i>End Of Conversion</i> : flag de fin de conversion)</span>, comme Pac-Man), interruption (EOC → ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span> qui lit DR <span class="sigle">(<i>Data Register</i> : registre de données du périphérique)</span>) ou <strong>DMA</strong> (le DMA copie DR en mémoire après chaque conversion).</td></tr>
 <tr><td>Analog watchdog</td><td>Le matériel compare chaque résultat à deux seuils (haut, bas) et lève une interruption si on sort de la zone, sans logiciel.</td></tr>
 <tr><td>Alignement</td><td>Résultat aligné à droite ou à gauche dans le registre de 16 bits.</td></tr>
 </table>
@@ -945,7 +949,7 @@ e) <strong>Oui.</strong> Le SAR fait 1 bit par cycle : 5 cycles à 10 MHz = 0,5 
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
@@ -1152,6 +1156,53 @@ ADC Pac-Man : ADC1 IN8 (potentiomètre → volume), 12 bits, polling, f_ADC = 21
 </ul>
 <p style="color:var(--quiet)">Thème suivant : la communication UART, I2C et SPI (<a href="revision_6_communication.html">revision_6_communication.html</a>).</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>CAN</td><td>Convertisseur Analogique-Numérique [ADC en anglais]</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>CMAR</td><td><i>Channel Memory Address Register</i> : adresse en mémoire du transfert DMA</td></tr>
+<tr><td>CNA</td><td>Convertisseur Numérique-Analogique [DAC en anglais]</td></tr>
+<tr><td>CNDTR</td><td><i>Channel Number of Data To transfer Register</i> : nombre de données à transférer</td></tr>
+<tr><td>CPAR</td><td><i>Channel Peripheral Address Register</i> : adresse du périphérique pour le DMA</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>CR1</td><td><i>Control Register 1</i> : registre de configuration principal du périphérique</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DHR12R1</td><td><i>Data Holding Register</i> : registre où l'on écrit la valeur à convertir [12R1 = 12 bits, alignée à droite, canal 1]</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DR</td><td><i>Data Register</i> : registre de données du périphérique</td></tr>
+<tr><td>EOC</td><td><i>End Of Conversion</i> : flag de fin de conversion</td></tr>
+<tr><td>HSI</td><td><i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz</td></tr>
+<tr><td>HT</td><td><i>Half Transfer</i> : la moitié du transfert est faite</td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IN8</td><td><i>INput</i> 8 : entrée [canal] 8 de l'ADC</td></tr>
+<tr><td>IRQn</td><td><i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>LUT</td><td><i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus]</td></tr>
+<tr><td>MIDI</td><td><i>Musical Instrument Digital Interface</i> : norme qui numérote les notes de musique</td></tr>
+<tr><td>NDT</td><td><i>Number of Data to Transfer</i> : nombre de données à transférer</td></tr>
+<tr><td>PA4</td><td>broche [<i>pin</i>] 4 du port A</td></tr>
+<tr><td>PCLK2</td><td><i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2]</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>RAM</td><td><i>Random Access Memory</i> : mémoire vive, où sont les variables</td></tr>
+<tr><td>RC</td><td>circuit Résistance-Condensateur</td></tr>
+<tr><td>SAR</td><td><i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle</td></tr>
+<tr><td>SMPR1</td><td><i>SaMPle time Register</i> : règle la durée d'échantillonnage de chaque canal</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>STM32F446</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>TC</td><td><i>Transfer Complete</i> : transfert (ou transmission) terminé</td></tr>
+<tr><td>TE</td><td><i>Transfer Error</i> : erreur de transfert</td></tr>
+<tr><td>TIM4</td><td><i>TIMer</i> numéro 4 : un des périphériques timers</td></tr>
+<tr><td>TRGO</td><td><i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC]</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+</table>
 </main>
 <script>
 (function () {

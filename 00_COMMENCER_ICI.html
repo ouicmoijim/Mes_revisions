@@ -72,6 +72,10 @@
   svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
   .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
   .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 <style>
   .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
@@ -97,21 +101,21 @@
 
 <h2>Les 7 thèmes de l'examen</h2>
 <div class="big">
-  <div><strong>Le CPU calcule</strong><br><small>2 : nombres décimaux<br>3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>2 : nombres décimaux<br>3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>1 : réagir aux événements</small></div><span>⇄</span>
-  <div><strong>Les périphériques</strong><br><small>4 : timers · 5 : DAC/ADC/DMA<br>6 : UART/I2C/SPI</small></div>
+  <div><strong>Les périphériques</strong><br><small>4 : timers · 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div><strong>7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout dans un vrai jeu</small></div></div>
 
 <table>
 <tr><th>#</th><th>Document</th><th>En une phrase</th><th>Priorité</th><th>Durée</th></tr>
-<tr><td>1</td><td><a href="1_mes_documents/revision_1_interruptions.html">Interruptions</a></td><td>Comment le processeur s'arrête pour réagir à un événement, puis reprend.</td><td style="color:var(--bad)">Très haute</td><td>2 h 30</td></tr>
+<tr><td>1</td><td><a href="1_mes_documents/revision_1_interruptions.html">Interruptions</a><br><a href="1_mes_documents/diaporama_1_interruptions.html" style="font-size:.88em">Diaporama de synthèse (13 diapos)</a></td><td>Comment le processeur s'arrête pour réagir à un événement, puis reprend.</td><td style="color:var(--bad)">Très haute</td><td>2 h 30</td></tr>
 <tr><td>2</td><td><a href="1_mes_documents/revision_2_decimaux.html">Nombres décimaux</a></td><td>Ranger et calculer des nombres à virgule avec des bits (virgule fixe, float).</td><td style="color:var(--bad)">Très haute</td><td>2 h 30</td></tr>
 <tr><td>3</td><td><a href="1_mes_documents/revision_3_cpp_asm.html">C++ ⇄ assembleur</a></td><td>Ce que devient une classe C++ en mémoire et en assembleur.</td><td style="color:var(--bad)">Très haute</td><td>2 h 30</td></tr>
-<tr><td>4</td><td><a href="1_mes_documents/revision_4_timers.html">Timers</a></td><td>Compter le temps, produire un signal (PWM), mesurer une durée.</td><td style="color:var(--warn)">Haute</td><td>1 h 45</td></tr>
+<tr><td>4</td><td><a href="1_mes_documents/revision_4_timers.html">Timers</a></td><td>Compter le temps, produire un signal (PWM <span class="sigle">(<i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span>), mesurer une durée.</td><td style="color:var(--warn)">Haute</td><td>1 h 45</td></tr>
 <tr><td>5</td><td><a href="1_mes_documents/revision_5_convertisseurs.html">DAC / ADC / DMA</a></td><td>Passer du nombre à la tension (son) et de la tension au nombre (capteur).</td><td style="color:var(--warn)">Haute</td><td>2 h</td></tr>
 <tr><td>6</td><td><a href="1_mes_documents/revision_6_communication.html">Communication</a></td><td>Faire parler la carte avec un capteur, un écran, une autre carte.</td><td style="color:var(--warn)">Moyenne-haute</td><td>2 h</td></tr>
-<tr><td>7</td><td><a href="1_mes_documents/revision_7_labos.html">Pac-Man et labos</a></td><td>Visite guidée du code Pac-Man, techniques de Snake, GPIO.</td><td style="color:var(--warn)">Moyenne-haute</td><td>2 h 30</td></tr>
+<tr><td>7</td><td><a href="1_mes_documents/revision_7_labos.html">Pac-Man et labos</a></td><td>Visite guidée du code Pac-Man, techniques de Snake, GPIO <span class="sigle">(<i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…])</span>.</td><td style="color:var(--warn)">Moyenne-haute</td><td>2 h 30</td></tr>
 </table>
 
 <h2>Comment le dossier est rangé</h2>
@@ -155,6 +159,22 @@
   Réponse simple en 2 à 4 phrases, en quelques secondes. Ou tape seulement <code>r</code> pour poser plusieurs questions à la suite (Entrée vide pour quitter) : pas besoin de guillemets dans ce mode, pratique avec les apostrophes. Chaque question est envoyée seule, sans l'historique d'une conversation, avec un petit modèle : ça consomme très peu.
 </div>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…]</td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+</table>
 </main>
 </body>
 </html>

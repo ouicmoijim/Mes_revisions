@@ -207,6 +207,10 @@
   .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
   .wave { margin-top: 8px; }
   select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
 </style>
 </head>
 <body data-checks="ele3312-labos-checks">
@@ -235,21 +239,21 @@
 </div>
 <p style="margin:10px 0 2px"><strong>La vue d'ensemble du cours</strong> (le cadre jaune = là où tu es) :</p>
 <div class="big">
-  <div><strong>Le CPU calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
+  <div><strong>Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> calcule</strong><br><small>thème 2 : nombres décimaux<br>thème 3 : C++ ⇄ assembleur</small></div><span>⇄</span>
   <div><strong>Les interruptions</strong><br><small>thème 1 : réagir aux événements<br>sans attendre</small></div><span>⇄</span>
-  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA<br>thème 6 : UART/I2C/SPI</small></div>
+  <div><strong>Les périphériques</strong><br><small>thème 4 : timers · thème 5 : DAC/ADC/DMA <span class="sigle">(DAC : <i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension ; ADC : <i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre ; DMA : <i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span><br>thème 6 : UART/I2C/SPI <span class="sigle">(UART : <i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX] ; I2C : <i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses ; SPI : <i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span></small></div>
 </div>
 <div class="big" style="grid-template-columns:1fr"><div class="now"><strong>Thème 7 : le projet Pac-Man</strong> <small>(et Snake) assemble tout : le CPU, les interruptions et tous les périphériques dans un vrai jeu</small></div></div>
 <p><strong>À quoi sert ce thème ?</strong> L'examen pose des questions sur le <strong>code de Pac-Man</strong> et les <strong>techniques de Snake</strong>. Ce document est la <em>synthèse</em> : il montre comment tous les thèmes précédents s'assemblent dans un vrai programme. Le code se trouve dans <code>3_projet_pacman/ELE3312PacMan/</code> (et l'archive sera disponible dans Moodle pendant l'examen).</p>
 <p><strong>Où on se situe :</strong> C'est le dernier thème : il fait appel à tous les autres. Chaque section indique le thème concerné ; si une notion bloque, retourne dans le document de ce thème.</p>
-<p><strong>Ce que l'examen te demandera :</strong> Suivre le chemin d'exécution (d'une interruption jusqu'au jeu) ; dire ce qui s'exécute en interruption ou dans le main ; expliquer le clavier, les callbacks, le protocole ; calculer la disposition mémoire d'une classe du projet ; le buffer circulaire et les directions de Snake ; configurer un GPIO.</p>
+<p><strong>Ce que l'examen te demandera :</strong> Suivre le chemin d'exécution (d'une interruption jusqu'au jeu) ; dire ce qui s'exécute en interruption ou dans le main ; expliquer le clavier, les callbacks, le protocole ; calculer la disposition mémoire d'une classe du projet ; le buffer circulaire et les directions de Snake ; configurer un GPIO <span class="sigle">(<i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…])</span>.</p>
 <p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
 <div class="box key">
   <strong>Pourquoi ce document existe</strong>
-  Le projet Pac-Man paraît énorme (≈ 10 000 lignes), mais <strong>tu n'as besoin d'en comprendre qu'environ 600</strong>. Le reste est du code généré par CubeMX, la HAL de ST, ou des pilotes de fournisseur (écran, MPU-6050) qu'on ne te demandera pas d'expliquer. L'idée de ce document : te donner une <strong>carte</strong>, puis suivre le chemin d'exécution depuis le reset, en reliant chaque morceau de code à un thème du cours. À l'examen, l'archive du projet est disponible dans Moodle : avec cette carte, tu sauras où chercher.
+  Le projet Pac-Man paraît énorme (≈ 10 000 lignes), mais <strong>tu n'as besoin d'en comprendre qu'environ 600</strong>. Le reste est du code généré par CubeMX, la HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span> de ST <span class="sigle">(<i>STMicroelectronics</i> : le fabricant du microcontrôleur [il ajoute les périphériques autour du cœur ARM])</span>, ou des pilotes de fournisseur (écran, MPU-6050 <span class="sigle">(MPU : <i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope])</span>) qu'on ne te demandera pas d'expliquer. L'idée de ce document : te donner une <strong>carte</strong>, puis suivre le chemin d'exécution depuis le reset, en reliant chaque morceau de code à un thème du cours. À l'examen, l'archive du projet est disponible dans Moodle : avec cette carte, tu sauras où chercher.
 </div>
 
 <div class="box tip">
@@ -341,18 +345,18 @@
 <div class="ix mcq first">
   <p class="ix-q">À la mise sous tension, avant même main(), le processeur doit savoir où est la pile et où commencer. Où trouve-t-il ces deux informations ?</p>
   <div class="opts">
-    <button class="opt" data-ok>Aux adresses 0x0 (valeur initiale du SP) et 0x4 (adresse de Reset_Handler) : le début de la table des vecteurs.</button>
+    <button class="opt" data-ok>Aux adresses 0x0 (valeur initiale du SP <span class="sigle">(<i>Stack Pointer</i> : pointeur de pile [registre R13])</span>) et 0x4 (adresse de Reset_Handler) : le début de la table des vecteurs.</button>
     <button class="opt">Dans main.c.</button>
     <button class="opt">Dans un registre spécial réglé en usine.</button>
   </div>
-  <div class="fb">C'est le thème 1 : le matériel charge SP depuis 0x0, puis PC depuis 0x4, et exécute Reset_Handler (en assembleur), qui prépare la mémoire et finit par appeler main.</div>
+  <div class="fb">C'est le thème 1 : le matériel charge SP depuis 0x0, puis PC <span class="sigle">(<i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours)</span> depuis 0x4, et exécute Reset_Handler (en assembleur), qui prépare la mémoire et finit par appeler main.</div>
 </div>
 
 
 <ol class="steps">
   <li><strong>Reset</strong> : le processeur lit le mot à l'adresse 0x0 (valeur initiale du SP, <code>_estack</code>) puis le mot à 0x4 (adresse de <code>Reset_Handler</code>), et saute (thème 1).</li>
-  <li><strong><code>Reset_Handler</code></strong> (assembleur, fichier startup) : appelle <code>SystemInit</code>, copie la section <code>.data</code> (variables initialisées) de la flash vers la RAM, met <code>.bss</code> à zéro (variables non initialisées), appelle <code>__libc_init_array</code> (<strong>c'est ici que s'exécutent les constructeurs des objets C++ globaux</strong>, comme <code>Game game;</code>), puis <code>bl main</code>.</li>
-  <li><strong><code>main()</code></strong> : <code>HAL_Init()</code> (règle notamment le SysTick à 1 ms), <code>SystemClock_Config()</code> (PLL → 84 MHz), puis les <code>MX_xxx_Init()</code> générés par CubeMX pour chaque périphérique (GPIO, DMA, USART2, DAC, TIM6, TIM2, TIM4, SPI1, UART5, I2C3, ADC1, TIM1, TIM5, TIM12).</li>
+  <li><strong><code>Reset_Handler</code></strong> (assembleur, fichier startup) : appelle <code>SystemInit</code>, copie la section <code>.data</code> (variables initialisées) de la flash vers la RAM <span class="sigle">(<i>Random Access Memory</i> : mémoire vive, où sont les variables)</span>, met <code>.bss</code> à zéro (variables non initialisées), appelle <code>__libc_init_array</code> (<strong>c'est ici que s'exécutent les constructeurs des objets C++ globaux</strong>, comme <code>Game game;</code>), puis <code>bl main</code>.</li>
+  <li><strong><code>main()</code></strong> : <code>HAL_Init()</code> (règle notamment le SysTick à 1 ms), <code>SystemClock_Config()</code> (PLL <span class="sigle">(<i>Phase-Locked Loop</i> : circuit qui multiplie la fréquence d'horloge)</span> → 84 MHz), puis les <code>MX_xxx_Init()</code> générés par CubeMX pour chaque périphérique (GPIO, DMA, USART2 <span class="sigle">(<i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge)</span>, DAC, TIM6 <span class="sigle">(<i>TIMer</i> numéro 6 : un des périphériques timers)</span>, TIM2, TIM4, SPI1, UART5, I2C3, ADC1, TIM1, TIM5, TIM12).</li>
   <li><strong>USER CODE BEGIN 2</strong> : le code écrit à la main.</li>
 </ol>
 
@@ -421,7 +425,7 @@ Game game;                                       <span class="cm">// objet globa
 <!-- ============================================================ -->
 <h2 id="s3">3. L'architecture en couches</h2>
 <p class="goal"><strong>But :</strong> voir qui parle à qui : le jeu, les pilotes, la HAL et le matériel, et quel pilote utilise quel périphérique.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque pilote (clavier, son, distance, UART, ADC, LED, mouvement), quel périphérique il utilise et avec quel thème du cours il est lié.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque pilote (clavier, son, distance, UART, ADC, LED <span class="sigle">(<i>Light-Emitting Diode</i> : diode électroluminescente)</span>, mouvement), quel périphérique il utilise et avec quel thème du cours il est lié.</div>
 <div class="diff">Difficulté : 2/5 · facile</div>
 
 <div class="ix mcq first">
@@ -446,14 +450,14 @@ Game game;                                       <span class="cm">// objet globa
 <p>Le tableau le plus utile de ce document :</p>
 <table>
 <tr><th>Pilote</th><th>Périphérique</th><th>Comment</th><th>Utilisé dans</th><th>Thème / labo</th></tr>
-<tr><td class="mono">Keypad</td><td>GPIOC</td><td>Balayage ligne par ligne, registres <code>ODR</code>/<code>IDR</code> directement</td><td>Menu</td><td>GPIO, labo 3</td></tr>
-<tr><td class="mono">Display</td><td>SPI1 + GPIO (CS, D/C)</td><td>Pilote fournisseur ILI9341</td><td>partout</td><td>SPI</td></tr>
+<tr><td class="mono">Keypad</td><td>GPIOC</td><td>Balayage ligne par ligne, registres <code>ODR</code> <span class="sigle">(<i>Output Data Register</i> : on y écrit l'état des sorties)</span>/<code>IDR</code> <span class="sigle">(<i>Input Data Register</i> : on y lit l'état des broches)</span> directement</td><td>Menu</td><td>GPIO, labo 3</td></tr>
+<tr><td class="mono">Display</td><td>SPI1 + GPIO (CS <span class="sigle">(<i>Chip Select</i> : sélection de puce [même rôle que SS] ; dans un paquet, CS veut aussi dire <i>checksum</i> [somme de contrôle])</span>, D/C)</td><td>Pilote fournisseur ILI9341</td><td>partout</td><td>SPI</td></tr>
 <tr><td class="mono">Motion</td><td>I2C3</td><td><code>HAL_I2C_Mem_Read</code> de 14 octets à partir de 0x3B (bloquant)</td><td>Labyrinthe</td><td>I2C, labo 4</td></tr>
-<tr><td class="mono">Sound</td><td>DAC + TIM4 + DMA1 Stream 5</td><td>TRGO à 40 kHz, DMA circulaire, double buffer, LUT de sinus</td><td>Combat</td><td>DAC/DMA, labo 4</td></tr>
-<tr><td class="mono">Distance</td><td>TIM2 (CH1 capture, CH2 PWM)</td><td>TRIG 10 µs en PWM, ECHO en input capture « both edges »</td><td>Combat</td><td>Timers, labo 5</td></tr>
+<tr><td class="mono">Sound</td><td>DAC + TIM4 + DMA1 Stream 5</td><td>TRGO <span class="sigle">(<i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC])</span> à 40 kHz, DMA circulaire, double buffer, LUT <span class="sigle">(<i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus])</span> de sinus</td><td>Combat</td><td>DAC/DMA, labo 4</td></tr>
+<tr><td class="mono">Distance</td><td>TIM2 (CH1 <span class="sigle">(<i>CHannel</i> : canal 1 du timer, relié à une broche)</span> capture, CH2 PWM <span class="sigle">(<i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span>)</td><td>TRIG 10 µs en PWM, ECHO en input capture « both edges »</td><td>Combat</td><td>Timers, labo 5</td></tr>
 <tr><td class="mono">Adc</td><td>ADC1 canal 8</td><td>Une conversion logicielle + polling, 12 bits</td><td>Combat (volume)</td><td>ADC, labo 5</td></tr>
-<tr><td class="mono">RgbLed</td><td>TIM1 CH2-4</td><td>PWM mode 1, CCR = couleur × ARR / 255</td><td>Menu</td><td>PWM, labo 5</td></tr>
-<tr><td class="mono">Uart</td><td>UART5</td><td>Émission bloquante, réception IT 1 octet → buffer circulaire → <code>poll()</code></td><td>toutes les phases</td><td>UART, labo 5</td></tr>
+<tr><td class="mono">RgbLed</td><td>TIM1 CH2-4</td><td>PWM mode 1, CCR <span class="sigle">(<i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span> = couleur × ARR <span class="sigle">(<i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0)</span> / 255</td><td>Menu</td><td>PWM, labo 5</td></tr>
+<tr><td class="mono">Uart</td><td>UART5</td><td>Émission bloquante, réception IT <span class="sigle">(<i>InTerrupt</i> : mode par interruption [suffixe <code>_IT</code> des fonctions HAL])</span> 1 octet → buffer circulaire → <code>poll()</code></td><td>toutes les phases</td><td>UART, labo 5</td></tr>
 <tr><td>(main.c)</td><td>SysTick</td><td><code>HAL_SYSTICK_Callback</code> lève les flags du jeu (20 ms) et du clavier (2 ms)</td><td>boucle principale</td><td>Interruptions, labo 3</td></tr>
 <tr><td>(main.c)</td><td>USART2</td><td><code>printf</code> → <code>__io_putchar</code> → <code>HAL_UART_Transmit</code></td><td>débogage</td><td>UART</td></tr>
 </table>
@@ -498,7 +502,7 @@ Game game;                                       <span class="cm">// objet globa
     <button class="opt">Elle appelle HAL_Delay(20) à chaque tour.</button>
     <button class="opt">Elle compte les tours de boucle.</button>
   </div>
-  <div class="fb">Patron « flag levé dans l'ISR, traitement dans le main ». Entre deux images, la boucle continue de lire les messages UART aussi vite que possible : HAL_Delay bloquerait tout.</div>
+  <div class="fb">Patron « flag levé dans l'ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span>, traitement dans le main ». Entre deux images, la boucle continue de lire les messages UART aussi vite que possible : HAL_Delay bloquerait tout.</div>
 </div>
 
 
@@ -635,7 +639,7 @@ Game game;                                       <span class="cm">// objet globa
 <table>
 <tr><th>Callback (C)</th><th>Fichier</th><th>Rebondit vers</th><th>Déclenchée par (vecteur → HAL)</th></tr>
 <tr><td class="mono">HAL_SYSTICK_Callback</td><td>main.c</td><td>(reste en C : flags)</td><td><code>SysTick_Handler</code> (0x3C) → <code>HAL_IncTick</code> + callback (si activée dans le .ioc)</td></tr>
-<tr><td class="mono">HAL_TIM_IC_CaptureCallback</td><td>distance.cpp</td><td><code>Distance::onCapture</code></td><td><code>TIM2_IRQHandler</code> (IRQn 28, 0xB0) → <code>HAL_TIM_IRQHandler</code></td></tr>
+<tr><td class="mono">HAL_TIM_IC_CaptureCallback</td><td>distance.cpp</td><td><code>Distance::onCapture</code></td><td><code>TIM2_IRQHandler</code> (IRQn <span class="sigle">(<i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS)</span> 28, 0xB0) → <code>HAL_TIM_IRQHandler</code></td></tr>
 <tr><td class="mono">HAL_DAC_ConvHalfCpltCallbackCh1<br>HAL_DAC_ConvCpltCallbackCh1</td><td>sound.cpp</td><td><code>Sound::fillHalf(0)</code> / <code>fillHalf(1)</code></td><td><code>DMA1_Stream5_IRQHandler</code> (IRQn 16, 0x80) → <code>HAL_DMA_IRQHandler</code></td></tr>
 <tr><td class="mono">HAL_UART_RxCpltCallback<br>HAL_UART_ErrorCallback</td><td>uart.cpp</td><td><code>Uart::onRxComplete</code> / <code>onRxError</code></td><td><code>UART5_IRQHandler</code> (IRQn 53, 0x114) → <code>HAL_UART_IRQHandler</code></td></tr>
 </table>
@@ -820,7 +824,7 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 <ul>
   <li>Les touches <strong>4</strong> et <strong>6</strong> déplacent un curseur de ±2 pixels par image. Si x &lt; 76 : le joueur est le fantôme ; si x &gt; 230 : il est Pac-Man.</li>
   <li>Le choix est envoyé à l'autre carte : <code>uart-&gt;send(msg_pack_player_choice(...))</code>. Si l'autre carte choisit en premier, <code>Menu::handleRemote</code> attribue automatiquement le personnage restant.</li>
-  <li>La LED RGB prend la couleur du personnage : <code>rgb-&gt;setColorRGB(100, 50, 0)</code> pour Pac-Man (orangé), <code>(50, 0, 0)</code> pour le fantôme (rouge).</li>
+  <li>La LED RGB <span class="sigle">(<i>Red Green Blue</i> : rouge, vert, bleu)</span> prend la couleur du personnage : <code>rgb-&gt;setColorRGB(100, 50, 0)</code> pour Pac-Man (orangé), <code>(50, 0, 0)</code> pour le fantôme (rouge).</li>
   <li>Détail de C : <code>uint16_t step = -2;</code> donne 65 534, et <code>x += step</code> sur un <code>uint16_t</code> donne bien x − 2 grâce à l'arithmétique modulo 2<sup>16</sup>.</li>
 </ul>
 
@@ -910,7 +914,7 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 };</code></pre>
 <ol type="a">
   <li>Donnez l'offset de chaque attribut et <code>sizeof(Keypad)</code>. (1,5 pt)</li>
-  <li>Traduisez <code>isKeyPressed</code> en assembleur ARM Thumb-2. (2 pts)</li>
+  <li>Traduisez <code>isKeyPressed</code> en assembleur ARM <span class="sigle">(<i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions)</span> Thumb-2. (2 pts)</li>
   <li>Proposez son nom manglé. (0,5 pt)</li>
 </ol>
 <details class="hint"><summary>Indice</summary>Les membres <code>static</code> ne sont pas stockés dans l'objet. <code>this</code> est dans R0, <code>code</code> dans R1. Un <code>bool</code> se charge avec LDRB.</details>
@@ -937,12 +941,12 @@ c) <code>_ZNK6Keypad12isKeyPressedE7KeyCode</code> : N…E = nom qualifié, <str
 <h4>Exercice E2 (3 points, maximum 8 minutes). Attributs de <code>Distance</code> : <code>float distance; float minDistance; float maxDistance; TIM_HandleTypeDef *htim; volatile uint32_t echoDuration; volatile uint32_t echoReadyFlag; uint32_t startEcho; uint32_t isFirstCaptured;</code></h4>
 <ol type="a">
   <li>Offsets et taille. (1 pt)</li>
-  <li>Traduisez <code>float Distance::getDistance() const { return distance; }</code> (la FPU est utilisée, ABI « hard float »). (1 pt)</li>
+  <li>Traduisez <code>float Distance::getDistance() const { return distance; }</code> (la FPU <span class="sigle">(<i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code>)</span> est utilisée, ABI <span class="sigle">(<i>Application Binary Interface</i> : les règles binaires communes [appels de fonctions, noms] qui permettent de lier du code compilé séparément)</span> « hard float »). (1 pt)</li>
   <li>Traduisez le début de <code>update_distance</code> : <code>if (echoReadyFlag != 1) return; echoReadyFlag = 0;</code> (1 pt)</li>
 </ol>
 <details><summary>Solution</summary>
 a) distance 0, minDistance 4, maxDistance 8, htim 12, echoDuration 16, echoReadyFlag 20, startEcho 24, isFirstCaptured 28 → <strong>sizeof = 32</strong>.<br>
-b) Un float est retourné dans s0 : <code>VLDR S0, [R0]</code> puis <code>BX LR</code>.<br>
+b) Un float est retourné dans s0 : <code>VLDR S0, [R0]</code> puis <code>BX LR</code> <span class="sigle">(<i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour)</span>.<br>
 c)
 <pre><code>    LDR   R1, [R0, #20]      @ echoReadyFlag (volatile : on le relit vraiment en mémoire)
     CMP   R1, #1
@@ -1070,7 +1074,7 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 <!-- ============================================================ -->
 <h2 id="s10">10. Théorie du labo 3 : GPIO et memory-mapped I/O</h2>
 <p class="goal"><strong>But :</strong> comprendre comment le CPU accède aux périphériques par des adresses mémoire, et configurer un GPIO (labo 3).</p>
-<div class="task"><strong>Tu dois être capable de :</strong> configurer une broche GPIO au niveau des registres (MODER, OTYPER, PUPDR) et lire IDR.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> configurer une broche GPIO au niveau des registres (MODER <span class="sigle">(<i>MODE Register</i> : choisit entrée, sortie, fonction alternative ou analogique pour chaque broche)</span>, OTYPER <span class="sigle">(<i>Output TYPE Register</i> : sortie push-pull ou open-drain)</span>, PUPDR <span class="sigle">(<i>Pull-Up/Pull-Down Register</i> : active une résistance de rappel vers 1 ou vers 0)</span>) et lire IDR.</div>
 <div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="ix mcq first">
@@ -1080,7 +1084,7 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
     <button class="opt">Le processeur a une instruction spéciale pour les GPIO.</button>
     <button class="opt">La HAL intercepte l'écriture.</button>
   </div>
-  <div class="fb">Tout est une adresse : flash à 0x0800 0000, SRAM à 0x2000 0000, périphériques à partir de 0x4000 0000. GPIOC est une struct C placée à 0x4002 0800 ; ODR est à l'offset 0x14.</div>
+  <div class="fb">Tout est une adresse : flash à 0x0800 0000, SRAM <span class="sigle">(<i>Static RAM</i> : la mémoire vive du microcontrôleur)</span> à 0x2000 0000, périphériques à partir de 0x4000 0000. GPIOC est une struct C placée à 0x4002 0800 ; ODR est à l'offset 0x14.</div>
 </div>
 
 
@@ -1090,9 +1094,9 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 <tr><th>Plage</th><th>Contenu</th></tr>
 <tr><td class="mono">0x0800 0000 …</td><td>Flash (le programme)</td></tr>
 <tr><td class="mono">0x2000 0000 – 0x2001 FFFF</td><td>SRAM (128 Ko : variables, pile, tas)</td></tr>
-<tr><td class="mono">0x4000 0000 …</td><td>Périphériques (APB1 : TIM2-7, USART2, UART5, I2C3, DAC… ; APB2 : TIM1, ADC1, SPI1…)</td></tr>
-<tr><td class="mono">0x4002 0000 …</td><td>GPIOA (0x4002 0000), GPIOB (0x4002 0400), <strong>GPIOC (0x4002 0800)</strong>, … sur le bus AHB1</td></tr>
-<tr><td class="mono">0xE000 E000 …</td><td>Périphériques du cœur : SysTick (0xE000 E010), NVIC (0xE000 E100), SCB</td></tr>
+<tr><td class="mono">0x4000 0000 …</td><td>Périphériques (APB1 <span class="sigle">(<i>Advanced Peripheral Bus</i> : bus plus lent des périphériques [APB1 et APB2])</span> : TIM2-7, USART2, UART5, I2C3, DAC… ; APB2 : TIM1, ADC1, SPI1…)</td></tr>
+<tr><td class="mono">0x4002 0000 …</td><td>GPIOA (0x4002 0000), GPIOB (0x4002 0400), <strong>GPIOC (0x4002 0800)</strong>, … sur le bus AHB1 <span class="sigle">(<i>Advanced High-performance Bus</i> : bus rapide qui relie le processeur à la mémoire et aux GPIO)</span></td></tr>
+<tr><td class="mono">0xE000 E000 …</td><td>Périphériques du cœur : SysTick (0xE000 E010), NVIC <span class="sigle">(<i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions)</span> (0xE000 E100), SCB <span class="sigle">(<i>System Control Block</i> : bloc de registres de configuration du processeur)</span></td></tr>
 </table>
 
 <h3>Les registres d'un port GPIO</h3>
@@ -1103,7 +1107,7 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 <tr><td class="mono">PUPDR</td><td>0x0C</td><td>2 bits par broche : 00 aucune, 01 <strong>pull-up</strong>, 10 pull-down</td></tr>
 <tr><td class="mono">IDR</td><td>0x10</td><td>Lecture de l'état des broches</td></tr>
 <tr><td class="mono">ODR</td><td>0x14</td><td>Valeur écrite sur les broches de sortie</td></tr>
-<tr><td class="mono">BSRR</td><td>0x18</td><td>Écriture atomique : bits 0-15 mettent la broche à 1, bits 16-31 la mettent à 0</td></tr>
+<tr><td class="mono">BSRR <span class="sigle">(<i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres)</span></td><td>0x18</td><td>Écriture atomique : bits 0-15 mettent la broche à 1, bits 16-31 la mettent à 0</td></tr>
 </table>
 
 <div class="box trap">
@@ -1119,7 +1123,7 @@ GPIOC-&gt;OTYPER |=  (1u &lt;&lt; 4);                                   <span cl
 GPIOC-&gt;MODER  &amp;= ~(3u &lt;&lt; 0);                                   <span class="cm">// PC0 : 00 = entrée</span>
 GPIOC-&gt;PUPDR  &amp;= ~(3u &lt;&lt; 0);   GPIOC-&gt;PUPDR |= (1u &lt;&lt; 0);    <span class="cm">// PC0 : 01 = pull-up</span>
 uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <span class="cm">// 0 = touche appuyée</span></code></pre>
-(Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details>
+(Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code> <span class="sigle">(RCC : <i>Reset and Clock Control</i> : le périphérique qui distribue [et active] les horloges ; AHB1ENR : <i>AHB1 clock ENable Register</i> : registre du RCC qui active l'horloge des périphériques de ce bus)</span>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details>
 <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Chaque broche n possède un champ de 2 bits dans MODER et PUPDR (bits 2n+1:2n) et un seul bit dans OTYPER (bit n) : PC4 → décalage 2 × 4 = 8 dans MODER, PC0 → décalage 0. On efface toujours le champ (<code>&amp;= ~(3u &lt;&lt; pos)</code>) avant d'écrire le code voulu (<code>|=</code>), sinon d'anciens bits resteraient. Les codes à connaître : MODER 01 = sortie, 00 = entrée ; OTYPER 1 = open-drain ; PUPDR 01 = pull-up ; pour lire, on prend le bit n de IDR.</div></details></div>
 
 
@@ -1157,7 +1161,7 @@ uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <spa
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
 <p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
-<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM <span class="sigle">(Questions à Choix Multiples)</span> et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
 <div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples sur Pac-Man</h3>
 
@@ -1196,7 +1200,7 @@ uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <spa
 <div class="ix mcq" data-label="A5">
   <p class="ix-q">Dans <code>Keypad::update</code>, pourquoi l'expression <code>(~gpio-&gt;IDR) &amp; 0xF</code> ?</p>
   
-  <div class="opts"><button class="opt" data-ok>Les colonnes sont actives au niveau bas (pull-up) : on inverse pour avoir 1 = appuyé, et on garde PC0-PC3</button><button class="opt">Pour lire les lignes PC4-PC8</button><button class="opt">Pour effacer le flag d'interruption du GPIO</button><button class="opt">Pour convertir en ASCII</button><button class="opt">Pour mettre les lignes à 0</button></div>
+  <div class="opts"><button class="opt" data-ok>Les colonnes sont actives au niveau bas (pull-up) : on inverse pour avoir 1 = appuyé, et on garde PC0-PC3</button><button class="opt">Pour lire les lignes PC4-PC8</button><button class="opt">Pour effacer le flag d'interruption du GPIO</button><button class="opt">Pour convertir en ASCII <span class="sigle">(<i>American Standard Code for Information Interchange</i> : code qui associe un nombre à chaque caractère)</span></button><button class="opt">Pour mettre les lignes à 0</button></div>
   
   <div class="fb"><strong>A.</strong></div>
 </div>
@@ -1261,11 +1265,11 @@ uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <spa
 
 <div class="q">
 <h4>Question B1 (5 points, maximum 12 minutes) : suivre un octet</h4>
-<p>L'autre carte envoie un message <code>Combat</code>. Décrivez, dans l'ordre, le chemin d'un octet depuis la broche RX de UART5 jusqu'à l'appel de <code>combat.handleRemote(msg)</code>. Pour chaque étape, nommez la fonction, le fichier si vous le connaissez, et précisez si elle s'exécute en interruption ou dans le main.</p>
+<p>L'autre carte envoie un message <code>Combat</code>. Décrivez, dans l'ordre, le chemin d'un octet depuis la broche RX <span class="sigle">(<i>Receive</i> : le fil de réception)</span> de UART5 jusqu'à l'appel de <code>combat.handleRemote(msg)</code>. Pour chaque étape, nommez la fonction, le fichier si vous le connaissez, et précisez si elle s'exécute en interruption ou dans le main.</p>
 <details class="hint"><summary>Indice</summary>Vecteur → gestionnaire HAL → callback C → méthode de l'objet → buffer circulaire… puis, plus tard, le main.</details>
 <details><summary>Solution</summary>
 <ol>
-  <li>Le périphérique UART5 reçoit la trame, met l'octet dans DR et lève RXNE ; l'interruption (armée par <code>HAL_UART_Receive_IT</code>) devient pendante dans le NVIC.</li>
+  <li>Le périphérique UART5 reçoit la trame, met l'octet dans DR <span class="sigle">(<i>Data Register</i> : registre de données du périphérique)</span> et lève RXNE <span class="sigle">(<i>Receive data register Not Empty</i> : un octet reçu attend d'être lu)</span> ; l'interruption (armée par <code>HAL_UART_Receive_IT</code>) devient pendante dans le NVIC.</li>
   <li><strong>Interruption</strong> : <code>UART5_IRQHandler</code> (stm32f4xx_it.c, vecteur IRQn 53) → <code>HAL_UART_IRQHandler(&amp;huart5)</code> (HAL : lit DR dans <code>rxByte</code>, constate que l'octet demandé est reçu) → <code>HAL_UART_RxCpltCallback</code> (uart.cpp, <code>extern "C"</code>) → <code>activeUart-&gt;onRxComplete(huart)</code> → <code>rx.writeByte(rxByte)</code> (buffer circulaire) → <code>HAL_UART_Receive_IT(handle, &amp;rxByte, 1)</code> (re-armement). Retour d'interruption.</li>
   <li><strong>Main</strong> : au prochain tour de <code>Game::run</code>, <code>uart.poll(msg)</code> lit les octets du buffer (<code>readByte</code>), attend 0xAA, accumule 10 octets, vérifie le checksum, remplit <code>msg</code> (type + <code>memcpy</code> du payload) et renvoie true.</li>
   <li><strong>Main</strong> : le <code>switch</code> voit <code>MsgType::Combat</code> ; si <code>state == GameState::Combat</code>, il appelle <code>combat.handleRemote(msg)</code>, qui décode avec <code>msg_unpack_combat</code> et met à jour la barre adverse (<code>leftBar.updateValue</code>).</li>
@@ -1342,7 +1346,7 @@ Barème indicatif : 1 pt par direction correcte, dont le « + COLS / + ROWS » p
     <span>Baudrate de UART5</span><span><input class="blank" data-ans="115200"></span>
     <span>Adresse I2C 7 bits du MPU-6050 (hex)</span><span><input class="blank" data-ans="0x68"></span>
   </div>
-  <div class="fb">84 MHz (PLL depuis le HSI de 16 MHz) ; 50 images/s (20 ms) ; 40 kHz (TIM4 PSC 83, ARR 24) ; 115 200 bauds 8N1 ; 0x68 (0xD0 une fois décalée avec le bit R/W̄).</div>
+  <div class="fb">84 MHz (PLL depuis le HSI <span class="sigle">(<i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz)</span> de 16 MHz) ; 50 images/s (20 ms) ; 40 kHz (TIM4 PSC <span class="sigle">(<i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1)</span> 83, ARR 24) ; 115 200 bauds 8N1 ; 0x68 (0xD0 une fois décalée avec le bit R/W̄).</div>
 </div>
 <div class="ix order">
   <p class="ix-q">Le chemin d'exécution à savoir réciter.</p>
@@ -1388,6 +1392,71 @@ GPIO : MODER 00 in 01 out 10 AF 11 analog ; OTYPER 1 = OD ; PUPDR 01 up 10 down 
 </ul>
 <p style="color:var(--quiet)">Tu as maintenant fait le tour des 7 thèmes. Prochaine étape : les examens pratiques chronométrés au format Moodle.</p>
 
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>ABI</td><td><i>Application Binary Interface</i> : les règles binaires communes [appels de fonctions, noms] qui permettent de lier du code compilé séparément</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>AF</td><td><i>Alternate Function</i> : la broche est pilotée par un périphérique (UART, timer…)</td></tr>
+<tr><td>AHB1</td><td><i>Advanced High-performance Bus</i> : bus rapide qui relie le processeur à la mémoire et aux GPIO</td></tr>
+<tr><td>AHB1ENR</td><td><i>AHB1 clock ENable Register</i> : registre du RCC qui active l'horloge des périphériques de ce bus</td></tr>
+<tr><td>APB1</td><td><i>Advanced Peripheral Bus</i> : bus plus lent des périphériques [APB1 et APB2]</td></tr>
+<tr><td>ARM</td><td><i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>ASCII</td><td><i>American Standard Code for Information Interchange</i> : code qui associe un nombre à chaque caractère</td></tr>
+<tr><td>BSRR</td><td><i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>CH1</td><td><i>CHannel</i> : canal 1 du timer, relié à une broche</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>CS</td><td><i>Chip Select</i> : sélection de puce [même rôle que SS] ; dans un paquet, CS veut aussi dire <i>checksum</i> [somme de contrôle]</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DR</td><td><i>Data Register</i> : registre de données du périphérique</td></tr>
+<tr><td>FPU</td><td><i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code></td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques [ports A, B, C…]</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>HSI</td><td><i>High-Speed Internal</i> : l'oscillateur interne de 16 MHz</td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IDR</td><td><i>Input Data Register</i> : on y lit l'état des broches</td></tr>
+<tr><td>IRQ</td><td><i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique</td></tr>
+<tr><td>IRQn</td><td><i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>IT</td><td><i>InTerrupt</i> : mode par interruption [suffixe <code>_IT</code> des fonctions HAL]</td></tr>
+<tr><td>LED</td><td><i>Light-Emitting Diode</i> : diode électroluminescente</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour</td></tr>
+<tr><td>LUT</td><td><i>Look-Up Table</i> : table de valeurs calculées d'avance [ex. un sinus]</td></tr>
+<tr><td>MODER</td><td><i>MODE Register</i> : choisit entrée, sortie, fonction alternative ou analogique pour chaque broche</td></tr>
+<tr><td>MPU</td><td><i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope]</td></tr>
+<tr><td>NVIC</td><td><i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions</td></tr>
+<tr><td>OD</td><td><i>Open-Drain</i> : sortie qui peut seulement tirer vers 0</td></tr>
+<tr><td>ODR</td><td><i>Output Data Register</i> : on y écrit l'état des sorties</td></tr>
+<tr><td>ORE</td><td><i>OverRun Error</i> : un octet est arrivé avant que le précédent soit lu</td></tr>
+<tr><td>OTYPER</td><td><i>Output TYPE Register</i> : sortie push-pull ou open-drain</td></tr>
+<tr><td>PC</td><td><i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours</td></tr>
+<tr><td>PC4</td><td>broche [<i>pin</i>] 4 du port C</td></tr>
+<tr><td>PLL</td><td><i>Phase-Locked Loop</i> : circuit qui multiplie la fréquence d'horloge</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PUPDR</td><td><i>Pull-Up/Pull-Down Register</i> : active une résistance de rappel vers 1 ou vers 0</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>QCM</td><td>Questions à Choix Multiples</td></tr>
+<tr><td>RAM</td><td><i>Random Access Memory</i> : mémoire vive, où sont les variables</td></tr>
+<tr><td>RCC</td><td><i>Reset and Clock Control</i> : le périphérique qui distribue [et active] les horloges</td></tr>
+<tr><td>RGB</td><td><i>Red Green Blue</i> : rouge, vert, bleu</td></tr>
+<tr><td>RX</td><td><i>Receive</i> : le fil de réception</td></tr>
+<tr><td>RXNE</td><td><i>Receive data register Not Empty</i> : un octet reçu attend d'être lu</td></tr>
+<tr><td>SCB</td><td><i>System Control Block</i> : bloc de registres de configuration du processeur</td></tr>
+<tr><td>SP</td><td><i>Stack Pointer</i> : pointeur de pile [registre R13]</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>SRAM</td><td><i>Static RAM</i> : la mémoire vive du microcontrôleur</td></tr>
+<tr><td>ST</td><td><i>STMicroelectronics</i> : le fabricant du microcontrôleur [il ajoute les périphériques autour du cœur ARM]</td></tr>
+<tr><td>STM32F446</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>TIM6</td><td><i>TIMer</i> numéro 6 : un des périphériques timers</td></tr>
+<tr><td>TRGO</td><td><i>TRiGger Output</i> : signal de déclenchement envoyé par le timer à un autre périphérique [DAC, ADC]</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+<tr><td>USART2</td><td><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</td></tr>
+</table>
 </main>
 <script>
 (function () {
