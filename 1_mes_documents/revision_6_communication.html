@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -108,7 +109,7 @@
 <div class="byline">ELE3312 · Cours 10, labos 4 et 5 · 20 min à la séance de révision · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <a href="revision_2_decimaux.html">2. Nombres décimaux</a>
@@ -128,7 +129,7 @@
 <p><strong>À quoi sert ce thème ?</strong> Une carte seule ne sert pas à grand-chose : il faut qu'elle <strong>parle à d'autres circuits</strong>. Un capteur (l'accéléromètre, en I2C), un écran (en SPI), une autre carte ou le PC (en UART). Ce thème explique comment des bits voyagent sur quelques fils, et comment on reconstruit des messages complets à partir de ces bits.</p>
 <p><strong>Où on se situe :</strong> Il utilise les interruptions (thème 1 : réception de chaque octet), le DMA (thème 5) et la disposition des struct en mémoire (thème 3 : les messages sont des struct copiées avec <code>memcpy</code>). Dans Pac-Man : le jeu à deux cartes (UART5), l'accéléromètre (I2C3) et l'écran (SPI1).</p>
 <p><strong>Ce que l'examen te demandera :</strong> Dessiner une trame UART, calculer un débit (19200/11) ; l'erreur de baudrate 9600 → 19200 (reçoit 254) ; calculer BRR ; bloquant vs IT vs DMA ; expliquer le protocole de messages de Pac-Man ; la séquence I2C de lecture d'un registre ; les caractéristiques du SPI.</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -157,7 +158,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Carte mentale des trois protocoles</h2>
-<p class="goal">🎯 <strong>But :</strong> avoir une vue d'ensemble des trois protocoles et savoir les distinguer.</p>
+<p class="goal"><strong>But :</strong> avoir une vue d'ensemble des trois protocoles et savoir les distinguer.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour l'UART, l'I2C et le SPI : synchrone ou non, nombre de fils, nombre de maîtres et d'esclaves, présence d'un ACK.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <p>Les trois sont <strong>série</strong> (un bit à la fois sur un fil). Ce qui les distingue : y a-t-il une horloge partagée (synchrone) ou non (asynchrone), combien de fils, combien d'appareils.</p>
 
 <table>
@@ -174,7 +177,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s2">2. L'UART : la trame</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre comment un octet est envoyé sur un fil UART et comment le récepteur le lit sans horloge.</p>
+<p class="goal"><strong>But :</strong> comprendre comment un octet est envoyé sur un fil UART et comment le récepteur le lit sans horloge.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dessiner la ligne TX d'un octet en 8N1 (start, 8 bits LSB en premier, stop) et calculer un bit de parité.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <p>Au repos, la ligne est à <strong>1</strong> (haut). Pour envoyer un octet, l'émetteur envoie :</p>
 <ol>
@@ -244,11 +249,13 @@
 <div class="q"><h4>Vérifie-toi V1. Dessine (en 0/1) la ligne TX pour l'octet 0x3C en 8N1 (8 bits, pas de parité, 1 stop).</h4>
 <details class="hint"><summary>Indice</summary>0x3C = 0011 1100. Envoyer en commençant par le bit 0.</details>
 <details><summary>Solution</summary>repos 1 | start <strong>0</strong> | b0..b7 = <strong>0 0 1 1 1 1 0 0</strong> | stop <strong>1</strong> | repos 1. Durée à 9600 bauds : 10 bits × 104,17 µs ≈ 1,04 ms.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une trame UART suit toujours le même gabarit : ligne à 1 au repos, un bit de start à 0 qui annonce l'octet, les 8 bits de données en commençant par b0 (le LSB), puis un bit de stop à 1. 0x3C s'écrit 0011 1100 en binaire ; lu de droite à gauche (b0 → b7), cela donne 0 0 1 1 1 1 0 0. Durée : 10 bits (1 start + 8 données + 1 stop), chacun de 1/9600 s ≈ 104 µs.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une trame UART suit toujours le même gabarit : ligne à 1 au repos, un bit de start à 0 qui annonce l'octet, les 8 bits de données en commençant par b0 (le LSB), puis un bit de stop à 1. 0x3C s'écrit 0011 1100 en binaire ; lu de droite à gauche (b0 → b7), cela donne 0 0 1 1 1 1 0 0. Durée : 10 bits (1 start + 8 données + 1 stop), chacun de 1/9600 s ≈ 104 µs.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. L'UART : débit et baudrate</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer la vitesse réelle d'une liaison UART et comprendre ce qui arrive si les vitesses diffèrent.</p>
+<p class="goal"><strong>But :</strong> calculer la vitesse réelle d'une liaison UART et comprendre ce qui arrive si les vitesses diffèrent.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer le débit utile (ex. 19 200 bauds, 8 bits + parité → 19 200 / 11 octets/s) et prévoir ce qui est reçu si les baudrates diffèrent.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <p>Le <strong>baudrate</strong> est le nombre de bits <em>physiques</em> par seconde sur la ligne, bits de start, parité et stop compris. Le débit <em>utile</em> est plus petit :</p>
 <div class="box key">
@@ -274,7 +281,7 @@
 <div class="q"><h4>Question du guide de révision (ancien examen). Un USART à 9600 bauds envoie la valeur 255 à un USART configuré à 19 200 bauds. Pas de parité. Que se passe-t-il ?</h4>
 <ol class="choices"><li>Le récepteur ne reçoit rien</li><li>Le récepteur reçoit un signal de start mais pas le stop</li><li>Le récepteur reçoit la valeur 254</li><li>Le récepteur reçoit la valeur 255 mais signale une erreur</li><li>Aucune de ces réponses</li></ol>
 <details class="hint"><summary>Indice</summary>Le récepteur est 2 fois trop rapide : chacun de ses bits dure la moitié d'un bit de l'émetteur. Place ses instants d'échantillonnage (milieu de ses bits) sur la trame de l'émetteur.</details>
-<details><summary>Réponse</summary><strong>C.</strong> Bit émetteur = 104 µs, bit récepteur = 52 µs. Le récepteur échantillonne à 26 µs (start = 0 ✔), puis b0 à 78 µs : on est <strong>encore dans le start</strong> de l'émetteur → b0 = 0. b1 à 130 µs, b2 à 182 µs… tombent dans les bits de données de l'émetteur, tous à 1. Le stop à 494 µs tombe aussi sur un 1 → pas d'erreur de trame. Octet lu : b7..b0 = 1111 1110 = <strong>254</strong>.
+<details><summary>Réponse</summary><strong>C.</strong> Bit émetteur = 104 µs, bit récepteur = 52 µs. Le récepteur échantillonne à 26 µs (start = 0 ✓), puis b0 à 78 µs : on est <strong>encore dans le start</strong> de l'émetteur → b0 = 0. b1 à 130 µs, b2 à 182 µs… tombent dans les bits de données de l'émetteur, tous à 1. Le stop à 494 µs tombe aussi sur un 1 → pas d'erreur de trame. Octet lu : b7..b0 = 1111 1110 = <strong>254</strong>.
 <svg viewBox="0 0 640 120" role="img" aria-label="Erreur de baudrate">
   <text x="4" y="40">TX 9600</text>
   <polyline fill="none" stroke="#7ee787" stroke-width="2" points="80,25 100,25 100,55 152,55 152,25 620,25"/>
@@ -286,7 +293,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Bloquant, interruption, DMA</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir qui fait le travail (le CPU ou le DMA) selon le mode d'envoi choisi.</p>
+<p class="goal"><strong>But :</strong> savoir qui fait le travail (le CPU ou le DMA) selon le mode d'envoi choisi.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire qui travaille (CPU ou DMA) avec HAL_UART_Transmit, _IT et _DMA, et quels callbacks sont appelés.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <table>
 <tr><th>Mode</th><th>Fonction HAL</th><th>Qui fait le travail</th></tr>
@@ -318,7 +327,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s5">5. Le protocole de messages de Pac-Man (UART5)</h2>
-<p class="goal">🎯 <strong>But :</strong> suivre un message de Pac-Man de bout en bout : format, envoi, réception octet par octet, vérification.</p>
+<p class="goal"><strong>But :</strong> suivre un message de Pac-Man de bout en bout : format, envoi, réception octet par octet, vérification.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire les 11 octets d'un message Pac-Man (0xAA, type, payload de 8 octets, checksum) et expliquer la réception octet par octet.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <p>Deux cartes jouent l'une contre l'autre ; elles échangent des messages sur <strong>UART5</strong> (115 200 bauds, 8N1). USART2 sert seulement au <code>printf</code> vers le PC (redirection par <code>__io_putchar</code> dans <code>main.c</code>).</p>
 
@@ -441,7 +452,7 @@
 <div class="q"><h4>Vérifie-toi V2. Donne les 11 octets (en hexadécimal) envoyés par <code>uart.send(msg_pack_combat(300))</code>, et la durée de la trame à 115 200 bauds.</h4>
 <details class="hint"><summary>Indice</summary>300 = 0x012C. En little-endian, l'octet de poids faible est rangé en premier. Le payload a toujours 8 octets (complété par des 0, car <code>Message</code> initialise <code>payload</code> à <code>{}</code>).</details>
 <details><summary>Solution</summary><code>AA 03 2C 01 00 00 00 00 00 00 30</code>. Checksum = 0x03 + 0x2C + 0x01 = 0x30. Durée : 11 octets × 10 bits = 110 bits / 115 200 ≈ <strong>0,95 ms</strong>. Comme l'envoi est bloquant (<code>HAL_UART_Transmit</code>), la boucle du jeu est bloquée près de 1 ms à chaque envoi ; c'est acceptable avec une image toutes les 20 ms.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une trame = 0xAA (synchro) + type + 8 octets de payload + checksum. Le type « combat » vaut 0x03. 300 = 0x012C et l'ARM est little-endian : <code>memcpy</code> range d'abord l'octet faible 0x2C, puis 0x01, et le reste du payload vaut 0. Checksum = type + somme du payload (mod 256) = 0x03 + 0x2C + 0x01 = 0x30. Pour la durée, chaque octet coûte 10 bits sur la ligne (start + 8 + stop) : 110 bits / 115 200 bit/s.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une trame = 0xAA (synchro) + type + 8 octets de payload + checksum. Le type « combat » vaut 0x03. 300 = 0x012C et l'ARM est little-endian : <code>memcpy</code> range d'abord l'octet faible 0x2C, puis 0x01, et le reste du payload vaut 0. Checksum = type + somme du payload (mod 256) = 0x03 + 0x2C + 0x01 = 0x30. Pour la durée, chaque octet coûte 10 bits sur la ligne (start + 8 + stop) : 110 bits / 115 200 bit/s.</div></details></div>
 
 <div class="box tip">
   <strong>Question du labo 5 : quels modes sont vraiment utilisés ?</strong>
@@ -450,7 +461,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s6">6. L'I2C et le MPU-6050</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre le bus I2C et comment Pac-Man lit l'accéléromètre MPU-6050.</p>
+<p class="goal"><strong>But :</strong> comprendre le bus I2C et comment Pac-Man lit l'accéléromètre MPU-6050.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dérouler la lecture d'un registre I2C (START, adresse + W, registre, Repeated START, adresse + R, données, NACK, STOP) et reconstituer un int16.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <h3>Le bus</h3>
 <svg viewBox="0 0 620 170" role="img" aria-label="Bus I2C">
@@ -519,11 +532,13 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 <div class="q"><h4>Vérifie-toi V3. buff[0] = 0xC0, buff[1] = 0x00, et acc_lsb = 16 384 (plage ±2 g). Que vaut acc_x ? Et sans le cast <code>(int16_t)</code> ?</h4>
 <details class="hint"><summary>Indice</summary>0xC000 en complément à 2 sur 16 bits…</details>
 <details><summary>Solution</summary>0xC000 = −16 384 en int16 → acc_x = <strong>−1,0 g</strong> (la carte est inclinée à fond dans ce sens). Sans le cast, <code>buff[0] &lt;&lt; 8 | buff[1]</code> est calculé en <code>int</code> (32 bits) et vaut +49 152 → +3 g, une valeur fausse. Le cast réinterprète les 16 bits comme un nombre signé.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le capteur envoie chaque mesure de 16 bits en deux octets : on les recolle avec octet haut &lt;&lt; 8 | octet bas = 0xC000. Le bit 15 vaut 1, donc en complément à 2 sur 16 bits le nombre est négatif : 0xC000 − 0x10000 = 49 152 − 65 536 = −16 384. Divisé par 16 384 LSB/g, cela donne −1 g. Sans le cast, le C calcule en <code>int</code> de 32 bits, où 0x0000C000 est positif (+49 152), d'où un faux +3 g.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le capteur envoie chaque mesure de 16 bits en deux octets : on les recolle avec octet haut &lt;&lt; 8 | octet bas = 0xC000. Le bit 15 vaut 1, donc en complément à 2 sur 16 bits le nombre est négatif : 0xC000 − 0x10000 = 49 152 − 65 536 = −16 384. Divisé par 16 384 LSB/g, cela donne −1 g. Sans le cast, le C calcule en <code>int</code> de 32 bits, où 0x0000C000 est positif (+49 152), d'où un faux +3 g.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Le SPI et l'écran</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre le SPI et pourquoi l'écran l'utilise.</p>
+<p class="goal"><strong>But :</strong> comprendre le SPI et pourquoi l'écran l'utilise.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer les signaux SCLK, MOSI, MISO et SS̄ et calculer le temps d'envoi d'une image entière à l'écran.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 <svg viewBox="0 0 620 200" role="img" aria-label="Bus SPI">
   <rect x="20" y="40" width="110" height="130" fill="#1e222b" stroke="#d2a8ff"/><text x="44" y="110">Maître</text>
   <rect x="440" y="20" width="140" height="70" fill="#1e222b" stroke="#9aa4b2"/><text x="456" y="60">Esclave 1 (écran)</text>
@@ -542,11 +557,13 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 
 <div class="q"><h4>Vérifie-toi V4. Combien de temps faut-il, au minimum, pour remplir tout l'écran ? Pourquoi le jeu redessine-t-il seulement ce qui change ?</h4>
 <details><summary>Solution</summary>320 × 240 × 16 bits = 1 228 800 bits ; à 42 Mbit/s → ≈ <strong>29 ms</strong>, plus long qu'une image du jeu (20 ms). Effacer et redessiner l'écran entier à chaque image ferait chuter le nombre d'images par seconde et clignoter l'affichage ; le jeu efface et redessine seulement les sprites qui bougent (<code>maze.update()</code>).</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Temps = nombre de bits / débit. Un écran complet = 320 × 240 pixels × 16 bits ≈ 1,23 Mbit ; à 42 Mbit/s, cela prend ≈ 29 ms. On compare ensuite au budget d'une image : à 50 images/s, on dispose de 20 ms par image pour tout faire (logique + dessin). Comme 29 ms &gt; 20 ms, redessiner tout l'écran est impossible à cette cadence, d'où le dessin partiel.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Temps = nombre de bits / débit. Un écran complet = 320 × 240 pixels × 16 bits ≈ 1,23 Mbit ; à 42 Mbit/s, cela prend ≈ 29 ms. On compare ensuite au budget d'une image : à 50 images/s, on dispose de 20 ms par image pour tout faire (logique + dessin). Comme 29 ms &gt; 20 ms, redessiner tout l'écran est impossible à cette cadence, d'où le dessin partiel.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. RS-232, RS-422, RS-485 (matière secondaire)</h2>
-<p class="goal">🎯 <strong>But :</strong> culture générale sur les normes électriques (matière secondaire).</p>
+<p class="goal"><strong>But :</strong> culture générale sur les normes électriques (matière secondaire).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> citer les différences de distance et de vitesse entre RS-232, RS-422 et RS-485.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <p>Ce sont des normes <em>électriques</em> pour transporter une liaison série (souvent un UART) plus loin que les niveaux 0/3,3 V de la carte.</p>
 <table>
 <tr><th>Norme</th><th>Signal</th><th>Distance max</th><th>Vitesse max</th><th>Appareils par port</th></tr>
@@ -558,7 +575,9 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Le défi du cours 10 (bon exercice d'examen)</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner sur un protocole de paquet complet (bon exercice d'examen).</p>
+<p class="goal"><strong>But :</strong> t'entraîner sur un protocole de paquet complet (bon exercice d'examen).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> encoder un paquet avec octet de bourrage (un 0 inséré après chaque 27) et calculer son checksum.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <div class="q">
 <h4>Format de paquet : <code>27 – 1 – LP – B0 – B1 – B2 – B3 – CS</code> pour envoyer un entier de 32 bits. LP = nombre d'octets de données (4). B0..B3 = les 4 octets de l'entier (B0 = poids faible). CS = octet tel que la somme de <em>tous</em> les octets du paquet modulo 256 vaut 0. Bourrage : quand un octet vaut 27 (sauf la tête), on insère un octet 0 juste après. Donnez les octets transmis pour l'entier 27 (0x0000001B).</h4>
 <details class="hint"><summary>Indice 1</summary>Avant bourrage : 27, 1, 4, 27, 0, 0, 0, CS. Calcule CS pour que la somme fasse 256.</details>
@@ -568,7 +587,9 @@ data-&gt;acc_x = (<span class="kw">float</span>)ACC_X_RAW / hmpu6050-&gt;acc_lsb
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
 <div class="q"><h4>A1. Une trame UART 7E2 (7 bits, parité paire, 2 stops) contient combien de bits ?</h4>
@@ -667,7 +688,9 @@ c) 1,5 / 20 ≈ <strong>8 %</strong>. Passer à 400 kHz ou en mode IT/DMA libér
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="q"><h4>C1. Pourquoi Pac-Man reçoit-il les octets un par un en interruption vers un buffer circulaire, au lieu d'appeler <code>HAL_UART_Receive</code> (bloquant) pour un message complet ?</h4>
 <details><summary>Réponse type</summary>Les messages de l'autre carte arrivent à n'importe quel moment : une réception bloquante figerait le jeu en attendant, et on ne saurait pas où commence le message. En interruption, chaque octet est rangé rapidement dans le buffer circulaire sans bloquer le jeu, et la boucle principale reconstruit les messages (synchronisation sur 0xAA, checksum) quand elle a le temps.</details></div>
@@ -677,7 +700,9 @@ c) 1,5 / 20 ≈ <strong>8 %</strong>. Passer à 400 kHz ou en mode IT/DMA libér
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <pre><code>UART : asynchrone, TX↔RX croisés + GND ; repos = 1 ; start 0, 7/8/9 bits LSB d'abord, parité, 1-2 stop (1)
   échantillonne au milieu, resync à chaque start, tolère ~10 % ; stop absent → framing error

@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -109,7 +110,7 @@
 <div class="byline">ELE3312 · Thème prioritaire n° 3 (30 min sur 2 h 30 à la séance de révision, + bonus DSP) · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <a href="revision_2_decimaux.html">2. Nombres décimaux</a>
@@ -129,7 +130,7 @@
 <p><strong>À quoi sert ce thème ?</strong> Tout le projet Pac-Man est écrit en <strong>classes C++</strong>, mais le processeur n'exécute que de l'assembleur. Ce thème montre <em>ce que le compilateur fait d'une classe</em> : où sont rangés les attributs en mémoire, comment une méthode reçoit l'objet (<code>this</code>), comment les noms sont transformés. Avec ça, tu peux traduire du C++ en assembleur à la main, et lire du code optimisé avec les instructions DSP.</p>
 <p><strong>Où on se situe :</strong> C'est le prolongement direct de l'intra (assembleur, conventions d'appel R0-R3, PUSH/POP). Il sert au thème 7 (comprendre les classes de Pac-Man, <code>extern "C"</code>) et utilise les formats Q15 du thème 2 pour la partie DSP.</p>
 <p><strong>Ce que l'examen te demandera :</strong> Calculer les offsets, le padding et le <code>sizeof</code> d'une classe ; écrire ou lire un nom manglé ; traduire une méthode en assembleur (type Counter::update) ; le produit scalaire optimisé avec SMLALD (bonus).</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -158,7 +159,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Rappels express de l'intra (ce qui sert ici)</h2>
-<p class="goal">🎯 <strong>But :</strong> rafraîchir les seules notions de l'intra dont tu as besoin ici (registres, conventions d'appel).</p>
+<p class="goal"><strong>But :</strong> rafraîchir les seules notions de l'intra dont tu as besoin ici (registres, conventions d'appel).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire où vont les 4 premiers arguments et le retour d'une fonction, et quels registres une fonction doit préserver (R4 à R11).</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 <div class="two">
 <div>
 <h3>Convention d'appel (AAPCS)</h3>
@@ -194,7 +197,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Une méthode = une fonction dont le 1er argument caché est <code>this</code></h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre qu'une méthode n'est qu'une fonction qui reçoit l'objet en premier argument caché (R0).</p>
+<p class="goal"><strong>But :</strong> comprendre qu'une méthode n'est qu'une fonction qui reçoit l'objet en premier argument caché (R0).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> traduire l'appel p.move(3, 4) en assembleur : R0 = &p, R1 = 3, R2 = 4, puis BL vers la méthode.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 <p>Un objet n'est rien d'autre qu'une <strong>structure</strong> qui contient ses attributs. Une méthode (non virtuelle) est une fonction ordinaire qui reçoit, en plus de ses arguments, un pointeur vers l'objet : <code>this</code>, toujours dans <strong>R0</strong>. Les arguments visibles sont donc décalés : le 1er va dans R1, le 2e dans R2, le 3e dans R3 (au-delà, sur la pile).</p>
 <div class="two">
 <pre><code><span class="cm">// C++</span>
@@ -249,7 +254,9 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
 
 <!-- ============================================================ -->
 <h2 id="s3">3. Les attributs en mémoire : ordre, alignement, padding</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer où chaque attribut est rangé en mémoire (offset) et la taille totale de l'objet.</p>
+<p class="goal"><strong>But :</strong> calculer où chaque attribut est rangé en mémoire (offset) et la taille totale de l'objet.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> donner l'offset de chaque attribut et le sizeof d'une classe comme { uint8_t; int32_t; int16_t; int32_t; } (0, 4, 8, 12 → 16).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <div class="box key">
   <strong>Les 4 règles</strong>
   <ol style="margin:4px 0">
@@ -296,11 +303,13 @@ _ZN5Point4moveEii:          <span class="cm">@ R0 = this, R1 = dx, R2 = dy</span
 <div class="box tip"><strong>Minimiser la taille</strong> : déclarer les attributs du plus grand au plus petit. Ex. <code>{ int32_t value; int32_t limit; int16_t step; uint8_t mode; uint8_t enabled; }</code> → 4 + 4 + 2 + 1 + 1 = 12 octets au lieu de 16.</div>
 <details class="hint"><summary>Vérifie-toi : offsets et sizeof de <code>struct { char c; double d; short s; }</code> ?</summary>
 c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au multiple de 8 : <strong>sizeof = 24</strong>.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Règle : chaque champ commence à une adresse multiple de sa propre taille (char 1, short 2, double 8). c occupe l'octet 0 ; d doit commencer à un multiple de 8, donc on saute à 8 (octets 1 à 7 = padding) et il occupe 8 à 15 ; s (2 octets) peut commencer à 16 et occupe 16-17. Enfin, la taille totale est arrondie au multiple de l'alignement le plus grand (8), pour que dans un tableau le double de l'élément suivant soit lui aussi aligné : 18 → <strong>24</strong>.</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Règle : chaque champ commence à une adresse multiple de sa propre taille (char 1, short 2, double 8). c occupe l'octet 0 ; d doit commencer à un multiple de 8, donc on saute à 8 (octets 1 à 7 = padding) et il occupe 8 à 15 ; s (2 octets) peut commencer à 16 et occupe 16-17. Enfin, la taille totale est arrondie au multiple de l'alignement le plus grand (8), pour que dans un tableau le double de l'élément suivant soit lui aussi aligné : 18 → <strong>24</strong>.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Le name mangling</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir lire et écrire le nom qu'un compilateur C++ donne à une méthode, et pourquoi <code>extern "C"</code> existe.</p>
+<p class="goal"><strong>But :</strong> savoir lire et écrire le nom qu'un compilateur C++ donne à une méthode, et pourquoi <code>extern "C"</code> existe.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire le nom décoré de int Point::move(int, int) (_ZN5Point4moveEii) et expliquer à quoi sert extern "C".</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <p>En C++, plusieurs fonctions peuvent porter le même nom (surcharge, méthodes de classes différentes). Le compilateur fabrique donc un <strong>nom de symbole unique</strong> qui encode la classe, la méthode et les types des paramètres. Pour écrire une méthode en assembleur (ou l'appeler depuis l'assembleur), il faut utiliser ce nom.</p>
 <div class="box key" style="text-align:center">
   <code style="font-size:1.05rem">_Z N <em>longueur</em>Classe <em>longueur</em>méthode E <em>types des paramètres</em></code><br>
@@ -337,7 +346,9 @@ c à 0, padding 1-7, d à 8 (alignement 8), s à 16, fin à 18 → arrondi au mu
 
 <!-- ============================================================ -->
 <h2 id="s5">5. La recette de traduction C/C++ → assembleur (cours 6)</h2>
-<p class="goal">🎯 <strong>But :</strong> avoir une méthode pas à pas pour traduire n'importe quelle fonction C/C++ en assembleur.</p>
+<p class="goal"><strong>But :</strong> avoir une méthode pas à pas pour traduire n'importe quelle fonction C/C++ en assembleur.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> traduire en assembleur une méthode avec un if et une boucle, en choisissant LDRSH / LDRB et le bon branchement signé ou non signé.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <ol class="steps">
   <li><strong>La méthode appelle-t-elle une autre fonction ?</strong> Si oui : sauvegarder LR, et copier dans R4-R11 les arguments (dont <code>this</code>) qui servent encore après l'appel.</li>
   <li><strong>Identifier les variables</strong> : type (taille, signé ou non), valeur ou adresse, locale ou statique.</li>
@@ -388,7 +399,9 @@ vide:
 
 <!-- ============================================================ -->
 <h2 id="s6">6. Exercice d'ancien examen : Counter::update</h2>
-<p class="goal">🎯 <strong>But :</strong> appliquer la recette sur une vraie question d'ancien examen.</p>
+<p class="goal"><strong>But :</strong> appliquer la recette sur une vraie question d'ancien examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> traduire Counter::update de l'ancien examen en assembleur complet, en moins de 15 minutes.</div>
+<div class="diff">Difficulté : 5/5 · très difficile</div>
 <div class="q">
 <h4>Question type (≈ 6 points, maximum 20 minutes)</h4>
 <pre><code><span class="kw">class</span> Counter {
@@ -494,7 +507,9 @@ fin:
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Les instructions DSP / SIMD du Cortex-M4</h2>
-<p class="goal">🎯 <strong>But :</strong> découvrir les instructions qui font deux calculs de 16 bits à la fois (traitement du signal).</p>
+<p class="goal"><strong>But :</strong> découvrir les instructions qui font deux calculs de 16 bits à la fois (traitement du signal).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer ce que fait SMLALD et réécrire un produit scalaire int16 pour traiter deux éléments par itération.</div>
+<div class="diff">Difficulté : 5/5 · très difficile</div>
 <p><strong>SIMD</strong> (<em>Single Instruction, Multiple Data</em>) : une seule instruction traite plusieurs petites données rangées dans un registre de 32 bits, soit deux valeurs de 16 bits (moitiés <strong>T</strong>op = bits 31:16 et <strong>B</strong>ottom = bits 15:0), ou quatre valeurs de 8 bits.</p>
 <div class="box key">
   <strong>Little-endian : qui va dans quelle moitié ?</strong>
@@ -611,7 +626,9 @@ loop2:
 
 <!-- ============================================================ -->
 <h2 id="s8">8. CMSIS-DSP et les formats Q7, Q15, Q31</h2>
-<p class="goal">🎯 <strong>But :</strong> connaître la bibliothèque CMSIS-DSP et ses formats Q7, Q15, Q31.</p>
+<p class="goal"><strong>But :</strong> connaître la bibliothèque CMSIS-DSP et ses formats Q7, Q15, Q31.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire ce que représentent les formats Q7, Q15 et Q31 de CMSIS-DSP et convertir 0,5 en Q15 (0x4000).</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 <ul>
   <li>Types : <code>q7_t</code> (int8), <code>q15_t</code> (int16), <code>q31_t</code> (int32), tous dans [−1, 1[. Conversions : Q7 → Q15 : <code>&lt;&lt; 8</code> ; Q15 → Q31 : <code>&lt;&lt; 16</code> ; Q31 → Q15 : <code>&gt;&gt; 16</code> (on perd la précision du bas).</li>
   <li>La bibliothèque CMSIS-DSP d'ARM fournit des fonctions déjà optimisées avec ces instructions : <code>arm_dot_prod_q15</code> (résultat q63_t), <code>arm_negate_q15</code>, <code>arm_abs_q15</code>, <code>arm_mean_q15</code>, <code>arm_fir_q15</code>, et les versions <code>_f32</code> qui utilisent la FPU.</li>
@@ -621,7 +638,9 @@ loop2:
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
 <div class="q"><h4>A1. Que vaut <code>sizeof(struct { char c; double d; short s; })</code> sur ARM ?</h4>
@@ -810,7 +829,9 @@ fin:
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <p>Écris ta réponse en 2 ou 3 phrases complètes avant d'ouvrir la solution.</p>
 
 <div class="q">
@@ -829,7 +850,9 @@ fin:
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Pour ta feuille de notes</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <ul>
   <li>Méthode : <strong>R0 = this</strong>, args R1-R3, retour R0 (R1:R0 en 64 bits). Si appel : PUSH {R4, LR}, this → R4.</li>
@@ -844,7 +867,9 @@ fin:
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<p class="goal"><strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> cocher honnêtement chaque ligne et refaire tout de suite l'exercice correspondant à chaque case restée vide.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <ul class="check">
   <li><input type="checkbox" id="k1"><label for="k1">Je donne la structure C équivalente à une classe et la signature avec this.</label></li>
   <li><input type="checkbox" id="k2"><label for="k2">Je calcule les offsets (avec le padding) et le sizeof d'une classe.</label></li>

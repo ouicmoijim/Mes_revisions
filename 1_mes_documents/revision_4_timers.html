@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -108,7 +109,7 @@
 <div class="byline">ELE3312 · Cours 8 et labo 5 · 15 min à la séance de révision, mais le sujet revient avec le DAC, l'ultrason et la LED RGB de Pac-Man · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <a href="revision_2_decimaux.html">2. Nombres décimaux</a>
@@ -128,7 +129,7 @@
 <p><strong>À quoi sert ce thème ?</strong> Un microcontrôleur doit souvent <strong>gérer le temps</strong> : faire quelque chose toutes les 20 ms, produire un signal (luminosité d'une DEL, impulsion de 10 µs), mesurer une durée (l'écho d'un ultrason). Le faire avec des boucles d'attente bloquerait le CPU et serait imprécis. Le <strong>timer</strong> est un périphérique qui compte tout seul, ce qui laisse le CPU libre.</p>
 <p><strong>Où on se situe :</strong> C'est le premier périphérique étudié. Il utilise les interruptions (thème 1) pour prévenir le CPU, et il sert à cadencer le DAC (thème 5). Dans Pac-Man : TIM1 (LED RGB), TIM2 (ultrason), TIM4 (son) et le SysTick (rythme du jeu).</p>
 <p><strong>Ce que l'examen te demandera :</strong> Calculer PSC/ARR et une fréquence ; rapports cycliques en PWM1/PWM2 (questions de « puissance » du guide) ; pourquoi le mode toggle donne toujours 50 % ; une durée en input capture, avec débordement ; expliquer <code>Distance::onCapture</code>.</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -157,7 +158,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Un timer, c'est un compteur</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre ce qu'est un timer et connaître ses registres (PSC, CNT, ARR, CCR, SR, DIER).</p>
+<p class="goal"><strong>But :</strong> comprendre ce qu'est un timer et connaître ses registres (PSC, CNT, ARR, CCR, SR, DIER).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> décrire le rôle de PSC, CNT, ARR, CCR, SR et DIER, et dire lesquels sont écrits par le matériel.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <p>Un <strong>timer</strong> est un périphérique (comme le GPIO ou l'UART) qui contient un registre <code>CNT</code> qui s'incrémente tout seul, au rythme d'une horloge, <strong>sans que le processeur fasse quoi que ce soit</strong>. C'est ce qui le rend utile : le CPU peut faire autre chose pendant que le timer mesure le temps.</p>
 
@@ -197,7 +200,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Calculer une période (PSC, ARR)</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer une fréquence ou une période, et choisir PSC/ARR pour obtenir une durée voulue.</p>
+<p class="goal"><strong>But :</strong> calculer une fréquence ou une période, et choisir PSC/ARR pour obtenir une durée voulue.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> choisir PSC et ARR pour obtenir 250 ms à 84 MHz (ex. PSC = 8399, ARR = 2499) et calculer une fréquence de débordement.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <p>Deux formules suffisent pour presque toutes les questions :</p>
 <div class="box key">
@@ -224,7 +229,7 @@
   <li>Nombre total de cycles d'horloge : 0,5 × 84 000 000 = 42 000 000 = (PSC+1)(ARR+1).</li>
   <li>Contrainte : PSC + 1 ≤ 65 536 et ARR + 1 ≤ 65 536 (registres de 16 bits).</li>
   <li>Choisir un PSC « rond » : PSC + 1 = 8400 → f<sub>CNT</sub> = 10 kHz (tick de 100 µs).</li>
-  <li>ARR + 1 = 42 000 000 / 8400 = 5000 → <strong>PSC = 8399, ARR = 4999</strong>. Les deux tiennent sur 16 bits. ✔</li>
+  <li>ARR + 1 = 42 000 000 / 8400 = 5000 → <strong>PSC = 8399, ARR = 4999</strong>. Les deux tiennent sur 16 bits. ✓</li>
 </ol>
 <div class="box trap">
   <strong>Piège classique</strong>
@@ -235,15 +240,17 @@
 <div class="q"><h4>V1. TIM4 de Pac-Man : PSC = 83, ARR = 24. À quelle fréquence produit-il des update events ? À quoi sert-il ?</h4>
 <details class="hint"><summary>Indice</summary>Calcule d'abord f<sub>CNT</sub>, puis divise par ARR + 1.</details>
 <details><summary>Solution</summary>f<sub>CNT</sub> = 84 MHz / 84 = 1 MHz ; f<sub>update</sub> = 1 MHz / 25 = <strong>40 kHz</strong>. Chaque update event déclenche une conversion du DAC (signal TRGO) : c'est la fréquence d'échantillonnage du son. Le code la recalcule d'ailleurs dans <code>Sound::setup</code> : <code>timerClock / (prescaler * period)</code> = 84 000 000 / (84 × 25) = 40 000.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Un timer est une chaîne de deux diviseurs. Le prescaler divise l'horloge par PSC + 1 : 84 MHz / 84 = 1 MHz, soit un tick par µs. Le compteur compte ensuite de 0 à ARR, donc ARR + 1 = 25 ticks par période, et chaque débordement produit un update event : 1 MHz / 25 = 40 kHz. Les « +1 » viennent du fait que le prescaler et le compteur partent de 0.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un timer est une chaîne de deux diviseurs. Le prescaler divise l'horloge par PSC + 1 : 84 MHz / 84 = 1 MHz, soit un tick par µs. Le compteur compte ensuite de 0 à ARR, donc ARR + 1 = 25 ticks par période, et chaque débordement produit un update event : 1 MHz / 25 = 40 kHz. Les « +1 » viennent du fait que le prescaler et le compteur partent de 0.</div></details></div>
 
 <div class="q"><h4>V2. TIM1 de Pac-Man : PSC = 0, ARR = 65 535. Quelle est la fréquence du PWM de la LED RGB ?</h4>
 <details><summary>Solution</summary>84 MHz / 1 / 65 536 ≈ <strong>1282 Hz</strong>. C'est assez rapide pour que l'œil ne voie pas de clignotement, et ARR = 65 535 donne une très fine résolution de luminosité.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">On applique la même formule : f = f<sub>clk</sub> / ((PSC + 1)(ARR + 1)). PSC = 0 signifie « diviser par 1 » (aucune division), et ARR + 1 = 65 536 ticks par période. En PWM, la période du signal est la période de débordement, d'où 84 000 000 / 65 536 ≈ 1282 Hz. Sans calculatrice : 65 536 ≈ 65 000, et 84 M / 65 k ≈ 1,3 kHz.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On applique la même formule : f = f<sub>clk</sub> / ((PSC + 1)(ARR + 1)). PSC = 0 signifie « diviser par 1 » (aucune division), et ARR + 1 = 65 536 ticks par période. En PWM, la période du signal est la période de débordement, d'où 84 000 000 / 65 536 ≈ 1282 Hz. Sans calculatrice : 65 536 ≈ 65 000, et 84 M / 65 k ≈ 1,3 kHz.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. L'interruption de mise à jour</h2>
-<p class="goal">🎯 <strong>But :</strong> faire réagir le programme à chaque débordement (interruption), sans oublier d'effacer le flag.</p>
+<p class="goal"><strong>But :</strong> faire réagir le programme à chaque débordement (interruption), sans oublier d'effacer le flag.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire une ISR de timer qui teste UIF, efface le flag et lève un flag volatile pour le main, et dire ce qui arrive si on oublie d'effacer le flag.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <p>Comme pour tout périphérique (voir le thème 1), il faut <strong>2 étapes</strong> pour obtenir une interruption :</p>
 <ol>
@@ -283,7 +290,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Output compare (et le mode toggle)</h2>
-<p class="goal">🎯 <strong>But :</strong> faire changer une broche de sortie à un instant précis (output compare), en particulier le mode toggle.</p>
+<p class="goal"><strong>But :</strong> faire changer une broche de sortie à un instant précis (output compare), en particulier le mode toggle.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> prévoir la forme d'une sortie en mode toggle (rapport cyclique, période) pour n'importe quelle valeur de CCR.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <p>Chaque canal contient un <strong>comparateur</strong> : à chaque tick, le matériel compare CNT au registre CCR du canal. Quand <code>CNT == CCR</code>, il peut (1) lever le flag CCxIF (et donc une interruption si CCxIE = 1) et (2) modifier la broche de sortie du canal (signal <strong>OCREF</strong>) selon le mode <strong>OCM</strong> :</p>
 
@@ -326,7 +335,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s5">5. PWM (Pulse Width Modulation)</h2>
-<p class="goal">🎯 <strong>But :</strong> produire un signal dont on règle le rapport cyclique (PWM) : luminosité, puissance.</p>
+<p class="goal"><strong>But :</strong> produire un signal dont on règle le rapport cyclique (PWM) : luminosité, puissance.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer le rapport cyclique en PWM mode 1 et en mode 2 (ex. ARR = 999, CCR = 250 → 25 % et 75 %) et la période en mode centré.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <p>Le PWM produit un signal carré dont on choisit la <strong>fréquence</strong> (avec PSC et ARR) et le <strong>rapport cyclique</strong> (avec CCR), sans aucune intervention du CPU une fois lancé. La valeur moyenne du signal est proportionnelle au rapport cyclique : c'est ainsi qu'on règle la luminosité d'une DEL ou la vitesse d'un moteur.</p>
 
@@ -405,11 +416,13 @@
 <div class="q"><h4>V3. Dans Pac-Man, <code>RgbLed::setColorRGB(100, 50, 0)</code> (couleur de Pac-Man) écrit quelles valeurs dans CCR2, CCR3 et CCR4 ? Quel est le rapport cyclique du rouge ?</h4>
 <pre><code>uint32_t RgbLed::scaleToArr(uint8_t v) const { <span class="kw">return</span> v * arr / 255; }  <span class="cm">// arr = TIM1-&gt;ARR = 65535</span></code></pre>
 <details><summary>Solution</summary>Rouge : 100 × 65535 / 255 = 25 700 → CCR2 = 25 700. Vert : 50 × 65535 / 255 = 12 850 → CCR3. Bleu : 0 → CCR4 = 0. Rapport cyclique du rouge en PWM mode 1 : 25 700 / 65 536 ≈ <strong>39 %</strong>. Le code met à l'échelle une valeur 0-255 vers 0-ARR : la valeur d'ARR est lue dans le registre (<code>htim-&gt;Instance-&gt;ARR</code>) plutôt que codée en dur.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">On suit le code : <code>scaleToArr</code> est une règle de trois qui convertit l'échelle des couleurs (0 à 255) vers l'échelle du timer (0 à ARR). Par exemple, 100/255 de 65 535 donne 25 700, et cette valeur va dans le CCR du canal de la couleur (rouge = CH2, vert = CH3, bleu = CH4). En PWM mode 1, la sortie est active tant que CNT &lt; CCR, donc pendant CCR ticks sur ARR + 1 : rapport cyclique = 25 700 / 65 536 ≈ 39 %.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On suit le code : <code>scaleToArr</code> est une règle de trois qui convertit l'échelle des couleurs (0 à 255) vers l'échelle du timer (0 à ARR). Par exemple, 100/255 de 65 535 donne 25 700, et cette valeur va dans le CCR du canal de la couleur (rouge = CH2, vert = CH3, bleu = CH4). En PWM mode 1, la sortie est active tant que CNT &lt; CCR, donc pendant CCR ticks sur ARR + 1 : rapport cyclique = 25 700 / 65 536 ≈ 39 %.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. Input capture et ultrason</h2>
-<p class="goal">🎯 <strong>But :</strong> mesurer précisément une durée externe (input capture), appliqué au capteur ultrason de Pac-Man.</p>
+<p class="goal"><strong>But :</strong> mesurer précisément une durée externe (input capture), appliqué au capteur ultrason de Pac-Man.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer une durée d'écho à partir de deux captures, même si le compteur a débordé, puis la distance mesurée par l'ultrason.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <p>On renverse le rôle du canal : au lieu de <em>produire</em> un signal, il <em>mesure</em> un signal externe. Quand un front (montant, descendant ou les deux) arrive sur la broche du canal, le matériel <strong>copie CNT dans CCR</strong> (on « photographie » l'heure) et lève CCxIF (interruption si CCxIE = 1). Le logiciel n'a plus qu'à lire CCR, et la précision ne dépend pas du temps de réaction du CPU.</p>
 
@@ -503,7 +516,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Les timers dans Pac-Man (vue d'ensemble)</h2>
-<p class="goal">🎯 <strong>But :</strong> retrouver chaque timer dans le projet Pac-Man et savoir à quoi il sert.</p>
+<p class="goal"><strong>But :</strong> retrouver chaque timer dans le projet Pac-Man et savoir à quoi il sert.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour TIM1, TIM2 et TIM4 de Pac-Man, leur PSC/ARR, leur fréquence et ce qu'ils pilotent.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <table>
 <tr><th>Timer</th><th>Réglage</th><th>Fréquence</th><th>Usage</th><th>Thème</th></tr>
@@ -529,7 +544,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Le défi du cours 8 : machine à états PWM</h2>
-<p class="goal">🎯 <strong>But :</strong> combiner PWM et interruption périodique dans un petit programme complet (défi du cours).</p>
+<p class="goal"><strong>But :</strong> combiner PWM et interruption périodique dans un petit programme complet (défi du cours).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire une petite machine à états qui fait varier le CCR d'une PWM à chaque tick du SysTick (montée puis descente de la luminosité).</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <div class="q">
 <h4>Énoncé : faire varier la luminosité d'une DEL avec le PWM. Sur 10 s, l'intensité passe progressivement de 0 au maximum ; puis, sur 2 s, elle revient à 0. Et on recommence.</h4>
 <details class="hint"><summary>Indice 1</summary>Il faut deux choses : un PWM matériel (ex. ARR = 999, CCR = luminosité) et une « horloge lente » pour changer CCR régulièrement (ex. toutes les 10 ms avec le SysTick).</details>
@@ -556,7 +573,9 @@ Points notés : le PWM est fait par le matériel (pas de boucle d'attente pour f
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
 <div class="q"><h4>A1. f<sub>clk</sub> = 84 MHz, PSC = 83, ARR = 999. Fréquence des update events ?</h4>
@@ -662,7 +681,9 @@ c) Non : le toggle donne toujours 50 %. Il faut le PWM (CCR = 250 en mode 1).</d
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="q"><h4>C1. Pourquoi mesurer la largeur d'une impulsion avec l'input capture plutôt qu'en lisant CNT dans une interruption EXTI déclenchée par le front ?</h4>
 <details><summary>Réponse type</summary>Avec l'input capture, c'est le matériel qui copie CNT dans CCR au moment exact du front, donc la mesure ne dépend pas de la latence d'interruption ni d'autres ISR plus prioritaires. Avec une EXTI, on lit CNT seulement quand l'ISR démarre, avec un retard variable (empilement, autres interruptions), ce qui fausse la mesure.</details></div>
@@ -672,7 +693,9 @@ c) Non : le toggle donne toujours 50 %. Il faut le PWM (CCR = 250 en mode 1).</d
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Pour ta feuille de notes</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <pre><code>f_CNT = f_clk/(PSC+1)     T_upd = (PSC+1)(ARR+1)/f_clk     (horloge timers carte = 84 MHz)
 PSC=83 → 1 µs/tick.  TIM2/TIM5 = 32 bits, autres 16 bits.  TIM6/7 = basic (pas de broche)
@@ -689,7 +712,9 @@ SysTick 1 ms : flag jeu /20 ms, flag clavier /2 ms ; TIM2 vecteur 0xB0 (IRQn 28)
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<p class="goal"><strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> cocher honnêtement chaque ligne et refaire tout de suite l'exercice correspondant à chaque case restée vide.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <ul class="check">
   <li><input type="checkbox" id="t1"><label for="t1">Je sais ce que font PSC, CNT, ARR, CCR, SR et DIER.</label></li>
   <li><input type="checkbox" id="t2"><label for="t2">Je calcule une période ou je choisis PSC/ARR, en respectant la limite de 16 bits.</label></li>

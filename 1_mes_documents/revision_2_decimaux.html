@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -113,7 +114,7 @@
 <div class="byline">ELE3312 · Thème prioritaire n° 2 (30 min sur 2 h 30 à la séance de révision) · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <span class="now">2. Nombres décimaux</span>
@@ -133,7 +134,7 @@
 <p><strong>À quoi sert ce thème ?</strong> Le processeur ne manipule que des <strong>entiers</strong> (des bits). Pourtant, on a constamment besoin de nombres à virgule : une accélération de −0,98 g, une tension de 1,65 V, un échantillon de sinus entre −1 et 1. Ce thème répond à la question : <em>comment ranger un nombre à virgule dans des bits, et comment calculer avec ?</em> Deux réponses : la <strong>virgule fixe</strong> (un entier avec une échelle qu'on garde en tête, rapide) et la <strong>virgule flottante</strong> (IEEE 754, calculée par la FPU).</p>
 <p><strong>Où on se situe :</strong> Il s'appuie sur ce que tu sais de l'intra (binaire, complément à 2, instructions ADD/ASR/MUL). Il sert ensuite au thème 3 (les instructions DSP travaillent en Q15) et au thème 5 (le son de Pac-Man est calculé en <code>float</code>, l'accéléromètre donne des <code>float</code>).</p>
 <p><strong>Ce que l'examen te demandera :</strong> Décoder/encoder un nombre en Qm.n et en IEEE 754 à la main ; additionner deux formats différents en assembleur (Q4 d'ancien examen) ; le format flottant « jouet » de 8 bits (Q3 d'ancien examen) ; reconnaître les instructions de la FPU.</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -164,7 +165,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Virgule fixe ou virgule flottante ?</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre pourquoi il existe deux façons de représenter un nombre à virgule, et quand choisir l'une ou l'autre.</p>
+<p class="goal"><strong>But :</strong> comprendre pourquoi il existe deux façons de représenter un nombre à virgule, et quand choisir l'une ou l'autre.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer quand choisir la virgule fixe (pas de FPU, plage connue, rapidité) plutôt que la virgule flottante (grande plage de valeurs).</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <p>Avec un nombre fini de bits, il faut choisir entre la <strong>résolution</strong> (écart entre deux valeurs voisines) et la <strong>plage</strong> (valeurs min et max).</p>
 <table>
   <tr><th></th><th>Virgule fixe</th><th>Virgule flottante</th></tr>
@@ -176,7 +179,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Les formats UQm.n et Qm.n</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir lire le nom d'un format (UQ5.3, Q4.3…) : combien de bits, quelle plage de valeurs, quelle précision.</p>
+<p class="goal"><strong>But :</strong> savoir lire le nom d'un format (UQ5.3, Q4.3…) : combien de bits, quelle plage de valeurs, quelle précision.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> donner le nombre de bits, la plage et la résolution d'un format comme Q3.12 ou UQ8.8.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 <p>L'idée : on stocke un <strong>entier</strong> ordinaire, et on décide qu'il y a une virgule imaginaire avec <strong>n bits après</strong>. La valeur réelle est donc l'entier divisé par 2<sup>n</sup>.</p>
 <div class="two">
 <div>
@@ -204,11 +209,13 @@
 </div>
 <details class="hint"><summary>Vérifie-toi : combien de bits pour Q3.12 ? Plage et résolution de UQ8.8 ?</summary>
 Q3.12 : 3 + 12 + 1 = <strong>16 bits</strong>. UQ8.8 : 16 bits, résolution 2<sup>−8</sup> = 0,00390625, plage 0 à 256 − 2<sup>−8</sup> = 255,99609375.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Dans Qm.n, m compte les bits de la partie entière et n ceux de la fraction ; le format signé (Q) ajoute 1 bit de signe, d'où 3 + 12 + 1 = 16. Le format non signé (UQ) n'a pas de bit de signe : 8 + 8 = 16. La résolution est le poids du plus petit bit, 2<sup>−n</sup> = 2<sup>−8</sup>. La plus grande valeur s'obtient avec tous les bits à 1 : l'entier 2<sup>16</sup> − 1, divisé par 2<sup>8</sup>, vaut 256 − 2<sup>−8</sup>.</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Dans Qm.n, m compte les bits de la partie entière et n ceux de la fraction ; le format signé (Q) ajoute 1 bit de signe, d'où 3 + 12 + 1 = 16. Le format non signé (UQ) n'a pas de bit de signe : 8 + 8 = 16. La résolution est le poids du plus petit bit, 2<sup>−n</sup> = 2<sup>−8</sup>. La plus grande valeur s'obtient avec tous les bits à 1 : l'entier 2<sup>16</sup> − 1, divisé par 2<sup>8</sup>, vaut 256 − 2<sup>−8</sup>.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s3">3. Décoder et encoder</h2>
-<p class="goal">🎯 <strong>But :</strong> passer d'un nombre réel à ses bits et inversement, à la main (sans calculatrice).</p>
+<p class="goal"><strong>But :</strong> passer d'un nombre réel à ses bits et inversement, à la main (sans calculatrice).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> décoder 10101.101 en UQ5.3 (21,625) et en Q4.3 (−10,375), et encoder −2,5 en Q3.4 (0xD8), le tout à la main.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <h3>Décoder : valeur = entier / 2<sup>n</sup></h3>
 <p><strong>Exemple UQ5.3</strong> avec le motif <code>10101.101</code> :</p>
 <div class="bits"><span class="i">1<small>2⁴</small></span><span class="i">0<small>2³</small></span><span class="i">1<small>2²</small></span><span class="i">0<small>2¹</small></span><span class="i">1<small>2⁰</small></span><span class="f">1<small>2⁻¹</small></span><span class="f">0<small>2⁻²</small></span><span class="f">1<small>2⁻³</small></span></div>
@@ -227,11 +234,13 @@ Q3.12 : 3 + 12 + 1 = <strong>16 bits</strong>. UQ8.8 : 16 bits, résolution 2<su
 <p><strong>Erreur maximale de conversion</strong> : avec arrondi au plus proche, ½ × 2<sup>−n</sup> ; avec troncature, presque 2<sup>−n</sup>.</p>
 <details class="hint"><summary>Vérifie-toi : encode 0,75 en UQ1.7 et −2,5 en Q3.4 (en hexadécimal).</summary>
 0,75 × 128 = 96 = <code>0x60</code>. −2,5 × 16 = −40 → sur 8 bits : 256 − 40 = 216 = <code>0xD8</code>.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Encoder avec n bits de fraction revient à multiplier par 2<sup>n</sup> et garder l'entier : c'est « décaler la virgule » de n positions vers la droite. UQ1.7 a 7 bits de fraction : 0,75 × 2<sup>7</sup> = 0,75 × 128 = 96 = <code>0x60</code>. Q3.4 a 4 bits de fraction : −2,5 × 16 = −40 ; c'est négatif, donc on l'écrit en complément à 2 sur 3 + 4 + 1 = 8 bits : 256 − 40 = 216 = <code>0xD8</code>. Vérification : 1101 1000 = −128 + 64 + 16 + 8 = −40, et −40 / 16 = −2,5.</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Encoder avec n bits de fraction revient à multiplier par 2<sup>n</sup> et garder l'entier : c'est « décaler la virgule » de n positions vers la droite. UQ1.7 a 7 bits de fraction : 0,75 × 2<sup>7</sup> = 0,75 × 128 = 96 = <code>0x60</code>. Q3.4 a 4 bits de fraction : −2,5 × 16 = −40 ; c'est négatif, donc on l'écrit en complément à 2 sur 3 + 4 + 1 = 8 bits : 256 − 40 = 216 = <code>0xD8</code>. Vérification : 1101 1000 = −128 + 64 + 16 + 8 = −40, et −40 / 16 = −2,5.</div></details>
 
 <!-- ============================================================ -->
 <h2 id="s4">4. Addition et soustraction</h2>
-<p class="goal">🎯 <strong>But :</strong> additionner deux nombres en virgule fixe sans erreur, même quand ils n'ont pas le même format.</p>
+<p class="goal"><strong>But :</strong> additionner deux nombres en virgule fixe sans erreur, même quand ils n'ont pas le même format.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> additionner un Q3.28 et un Q4.27 en choisissant le format du résultat et les décalages (ASR) en assembleur.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <p><strong>Même format</strong> : on additionne simplement les entiers. Pourquoi ? I<sub>A</sub>·2<sup>−n</sup> + I<sub>B</sub>·2<sup>−n</sup> = (I<sub>A</sub> + I<sub>B</sub>)·2<sup>−n</sup>, donc I<sub>C</sub> = I<sub>A</sub> + I<sub>B</sub>.</p>
 <pre><code><span class="cm">@ R0 et R1 contiennent des UQ16.16</span>
 ADD R2, R0, R1     <span class="cm">@ addition entière ordinaire</span>
@@ -254,7 +263,9 @@ SUB R3, R0, R1</code></pre>
 
 <!-- ============================================================ -->
 <h2 id="s5">5. Multiplication et division</h2>
-<p class="goal">🎯 <strong>But :</strong> connaître le format du résultat d'une multiplication et savoir faire une division en virgule fixe.</p>
+<p class="goal"><strong>But :</strong> connaître le format du résultat d'une multiplication et savoir faire une division en virgule fixe.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> donner le format du produit de deux Q15 (Q1.30) et écrire la multiplication UQ16.16 × UQ16.16 avec UMULL.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <div class="box key">
   <strong>Format du produit</strong>
   <ul style="margin:4px 0">
@@ -294,7 +305,9 @@ SUB R3, R0, R1</code></pre>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. Question d'ancien examen : addition de formats différents</h2>
-<p class="goal">🎯 <strong>But :</strong> appliquer la section 4 sur une vraie question d'ancien examen.</p>
+<p class="goal"><strong>But :</strong> appliquer la section 4 sur une vraie question d'ancien examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> refaire la question d'ancien examen sur l'addition de formats différents, avec le code assembleur, en moins de 10 minutes.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <div class="q">
 <h4>Question no 4 (3 points, maximum 15 minutes)</h4>
 <p>Une fonction prend une entrée <em>a</em> au format Q3.28, une entrée <em>b</em> au format Q4.27, calcule l'opération a + b et retourne le résultat au format Q5.26. On ne veut absolument pas avoir de débordement. Par contre, on est prêt à sacrifier un peu de précision sur les bits de poids faible si nécessaire. Écrivez le code assembleur permettant de réaliser cette opération si <em>a</em> est situé dans le registre R0, <em>b</em> dans le registre R1, et que le résultat doit être retourné dans le registre R0. <u>Commentez et justifiez votre code !</u></p>
@@ -317,7 +330,9 @@ SUB R3, R0, R1</code></pre>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. La virgule flottante IEEE 754</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre le format float (signe, exposant, fraction) et savoir encoder/décoder un float en hexadécimal.</p>
+<p class="goal"><strong>But :</strong> comprendre le format float (signe, exposant, fraction) et savoir encoder/décoder un float en hexadécimal.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> encoder 14,5 en float (0x41680000) et décoder 0xC1FF0000 (−31,875) sans calculatrice.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <p>Idée : écrire le nombre en notation scientifique binaire, <strong>1,xxxx × 2<sup>e</sup></strong> (forme normalisée), et stocker le signe, l'exposant et les bits après la virgule. Le « 1, » du début n'est pas stocké, puisqu'il est toujours là : c'est le bit implicite.</p>
 <div class="two">
 <div>
@@ -356,7 +371,9 @@ SUB R3, R0, R1</code></pre>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Valeurs spéciales, sous-normaux, arrondis</h2>
-<p class="goal">🎯 <strong>But :</strong> connaître les cas particuliers (0, infini, NaN, sous-normaux) et les modes d'arrondi.</p>
+<p class="goal"><strong>But :</strong> connaître les cas particuliers (0, infini, NaN, sous-normaux) et les modes d'arrondi.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> reconnaître dans un motif de bits un zéro, un infini, un NaN ou un sous-normal, et appliquer un mode d'arrondi.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <table>
   <tr><th>Exposant (8 bits)</th><th>Fraction</th><th>Signification</th></tr>
   <tr><td class="mono">0000 0000</td><td>0</td><td><strong>±0</strong> (deux représentations : +0 et −0)</td></tr>
@@ -394,7 +411,9 @@ SUB R3, R0, R1</code></pre>
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Question d'ancien examen : un format flottant « jouet » de 8 bits</h2>
-<p class="goal">🎯 <strong>But :</strong> refaire une vraie question d'ancien examen qui combine tout le flottant sur un petit format de 8 bits.</p>
+<p class="goal"><strong>But :</strong> refaire une vraie question d'ancien examen qui combine tout le flottant sur un petit format de 8 bits.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> pour un format jouet de 8 bits (1 + 4 + 3, biais 7) : plus grand et plus petit nombre positif, encodage en hexadécimal, addition avec troncature.</div>
+<div class="diff">Difficulté : 5/5 · très difficile</div>
 <div class="q">
 <h4>Question no 3 (3 points, maximum 15 minutes)</h4>
 <p>On définit un format virgule flottante 8 bits comme suit : <strong>X = (−1)<sup>SIGN</sup> × (1 + 0.MANTISSE) × 2<sup>EXP−7</sup></strong></p>
@@ -424,7 +443,9 @@ Troncature à 3 bits de mantisse : 1,001 × 2² = 100,1₂ = <strong>4,5</strong
 
 <!-- ============================================================ -->
 <h2 id="s10">10. La FPU du Cortex-M4</h2>
-<p class="goal">🎯 <strong>But :</strong> voir comment le Cortex-M4 calcule en float en assembleur (registres s0-s31, instructions V…).</p>
+<p class="goal"><strong>But :</strong> voir comment le Cortex-M4 calcule en float en assembleur (registres s0-s31, instructions V…).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire en assembleur une fonction float simple (ex. y = a·x + b) avec VLDR, VMUL, VADD, en respectant les registres s0, s1…</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <ul>
   <li>Cortex-M4 = Cortex-M3 + instructions DSP + FPU (optionnelle ; le STM32F446 l'a). La FPU ne fait que de la <strong>simple précision</strong> : les calculs en <code>double</code> sont émulés en logiciel, donc lents.</li>
   <li>Registres : <strong>s0 à s31</strong> (32 bits), vus aussi comme d0 à d15 (64 bits ; d0 = s1:s0). Registres spéciaux : <strong>FPSCR</strong> (flags N, Z, C, V et mode d'arrondi), FPCCR (lazy stacking), FPCAR.</li>
@@ -464,7 +485,9 @@ max:
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
 <div class="q"><h4>A1. Le motif 0xF0 interprété en Q4.3 vaut :</h4>
@@ -560,7 +583,9 @@ max:
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <p>Ce type de question apparaît dans les questions développées (ex. « expliquez… », « justifiez… »). Écris ta réponse en 2 ou 3 phrases complètes avant d'ouvrir la solution.</p>
 
 <div class="q">
@@ -579,7 +604,9 @@ max:
 
 <!-- ============================================================ -->
 <h2 id="s13">13. Pour ta feuille de notes</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel à la main sur ta feuille de notes (recto-verso permise à l'examen).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <ul>
   <li>UQm.n : m+n bits, [0, 2<sup>m</sup> − 2<sup>−n</sup>]. Qm.n : m+n+1 bits, signe = −2<sup>m</sup>, [−2<sup>m</sup>, 2<sup>m</sup> − 2<sup>−n</sup>]. Q15 = Q0.15.</li>
@@ -596,7 +623,9 @@ max:
 
 <!-- ============================================================ -->
 <h2 id="s14">14. Liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<p class="goal"><strong>But :</strong> faire le bilan : coche ce que tu maîtrises. Ce qui reste décoché est à revoir avant l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> cocher honnêtement chaque ligne et refaire tout de suite l'exercice correspondant à chaque case restée vide.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <ul class="check">
   <li><input type="checkbox" id="d1"><label for="d1">Je donne le nombre de bits, la plage et la résolution d'un format UQ ou Q.</label></li>
   <li><input type="checkbox" id="d2"><label for="d2">Je décode et j'encode à la main (y compris les négatifs en complément à 2).</label></li>

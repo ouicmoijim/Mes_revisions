@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -108,7 +109,7 @@
 <div class="byline">ELE3312 · Cours 9, labos 4 et 5 · 20 min à la séance de révision · Document autonome : aucune diapo à ouvrir</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <a href="revision_2_decimaux.html">2. Nombres décimaux</a>
@@ -128,7 +129,7 @@
 <p><strong>À quoi sert ce thème ?</strong> Le monde réel est <strong>analogique</strong> (des tensions qui varient continûment : un son, la position d'un potentiomètre), alors que le CPU ne connaît que des nombres. Il faut donc des traducteurs : le <strong>DAC</strong> transforme un nombre en tension (pour <em>jouer du son</em>), l'<strong>ADC</strong> transforme une tension en nombre (pour <em>lire un capteur</em>). Le <strong>DMA</strong> déplace les données entre la mémoire et ces périphériques sans occuper le CPU.</p>
 <p><strong>Où on se situe :</strong> Il réutilise les timers (thème 4 : TIM4 déclenche le DAC) et les interruptions (thème 1 : interruptions du DMA). Dans Pac-Man : le son du combat (DAC + DMA + TIM4) et le réglage du volume (ADC + potentiomètre).</p>
 <p><strong>Ce que l'examen te demandera :</strong> Formules du DAC et de l'ADC, LSB et erreur maximale ; dérouler une conversion à approximations successives (Q6 d'ancien examen) ; temps de conversion (question du guide) ; expliquer la chaîne audio, le double buffer et la continuité de phase.</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -157,7 +158,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. Le DAC : du nombre à la tension</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer la tension produite par un DAC pour un nombre donné, et l'erreur possible.</p>
+<p class="goal"><strong>But :</strong> calculer la tension produite par un DAC pour un nombre donné, et l'erreur possible.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer la tension de sortie d'un DAC 12 bits à 3,3 V pour D = 2048, la valeur de 1 LSB et l'erreur maximale.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <p>Un <strong>DAC</strong> (Digital-to-Analog Converter, CNA en français) reçoit un nombre de N bits et produit une tension. Le STM32F446 a un DAC de <strong>12 bits</strong> (valeurs 0 à 4095) sur les broches PA4 (canal 1) et PA5 (canal 2).</p>
 
@@ -182,11 +185,13 @@
 <div class="q"><h4>Vérifie-toi V1. DAC 8 bits, V<sub>ref</sub> = 2,55 V. Quel code D pour 1 V ? Quelle tension réelle sort, et quelle est l'erreur ?</h4>
 <details class="hint"><summary>Indice</summary>2⁸ − 1 = 255, donc 1 LSB = 2,55 / 255 = 10 mV. Le calcul devient facile.</details>
 <details><summary>Solution</summary>D = 1 / 0,01 = 100 exactement → V = 1,00 V, erreur nulle. Pour 1,004 V, on aurait D = 100,4 → arrondi à 100 → erreur de 4 mV (&lt; ½ LSB = 5 mV).</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Un DAC de N bits découpe V<sub>ref</sub> en 2<sup>N</sup> − 1 marches égales (le code maximal, 255, donne V<sub>ref</sub>). Une marche (1 LSB) vaut 2,55 / 255 = 10 mV, donc le code est D = V / LSB = 1 V / 10 mV = 100. Comme 100 est entier, la tension produite est exactement 1 V. Si le quotient n'est pas entier, on arrondit, et l'erreur vaut au plus ½ LSB (ici 5 mV).</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un DAC de N bits découpe V<sub>ref</sub> en 2<sup>N</sup> − 1 marches égales (le code maximal, 255, donne V<sub>ref</sub>). Une marche (1 LSB) vaut 2,55 / 255 = 10 mV, donc le code est D = V / LSB = 1 V / 10 mV = 100. Comme 100 est entier, la tension produite est exactement 1 V. Si le quotient n'est pas entier, on arrondit, et l'erreur vaut au plus ½ LSB (ici 5 mV).</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Comment un DAC est construit</h2>
-<p class="goal">🎯 <strong>But :</strong> avoir une idée de ce qu'il y a dans un DAC (moins prioritaire pour l'examen).</p>
+<p class="goal"><strong>But :</strong> avoir une idée de ce qu'il y a dans un DAC (moins prioritaire pour l'examen).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer le principe d'un DAC à résistances pondérées et pourquoi on ajoute un buffer à la sortie.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <h3>DAC à résistances pondérées (binary-weighted)</h3>
 <svg viewBox="0 0 620 230" role="img" aria-label="DAC à résistances pondérées">
@@ -213,7 +218,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s3">3. Le DMA : déplacer des données sans le CPU</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre pourquoi on a besoin du DMA et ce qu'il faut lui dire (source, destination, nombre, mode).</p>
+<p class="goal"><strong>But :</strong> comprendre pourquoi on a besoin du DMA et ce qu'il faut lui dire (source, destination, nombre, mode).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> donner les 4 informations à fournir au DMA (source, destination, nombre, mode) et expliquer le mode circulaire.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <p><strong>Le problème.</strong> Pour jouer du son à 40 kHz, il faut écrire un nouvel échantillon dans le DAC toutes les 25 µs. Si le CPU le fait lui-même (une interruption par échantillon), il est interrompu 40 000 fois par seconde juste pour copier un nombre de la RAM vers un registre. C'est du gaspillage.</p>
 
@@ -244,7 +251,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s4">4. La chaîne audio : TIM4 → DAC ← DMA</h2>
-<p class="goal">🎯 <strong>But :</strong> suivre le trajet d'un échantillon sonore dans Pac-Man, du tableau en mémoire jusqu'au haut-parleur.</p>
+<p class="goal"><strong>But :</strong> suivre le trajet d'un échantillon sonore dans Pac-Man, du tableau en mémoire jusqu'au haut-parleur.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> décrire le trajet d'un échantillon : TIM4 (TRGO à 40 kHz) → DAC ← DMA circulaire ← buffer en RAM.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="diagram">
   <div class="blk">TIM4<br><small>update event à 40 kHz</small></div><span class="arrow">→ TRGO →</span>
@@ -272,7 +281,9 @@ HAL_TIM_Base_Start(htim);                                                       
 
 <!-- ============================================================ -->
 <h2 id="s5">5. Le double buffer et la LUT (code de Pac-Man)</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre comment Pac-Man change de note sans couper le son : double buffer, table de sinus, phase.</p>
+<p class="goal"><strong>But :</strong> comprendre comment Pac-Man change de note sans couper le son : double buffer, table de sinus, phase.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer quelle moitié du buffer chaque callback remplit et calculer l'incrément de phase pour une note de 440 Hz à 40 kHz.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <h3>Pourquoi un double buffer ?</h3>
 <p>En mode circulaire, le DMA rejoue le même tableau sans fin. Si on veut <strong>changer de note</strong>, il faut modifier les échantillons… pendant que le DMA les lit. La solution (« ping-pong ») : un tableau de taille 2K vu comme deux moitiés de K.</p>
@@ -306,7 +317,7 @@ HAL_TIM_Base_Start(htim);                                                       
   <strong>Incrément de phase</strong>
   Δp = N × f / f<sub>e</sub> &nbsp;&nbsp;(N = taille de la LUT) &nbsp;&nbsp;→&nbsp;&nbsp; p[n+1] = p[n] + Δp (modulo N), &nbsp; x[n] = LUT[⌊p[n]⌋]
 </div>
-<p>Exemple : La 440 Hz, N = 256, f<sub>e</sub> = 40 kHz → Δp = 256 × 440 / 40 000 = <strong>2,816 cases</strong> par échantillon. Il faut 256 / 2,816 ≈ 90,9 échantillons par période, soit 90,9 × 25 µs = 2,27 ms = 1/440 s. ✔</p>
+<p>Exemple : La 440 Hz, N = 256, f<sub>e</sub> = 40 kHz → Δp = 256 × 440 / 40 000 = <strong>2,816 cases</strong> par échantillon. Il faut 256 / 2,816 ≈ 90,9 échantillons par période, soit 90,9 × 25 µs = 2,27 ms = 1/440 s. ✓</p>
 
 <pre><code><span class="kw">void</span> Sound::<span class="fn">setFrequency</span>(<span class="kw">float</span> freq) {
     <span class="kw">float</span> maxFreq = sampleFrequency / 2.0f;            <span class="cm">// Nyquist : f ≤ fe/2</span>
@@ -340,11 +351,13 @@ HAL_TIM_Base_Start(htim);                                                       
 
 <div class="q"><h4>Vérifie-toi V2. Pourquoi le buffer est-il de type <code>uint32_t</code> alors que le DAC n'a que 12 bits ?</h4>
 <details><summary>Solution</summary>Le DMA est configuré en taille <em>Word</em> (32 bits) pour la mémoire et pour le périphérique (<code>DMA_MDATAALIGN_WORD</code>, <code>DMA_PDATAALIGN_WORD</code>) et le registre DHR12R1 est un registre de 32 bits où la valeur occupe les bits 11..0 (alignement 12 bits à droite). Chaque case doit donc faire 32 bits ; les bits 31..12 restent à 0. On pourrait utiliser du half-word et un tableau de <code>uint16_t</code> pour économiser de la RAM, à condition de configurer le DMA en conséquence.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le DMA copie une case de la mémoire vers le registre du DAC à chaque déclenchement ; la taille d'une case doit correspondre à la taille de transfert configurée. Dans Pac-Man, le DMA est réglé en <em>Word</em> (32 bits) des deux côtés, donc chaque élément du tableau doit faire 32 bits. Le registre DHR12R1 est de toute façon un registre de 32 bits dont seuls les 12 bits du bas servent. Le type du tableau suit donc la configuration du DMA, pas la résolution du DAC.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le DMA copie une case de la mémoire vers le registre du DAC à chaque déclenchement ; la taille d'une case doit correspondre à la taille de transfert configurée. Dans Pac-Man, le DMA est réglé en <em>Word</em> (32 bits) des deux côtés, donc chaque élément du tableau doit faire 32 bits. Le registre DHR12R1 est de toute façon un registre de 32 bits dont seuls les 12 bits du bas servent. Le type du tableau suit donc la configuration du DMA, pas la résolution du DAC.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. L'ADC : de la tension au nombre</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer le nombre que donne un ADC pour une tension, et connaître la règle de Nyquist.</p>
+<p class="goal"><strong>But :</strong> calculer le nombre que donne un ADC pour une tension, et connaître la règle de Nyquist.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer le code d'un ADC 12 bits pour 1,65 V à Vref = 3,3 V, et la fréquence d'échantillonnage minimale selon Nyquist.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <p>Un <strong>ADC</strong> (CAN) fait l'inverse : il échantillonne une tension et la transforme en nombre de N bits. Trois caractéristiques : la <strong>résolution</strong> (N bits), l'<strong>erreur de quantification</strong>, la <strong>fréquence d'échantillonnage</strong>.</p>
 
@@ -373,7 +386,9 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 
 <!-- ============================================================ -->
 <h2 id="s7">7. L'ADC à approximations successives (SAR)</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir dérouler à la main une conversion par approximations successives (bit par bit).</p>
+<p class="goal"><strong>But :</strong> savoir dérouler à la main une conversion par approximations successives (bit par bit).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dérouler à la main les 5 étapes d'une conversion SAR de 5 bits (Vref = 4 V, Vin = 2,7 V).</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <div class="diagram">
   <div class="blk">V<sub>in</sub></div><span class="arrow">→</span>
@@ -404,7 +419,9 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Temps de conversion et modes de l'ADC</h2>
-<p class="goal">🎯 <strong>But :</strong> calculer la vitesse maximale d'un ADC et reconnaître ses différents modes.</p>
+<p class="goal"><strong>But :</strong> calculer la vitesse maximale d'un ADC et reconnaître ses différents modes.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> calculer la fréquence maximale d'un ADC (ex. 16 MHz / 4 / (9 + 10) ≈ 0,21 MHz) et reconnaître les modes scan, continu, injecté.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="box key">
   <strong>Temps total</strong>
@@ -431,11 +448,13 @@ uint16_t Adc::<span class="fn">getPercentage</span>() <span class="kw">const</sp
 
 <div class="q"><h4>Vérifie-toi V3. ADC de Pac-Man : f<sub>ADC</sub> = 21 MHz, 3 cycles d'échantillonnage, 12 bits. Fréquence maximale ? (Le STM32F4 compte 12 cycles de conversion pour 12 bits.)</h4>
 <details><summary>Solution</summary>3 + 12 = 15 cycles → 21 MHz / 15 = <strong>1,4 MHz</strong>, soit 0,71 µs par conversion. Bien plus que nécessaire pour un potentiomètre lu 50 fois par seconde.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Une conversion se fait en deux temps : échantillonner (charger le condensateur, ici 3 cycles), puis convertir par recherche binaire, à raison d'un cycle par bit (12 cycles). Il faut donc 3 + 12 = 15 cycles d'horloge ADC par conversion. La fréquence maximale est f<sub>ADC</sub> / cycles = 21 MHz / 15 = 1,4 MHz. (Les 21 MHz viennent de PCLK2 = 84 MHz divisé par 4.)</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une conversion se fait en deux temps : échantillonner (charger le condensateur, ici 3 cycles), puis convertir par recherche binaire, à raison d'un cycle par bit (12 cycles). Il faut donc 3 + 12 = 15 cycles d'horloge ADC par conversion. La fréquence maximale est f<sub>ADC</sub> / cycles = 21 MHz / 15 = 1,4 MHz. (Les 21 MHz viennent de PCLK2 = 84 MHz divisé par 4.)</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Question no 6 d'un ancien examen (5 points, maximum 15 minutes)</h2>
-<p class="goal">🎯 <strong>But :</strong> refaire seul une vraie question d'ancien examen sur l'ADC.</p>
+<p class="goal"><strong>But :</strong> refaire seul une vraie question d'ancien examen sur l'ADC.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> refaire la Q6 de l'ancien examen sur l'ADC en moins de 15 minutes.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <div class="q">
 <p>Un convertisseur analogique-numérique par approximations successives a <strong>5 bits</strong> et une tension de référence <strong>V<sub>ref</sub> = 4 V</strong>. On considère toutefois que la tension 4 V correspondrait à la valeur 32 (2<sup>5</sup>, non représentable), de sorte que la valeur binaire 11111 <strong>ne représente pas</strong> une tension de 4 V. On demande :</p>
 <ol type="a">
@@ -490,7 +509,9 @@ e) <strong>Oui.</strong> Le SAR fait 1 bit par cycle : 5 cycles à 10 MHz = 0,5 
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples</h3>
 
 <div class="q"><h4>A1. DAC de 10 bits, V<sub>ref</sub> = 3,069 V. Tension pour D = 512 (convention du cours) ?</h4>
@@ -572,7 +593,9 @@ c) 4 + 4 = 8 cycles → 8 MHz / 8 = <strong>1 MHz</strong>.</details>
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="q"><h4>C1. Pourquoi utiliser le DMA plutôt qu'une interruption par échantillon pour alimenter le DAC ?</h4>
 <details><summary>Réponse type</summary>À 40 kHz, une interruption par échantillon interromprait le CPU 40 000 fois par seconde, chaque fois avec le coût de l'empilement et du dépilement, juste pour copier un mot. Le DMA fait ces copies en matériel au rythme des requêtes du DAC ; le CPU n'est averti que deux fois par tour de buffer (half et complete) pour préparer de nouveaux échantillons.</details></div>
@@ -582,7 +605,9 @@ c) 4 + 4 = 8 cycles → 8 MHz / 8 = <strong>1 MHz</strong>.</details>
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Pour ta feuille de notes, et liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <pre><code>DAC : V = Vref·D/(2^N−1) ; LSB = Vref/(2^N−1) ; erreur ½ LSB (arrondi), 1 LSB (troncature)
 DAC pondéré : V = Vref·(Rref/R)·Σ Di·2^i ; charge → buffer de sortie ; 12 bits, milieu 2048

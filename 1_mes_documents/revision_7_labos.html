@@ -40,12 +40,13 @@
   details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
   details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
   details.hint summary { color: var(--warn); }
-  details.why { background: transparent; border: none; padding: 0; margin: 6px 0 12px; }
-  details.why summary { display: inline-block; list-style: none; background: var(--violet); color: #14161b; padding: 4px 14px; border-radius: 999px; font-size: .9rem; font-weight: 700; }
-  details.why summary::-webkit-details-marker { display: none; }
-  details.why summary:hover { filter: brightness(1.12); }
-  details.why[open] summary { margin-bottom: 8px; }
-  details.why .whybody { background: var(--surface2); border-left: 4px solid var(--violet); border-radius: 6px; padding: 10px 14px; }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
   details[open] summary { margin-bottom: 8px; }
   .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
   .q h4 { margin: 10px 0 6px; font-size: 1rem; }
@@ -108,7 +109,7 @@
 <div class="byline">ELE3312 · Labos 3, 4 et 5 · « Compréhension du code Pac-Man et des techniques utilisées dans le projet Snake » · Document autonome : le code nécessaire est recopié ici</div>
 
 <div class="reperes">
-<h2 id="reperes">📍 Repères : où tu es et pourquoi</h2>
+<h2 id="reperes">Repères : où tu es et pourquoi</h2>
 <div class="map">
 <a href="revision_1_interruptions.html">1. Interruptions</a>
 <a href="revision_2_decimaux.html">2. Nombres décimaux</a>
@@ -128,7 +129,7 @@
 <p><strong>À quoi sert ce thème ?</strong> L'examen pose des questions sur le <strong>code de Pac-Man</strong> et les <strong>techniques de Snake</strong>. Ce document est la <em>synthèse</em> : il montre comment tous les thèmes précédents s'assemblent dans un vrai programme. Le code se trouve dans <code>3_projet_pacman/ELE3312PacMan/</code> (et l'archive sera disponible dans Moodle pendant l'examen).</p>
 <p><strong>Où on se situe :</strong> C'est le dernier thème : il fait appel à tous les autres. Chaque section indique le thème concerné ; si une notion bloque, retourne dans le document de ce thème.</p>
 <p><strong>Ce que l'examen te demandera :</strong> Suivre le chemin d'exécution (d'une interruption jusqu'au jeu) ; dire ce qui s'exécute en interruption ou dans le main ; expliquer le clavier, les callbacks, le protocole ; calculer la disposition mémoire d'une classe du projet ; le buffer circulaire et les directions de Snake ; configurer un GPIO.</p>
-<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « 🎯 But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
+<p style="color:var(--quiet);margin-bottom:0">Chaque section commence par un encadré bleu « But » qui dit ce que tu dois savoir faire à la fin de la section. La barre du haut indique toujours la section où tu te trouves.</p>
 </div>
 
 
@@ -163,7 +164,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s1">1. La carte : quels fichiers lire (et lesquels ignorer)</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir quels fichiers lire dans le projet (et lesquels ignorer), pour ne pas te perdre dans 10 000 lignes.</p>
+<p class="goal"><strong>But :</strong> savoir quels fichiers lire dans le projet (et lesquels ignorer), pour ne pas te perdre dans 10 000 lignes.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> nommer les fichiers à lire dans Pac-Man (main.c, cpp_main.cpp, Game.cpp, drivers) et ceux qu'on peut ignorer (HAL, Graphics).</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 
 <table>
 <tr><th>Fichier</th><th>Lignes</th><th>Contenu</th><th>À lire ?</th></tr>
@@ -181,7 +184,9 @@
 
 <!-- ============================================================ -->
 <h2 id="s2">2. Du reset à <code>cpp_main</code></h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre comment le programme démarre, du reset jusqu'au code du jeu en C++ (thèmes 1 et 3).</p>
+<p class="goal"><strong>But :</strong> comprendre comment le programme démarre, du reset jusqu'au code du jeu en C++ (thèmes 1 et 3).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> décrire le chemin d'exécution : Reset_Handler → main → cpp_main → Game::run, en disant ce qui est fait à chaque étape.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <ol class="steps">
   <li><strong>Reset</strong> : le processeur lit le mot à l'adresse 0x0 (valeur initiale du SP, <code>_estack</code>) puis le mot à 0x4 (adresse de <code>Reset_Handler</code>), et saute (thème 1).</li>
@@ -222,7 +227,9 @@ Game game;                                       <span class="cm">// objet globa
 
 <!-- ============================================================ -->
 <h2 id="s3">3. L'architecture en couches</h2>
-<p class="goal">🎯 <strong>But :</strong> voir qui parle à qui : le jeu, les pilotes, la HAL et le matériel, et quel pilote utilise quel périphérique.</p>
+<p class="goal"><strong>But :</strong> voir qui parle à qui : le jeu, les pilotes, la HAL et le matériel, et quel pilote utilise quel périphérique.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque pilote (clavier, son, distance, UART, ADC, LED, mouvement), quel périphérique il utilise et avec quel thème du cours il est lié.</div>
+<div class="diff">Difficulté : 2/5 · facile</div>
 
 <div class="diagram" style="flex-direction:column;align-items:stretch">
   <div class="blk">main.c (C, CubeMX) → <code>cpp_main()</code> → objet <code>Game</code></div>
@@ -249,7 +256,9 @@ Game game;                                       <span class="cm">// objet globa
 
 <!-- ============================================================ -->
 <h2 id="s4">4. La boucle principale <code>Game::run</code></h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre le cœur du programme : la boucle infinie qui fait tourner le jeu (thème 1 : flags du SysTick).</p>
+<p class="goal"><strong>But :</strong> comprendre le cœur du programme : la boucle infinie qui fait tourner le jeu (thème 1 : flags du SysTick).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer comment Game::run se cadence avec les flags volatile levés par le SysTick et calculer le nombre d'images par seconde.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <h3>La machine à états du jeu</h3>
 <svg viewBox="0 0 660 190" role="img" aria-label="Machine à états du jeu">
@@ -319,11 +328,13 @@ Game game;                                       <span class="cm">// objet globa
 <div class="q"><h4>Vérifie-toi V1. Dans <code>HAL_SYSTICK_Callback</code>, <code>GAME_DELAY_COUNT</code> vaut 20 et <code>KEYPAD_DELAY_COUNT</code> 2. Combien d'images par seconde ? Combien de temps pour balayer tout le clavier ? Que se passerait-il si on ajoutait un <code>printf("tick\r\n")</code> dans cette callback ?</h4>
 <details class="hint"><summary>Indice</summary>La callback est appelée toutes les 1 ms. <code>printf</code> passe par <code>HAL_UART_Transmit</code> sur USART2 à 115 200 bauds, en mode bloquant.</details>
 <details><summary>Solution</summary>20 ms par image → <strong>50 images/s</strong>. 4 lignes × 2 ms = <strong>8 ms</strong> par balayage complet. Le <code>printf</code> envoie 6 caractères × 10 bits / 115 200 ≈ 0,52 ms <em>bloquantes dans une interruption</em> qui revient toutes les 1 ms : plus de la moitié du temps CPU serait perdue et la boucle du jeu ralentirait fortement (si le message dépasse 1 ms, des ticks seraient même manqués). C'est l'exemple du labo 3 : <strong>jamais de printf long dans une ISR</strong>.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">La callback est appelée toutes les 1 ms ; un compteur qui déclenche une action tous les N appels donne donc une période de N ms. 20 ms par image → 1000 / 20 = 50 images/s. Le clavier passe à la ligne suivante toutes les 2 ms et il y a 4 lignes : 8 ms par balayage. Pour le <code>printf</code>, on calcule son temps d'envoi (6 caractères × 10 bits / 115 200 ≈ 0,5 ms) et on le compare à la période de l'interruption (1 ms) : il occuperait la moitié du CPU.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">La callback est appelée toutes les 1 ms ; un compteur qui déclenche une action tous les N appels donne donc une période de N ms. 20 ms par image → 1000 / 20 = 50 images/s. Le clavier passe à la ligne suivante toutes les 2 ms et il y a 4 lignes : 8 ms par balayage. Pour le <code>printf</code>, on calcule son temps d'envoi (6 caractères × 10 bits / 115 200 ≈ 0,5 ms) et on le compare à la période de l'interruption (1 ms) : il occuperait la moitié du CPU.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s5">5. Le patron « callback HAL → objet C++ »</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre le mécanisme qui relie une interruption de la HAL (en C) à un objet C++ : il revient dans tous les pilotes.</p>
+<p class="goal"><strong>But :</strong> comprendre le mécanisme qui relie une interruption de la HAL (en C) à un objet C++ : il revient dans tous les pilotes.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer le rôle de extern "C" et du pointeur statique activeX = this dans un callback HAL, et ce qui se passe si on retire extern "C".</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <p>C'est le point qui pose le plus de difficultés, et il revient dans <strong>tous</strong> les pilotes qui utilisent des interruptions. Le problème : la HAL (en C) appelle une fonction de rappel C, par exemple <code>HAL_UART_RxCpltCallback(huart)</code>. Mais nos données sont dans un <em>objet</em> C++ (le buffer circulaire de l'objet <code>Uart</code>), et une fonction C n'a pas de <code>this</code>.</p>
 
@@ -352,11 +363,13 @@ Game game;                                       <span class="cm">// objet globa
 <div class="q"><h4>Vérifie-toi V2. On retire <code>extern "C"</code> devant <code>HAL_TIM_IC_CaptureCallback</code>, à la fois dans distance.cpp et dans le bloc <code>extern "C"</code> de distance.h. Le projet compile-t-il ? Que se passe-t-il pendant le combat ?</h4>
 <details class="hint"><summary>Indice</summary>Pense au name mangling et aux fonctions <code>__weak</code> de la HAL.</details>
 <details><summary>Solution</summary>Le projet <strong>compile et se lie sans erreur</strong>, mais la fonction C++ s'appelle maintenant (par exemple) <code>_Z26HAL_TIM_IC_CaptureCallbackP17TIM_HandleTypeDef</code>. La HAL appelle le symbole C <code>HAL_TIM_IC_CaptureCallback</code>, qui est alors sa propre version <code>__weak</code> vide. Résultat : <code>onCapture</code> n'est jamais appelée, <code>echoReadyFlag</code> reste à 0, la distance ne change jamais et le joueur ne peut plus bouger son indicateur pendant le combat. Ce genre de bug silencieux est typique d'une question d'examen. (Si on ne le retirait que dans le .cpp, la déclaration <code>extern "C"</code> de distance.h suffirait : en C++, une fonction garde la liaison de sa première déclaration.)</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">En C++, le compilateur « décore » les noms de fonctions (name mangling) ; <code>extern "C"</code> garde le nom brut. La HAL, écrite en C, appelle le nom brut <code>HAL_TIM_IC_CaptureCallback</code>, et elle en fournit une version <code>__weak</code> vide, utilisée si personne d'autre ne définit ce nom. Sans <code>extern "C"</code>, ta fonction porte un autre nom (décoré) : pas de conflit, donc pas d'erreur, mais la HAL appelle la version vide. Résultat : ça compile, mais le capteur semble mort.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">En C++, le compilateur « décore » les noms de fonctions (name mangling) ; <code>extern "C"</code> garde le nom brut. La HAL, écrite en C, appelle le nom brut <code>HAL_TIM_IC_CaptureCallback</code>, et elle en fournit une version <code>__weak</code> vide, utilisée si personne d'autre ne définit ce nom. Sans <code>extern "C"</code>, ta fonction porte un autre nom (décoré) : pas de conflit, donc pas d'erreur, mais la HAL appelle la version vide. Résultat : ça compile, mais le capteur semble mort.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s6">6. Le clavier matriciel (labo 3)</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre comment le clavier est lu ligne par ligne (labo 3, GPIO).</p>
+<p class="goal"><strong>But :</strong> comprendre comment le clavier est lu ligne par ligne (labo 3, GPIO).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dérouler update() du clavier sur 4 appels et donner keysPressed et la touche détectée.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 
 <h3>Le matériel</h3>
 <p>16 touches mais seulement 8 broches : 4 <strong>lignes</strong> (ROW1-4 = PC4, PC5, PC6, PC8) et 4 <strong>colonnes</strong> (COL1-4 = PC0 à PC3). Une touche relie une ligne à une colonne.</p>
@@ -424,11 +437,13 @@ Appel 2 : décale, lit la ligne 3 → 0000 ; 0x0000 ; currentRow = 2.<br>
 Appel 3 : décale, lit la ligne 2 → 0100 ; keysPressed = 0x0004 ; currentRow = 1.<br>
 Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <strong>0x0040</strong> ; currentRow = 0 → remis à 4, keysPressed &gt; 0 → keyPressDetected = true.<br>
 <code>getFirstKeyPressed()</code> trouve le bit 6 → <strong>KeyCode::SIX (0x40)</strong>. Les décalages successifs rangent la ligne 4 dans les bits 15-12 et la ligne 1 dans les bits 3-0, ce qui correspond au tableau.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Chaque appel de <code>update()</code> fait trois choses : décaler <code>keysPressed</code> de 4 bits vers la gauche, lire les 4 colonnes de la ligne sélectionnée (un 0 = touche appuyée, d'où le <code>~</code>), puis sélectionner la ligne suivante (4 → 3 → 2 → 1). La touche 6 est en ligne 2, colonne 3 : seule la lecture de la ligne 2 donne un bit à 1 (0100). Au 4e appel, ce groupe est décalé de 4 bits vers la gauche → 0x0040, c'est-à-dire le bit 6 = touche 6.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Chaque appel de <code>update()</code> fait trois choses : décaler <code>keysPressed</code> de 4 bits vers la gauche, lire les 4 colonnes de la ligne sélectionnée (un 0 = touche appuyée, d'où le <code>~</code>), puis sélectionner la ligne suivante (4 → 3 → 2 → 1). La touche 6 est en ligne 2, colonne 3 : seule la lecture de la ligne 2 donne un bit à 1 (0100). Au 4e appel, ce groupe est décalé de 4 bits vers la gauche → 0x0040, c'est-à-dire le bit 6 = touche 6.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s7">7. Les quatre phases du jeu (ce qu'il faut savoir de chacune)</h2>
-<p class="goal">🎯 <strong>But :</strong> savoir ce que fait chaque phase du jeu et quels périphériques elle utilise (thèmes 4, 5, 6).</p>
+<p class="goal"><strong>But :</strong> savoir ce que fait chaque phase du jeu et quels périphériques elle utilise (thèmes 4, 5, 6).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> dire, pour chaque phase du jeu, quels périphériques sont utilisés et comment (ex. le combat utilise l'ultrason et l'UART).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <h3>Menu (clavier, LED RGB, UART)</h3>
 <ul>
@@ -460,11 +475,13 @@ Appel 4 : décale de 4 → 0x0040, lit la ligne 1 → 0000 ; keysPressed = <stro
 
 <div class="q"><h4>Vérifie-toi V4. Pendant le combat, la main est à 15 cm. Calcule la durée de l'écho mesurée (en ticks de TIM2) et playerPos.</h4>
 <details><summary>Solution</summary>Δt = 2 × 15 / 0,034 ≈ 882 µs = <strong>882 ticks</strong> (1 µs par tick). playerPos = ceil(15 × 10 − 30) = <strong>120</strong> : le milieu de l'écran (240 px).</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Le son fait l'aller-retour entre le capteur et la main : il parcourt 2 × 15 = 30 cm. À 0,034 cm/µs, cela prend 30 / 0,034 ≈ 882 µs. TIM2 compte à 1 MHz (84 MHz / (83 + 1)), donc 1 tick = 1 µs → 882 ticks. Il reste à appliquer la formule du code : playerPos = ceil(15 × 10 − 30) = 120.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le son fait l'aller-retour entre le capteur et la main : il parcourt 2 × 15 = 30 cm. À 0,034 cm/µs, cela prend 30 / 0,034 ≈ 882 µs. TIM2 compte à 1 MHz (84 MHz / (83 + 1)), donc 1 tick = 1 µs → 882 ticks. Il reste à appliquer la formule du code : playerPos = ceil(15 × 10 − 30) = 120.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s8">8. Les classes Pac-Man vues en assembleur (lien avec le thème 3)</h2>
-<p class="goal">🎯 <strong>But :</strong> faire le lien avec le thème 3 : disposition mémoire et traduction en assembleur de classes du projet.</p>
+<p class="goal"><strong>But :</strong> faire le lien avec le thème 3 : disposition mémoire et traduction en assembleur de classes du projet.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> donner la disposition mémoire d'une classe de Pac-Man et traduire une de ses méthodes courtes en assembleur.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <p>L'examen peut combiner les deux sujets : « voici une classe du projet, donnez sa disposition en mémoire / traduisez une méthode ».</p>
 
 <div class="q">
@@ -529,7 +546,9 @@ fin:
 
 <!-- ============================================================ -->
 <h2 id="s9">9. Le projet Snake : les techniques à connaître</h2>
-<p class="goal">🎯 <strong>But :</strong> connaître les techniques du projet Snake : buffer circulaire, directions, accéléromètre, multijoueur.</p>
+<p class="goal"><strong>But :</strong> connaître les techniques du projet Snake : buffer circulaire, directions, accéléromètre, multijoueur.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> mettre à jour head et tail du buffer circulaire de Snake et calculer la direction opposée avec (dir + 2) % 4.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 <p>Snake est le projet que tu as construit pendant les labos 3 à 5, en réutilisant les pilotes de Pac-Man. L'examen porte sur les <strong>techniques</strong> utilisées.</p>
 
 <h3>Labo 3 : le serpent dans un buffer circulaire</h3>
@@ -568,11 +587,13 @@ draw_head(body[head]);                  <span class="cm">// fruit mangé : tail 
 <div class="q"><h4>Vérifie-toi V5. maxLength = 8, head = 6, tail = 3 (le serpent occupe les cases 3, 4, 5, 6 du tableau). Il avance deux fois : d'abord sans fruit, puis en mangeant un fruit. Donne head, tail et la longueur après chaque étape.</h4>
 <details class="hint"><summary>Indice</summary>Longueur = (head − tail + maxLength) % maxLength + 1.</details>
 <details><summary>Solution</summary>Étape 1 (sans fruit) : tail = 4, head = 7 → longueur 4 (cases 4, 5, 6, 7). Étape 2 (fruit) : tail reste à 4, head = (7 + 1) % 8 = <strong>0</strong> → cases 4, 5, 6, 7, 0 → longueur (0 − 4 + 8) % 8 + 1 = <strong>5</strong>. L'indice head a fait le tour du tableau grâce au modulo.</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">head désigne la tête et tail la queue ; avancer, c'est donner une case de plus à la tête (head + 1). Sans fruit, la queue avance aussi (tail + 1), donc la longueur ne change pas ; avec un fruit, la queue reste en place, donc le serpent grandit d'une case. Le <code>% maxLength</code> ramène l'indice à 0 après 7 : le tableau est circulaire. Dans la formule de la longueur, le <code>+ maxLength</code> évite un résultat négatif quand head a fait le tour et se retrouve « avant » tail.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">head désigne la tête et tail la queue ; avancer, c'est donner une case de plus à la tête (head + 1). Sans fruit, la queue avance aussi (tail + 1), donc la longueur ne change pas ; avec un fruit, la queue reste en place, donc le serpent grandit d'une case. Le <code>% maxLength</code> ramène l'indice à 0 après 7 : le tableau est circulaire. Dans la formule de la longueur, le <code>+ maxLength</code> évite un résultat négatif quand head a fait le tour et se retrouve « avant » tail.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s10">10. Théorie du labo 3 : GPIO et memory-mapped I/O</h2>
-<p class="goal">🎯 <strong>But :</strong> comprendre comment le CPU accède aux périphériques par des adresses mémoire, et configurer un GPIO (labo 3).</p>
+<p class="goal"><strong>But :</strong> comprendre comment le CPU accède aux périphériques par des adresses mémoire, et configurer un GPIO (labo 3).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> configurer une broche GPIO au niveau des registres (MODER, OTYPER, PUPDR) et lire IDR.</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <p>Le processeur ne fait que des lectures et écritures à des adresses. Un <strong>décodeur d'adresses</strong> envoie chaque accès à la mémoire ou au périphérique correspondant : c'est le <strong>memory-mapped I/O</strong>. Les registres des périphériques s'utilisent donc comme des variables (d'où les structs C <code>GPIO_TypeDef</code>, <code>TIM_TypeDef</code>, superposées à ces adresses).</p>
 
@@ -610,11 +631,13 @@ GPIOC-&gt;MODER  &amp;= ~(3u &lt;&lt; 0);                                   <spa
 GPIOC-&gt;PUPDR  &amp;= ~(3u &lt;&lt; 0);   GPIOC-&gt;PUPDR |= (1u &lt;&lt; 0);    <span class="cm">// PC0 : 01 = pull-up</span>
 uint32_t col1 = (GPIOC-&gt;IDR &gt;&gt; 0) &amp; 1;                         <span class="cm">// 0 = touche appuyée</span></code></pre>
 (Il faut aussi activer l'horloge du port : <code>RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOCEN;</code>. CubeMX génère tout cela dans <code>MX_GPIO_Init</code>.)</details>
-<details class="why"><summary>💡 Explication de la démarche</summary><div class="whybody">Chaque broche n possède un champ de 2 bits dans MODER et PUPDR (bits 2n+1:2n) et un seul bit dans OTYPER (bit n) : PC4 → décalage 2 × 4 = 8 dans MODER, PC0 → décalage 0. On efface toujours le champ (<code>&amp;= ~(3u &lt;&lt; pos)</code>) avant d'écrire le code voulu (<code>|=</code>), sinon d'anciens bits resteraient. Les codes à connaître : MODER 01 = sortie, 00 = entrée ; OTYPER 1 = open-drain ; PUPDR 01 = pull-up ; pour lire, on prend le bit n de IDR.</div></details></div>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Chaque broche n possède un champ de 2 bits dans MODER et PUPDR (bits 2n+1:2n) et un seul bit dans OTYPER (bit n) : PC4 → décalage 2 × 4 = 8 dans MODER, PC0 → décalage 0. On efface toujours le champ (<code>&amp;= ~(3u &lt;&lt; pos)</code>) avant d'écrire le code voulu (<code>|=</code>), sinon d'anciens bits resteraient. Les codes à connaître : MODER 01 = sortie, 00 = entrée ; OTYPER 1 = open-drain ; PUPDR 01 = pull-up ; pour lire, on prend le bit n de IDR.</div></details></div>
 
 <!-- ============================================================ -->
 <h2 id="s11">11. Exercices au format de l'examen</h2>
-<p class="goal">🎯 <strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<p class="goal"><strong>But :</strong> t'entraîner dans les conditions de l'examen : d'abord des choix multiples, puis des questions à points avec un temps maximal. Essaie avant d'ouvrir l'indice, puis la solution.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> faire les QCM et les questions à points de cette section dans le temps indiqué, sans ouvrir les indices avant d'avoir écrit ta réponse.</div>
+<div class="diff">Difficulté : 4/5 · difficile</div>
 <h3>Partie A : choix multiples sur Pac-Man</h3>
 
 <div class="q"><h4>A1. Où les constructeurs des objets globaux C++ (comme <code>Game game;</code>) sont-ils exécutés ?</h4>
@@ -710,7 +733,9 @@ Barème indicatif : 1 pt par direction correcte, dont le « + COLS / + ROWS » p
 
 <!-- ============================================================ -->
 <h2 id="s12">12. Questions à réponse courte (2 ou 3 phrases)</h2>
-<p class="goal">🎯 <strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<p class="goal"><strong>But :</strong> vérifier que tu sais expliquer avec tes propres mots, en 2 ou 3 phrases, comme dans certaines questions de l'examen.</p>
+<div class="task"><strong>Tu dois être capable de :</strong> expliquer en 2 ou 3 phrases, sans regarder tes notes, une notion de ce thème (le « pourquoi », pas seulement le calcul).</div>
+<div class="diff">Difficulté : 3/5 · moyenne</div>
 
 <div class="q"><h4>C1. Pourquoi le SysTick de Pac-Man ne fait-il que lever des flags au lieu d'appeler directement <code>menu.run()</code> ou <code>labyrinth.run()</code> ?</h4>
 <details><summary>Réponse type</summary>Ces méthodes sont longues (dessin sur l'écran SPI, lecture I2C bloquante, envoi UART bloquant) : exécutées dans l'ISR, elles dépasseraient la période de 1 ms, bloqueraient les interruptions de même priorité ou moins prioritaires et retarderaient le SysTick lui-même. En levant un flag volatile et en faisant le travail dans la boucle principale, l'ISR reste très courte.</details></div>
@@ -720,7 +745,9 @@ Barème indicatif : 1 pt par direction correcte, dont le « + COLS / + ROWS » p
 
 <!-- ============================================================ -->
 <h2 id="s13">13. Pour ta feuille de notes, et liste de contrôle</h2>
-<p class="goal">🎯 <strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<p class="goal"><strong>But :</strong> recopier l'essentiel sur ta feuille de notes, puis cocher ce que tu maîtrises (ce qui reste décoché est à revoir).</p>
+<div class="task"><strong>Tu dois être capable de :</strong> écrire de mémoire, sans regarder le document, les formules et valeurs de cette section sur ta feuille de notes, puis vérifier qu'il ne manque rien.</div>
+<div class="diff">Difficulté : 1/5 · très facile</div>
 <div class="sheet">
 <pre><code>Démarrage : Reset_Handler (copie .data, zéro .bss, __libc_init_array = constructeurs C++) → main
   → HAL_Init, SystemClock (84 MHz), MX_*_Init → IC_Start_IT(TIM2 CH1) → peripheral_handles → cpp_main
