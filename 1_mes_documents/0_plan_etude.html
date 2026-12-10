@@ -53,7 +53,7 @@
     <li><a href="#vue">Vue d'ensemble</a></li>
     <li><a href="#docs">Tes documents d'étude</a></li>
     <li><a href="#prio">Priorités par thème</a></li>
-    <li><a href="#horaire">Horaire jour par jour</a></li>
+    <li><a href="#horaire">Horaire de rattrapage</a></li>
     <li><a href="#outils">Outils et habiletés à maîtriser</a></li>
     <li><a href="#feuille">Feuille de notes</a></li>
     <li><a href="#controle">Liste de contrôle avant l'examen</a></li>
@@ -61,14 +61,14 @@
 </nav>
 
 <h2 id="vue">1. Vue d'ensemble</h2>
-<p>L'examen final a lieu le <strong>jeudi 10 décembre 2026 en après-midi</strong>, sur Moodle Examen. Il reste environ un jour et demi d'étude utile : le soir du 8, toute la journée du 9 et le matin du 10.</p>
+<p>L'examen final a lieu le <strong>jeudi 10 décembre 2026 en après-midi</strong>, sur Moodle Examen. Mise à jour du 9 déc., 18 h : il reste le soir du 9 et le matin du 10 (voir l'horaire de rattrapage, section 3).</p>
 <p>La stratégie tient en quatre principes :</p>
 <ul>
   <li><strong>Les trois gros thèmes d'abord.</strong> Interruptions, nombres décimaux et classes C++ en assembleur ont eu 30 minutes chacun à la révision. Ce sont les questions développées les plus payantes.</li>
   <li><strong>Apprendre puis pratiquer tout de suite.</strong> Chaque bloc = 1/3 de lecture rapide, 2/3 d'exercices. Tout est dans un document de révision par thème (théorie, exercices des anciens examens, solutions cachées).</li>
   <li><strong>Aucun document du prof à ouvrir.</strong> Les documents de révision recopient tout ce qu'il faut (tableaux, schémas, énoncés, solutions) : tu étudies seulement avec les fichiers de ce dossier.</li>
   <li><strong>Construire la feuille de notes en étudiant.</strong> Chaque formule apprise va directement sur la feuille recto-verso.</li>
-  <li><strong>Finir par un examen blanc chronométré</strong> au format Moodle (QCM <span class="sigle">(Questions à Choix Multiples)</span> + questions développées notées avec temps maximal).</li>
+  <li><strong>Finir en refaisant les anciens examens chronométrés</strong> (QCM <span class="sigle">(Questions à Choix Multiples)</span> + questions développées notées avec temps maximal).</li>
 </ul>
 
 <h2 id="docs">Tes documents d'étude</h2>
@@ -100,36 +100,47 @@
 </table>
 <p>Le DMA n'a pas son propre bloc : il revient avec le DAC (thème 5) et l'UART (thème 6).</p>
 
-<h2 id="horaire">3. Horaire jour par jour</h2>
-<p>Le plan compte environ 15 heures d'étude, pauses comprises. Les heures sont indicatives : décale les blocs selon ton énergie, mais garde l'ordre. Coche chaque bloc une fois terminé (les cases restent cochées dans ce navigateur). <button class="reset" onclick="resetChecks()">Tout décocher</button></p>
+<h2 id="horaire">3. Horaire de rattrapage (mis à jour le mercredi 9 déc., 18 h)</h2>
+<div class="card">
+  <p><strong>Où tu en es :</strong> thèmes 1 (interruptions) et 2 (décimaux) faits et compris. Il reste les thèmes 3 à 7 et la feuille de notes, avec <strong>5 h de sommeil</strong>.</p>
+  <p><strong>Règles du rattrapage :</strong></p>
+  <ul>
+    <li>Thèmes 3, 4, 5 → document de révision, <strong>sections ciblées seulement</strong> (indiquées ci-dessous).</li>
+    <li>Thèmes 6, 7 → <strong>diaporama</strong> (plus rapide) + exercices du document.</li>
+    <li>Feuille de notes → recopier à la main depuis <a href="diaporama_9_feuille_de_notes.html">diaporama_9_feuille_de_notes.html</a> (recto, verso), <strong>par morceaux, juste après chaque thème</strong> : écrire = réviser.</li>
+    <li>Bloqué plus de 10 min sur une question → regarder l'indice, puis la solution, et passer.</li>
+  </ul>
+  <p class="byline" style="margin:0">Heure de l'examen supposée : 13 h 30. Si elle est différente, décale le bloc du jeudi.</p>
+</div>
+<p>Coche chaque bloc une fois terminé (les cases restent cochées dans ce navigateur). <button class="reset" onclick="resetChecks()">Tout décocher</button></p>
 
-<h3>Mardi 8 décembre (soir, environ 3 h)</h3>
+<h3>Mercredi 9 décembre, soir (environ 6 h)</h3>
 <ul class="check">
-  <li><input type="checkbox" id="c1"><label for="c1"><strong>19 h – 19 h 30</strong> : lire le document « Résumés des cours » (<code>resumes_cours.html</code>) au complet, pour avoir une vue d'ensemble.</label></li>
-  <li><input type="checkbox" id="c2"><label for="c2"><strong>19 h 30 – 22 h</strong> : <strong>Interruptions</strong>. Avec <a href="revision_1_interruptions.html">revision_1_interruptions.html</a> : sections 1 à 9 (≈ 1 h), puis la Q5 d'ancien examen (section 10) sans aide, puis les 20 exercices au format de l'examen (section 14).</label></li>
-  <li><input type="checkbox" id="c3"><label for="c3">Avant de dormir : écrire sur la feuille de notes le bloc interruptions (empilement, EXC_RETURN, adresse du vecteur).</label></li>
+  <li><input type="checkbox" id="r1"><label for="r1"><strong>18 h 15 – 19 h</strong> : souper.</label></li>
+  <li><input type="checkbox" id="r2"><label for="r2"><strong>19 h – 19 h 40</strong> : <strong>Feuille, recto</strong> : dessin de la puce + cartes 1 à 4 (interruptions, exception/pile, virgule fixe, flottant). Tu connais déjà : ça consolide les thèmes 1 et 2.</label></li>
+  <li><input type="checkbox" id="r3"><label for="r3"><strong>19 h 40 – 21 h 40</strong> : <strong>Thème 3 : C++ ⇄ assembleur</strong> (priorité très haute). <a href="revision_3_cpp_asm.html">revision_3_cpp_asm.html</a> → sections 2, 3, 4, 5, <strong>6 (Counter::update, ancien examen)</strong>, puis 9. Sauter 1 (déjà acquis), survoler 7-8 (DSP : juste SMLALD).</label></li>
+  <li><input type="checkbox" id="r4"><label for="r4"><strong>21 h 40 – 21 h 55</strong> : pause (bouger, eau).</label></li>
+  <li><input type="checkbox" id="r5"><label for="r5"><strong>21 h 55 – 23 h 05</strong> : <strong>Thème 4 : Timers</strong>. <a href="revision_4_timers.html">revision_4_timers.html</a> → sections 1, 2, 4, 5, 6, puis 9. Sauter 7-8.</label></li>
+  <li><input type="checkbox" id="r6"><label for="r6"><strong>23 h 05 – 0 h 05</strong> : <strong>Thème 5 : DAC / ADC / DMA</strong>. <a href="revision_5_convertisseurs.html">revision_5_convertisseurs.html</a> → sections 1, 3, 4, 6, 7, 8, <strong>9 (Q6, ancien examen)</strong>. Sauter 2, survoler 5.</label></li>
+  <li><input type="checkbox" id="r7"><label for="r7"><strong>0 h 05 – 0 h 30</strong> : <strong>Feuille, verso</strong> : cartes 5, 6, 7 (C++/asm, timers, DAC/ADC/DMA).</label></li>
+  <li><input type="checkbox" id="r8"><label for="r8"><strong>0 h 30 – 5 h 30</strong> : <strong>dormir 5 h</strong>. Écran fermé à 0 h 30, même si un thème n'est pas fini (le sommeil fixe ce que tu viens d'apprendre).</label></li>
 </ul>
 
-<h3>Mercredi 9 décembre (journée complète, environ 10 h)</h3>
+<h3>Jeudi 10 décembre, matin (environ 5 h 30)</h3>
 <ul class="check">
-  <li><input type="checkbox" id="c4"><label for="c4"><strong>8 h 30 – 11 h</strong> : <strong>Nombres décimaux</strong>. Formats Q m.n, puis IEEE 754 et le format jouet de 8 bits (Q3), puis l'addition Q3.28 <span class="sigle">(notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction)</span> + Q4.27 en asm (Q4).</label></li>
-  <li><input type="checkbox" id="c5"><label for="c5"><strong>11 h – 13 h 30</strong> : <strong>Classes C++ ⇄ assembleur</strong>. Offsets et padding, name mangling, traduction de <code>Counter::update</code>, bonus <code>dotProduct</code> avec SMLALD.</label></li>
-  <li><input type="checkbox" id="c6"><label for="c6"><strong>13 h 30 – 14 h 15</strong> : dîner et pause.</label></li>
-  <li><input type="checkbox" id="c7"><label for="c7"><strong>14 h 15 – 15 h 45</strong> : <strong>Timers</strong>. PSC/ARR à 84 MHz, output compare, PWM1/PWM2, input capture et ultrason, avec les QCM d'anciens examens.</label></li>
-  <li><input type="checkbox" id="c8"><label for="c8"><strong>15 h 45 – 17 h 15</strong> : <strong>DAC / ADC / DMA</strong>. Formules, ADC SAR étape par étape (Q6), chaîne TIM4 → DAC ← DMA du labo 4.</label></li>
-  <li><input type="checkbox" id="c9"><label for="c9"><strong>17 h 15 – 18 h</strong> : souper.</label></li>
-  <li><input type="checkbox" id="c10"><label for="c10"><strong>18 h – 19 h 15</strong> : <strong>Communication</strong>. Trame UART et débit, QCM 9600/19200, séquence I2C, SPI.</label></li>
-  <li><input type="checkbox" id="c11"><label for="c11"><strong>19 h 15 – 20 h 15</strong> : <strong>Théorie des labos 3-5</strong>. Clavier, SysTick, double buffer, protocole UART de Pac-Man, ultrason.</label></li>
-  <li><input type="checkbox" id="c12"><label for="c12"><strong>20 h 15 – 21 h</strong> : rappel de l'intra (traduction C ⇄ asm), puis compléter la feuille de notes.</label></li>
+  <li><input type="checkbox" id="r9"><label for="r9"><strong>5 h 30 – 6 h</strong> : réveil, déjeuner.</label></li>
+  <li><input type="checkbox" id="r10"><label for="r10"><strong>6 h – 7 h</strong> : <strong>Thème 6 : Communication</strong>. <a href="diaporama_6_communication.html">diaporama_6_communication.html</a> (30 min), puis <a href="revision_6_communication.html">revision_6_communication.html</a> section 10 (exercices). Viser : trame UART, débit, piège 9600/19200, lecture I2C.</label></li>
+  <li><input type="checkbox" id="r11"><label for="r11"><strong>7 h – 7 h 45</strong> : <strong>Thème 7 : Labos / Pac-Man</strong>. <a href="diaporama_7_labos.html">diaporama_7_labos.html</a>, puis <a href="revision_7_labos.html">revision_7_labos.html</a> section 11 (exercices).</label></li>
+  <li><input type="checkbox" id="r12"><label for="r12"><strong>7 h 45 – 8 h 15</strong> : <strong>Feuille, verso</strong> : cartes 8, 9, 10 (communication, Pac-Man, réflexes). La feuille est finie.</label></li>
+  <li><input type="checkbox" id="r13"><label for="r13"><strong>8 h 15 – 8 h 30</strong> : pause.</label></li>
+  <li><input type="checkbox" id="r14"><label for="r14"><strong>8 h 30 – 10 h</strong> : <strong>Refaire les anciens examens sans aide</strong>, chrono : Q5 interruptions (doc 1, section 10), Q3 et Q4 décimaux (doc 2), Counter::update (doc 3, section 6), Q6 ADC (doc 5, section 9). Chaque erreur → case « Mes erreurs à moi » de la feuille.</label></li>
+  <li><input type="checkbox" id="r15"><label for="r15"><strong>10 h – 11 h</strong> : rapporter le kit au L-5720, dîner.</label></li>
+  <li><input type="checkbox" id="r16"><label for="r16"><strong>11 h – 12 h</strong> : relire la feuille ; si temps : <a href="diaporama_8_synthese_stm32.html">diaporama_8_synthese_stm32.html</a> (vue d'ensemble). Rien de nouveau après 12 h.</label></li>
+  <li><input type="checkbox" id="r17"><label for="r17"><strong>13 h 30</strong> : examen. Apporter la feuille de notes.</label></li>
 </ul>
 
-<h3>Jeudi 10 décembre (matin, environ 3 h, avant l'examen de l'après-midi)</h3>
-<ul class="check">
-  <li><input type="checkbox" id="c13"><label for="c13"><strong>8 h 30 – 10 h</strong> : <strong>examen blanc chronométré</strong> complet au format Moodle.</label></li>
-  <li><input type="checkbox" id="c14"><label for="c14"><strong>10 h – 11 h</strong> : correction de l'examen blanc et révision ciblée des erreurs.</label></li>
-  <li><input type="checkbox" id="c15"><label for="c15"><strong>11 h – 11 h 30</strong> : version finale de la feuille de notes, au propre.</label></li>
-  <li><input type="checkbox" id="c16"><label for="c16">Rapporter le kit au L-5720 (le prof suggère jeudi matin ; date limite : 11 décembre).</label></li>
-</ul>
+<h3>Si tu prends du retard ce soir</h3>
+<p>Ordre de sacrifice (couper d'abord en haut) : sections DSP du thème 3 → exercices section 9 du thème 4 → section 5 du thème 5. <strong>Ne jamais couper</strong> : Counter::update, la Q6, le sommeil.</p>
 
 <h2 id="outils">4. Outils et habiletés à maîtriser</h2>
 <p>Pas de calculatrice permise : tout ce qui n'est pas une conversion de base se fait à la main. Les outils ci-dessous sont les seuls disponibles dans Moodle Examen ; il faut savoir s'en servir vite.</p>

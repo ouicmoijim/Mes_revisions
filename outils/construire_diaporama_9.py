@@ -78,19 +78,21 @@ BLOCS = [
 
     dict(id='fixe', cls='t-num', n=3, centre='Virgule|fixe', titre='Virgule fixe (Qm.n)', face='recto',
          but='lire, écrire, additionner, multiplier des nombres en virgule fixe.',
-         intro='30 min dans la révision. Trois formules et deux recettes.',
+         intro='30 min dans la révision. Format, plage, puis encoder et décoder en 3 étapes.',
          sig_='<b>UQ / Q</b> : virgule fixe non signée / signée · <b>C2</b> : complément à 2 · <b>LSB / MSB</b> = <i>Least / Most Significant Bit</i> · <b>ASR / LSR</b> = <i>Arithmetic / Logical Shift Right</i>',
          groupes=[
-             ('Formats', ['UQm.n : m+n bits', 'Qm.n : 1+m+n bits, signe `−2^m`', '`val = entier / 2^n`'],
-              'Le bit de signe ne compte pas dans m.'),
-             ('Lire / écrire', ['lire : entier ÷ `2^n`', '(signé : − `2^bits` si MSB = 1)', 'écrire : `round(x·2^n)` → C2'],
-              'Deux recettes inverses.'),
-             ('Addition', ['`r = max(a,c) + 1` · `s = 31 − r`', '→ ASR (signé) / LSR → ADD', 'perdre des LSB, *pas des MSB*'],
+             ('Format, résolution', ['UQm.n : m+n b · Qm.n : *1*+m+n b', 'm : plus petit avec `2^m > |max|`', 'n = bits − m (− 1 si signé)'],
+              'Trouver le format : m couvre la partie entière, le reste des bits va à la fraction. Le bit de signe ne compte pas dans m.'),
+             ('Plage, précision', ['`résol. = 2^−n` · erreur ½ résol.', 'UQ : `0 … 2^m − 2^−n`', 'Q : `−2^m … 2^m − 2^−n`'],
+              'Résolution = valeur du dernier bit. Le plus grand nombre est toujours la borne moins une résolution.'),
+             ('Encoder x → hex', ['1. `N = round(|x|·2^n)` → binaire', '2. x < 0 : inverser les bits, +1', '3. hex : par 4 *depuis la droite*', 'ex. −2,5 Q3.4 : 40 → `0xD8`'],
+              'Exemple −2,5 en Q3.4 (8 bits) : 2,5 × 16 = 40 = 0010 1000 → inversé 1101 0111 → +1 = 1101 1000 = 0xD8. La virgule ne compte pas pour l\'hex : on code l\'entier N. S\'il manque des bits à gauche, copier le bit de signe (0 si UQ).'),
+             ('Décoder hex → x', ['1. hex → binaire → entier N', '2. MSB = 1 (signé) : `N − 2^bits`', '3. `x = N / 2^n`', 'ex. `0xD8` : 216 − 256 = −40 → −2,5'],
+              'Recette inverse : 0xD8 = 216 ; le MSB vaut 1, donc 216 − 256 = −40 ; −40 / 2^4 = −2,5.'),
+             ('Addition', ['`r = max(a,c) + 1` ; `s = 31 − r`', '→ ASR (signé) / LSR → ADD', 'perdre des LSB, *pas des MSB*'],
               'La Q4 de l\'ancien examen : un bit entier de plus, moins de fraction.'),
-             ('Multiplication', ['`Q(a+c+1).(b+d)`', 'SMULL / UMULL → 64 b', 'garder `>> (b+d−n)`'],
-              'Les fractions s\'additionnent ; on reprend la bonne fenêtre de 32 bits.'),
-             ('Divers', ['÷ : décaler le dividende de n', 'SSAT · QADD (flag Q)', 'débord. : V signé · C non signé'],
-              'Division, saturation, débordement.')]),
+             ('Mult., divers', ['`Q(a+c+1).(b+d)` · SMULL → 64 b', 'garder `>> (b+d−n)`', '÷ : dividende `<< n` · SSAT, flag Q'],
+              'Les fractions s\'additionnent ; on reprend la bonne fenêtre de 32 bits. Division, saturation.')]),
 
     dict(id='flot', cls='t-num', n=4, centre='Virgule|flottante', titre='Virgule flottante', face='recto',
          but='décoder, encoder, trouver les extrêmes d\'un format flottant, même inventé.',
@@ -522,6 +524,19 @@ def page_slide(face, pid, caps_, title):
         '<button class="zoombtn" data-zoom="%s">Agrandir la page (Z)</button>' % pid + capsh
         + '<div class="card small" style="position:absolute;top:470px;left:0;right:0">Format lettre (8,5 × 11 po). Une couleur de stylo par thème.</div></div>')
 
+
+# ================================================================ VERSION 3 : seulement l'introduction et la feuille finale
+# (demande de l'étudiant le 9 déc. 2026 : il ne regarde que le résultat final ; les diapos de construction
+#  ci-dessus restent dans le script mais ne sont plus publiées)
+S = [slide(0, 'Introduction',
+    head('Feuille de notes', 'Ma feuille de notes du final',
+         'recopier à la main la feuille permise à l\'examen (lettre, recto-verso).')
+    + '<div class="content"><div style="display:grid;grid-template-columns:540px 1fr;gap:28px">'
+    '<div><svg viewBox="0 0 540 352" width="540" height="352">' + page_map(0, 'RECTO : le cœur', rz, 0) + page_map(280, 'VERSO : autour', vz, 0) + '</svg></div>'
+    '<div><div class="card y"><div class="ct">Contenu</div><p>1 dessin de la puce<br>10 cartes mentales : mots clés, formules, recettes en flèches</p></div>'
+    '<div class="card g"><div class="ct">À faire</div><p>Recopier à la main · une couleur par thème<br>Remplir « Mes erreurs à moi » pendant les examens pratiques</p></div>'
+    '<div class="card b"><div class="ct">Navigation</div><p><span class="key">→</span> diapo suivante : recto, puis verso<br><span class="key">Z</span> agrandir la page</p></div></div>'
+    '</div></div>')]
 
 S.append(page_slide('recto', 'pg-recto', [
     'Le recto entier. Avance pour parcourir les zones.',
