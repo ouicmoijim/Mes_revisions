@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Examen pratique 2 (format Moodle, avec corrigé et liens)</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 8px 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 18px; }
+  h2 { font-size: 1.4rem; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 6px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 80ch; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details[open] summary { margin-bottom: 8px; }
+  details.sol { background: #13201a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); }
+  details.sol summary { color: var(--good); }
+  details.sol .solbody { color: #d4f5dc; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why .whybody { color: #ddd6ec; }
+  /* questions */
+  .q { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 10px; padding: 10px 18px 12px; margin: 22px 0; }
+  .q.dev { border-left-color: #b08a3a; }
+  .q .qtext { margin-bottom: 8px; }
+  .q .pts { color: var(--warn); font-weight: 600; }
+  ul.mc { list-style: none; padding-left: 0; margin: 6px 0; }
+  ul.mc li { margin: 4px 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); display: flex; gap: 10px; align-items: baseline; max-width: none; cursor: pointer; }
+  ul.mc li:hover { border-color: var(--selline); }
+  ul.mc li.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  ul.mc li.miss { border-style: dashed; border-color: #6b7380; }
+  ul.mc input { accent-color: var(--accent); }
+  ul.mc .lt { font-weight: 700; color: var(--quiet); min-width: 1.4em; }
+  .fill { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; margin: 8px 0; }
+  .fill label { color: #cfd6df; }
+  input.f, input.t { font: inherit; font-family: ui-monospace, Consolas, monospace; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; width: 240px; }
+  input.f.ok, input.t.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  input.f.miss, input.t.miss { border-style: dashed; border-color: #6b7380; }
+  textarea.code { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; line-height: 1.45; background: var(--codebg); color: var(--ink); border: 1px solid var(--selline); border-radius: 8px; padding: 10px 12px; resize: vertical; tab-size: 4; }
+  textarea.write { width: 100%; min-height: 90px; font: inherit; background: var(--codebg); color: var(--ink); border: 1px solid var(--selline); border-radius: 8px; padding: 8px 12px; resize: vertical; }
+  .lbl { font-size: .85rem; color: var(--quiet); margin: 10px 0 2px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.86rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  button.ask { background: #1f1a2c; border-color: #5a4a80; color: #d9ccf5; font-weight: 600; }
+  .res { font-size: .9rem; color: var(--quiet); }
+  .res.good { color: var(--good); font-weight: 600; }
+  .note { font-size: .85rem; color: var(--quiet); }
+  /* barre du haut */
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 24px; z-index: 5; border-bottom: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .crumb { color: var(--quiet); font-size: 0.86rem; }
+  .crumb a { text-decoration: none; }
+  .crumb #cur { color: var(--ink); font-weight: 600; }
+  #clock { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; color: var(--warn); margin-left: auto; }
+  #score { font-size: .88rem; color: var(--good); }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 14px 0; background: var(--surface); }
+  .reperes h2 { margin: 6px 0 6px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); }
+  .toc { columns: 2; column-gap: 30px; font-size: .9rem; }
+  .toc a { text-decoration: none; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1f1a2c; border: 1px solid #5a4a80; color: #e6dcfa; padding: 8px 16px; border-radius: 8px; display: none; z-index: 9; max-width: 90vw; }
+  .sigle { color: var(--quiet); font-size: .92em; }
+  @media (max-width: 760px) { .toc { columns: 1; } .fill { grid-template-columns: 1fr; } }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+  .refs { background: #14202e; border: 1px solid #23405e; border-left: 4px solid var(--accent); border-radius: 6px; padding: 6px 12px; margin: 8px 0 2px; color: #cfe3f7; font-size: .9rem; }
+  .refs strong { color: var(--accent); }
+  .refs a { color: #9ccbff; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Examen pratique 2 › <span id="cur">Début</span></span>
+  <span id="score">Points vérifiés : 0</span>
+  <span id="clock">150:00</span>
+  <button id="startbtn">Démarrer le chrono</button>
+</div>
+<main>
+
+<h1>Examen final pratique no 2</h1>
+<div class="byline">ELE3312 – Microcontrôleurs et applications · format Moodle Examen · durée 150 minutes · 64 points</div>
+
+<div class="reperes">
+  <h2>Repères</h2>
+  <div class="map"><span>1 Interruptions</span><span>2 Décimaux</span><span>3 C++ et asm</span><span>4 Timers</span><span>5 Convertisseurs</span><span>6 Communication</span><span>7 Labos et Pac-Man</span></div>
+  <p><strong>Ce que c'est :</strong> un deuxième examen complet, avec des questions <em>différentes</em> de l'examen 1 : partie A en choix multiples (1 point, environ 2 minutes chacune), partie B en questions développées avec un temps maximal.</p>
+  <p><strong>Nouveau :</strong> au bas de chaque question, un encadré bleu <em>Pour revoir cette matière</em> donne des liens qui ouvrent (dans un nouvel onglet) <strong>la section exacte</strong> du document de révision et du résumé de cours qui expliquent cette notion. Tes réponses restent gardées ici pendant que tu lis.</p>
+  <p><strong>Comme dans l'examen 1 :</strong> <em>Vérifier</em> corrige automatiquement les choix et les cases de calcul, le <em>Corrigé détaillé</em> et l'<em>Explication de la démarche</em> sont sous chaque question, et <em>Demander à Claude si ma réponse est bonne</em> ouvre claude.ai avec la question, ta réponse et le corrigé (texte aussi copié : Ctrl+V si la boîte est vide).</p>
+  <div class="toc">
+    <div><strong>Partie A – choix multiples</strong><br>
+    <a href="#a1">A1</a> période du compteur système · <a href="#a2">A2</a> priorités · <a href="#a3">A3</a> masquage · <a href="#a4">A4</a> période d'un timer · <a href="#a5">A5</a> capture · <a href="#a6">A6</a> erreur de trame · <a href="#a7">A7</a> bus à 4 fils · <a href="#a8">A8</a> conversion A/N · <a href="#a9">A9</a> encodage flottant · <a href="#a10">A10</a> plage virgule fixe · <a href="#a11">A11</a> nom décoré · <a href="#a12">A12</a> bonnes pratiques</div>
+    <div><strong>Partie B – développées</strong><br>
+    <a href="#b1">B1</a> pile du processus (5) · <a href="#b2">B2</a> compteur système en C (4) · <a href="#b3">B3</a> LED <span class="sigle">(<i>Light-Emitting Diode</i> : diode électroluminescente)</span> et largeur d'impulsion (4) · <a href="#b4">B4</a> multiplication en virgule fixe (5) · <a href="#b5">B5</a> flottant 32 bits (4) · <a href="#b6">B6</a> classe C++ avec boucle (7) · <a href="#b7">B7</a> asm vers C non signé (4) · <a href="#b8">B8</a> instructions de saturation (4) · <a href="#b9">B9</a> baud rate et trame (4) · <a href="#b10">B10</a> capteur de mouvement (4) · <a href="#b11">B11</a> conversions et transferts (4) · <a href="#b12">B12</a> code de Pac-Man (3)</div>
+  </div>
+  <p class="note"><button id="resetall">Tout effacer et recommencer l'examen</button></p>
+</div>
+
+<!-- ====================================================== PARTIE A -->
+<h2 id="partA">Partie A – Choix multiples (12 points, environ 24 minutes)</h2>
+
+<section class="q" id="a1" data-pts="1" data-title="A1 SysTick">
+  <h3>Question A1 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Le SysTick est cadencé par l'horloge du processeur à 84 MHz. Quelle valeur faut-il écrire dans <code>SysTick-&gt;LOAD</code> pour obtenir une interruption toutes les 1 ms ?</div>
+  <ul class="mc" data-ans="1">
+    <li><input type="radio"><span class="lt">A</span>84000</li>
+    <li><input type="radio"><span class="lt">B</span>83999</li>
+    <li><input type="radio"><span class="lt">C</span>8399</li>
+    <li><input type="radio"><span class="lt">D</span>84</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : B.</strong> Période = (LOAD + 1) / f_clk. Pour 1 ms : LOAD + 1 = 84 000 000 × 0,001 = 84 000, donc LOAD = <strong>83 999</strong>. Le compteur descend de LOAD jusqu'à 0 inclus, ce qui fait LOAD + 1 coups.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Comme pour PSC <span class="sigle">(<i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1)</span> et ARR <span class="sigle">(<i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0)</span>, tous les compteurs qui « comptent jusqu'à 0 » ou « depuis 0 » passent par LOAD + 1 valeurs. On calcule donc d'abord le nombre de coups d'horloge voulus (f × T), puis on enlève 1. Le piège A est l'oubli de ce −1.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s13" target="_blank">Révision 1, § 13 : le SysTick</a> · <a href="0_resumes_cours.html#c7" target="_blank">Résumé du cours 7 : interruptions et SysTick</a></div>
+</section>
+
+<section class="q" id="a2" data-pts="1" data-title="A2 priorités">
+  <h3>Question A2 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Deux interruptions sont en attente (pending) en même temps et aucune ISR <span class="sigle">(<i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive)</span> n'est en cours. L'interruption X a la priorité 2 et l'interruption Y a la priorité 5. Laquelle est servie en premier ?</div>
+  <ul class="mc" data-ans="0">
+    <li><input type="radio"><span class="lt">A</span>X, parce que sa valeur de priorité est plus petite</li>
+    <li><input type="radio"><span class="lt">B</span>Y, parce que sa valeur de priorité est plus grande</li>
+    <li><input type="radio"><span class="lt">C</span>Celle qui a le plus petit numéro d'IRQ <span class="sigle">(<i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique)</span>, quelle que soit la priorité</li>
+    <li><input type="radio"><span class="lt">D</span>Celle qui est arrivée en premier, quelle que soit la priorité</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : A.</strong> Sur ARM <span class="sigle">(<i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions)</span> Cortex-M, <strong>plus la valeur est petite, plus l'interruption est urgente</strong> (Reset = −3, NMI <span class="sigle">(<i>Non-Maskable Interrupt</i> : interruption qu'on ne peut pas masquer)</span> = −2, HardFault = −1). Le numéro d'IRQ sert seulement à départager deux interruptions de <em>même</em> priorité (le plus petit numéro passe d'abord).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Retiens l'image d'un classement : la 1re place (petit nombre) passe avant la 5e. Les exceptions du processeur ont des priorités négatives fixes justement pour passer avant tout le reste. Dans Pac-Man, toutes les IRQ sont à 0 : aucune ne peut interrompre une autre, elles s'enchaînent.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s12" target="_blank">Révision 1, § 12 : priorités et masquage</a> · <a href="revision_1_interruptions.html#s2" target="_blank">Révision 1, § 2 : le contrôleur d'interruptions</a></div>
+</section>
+
+<section class="q" id="a3" data-pts="1" data-title="A3 masquage">
+  <h3>Question A3 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">On exécute <code>__disable_irq()</code>, qui met <code>PRIMASK = 1</code> <span class="sigle">(<i>PRIority MASK</i> : bit qui bloque toutes les interruptions sauf NMI et HardFault)</span>. Qu'est-ce qui peut encore interrompre le programme ?</div>
+  <ul class="mc" data-ans="2">
+    <li><input type="radio"><span class="lt">A</span>Rien du tout</li>
+    <li><input type="radio"><span class="lt">B</span>Seulement le SysTick</li>
+    <li><input type="radio"><span class="lt">C</span>Seulement NMI et HardFault</li>
+    <li><input type="radio"><span class="lt">D</span>Toutes les interruptions de priorité 0</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : C.</strong> PRIMASK bloque toutes les exceptions à priorité configurable. Restent NMI (−2) et HardFault (−1), à priorité fixe. <code>FAULTMASK</code> <span class="sigle">(<i>FAULT MASK</i> : bloque aussi HardFault)</span> bloque en plus HardFault ; <code>BASEPRI</code> <span class="sigle">(<i>BASE PRIority</i> : masque les interruptions dont la priorité est moins urgente qu'un seuil)</span> ne bloque que les priorités ≥ un seuil.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les trois registres de masquage se rangent du plus doux au plus fort : BASEPRI (seuil), PRIMASK (tout le configurable), FAULTMASK (même HardFault). NMI veut dire « non masquable » : aucun de ces registres ne la bloque. Le SysTick a une priorité configurable, donc il est bloqué.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s12" target="_blank">Révision 1, § 12 : priorités et masquage</a></div>
+</section>
+
+<section class="q" id="a4" data-pts="1" data-title="A4 période timer">
+  <h3>Question A4 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Un timer reçoit 84 MHz. On règle PSC = 8399 et ARR = 9999. Quelle est la période des événements de mise à jour (débordement) ?</div>
+  <ul class="mc" data-ans="0">
+    <li><input type="radio"><span class="lt">A</span>1 s</li>
+    <li><input type="radio"><span class="lt">B</span>0,1 s</li>
+    <li><input type="radio"><span class="lt">C</span>10 s</li>
+    <li><input type="radio"><span class="lt">D</span>0,99978 s</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : A.</strong> f_cnt = 84 MHz / (8399 + 1) = 10 kHz. T = (ARR + 1) / f_cnt = 10 000 / 10 000 = <strong>1 s</strong>. D est le résultat obtenu en oubliant les +1.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">On découpe en deux étapes : le prescaler ralentit l'horloge (divise par PSC+1), puis le compteur fait ARR+1 coups avant de déborder. Les valeurs « 8399 » et « 9999 » sont des signaux : elles sont choisies pour que PSC+1 et ARR+1 soient ronds.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_4_timers.html#s2" target="_blank">Révision 4, § 2 : calculer une période</a> · <a href="0_resumes_cours.html#c8" target="_blank">Résumé du cours 8 : timers</a></div>
+</section>
+
+<section class="q" id="a5" data-pts="1" data-title="A5 input capture">
+  <h3>Question A5 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">En mode <strong>input capture</strong>, que fait le timer quand le front choisi arrive sur la broche ?</div>
+  <ul class="mc" data-ans="1">
+    <li><input type="radio"><span class="lt">A</span>Il remet CNT <span class="sigle">(<i>CouNTer</i> : le compteur du timer)</span> à 0</li>
+    <li><input type="radio"><span class="lt">B</span>Il copie la valeur de CNT dans CCR <span class="sigle">(<i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture])</span> et lève le flag CCxIF <span class="sigle">(<i>Capture/Compare x Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal x)</span></li>
+    <li><input type="radio"><span class="lt">C</span>Il copie CCR dans CNT</li>
+    <li><input type="radio"><span class="lt">D</span>Il inverse la sortie du canal</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : B.</strong> La capture « photographie » le compteur : CNT → CCR, et le flag CCxIF passe à 1 (interruption si CCxIE <span class="sigle">(<i>Capture/Compare x Interrupt Enable</i> : autorise ce flag à déclencher une interruption)</span> = 1). Le compteur continue de compter. D décrit l'output compare en mode toggle.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Capture = entrée : le monde extérieur dit « maintenant », et le timer note l'heure. Compare = sortie : le timer agit sur une broche quand CNT atteint CCR. En comparant deux captures, on obtient une durée, comme pour l'écho de l'ultrason.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_4_timers.html#s6" target="_blank">Révision 4, § 6 : input capture et ultrason</a></div>
+</section>
+
+<section class="q" id="a6" data-pts="1" data-title="A6 erreur de trame">
+  <h3>Question A6 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Un récepteur UART <span class="sigle">(<i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX])</span> lit un 0 à l'endroit où il attend le bit de stop. Quelle erreur signale-t-il ?</div>
+  <ul class="mc" data-ans="1">
+    <li><input type="radio"><span class="lt">A</span>Erreur de parité</li>
+    <li><input type="radio"><span class="lt">B</span>Erreur de trame (framing error)</li>
+    <li><input type="radio"><span class="lt">C</span>Débordement (overrun)</li>
+    <li><input type="radio"><span class="lt">D</span>Aucune : le bit de stop peut valoir 0 ou 1</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : B.</strong> Le bit de stop doit toujours valoir 1 (niveau de repos). S'il est lu à 0, la trame est mal formée : <strong>framing error</strong> (souvent causée par des baud rates différents). La parité vérifie les données ; l'overrun arrive quand un nouvel octet arrive avant que le précédent soit lu.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Associe chaque erreur à la partie de la trame qu'elle contrôle : parité = les bits de données, trame = le cadre (start et stop), overrun = le logiciel trop lent à lire. Un stop à 0 touche le cadre.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s2" target="_blank">Révision 6, § 2 : la trame série</a></div>
+</section>
+
+<section class="q" id="a7" data-pts="1" data-title="A7 SPI">
+  <h3>Question A7 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Laquelle de ces affirmations sur le bus SPI <span class="sigle">(<i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves)</span> est <strong>FAUSSE</strong> ?</div>
+  <ul class="mc" data-ans="2">
+    <li><input type="radio"><span class="lt">A</span>Il est synchrone : le maître fournit l'horloge SCLK <span class="sigle">(<i>Serial CLocK</i> : l'horloge du SPI)</span></li>
+    <li><input type="radio"><span class="lt">B</span>Il est full-duplex (MOSI <span class="sigle">(<i>Master Out Slave In</i> : données du maître vers l'esclave)</span> et MISO <span class="sigle">(<i>Master In Slave Out</i> : données de l'esclave vers le maître)</span> en même temps)</li>
+    <li><input type="radio"><span class="lt">C</span>L'esclave envoie un ACK <span class="sigle">(<i>ACKnowledge</i> : accusé de réception)</span> après chaque octet reçu</li>
+    <li><input type="radio"><span class="lt">D</span>Chaque esclave a sa propre ligne de sélection, active basse</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses (elles sont toutes vraies)</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : C.</strong> Le SPI n'a <strong>pas d'ACK</strong> : c'est l'I2C <span class="sigle">(<i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses)</span> qui en a un au 9e coup d'horloge. C'est une des raisons pour lesquelles le SPI est plus rapide (l'écran de Pac-Man est en SPI à 42 Mbit/s).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Compare les trois protocoles sur les mêmes critères : horloge (UART non, I2C et SPI oui), adresses (I2C seulement), ACK (I2C seulement), sélection d'esclave par une ligne (SPI). La phrase qui donne au SPI une propriété de l'I2C est la fausse.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s7" target="_blank">Révision 6, § 7 : le SPI et l'écran</a> · <a href="revision_6_communication.html#s1" target="_blank">Révision 6, § 1 : carte des trois protocoles</a></div>
+</section>
+
+<section class="q" id="a8" data-pts="1" data-title="A8 ADC">
+  <h3>Question A8 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Un ADC <span class="sigle">(<i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre)</span> 12 bits a Vref = 4,095 V. Avec la convention du cours D = round((2<sup>N</sup> − 1) × Vin / Vref), quel code donne Vin = 2,5 V ?</div>
+  <ul class="mc" data-ans="0">
+    <li><input type="radio"><span class="lt">A</span>2500</li>
+    <li><input type="radio"><span class="lt">B</span>2501</li>
+    <li><input type="radio"><span class="lt">C</span>2048</li>
+    <li><input type="radio"><span class="lt">D</span>3102</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : A.</strong> D = round(4095 × 2,5 / 4,095) = round(2500) = <strong>2500</strong>. Un LSB <span class="sigle">(<i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension)</span> vaut 1 mV : 2,5 V = 2500 LSB. D (3102) est le résultat avec Vref = 3,3 V.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">L'ADC fait l'inverse du DAC <span class="sigle">(<i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension)</span> : on divise la tension par la taille d'un LSB (Vref / (2<sup>N</sup> − 1)) et on arrondit. Ici l'énoncé a choisi un Vref qui rend le LSB égal à 1 mV, donc le calcul se fait de tête.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_5_convertisseurs.html#s6" target="_blank">Révision 5, § 6 : l'ADC</a> · <a href="0_resumes_cours.html#c9" target="_blank">Résumé du cours 9 : DAC, ADC et DMA</a> <span class="sigle">(<i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU)</span></div>
+</section>
+
+<section class="q" id="a9" data-pts="1" data-title="A9 encodage IEEE">
+  <h3>Question A9 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Quel est l'encodage IEEE <span class="sigle">(<i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants)</span> 754 simple précision de 14,5 ?</div>
+  <ul class="mc" data-ans="0">
+    <li><input type="radio"><span class="lt">A</span><code>0x41680000</code></li>
+    <li><input type="radio"><span class="lt">B</span><code>0x41E80000</code></li>
+    <li><input type="radio"><span class="lt">C</span><code>0x40E80000</code></li>
+    <li><input type="radio"><span class="lt">D</span><code>0xC1680000</code></li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : A.</strong> 14,5 = 1110,1<sub>2</sub> = 1,1101 × 2<sup>3</sup>. S = 0, E = 3 + 127 = 130 = <code>1000 0010</code>, fraction = <code>1101 000…</code>.</p>
+    <p>Bits : <code>0 | 1000 0010 | 1101 000…</code> → regroupés par 4 : <code>0100 0001 0110 1000 0000 …</code> = <strong><code>0x41680000</code></strong>. D a le bit de signe à 1 (−14,5).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Recette : écrire le nombre en binaire, le normaliser en 1,xxx × 2<sup>e</sup>, ajouter 127 à e, puis coller signe, exposant et fraction (sans le 1 implicite). Le piège est le regroupement en hex : le bit de signe décale tout d'un bit, il faut donc réécrire les 32 bits puis couper par 4.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s7" target="_blank">Révision 2, § 7 : la virgule flottante IEEE 754</a> · <a href="0_resumes_cours.html#c11" target="_blank">Résumé du cours 11</a></div>
+</section>
+
+<section class="q" id="a10" data-pts="1" data-title="A10 plage Q7.8">
+  <h3>Question A10 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Quelle est la plage des valeurs représentables en <strong>Q7 <span class="sigle">(format virgule fixe signé de CMSIS avec 7 bits de fraction [valeurs entre −1 et 1])</span>.8 <span class="sigle">(notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction)</span></strong> (16 bits signés) ?</div>
+  <ul class="mc" data-ans="2">
+    <li><input type="radio"><span class="lt">A</span>de 0 à 255,99609375</li>
+    <li><input type="radio"><span class="lt">B</span>de −127 à 127</li>
+    <li><input type="radio"><span class="lt">C</span>de −128 à 127,99609375</li>
+    <li><input type="radio"><span class="lt">D</span>de −128 à 128</li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : C.</strong> Q7.8 = 1 signe + 7 bits entiers + 8 bits fractionnaires. Entier stocké de −32768 à 32767, divisé par 2<sup>8</sup> = 256 : de −128 à 32767/256 = 127,99609375 (= 128 − 1/256). A est la plage de UQ8.8.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une valeur en virgule fixe est toujours un entier divisé par 2<sup>n</sup>. On trouve donc la plage de l'entier (complément à 2 sur 16 bits), puis on divise les deux bornes par 2<sup>8</sup>. La borne haute n'est jamais un entier rond : il manque toujours un pas (la résolution 2<sup>−n</sup>).</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s2" target="_blank">Révision 2, § 2 : les formats UQm.n et Qm.n</a></div>
+</section>
+
+<section class="q" id="a11" data-pts="1" data-title="A11 name mangling">
+  <h3>Question A11 <span class="pts">(1 point)</span></h3>
+  <div class="qtext">Quel est le nom décoré par le compilateur C++ de la méthode <code>void Point::move(int dx, int dy)</code> ?</div>
+  <ul class="mc" data-ans="0">
+    <li><input type="radio"><span class="lt">A</span><code>_ZN5Point4moveEii</code></li>
+    <li><input type="radio"><span class="lt">B</span><code>_ZN5Point4moveEvii</code></li>
+    <li><input type="radio"><span class="lt">C</span><code>_ZN5Point4moveEPii</code></li>
+    <li><input type="radio"><span class="lt">D</span><code>_ZN5Point4moveEjj</code></li>
+    <li><input type="radio"><span class="lt">E</span>Aucune de ces réponses</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponse : A.</strong> <code>_ZN</code> + longueur et nom de la classe (<code>5Point</code>) + longueur et nom de la méthode (<code>4move</code>) + <code>E</code> + types des paramètres (<code>i</code>, <code>i</code>). Le type de retour (<code>void</code>) n'apparaît pas, et <code>this</code> non plus. <code>v</code> ne s'écrit que pour une liste de paramètres vide, <code>j</code> = unsigned int, <code>P</code> = pointeur.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le nom décoré sert à distinguer les surcharges : il code donc tout ce qui différencie deux fonctions de même nom (classe, nom, types des paramètres), mais pas le type de retour, qui ne suffit pas à distinguer deux surcharges. Compte les lettres avec soin : c'est une erreur fréquente.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s4" target="_blank">Révision 3, § 4 : le name mangling</a></div>
+</section>
+
+<section class="q" id="a12" data-pts="1" data-title="A12 bonnes pratiques">
+  <h3>Question A12 <span class="pts">(1 point)</span> <span class="note">plusieurs réponses possibles</span></h3>
+  <div class="qtext">Quelles sont de bonnes pratiques pour une routine d'interruption (ISR) ? Coche toutes les bonnes réponses.</div>
+  <ul class="mc" data-ans="0,1,3" data-multi="1">
+    <li><input type="checkbox"><span class="lt">A</span>Lever un flag et faire le traitement long dans la boucle du <code>main</code></li>
+    <li><input type="checkbox"><span class="lt">B</span>Déclarer <code>volatile</code> les variables partagées avec le <code>main</code></li>
+    <li><input type="checkbox"><span class="lt">C</span>Afficher un long message avec <code>printf</code> pour déboguer</li>
+    <li><input type="checkbox"><span class="lt">D</span>Effacer le flag d'interruption de la source</li>
+  </ul>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>Réponses : A, B et D.</strong> C est mauvais : un <code>printf</code> est lent (l'UART envoie environ 11 500 octets/s à 115200 bauds) et bloque toutes les autres interruptions de même priorité ; le labo 3 montre qu'un <code>printf</code> dans le callback SysTick ralentit le jeu.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une ISR doit être courte parce que, pendant qu'elle s'exécute, les autres interruptions de même priorité attendent. On sépare donc « remarquer » (dans l'ISR) de « traiter » (dans le main). volatile empêche le compilateur de garder une copie périmée dans un registre, et effacer le flag évite de revenir aussitôt dans l'ISR.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s13" target="_blank">Révision 1, § 13 : SysTick et lien avec les labos</a> · <a href="revision_7_labos.html#s4" target="_blank">Révision 7, § 4 : la boucle principale de Pac-Man</a></div>
+</section>
+
+<!-- ====================================================== PARTIE B -->
+<h2 id="partB">Partie B – Questions développées (52 points)</h2>
+<p class="note">Formats acceptés dans les cases : décimal (<code>176</code>, <code>51,6</code>), hexadécimal (<code>0xB0</code>) ou binaire (<code>0b1010</code>).</p>
+
+<!-- B1 -->
+<section class="q dev" id="b1" data-pts="5" data-title="B1 pile PSP">
+  <h3>Question no B1 <span class="pts">(5 points, maximum 12 minutes)</span></h3>
+  <div class="qtext">
+    <p>Le processeur exécute une tâche en mode Thread avec <code>CONTROL.SPSEL = 1</code> et <code>CONTROL.FPCA = 0</code>. MSP <span class="sigle">(<i>Main Stack Pointer</i> : le pointeur de la pile principale)</span> = <code>0x20002000</code>, PSP <span class="sigle">(<i>Process Stack Pointer</i> : le pointeur de la pile des tâches [processus])</span> = <code>0x20001A40</code>. L'interruption du SysTick (IRQn <span class="sigle">(<i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS)</span> = −1) arrive.</p>
+  </div>
+  <div class="fill">
+    <label>a) Adresse du vecteur du SysTick</label><input class="f" data-ans="0x3C" data-label="a) vecteur">
+    <label>b) PSP au début de l'ISR</label><input class="f" data-ans="0x20001A20" data-label="b) PSP">
+    <label>c) MSP au début de l'ISR</label><input class="f" data-ans="0x20002000" data-label="c) MSP">
+    <label>d) LR <span class="sigle">(<i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour)</span> au début de l'ISR</label><input class="f" data-ans="0xFFFFFFFD" data-label="d) LR">
+    <label>e) Adresse où est sauvegardé xPSR <span class="sigle">(<i>Program Status Register</i> : registre d'état [flags N, Z, C, V et numéro de l'exception])</span></label><input class="f" data-ans="0x20001A3C" data-label="e) adresse xPSR">
+    <label>f) Adresse où est sauvegardé R12</label><input class="f" data-ans="0x20001A30" data-label="f) adresse R12">
+    <label>g) Numéro d'exception dans IPSR <span class="sigle">(<i>Interrupt Program Status Register</i> : la partie de xPSR qui contient le numéro de l'exception en cours)</span> pendant l'ISR</label><input class="f" data-ans="15" data-label="g) IPSR">
+  </div>
+  <ul class="mc" data-ans="1" data-label="h) pile de l'ISR">
+    <li><input type="radio"><span class="lt">A</span>h) Pendant l'ISR, le processeur utilise le PSP, comme la tâche</li>
+    <li><input type="radio"><span class="lt">B</span>h) Pendant l'ISR, le processeur utilise le MSP (toujours en mode Handler)</li>
+    <li><input type="radio"><span class="lt">C</span>h) Cela dépend de la priorité du SysTick</li>
+  </ul>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> 4 × (16 + (−1)) = 4 × 15 = 60 = <code>0x3C</code>.</p>
+    <p><strong>b)</strong> SPSEL <span class="sigle">(<i>Stack Pointer SELect</i> : bit qui choisit MSP ou PSP en mode Thread)</span> = 1 : la tâche utilise le <strong>PSP</strong>, donc les 8 registres (32 octets) sont empilés sur le PSP : <code>0x20001A40 − 0x20</code> = <code>0x20001A20</code>.</p>
+    <p><strong>c)</strong> Le MSP ne bouge pas : <code>0x20002000</code>.</p>
+    <p><strong>d)</strong> Retour en Thread avec PSP, sans FPU <span class="sigle">(<i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code>)</span> : <code>0xFFFFFFFD</code>.</p>
+    <p><strong>e) f)</strong> À partir du nouveau PSP = <code>0x20001A20</code> : R0 +0, R1 +4, R2 +8, R3 +12, <strong>R12 +16 = <code>0x20001A30</code></strong>, LR +20 = <code>0x20001A34</code>, PC <span class="sigle">(<i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours)</span> +24 = <code>0x20001A38</code>, <strong>xPSR +28 = <code>0x20001A3C</code></strong>.</p>
+    <p><strong>g)</strong> IPSR contient le numéro d'exception = 16 + IRQn = 16 − 1 = <strong>15</strong>.</p>
+    <p><strong>h) B.</strong> En mode Handler, le processeur utilise <strong>toujours le MSP</strong>. Le PSP sert seulement aux tâches en mode Thread ; à la sortie, EXC_RETURN <span class="sigle">(<i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption)</span> = FD lui dit de dépiler depuis le PSP.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">C'est la même recette que l'exercice du guide : (1) SPSEL dit quelle pile reçoit l'empilement, (2) on retire 32 octets, (3) on place les 8 registres dans l'ordre fixe à partir du nouveau SP <span class="sigle">(<i>Stack Pointer</i> : pointeur de pile [registre R13])</span>, (4) EXC_RETURN code « je retourne en Thread sur le PSP ». Le point à ne pas confondre : l'empilement se fait sur la pile de la tâche interrompue, mais l'ISR elle-même travaille sur le MSP.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s5" target="_blank">Révision 1, § 5 : l'empilement automatique</a> · <a href="revision_1_interruptions.html#s6" target="_blank">§ 6 : Thread / Handler et les deux piles</a> · <a href="revision_1_interruptions.html#s7" target="_blank">§ 7 : le rôle de LR (EXC_RETURN)</a> · <a href="revision_1_interruptions.html#s10" target="_blank">§ 10 : l'exercice de l'ancien examen</a></div>
+</section>
+
+<!-- B2 -->
+<section class="q dev" id="b2" data-pts="4" data-title="B2 SysTick en C">
+  <h3>Question no B2 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>Défi du cours 7. Le SysTick est un décompteur de <strong>24 bits</strong> cadencé à 84 MHz (CLKSOURCE <span class="sigle">(<i>CLocK SOURCE</i> : bit qui choisit l'horloge du SysTick)</span> = 1). Registres : <code>LOAD</code>, <code>VAL</code>, <code>CTRL</code> <span class="sigle">(<i>ConTRoL</i> : registre de contrôle du SysTick)</span> (ENABLE bit 0, TICKINT <span class="sigle">(<i>TICK INTerrupt</i> : bit qui autorise l'interruption du SysTick)</span> bit 1, CLKSOURCE bit 2).</p>
+    <p><strong>a) (1 point)</strong> Valeur de LOAD pour une période de 500 µs ?</p>
+    <p><strong>b) (1 point)</strong> Période maximale possible, en µs (arrondie à l'unité) ?</p>
+    <p><strong>c) (2 points)</strong> Écris en C la fonction <code>void set_systick_period_us(uint32_t us)</code> qui configure et démarre le SysTick avec interruption.</p>
+  </div>
+  <div class="fill">
+    <label>a) LOAD pour 500 µs</label><input class="f" data-ans="41999" data-label="a) LOAD">
+    <label>b) période maximale (µs)</label><input class="f" data-ans="199728.76" data-tol="1" data-label="b) période max µs">
+  </div>
+  <div class="lbl">c) Ton code C :</div>
+  <textarea class="code" data-label="c) code C" placeholder="void set_systick_period_us(uint32_t us)&#10;{&#10;&#10;}"></textarea>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> 84 coups par µs → 500 µs = 42 000 coups → LOAD = <strong>41 999</strong>.</p>
+    <p><strong>b)</strong> LOAD max = 2<sup>24</sup> − 1 = 16 777 215 → période max = 2<sup>24</sup> / 84 MHz = 16 777 216 / 84 µs ≈ <strong>199 729 µs</strong> (environ 0,2 s).</p>
+    <p><strong>c)</strong></p>
+<pre><code>void set_systick_period_us(uint32_t us)
+{
+    SysTick-&gt;CTRL = 0;                 <span class="cm">// arrêter pendant la configuration</span>
+    SysTick-&gt;LOAD = us * 84u - 1u;     <span class="cm">// (LOAD+1) = nombre de coups à 84 MHz</span>
+    SysTick-&gt;VAL  = 0;                 <span class="cm">// toujours remettre VAL à 0 avant d'activer</span>
+    SysTick-&gt;CTRL = (1u &lt;&lt; 2)          <span class="cm">// CLKSOURCE = horloge du processeur</span>
+                  | (1u &lt;&lt; 1)          <span class="cm">// TICKINT = interruption à chaque passage à 0</span>
+                  | (1u &lt;&lt; 0);         <span class="cm">// ENABLE</span>
+}</code></pre>
+    <p>CTRL = 7. Une version robuste vérifie aussi que <code>us * 84 − 1 ≤ 0xFFFFFF</code>. Barème : LOAD correct (−1 compris) 1 pt ; VAL = 0 et les trois bits de CTRL 1 pt.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">On convertit une durée en nombre de coups d'horloge (µs × MHz), puis on applique le −1 propre aux décompteurs. Écrire VAL = 0 force un rechargement immédiat depuis LOAD, sinon la première période serait de longueur inconnue. Enfin, les trois bits de CTRL correspondent aux trois décisions : quelle horloge, interruption ou non, démarrer.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s13" target="_blank">Révision 1, § 13 : le SysTick</a> · <a href="0_resumes_cours.html#c7" target="_blank">Résumé du cours 7 (défi set_systick_period_us)</a></div>
+</section>
+
+<!-- B3 -->
+<section class="q dev" id="b3" data-pts="4" data-title="B3 PWM LED">
+  <h3>Question no B3 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>Dans Pac-Man, la LED RGB <span class="sigle">(<i>Red Green Blue</i> : rouge, vert, bleu)</span> est pilotée par TIM1 <span class="sigle">(<i>TIMer</i> numéro 1 : un des périphériques timers)</span> (84 MHz) avec PSC = 0 et ARR = 65535, canaux 2 à 4 en PWM <span class="sigle">(<i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1)</span> mode 1.</p>
+    <p><strong>a)</strong> Fréquence du signal PWM (Hz, 1 décimale) ?</p>
+    <p><strong>b)</strong> Valeur de CCR pour une intensité de 25 % ?</p>
+    <p><strong>c)</strong> Si on passe le canal en PWM mode 2 sans changer CCR, quel rapport cyclique obtient-on (en %) ?</p>
+    <p><strong>d)</strong> Explique en 2 phrases à quoi sert le bit ARPE <span class="sigle">(<i>Auto-Reload Preload Enable</i> : la nouvelle valeur d'ARR ne s'applique qu'au prochain débordement)</span> quand on change ARR pendant que le timer tourne.</p>
+  </div>
+  <div class="fill">
+    <label>a) fréquence (Hz)</label><input class="f" data-ans="1281.7" data-tol="0.1" data-label="a) fréquence">
+    <label>b) CCR pour 25 %</label><input class="f" data-ans="16384" data-label="b) CCR">
+    <label>c) rapport cyclique en mode 2 (%)</label><input class="f" data-ans="75" data-label="c) rapport mode 2">
+  </div>
+  <div class="lbl">d) Ta réponse :</div>
+  <textarea class="write" data-label="d) ARPE"></textarea>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> f = 84 000 000 / ((0 + 1)(65535 + 1)) = 84 000 000 / 65 536 ≈ <strong>1281,7 Hz</strong> (assez rapide pour que l'œil ne voie pas le clignotement).</p>
+    <p><strong>b)</strong> Mode 1 : rapport = CCR / (ARR + 1) → CCR = 0,25 × 65 536 = <strong>16 384</strong>.</p>
+    <p><strong>c)</strong> Mode 2 : rapport = 1 − CCR / (ARR + 1) = 1 − 0,25 = <strong>75 %</strong>.</p>
+    <p><strong>d)</strong> Avec ARPE = 1, la nouvelle valeur d'ARR est mise dans un registre tampon (preload) et ne prend effet qu'au prochain événement de mise à jour. Sans lui, si on écrit un ARR plus petit que CNT, le compteur dépasse la nouvelle limite et monte jusqu'à 65535 avant de revenir à 0, ce qui donne une période anormalement longue.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">La fréquence PWM est la fréquence de débordement du timer, donc la formule habituelle avec PSC et ARR. L'intensité perçue d'une LED est proportionnelle au rapport cyclique, ce qui fait de CCR un « bouton de volume ». Le mode 2 inverse simplement la condition, donc le rapport devient le complément. ARPE résout un problème de synchronisation : changer une limite en plein comptage.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_4_timers.html#s5" target="_blank">Révision 4, § 5 : la largeur d'impulsion</a> · <a href="revision_4_timers.html#s7" target="_blank">§ 7 : les timers dans Pac-Man</a> · <a href="revision_4_timers.html#s2" target="_blank">§ 2 : calculer une période</a></div>
+</section>
+
+<!-- B4 -->
+<section class="q dev" id="b4" data-pts="5" data-title="B4 multiplication Q1.14">
+  <h3>Question no B4 <span class="pts">(5 points, maximum 12 minutes)</span></h3>
+  <div class="qtext">
+    <p>On travaille en <strong>Q1.14</strong> (16 bits signés). a = 1,5 et b = −0,75.</p>
+    <p><strong>a) (1 point)</strong> Encode a et b en Q1.14 (hex sur 16 bits).</p>
+    <p><strong>b) (2 points)</strong> On calcule le produit des deux entiers sur 32 bits. Donne ce produit en hex (32 bits), son format et la valeur réelle qu'il représente.</p>
+    <p><strong>c) (1 point)</strong> On ramène le produit en Q1.14 par un décalage arithmétique de 14 vers la droite. Donne le résultat en hex sur 16 bits.</p>
+    <p><strong>d) (1 point)</strong> Écris en C la fonction <code>int16_t mul_q14(int16_t a, int16_t b)</code> (sans saturation).</p>
+  </div>
+  <div class="fill">
+    <label>a) a en Q1.14 (hex)</label><input class="f" data-ans="0x6000" data-label="a) a">
+    <label>a) b en Q1.14 (hex, 16 bits)</label><input class="f" data-ans="0xD000" data-label="a) b">
+    <label>b) produit (hex, 32 bits)</label><input class="f" data-ans="0xEE000000" data-label="b) produit hex">
+    <label>b) n du format du produit (Qm.n)</label><input class="f" data-ans="28" data-label="b) n">
+    <label>b) valeur réelle du produit</label><input class="f" data-ans="-1.125" data-label="b) valeur">
+    <label>c) résultat en Q1.14 (hex, 16 bits)</label><input class="f" data-ans="0xB800" data-label="c) résultat">
+  </div>
+  <div class="lbl">d) Ton code C :</div>
+  <textarea class="code" data-label="d) code C" placeholder="int16_t mul_q14(int16_t a, int16_t b)&#10;{&#10;&#10;}"></textarea>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> × 2<sup>14</sup> = × 16 384. a : 1,5 × 16 384 = 24 576 = <strong><code>0x6000</code></strong>. b : −0,75 × 16 384 = −12 288 → 65 536 − 12 288 = 53 248 = <strong><code>0xD000</code></strong>.</p>
+    <p><strong>b)</strong> 24 576 × (−12 288) = −301 989 888. Comme 301 989 888 = <code>0x12000000</code>, en complément à 2 sur 32 bits : <code>0x100000000 − 0x12000000</code> = <strong><code>0xEE000000</code></strong>. Format : Q1.14 × Q1.14 → <strong>Q3.28</strong>. Valeur : −301 989 888 / 2<sup>28</sup> = <strong>−1,125</strong> (= 1,5 × −0,75, ça se vérifie).</p>
+    <p><strong>c)</strong> −301 989 888 &gt;&gt; 14 = −18 432 (division exacte par 16 384). En 16 bits : 65 536 − 18 432 = 47 104 = <strong><code>0xB800</code></strong>. Vérification : −18 432 / 16 384 = −1,125.</p>
+    <p><strong>d)</strong></p>
+<pre><code>int16_t mul_q14(int16_t a, int16_t b)
+{
+    int32_t p = (int32_t)a * (int32_t)b;   <span class="cm">// produit exact en Q3.28</span>
+    return (int16_t)(p &gt;&gt; 14);            <span class="cm">// retour en Q1.14 (perd les 14 bits bas)</span>
+}</code></pre>
+    <p>Remarque : le résultat doit tenir dans Q1.14 (entre −2 et presque 2). Ici −1,125 tient ; 1,5 × 1,5 = 2,25 déborderait sans saturation (on utiliserait <code>SSAT</code> ou <code>__SSAT(p &gt;&gt; 14, 16)</code>).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Quand on multiplie deux entiers qui représentent x·2<sup>14</sup> et y·2<sup>14</sup>, on obtient (x·y)·2<sup>28</sup> : le nombre de bits fractionnaires s'additionne, d'où Q3.28. Pour revenir à 14 bits fractionnaires, on divise par 2<sup>14</sup>, c'est-à-dire un décalage arithmétique de 14 (qui garde le signe). Le cast en int32_t avant la multiplication garantit un produit sur 32 bits sans perte.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s5" target="_blank">Révision 2, § 5 : multiplication et division</a> · <a href="revision_2_decimaux.html#s3" target="_blank">§ 3 : décoder et encoder</a> · <a href="revision_3_cpp_asm.html#s8" target="_blank">Révision 3, § 8 : formats Q15 et Q31</a></div>
+</section>
+
+<!-- B5 -->
+<section class="q dev" id="b5" data-pts="4" data-title="B5 flottant 32 bits">
+  <h3>Question no B5 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext"><p>Format IEEE 754 simple précision (1 / 8 / 23 bits, biais 127).</p></div>
+  <div class="fill">
+    <label>a) valeur de <code>0x3F400000</code></label><input class="f" data-ans="0.75" data-label="a) valeur">
+    <label>b) encodage de −10,25 (hex)</label><input class="f" data-ans="0xC1240000" data-label="b) encodage">
+  </div>
+  <ul class="mc" data-ans="2" data-label="c) plus petit positif">
+    <li><input type="radio"><span class="lt">A</span>c) Le plus petit nombre positif représentable est 2<sup>−126</sup></li>
+    <li><input type="radio"><span class="lt">B</span>c) Le plus petit nombre positif représentable est 2<sup>−127</sup></li>
+    <li><input type="radio"><span class="lt">C</span>c) Le plus petit nombre positif représentable est 2<sup>−149</sup></li>
+  </ul>
+  <ul class="mc" data-ans="1" data-label="d) 0x7F800000">
+    <li><input type="radio"><span class="lt">A</span>d) <code>0x7F800000</code> est NaN <span class="sigle">(<i>Not a Number</i> : résultat invalide [ex. 0/0])</span></li>
+    <li><input type="radio"><span class="lt">B</span>d) <code>0x7F800000</code> est +∞</li>
+    <li><input type="radio"><span class="lt">C</span>d) <code>0x7F800000</code> est le plus grand nombre normal</li>
+  </ul>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> <code>0x3F400000</code> = <code>0 | 0111 1110 | 100 0000 …</code>. E = 126 → 2<sup>−1</sup> ; fraction .1 = 0,5 → 1,5. Valeur = 1,5 × 0,5 = <strong>0,75</strong>.</p>
+    <p><strong>b)</strong> 10,25 = 1010,01<sub>2</sub> = 1,01001 × 2<sup>3</sup>. S = 1, E = 130 = <code>1000 0010</code>, fraction = <code>01001 000…</code>. Bits : <code>1100 0001 0010 0100 0000 …</code> = <strong><code>0xC1240000</code></strong>.</p>
+    <p><strong>c) C.</strong> Avec les sous-normaux (E = 0, F ≠ 0, valeur F × 2<sup>−126</sup>), le plus petit est F = 2<sup>−23</sup> : 2<sup>−23</sup> × 2<sup>−126</sup> = <strong>2<sup>−149</sup></strong>. 2<sup>−126</sup> est le plus petit <em>normal</em>.</p>
+    <p><strong>d) B.</strong> E = 255 (<code>1111 1111</code>) et F = 0 → <strong>+∞</strong>. E = 255 et F ≠ 0 → NaN. Le plus grand normal a E = 254 (<code>0x7F7FFFFF</code>).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Pour décoder, on découpe toujours 1 / 8 / 23 après avoir écrit l'hex en binaire, puis on applique (−1)<sup>S</sup> × 1,F × 2<sup>E−127</sup>. Les cas spéciaux se lisent sur l'exposant : E = 0 (zéro ou sous-normal, sans 1 implicite) et E = 255 (infini ou NaN). Le plus petit positif vient des sous-normaux, qui sacrifient la précision pour descendre plus bas que 2<sup>−126</sup>.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s7" target="_blank">Révision 2, § 7 : IEEE 754</a> · <a href="revision_2_decimaux.html#s8" target="_blank">§ 8 : valeurs spéciales et sous-normaux</a></div>
+</section>
+
+<!-- B6 -->
+<section class="q dev" id="b6" data-pts="7" data-title="B6 classe C++ avec boucle">
+  <h3>Question no B6 <span class="pts">(7 points, maximum 18 minutes)</span></h3>
+  <div class="qtext">
+<pre><code>class Compteur {
+    int16_t pas;
+    uint8_t actif;
+    int32_t valeur;
+    int32_t limite;
+public:
+    bool avancer(int n);
+};
+
+bool Compteur::avancer(int n) {
+    if (!actif) return false;
+    for (int i = 0; i &lt; n; i++) {
+        valeur += pas;
+        if (valeur &gt; limite) {
+            valeur = 0;
+            return true;
+        }
+    }
+    return false;
+}</code></pre>
+    <p><strong>a) (2 points)</strong> Offsets des attributs et <code>sizeof(Compteur)</code>.</p>
+    <p><strong>b) (1 point)</strong> Nom décoré de <code>avancer</code>.</p>
+    <p><strong>c) (4 points)</strong> Traduis la méthode en assembleur Thumb-2 (AAPCS <span class="sigle">(<i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions [registres des arguments, registres à préserver])</span>). <code>bool</code> est retourné dans R0 (0 ou 1).</p>
+  </div>
+  <div class="fill">
+    <label>a) offset de pas</label><input class="f" data-ans="0" data-label="a) pas">
+    <label>a) offset de actif</label><input class="f" data-ans="2" data-label="a) actif">
+    <label>a) offset de valeur</label><input class="f" data-ans="4" data-label="a) valeur">
+    <label>a) offset de limite</label><input class="f" data-ans="8" data-label="a) limite">
+    <label>a) sizeof(Compteur)</label><input class="f" data-ans="12" data-label="a) sizeof">
+    <label>b) nom décoré</label><input class="t" data-text="_ZN8Compteur7avancerEi" data-label="b) nom décoré">
+  </div>
+  <div class="lbl">c) Ton code assembleur :</div>
+  <textarea class="code" data-label="c) code assembleur" placeholder="_ZN...:&#10;    @ R0 = this, R1 = n&#10;"></textarea>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> <code>pas</code> (2 octets) à 0 ; <code>actif</code> (1 octet) à 2 ; 1 octet de padding (3) ; <code>valeur</code> à 4 (multiple de 4) ; <code>limite</code> à 8 ; fin à 12, déjà multiple de 4 : sizeof = <strong>12</strong>.</p>
+    <p><strong>b)</strong> <code>8Compteur</code> (8 lettres), <code>7avancer</code> (7 lettres), paramètre <code>int</code> = <code>i</code> : <strong><code>_ZN8Compteur7avancerEi</code></strong>.</p>
+    <p><strong>c)</strong> R0 = this, R1 = n. Fonction feuille (n'appelle personne) : on n'utilise que R0-R3 et R12, aucun PUSH.</p>
+<pre><code>_ZN8Compteur7avancerEi:
+        LDRB   r2, [r0, #2]      <span class="cm">@ actif (uint8 -> LDRB)</span>
+        CBZ    r2, faux          <span class="cm">@ if (!actif) return false</span>
+        MOVS   r2, #0            <span class="cm">@ i = 0</span>
+boucle: CMP    r2, r1
+        BGE    faux              <span class="cm">@ i &gt;= n (signé) : sortie de boucle</span>
+        LDR    r3, [r0, #4]      <span class="cm">@ valeur</span>
+        LDRSH  r12, [r0]         <span class="cm">@ pas (int16 signé -> LDRSH)</span>
+        ADD    r3, r3, r12
+        STR    r3, [r0, #4]      <span class="cm">@ valeur += pas</span>
+        LDR    r12, [r0, #8]     <span class="cm">@ limite</span>
+        CMP    r3, r12
+        BGT    vrai              <span class="cm">@ valeur &gt; limite (signé)</span>
+        ADDS   r2, r2, #1        <span class="cm">@ i++</span>
+        B      boucle
+vrai:   MOVS   r3, #0
+        STR    r3, [r0, #4]      <span class="cm">@ valeur = 0</span>
+        MOVS   r0, #1            <span class="cm">@ return true</span>
+        BX     lr
+faux:   MOVS   r0, #0            <span class="cm">@ return false</span>
+        BX     lr</code></pre>
+    <p>Optimisation acceptée : charger <code>pas</code> et <code>limite</code> une seule fois avant la boucle et garder <code>valeur</code> dans un registre (en l'écrivant en mémoire avant chaque retour) ; il faut alors des registres supplémentaires (R4, R5 avec PUSH/POP). Barème : types de chargement 1 pt, offsets 1 pt, structure de boucle et comparaisons signées 1 pt, retours corrects 1 pt.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">On commence par la disposition mémoire, car chaque attribut devient <code>[r0, #offset]</code>. Ensuite, on traduit les structures de contrôle avec la recette du cours 6 : le <code>for</code> devient « test au début, saut vers la sortie, corps, i++, retour au test », et chaque <code>return</code> devient « mettre la valeur dans R0, BX lr ». Comme tous les types sont signés (int, int32_t), les sauts sont BGE et BGT et non BHS et BHI.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s2" target="_blank">Révision 3, § 2 : this dans R0</a> · <a href="revision_3_cpp_asm.html#s3" target="_blank">§ 3 : attributs, alignement, padding</a> · <a href="revision_3_cpp_asm.html#s4" target="_blank">§ 4 : name mangling</a> · <a href="revision_3_cpp_asm.html#s5" target="_blank">§ 5 : recette de traduction</a> · <a href="revision_3_cpp_asm.html#s6" target="_blank">§ 6 : exercice Counter::update</a></div>
+</section>
+
+<!-- B7 -->
+<section class="q dev" id="b7" data-pts="4" data-title="B7 asm vers C non signé">
+  <h3>Question no B7 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+<pre><code>f:      MOVS   r3, #0
+boucle: CMP    r1, #0
+        BEQ    fin
+        LDRB   r12, [r0], #1
+        CMP    r12, r2
+        IT     HI
+        ADDHI  r3, r3, #1
+        SUBS   r1, r1, #1
+        B      boucle
+fin:    MOV    r0, r3
+        BX     lr</code></pre>
+    <p><strong>a) (3 points)</strong> Écris la fonction C équivalente avec des types précis. Que calcule-t-elle ?</p>
+    <p><strong>b) (1 point)</strong> Que faudrait-il changer si le tableau contenait des <code>int8_t</code> ? Que fait <code>[r0], #1</code> ?</p>
+  </div>
+  <div class="lbl">a) Ton code C :</div>
+  <textarea class="code" data-label="a) code C" placeholder="uint32_t f(...)&#10;{&#10;&#10;}"></textarea>
+  <div class="lbl">b) Ta réponse :</div>
+  <textarea class="write" data-label="b) int8_t et post-incrément"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> R0 = pointeur sur des octets non signés (LDRB), R1 = compteur décrémenté jusqu'à 0, R2 = seuil, R3 = résultat. <code>HI</code> = « plus grand, non signé ».</p>
+<pre><code>uint32_t f(const uint8_t *t, uint32_t n, uint8_t seuil)
+{
+    uint32_t c = 0;
+    while (n != 0) {
+        if (*t++ &gt; seuil) c++;
+        n--;
+    }
+    return c;
+}</code></pre>
+    <p>Elle <strong>compte les octets du tableau strictement supérieurs au seuil</strong>. Une boucle <code>for (uint32_t i = 0; i &lt; n; i++) if (t[i] &gt; seuil) c++;</code> est équivalente.</p>
+    <p><strong>b)</strong> Pour des <code>int8_t</code> : <code>LDRSB</code> au lieu de <code>LDRB</code> (extension de signe) et <code>GT</code> au lieu de <code>HI</code> (comparaison signée), avec un seuil de type <code>int8_t</code>. <code>[r0], #1</code> est un <strong>post-incrément</strong> : on lit à l'adresse R0, puis R0 = R0 + 1 (c'est le <code>*t++</code> du C).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les instructions trahissent les types : LDRB = octet non signé, LDRSB = signé ; HI/LO/HS/LS = comparaisons non signées, GT/LT/GE/LE <span class="sigle">(GE : <i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot)</span> = signées. Le motif « CMP r1, #0 / BEQ fin … SUBS r1, #1 / B boucle » est une boucle while qui décompte. Le bloc IT <span class="sigle">(<i>If-Then</i> : instruction qui rend conditionnelles les 1 à 4 instructions suivantes)</span> rend l'addition conditionnelle sans saut, ce qui correspond à un if sans else.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s1" target="_blank">Révision 3, § 1 : rappels de l'intra</a> · <a href="revision_3_cpp_asm.html#s5" target="_blank">§ 5 : recette de traduction</a> · <a href="diaporama_0_bases_intra.html" target="_blank">Diaporama 0 : bases de l'intra (conditions, boucles)</a></div>
+</section>
+
+<!-- B8 -->
+<section class="q dev" id="b8" data-pts="4" data-title="B8 DSP saturation">
+  <h3>Question no B8 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>Donne le contenu de R0 (en hex sur 32 bits, ou en décimal signé) après chaque instruction, exécutée séparément.</p>
+    <p>a) <code>SSAT r0, #16, r1</code> avec R1 = 40 000 (décimal)<br>
+    b) <code>QADD16 r0, r1, r2</code> avec R1 = <code>0x7FFF0001</code>, R2 = <code>0x00010001</code><br>
+    c) <code>SMULBB r0, r1, r2</code> avec R1 = <code>0x0003FFFE</code>, R2 = <code>0x00050004</code><br>
+    d) Après a), le flag Q du registre APSR <span class="sigle">(<i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V)</span> vaut-il 0 ou 1 ?</p>
+  </div>
+  <div class="fill">
+    <label>a) R0</label><input class="f" data-ans="32767" data-label="a) SSAT">
+    <label>b) R0 (hex)</label><input class="f" data-ans="0x7FFF0002" data-label="b) QADD16">
+    <label>c) R0 (décimal signé)</label><input class="f" data-ans="-8" data-label="c) SMULBB">
+    <label>d) flag Q</label><input class="f" data-ans="1" data-label="d) Q">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> SSAT #16 sature à la plage d'un entier signé de 16 bits, [−32768, 32767]. 40 000 &gt; 32 767 → R0 = <strong>32 767</strong> (<code>0x00007FFF</code>).</p>
+    <p><strong>b)</strong> QADD16 additionne les deux moitiés séparément avec saturation signée : moitié haute <code>0x7FFF + 0x0001</code> = 32768, sature à <code>0x7FFF</code> ; moitié basse 1 + 1 = 2. R0 = <strong><code>0x7FFF0002</code></strong>. (Sans saturation, la moitié haute deviendrait <code>0x8000</code> = −32768 : un énorme saut de signe.)</p>
+    <p><strong>c)</strong> SMULBB multiplie les moitiés <strong>B</strong>asses (Bottom) signées : <code>0xFFFE</code> = −2 et <code>0x0004</code> = 4 → −8 = <strong><code>0xFFFFFFF8</code></strong>.</p>
+    <p><strong>d)</strong> <strong>1</strong> : SSAT a dû saturer, il met le flag Q à 1. Ce flag est « collant » : il reste à 1 jusqu'à ce que le logiciel l'efface.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les instructions DSP <span class="sigle">(<i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer])</span> voient un registre de 32 bits comme deux nombres de 16 bits ; il faut donc découper chaque opérande en moitié haute (T, top) et basse (B, bottom) avant de calculer. La saturation remplace un débordement (qui changerait le signe) par la valeur extrême la plus proche, ce qui est bien meilleur pour un signal audio. Le Q de QADD16 et le flag Q rappellent tous deux cette saturation.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s7" target="_blank">Révision 3, § 7 : les instructions DSP et SIMD</a> <span class="sigle">(<i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois)</span> · <a href="0_resumes_cours.html#c12" target="_blank">Résumé du cours 12 : DSP et CMSIS</a> <span class="sigle">(<i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP])</span></div>
+</section>
+
+<!-- B9 -->
+<section class="q dev" id="b9" data-pts="4" data-title="B9 baud rate et trame">
+  <h3>Question no B9 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>L'USART2 <span class="sigle">(<i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge)</span> reçoit PCLK1 <span class="sigle">(<i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2])</span> = 42 MHz, avec OVER8 <span class="sigle">(<i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16)</span> = 0, donc baud = f_PCLK / (16 × USARTDIV <span class="sigle">(<i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate)</span>), et USARTDIV = mantisse + fraction / 16 (fraction sur 4 bits). On veut 115 200 bauds.</p>
+    <p><strong>a)</strong> Mantisse et fraction (arrondie), puis le registre BRR = (mantisse &lt;&lt; 4) | fraction.</p>
+    <p><strong>b)</strong> Erreur relative obtenue sur le baud rate (en %, 2 décimales).</p>
+    <p><strong>c)</strong> On envoie l'octet <code>0x4B</code> en 8N1. Écris les 10 bits qui passent sur la ligne TX <span class="sigle">(<i>Transmit</i> : le fil d'émission)</span>, dans l'ordre du temps (0 ou 1).</p>
+  </div>
+  <div class="fill">
+    <label>a) mantisse</label><input class="f" data-ans="22" data-label="a) mantisse">
+    <label>a) fraction</label><input class="f" data-ans="13" data-label="a) fraction">
+    <label>a) BRR (hex)</label><input class="f" data-ans="0x16D" data-label="a) BRR">
+    <label>b) erreur (%)</label><input class="f" data-ans="0.11" data-tol="0.015" data-label="b) erreur %">
+    <label>c) 10 bits sur TX</label><input class="t" data-text="0110100101" data-label="c) bits sur TX">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> USARTDIV = 42 000 000 / (16 × 115 200) = 42 000 000 / 1 843 200 ≈ 22,786. Mantisse = <strong>22</strong>. Fraction = 0,786 × 16 ≈ 12,58 → arrondi <strong>13</strong>. BRR = 22 × 16 + 13 = 365 = <strong><code>0x16D</code></strong>.</p>
+    <p><strong>b)</strong> USARTDIV réel = 22 + 13/16 = 22,8125 → baud = 42 000 000 / (16 × 22,8125) = 42 000 000 / 365 ≈ 115 068. Erreur = (115 200 − 115 068) / 115 200 ≈ <strong>0,11 %</strong>, très en dessous de ce que l'UART tolère.</p>
+    <p><strong>c)</strong> <code>0x4B</code> = <code>0100 1011</code> (b7 … b0). L'UART envoie le start (0), puis le <strong>LSB d'abord</strong> : b0 = 1, b1 = 1, b2 = 0, b3 = 1, b4 = 0, b5 = 0, b6 = 1, b7 = 0, puis le stop (1) : <strong><code>0 11010010 1</code></strong>.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le diviseur fractionnaire découpe USARTDIV en partie entière (mantisse) et en seizièmes (fraction) : on multiplie la partie décimale par 16 et on arrondit. Comme on n'obtient pas exactement la bonne valeur, on recalcule le baud rate réel pour mesurer l'erreur. Pour la trame, écris l'octet en binaire puis lis-le de droite à gauche (LSB d'abord), encadré par un start à 0 et un stop à 1.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s3" target="_blank">Révision 6, § 3 : débit et baudrate</a> · <a href="revision_6_communication.html#s2" target="_blank">§ 2 : la trame</a> · <a href="0_resumes_cours.html#c10" target="_blank">Résumé du cours 10</a></div>
+</section>
+
+<!-- B10 -->
+<section class="q dev" id="b10" data-pts="4" data-title="B10 I2C MPU-6050">
+  <h3>Question no B10 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>Le MPU-6050 <span class="sigle">(MPU : <i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope])</span> a l'adresse I2C de 7 bits <code>0x68</code>. On veut lire son registre <code>WHO_AM_I</code> (<code>0x75</code>), puis les accélérations.</p>
+    <p><strong>a)</strong> Premier octet envoyé après START (adresse + écriture) et octet envoyé après le Repeated START (adresse + lecture).</p>
+    <p><strong>b)</strong> Que fait le maître après le dernier octet lu, juste avant STOP ?</p>
+    <p><strong>c)</strong> On lit <code>buff[0] = 0x20</code>, <code>buff[1] = 0x00</code> pour ACCEL_X (±2 g, 16 384 LSB/g), puis <code>0xC0</code>, <code>0x00</code> pour ACCEL_Z. Donne les accélérations en g.</p>
+  </div>
+  <div class="fill">
+    <label>a) adresse + W (hex)</label><input class="f" data-ans="0xD0" data-label="a) adr+W">
+    <label>a) adresse + R (hex)</label><input class="f" data-ans="0xD1" data-label="a) adr+R">
+    <label>c) ACCEL_X (g)</label><input class="f" data-ans="0.5" data-label="c) X">
+    <label>c) ACCEL_Z (g)</label><input class="f" data-ans="-1" data-label="c) Z">
+  </div>
+  <ul class="mc" data-ans="2" data-label="b) fin de lecture">
+    <li><input type="radio"><span class="lt">A</span>b) Il envoie un ACK (SDA <span class="sigle">(<i>Serial DAta</i> : la ligne de données de l'I2C)</span> à 0)</li>
+    <li><input type="radio"><span class="lt">B</span>b) Il envoie un nouveau START</li>
+    <li><input type="radio"><span class="lt">C</span>b) Il envoie un NACK <span class="sigle">(<i>Not ACKnowledge</i> : pas d'accusé de réception)</span> (laisse SDA à 1) pour dire « c'est fini »</li>
+  </ul>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a)</strong> L'adresse de 7 bits est décalée d'un bit à gauche, et le bit 0 est R/W̄ : 0x68 &lt;&lt; 1 = <strong><code>0xD0</code></strong> (écriture, R/W̄ = 0) et <strong><code>0xD1</code></strong> (lecture). C'est pourquoi Pac-Man passe <code>0x68 &lt;&lt; 1</code> à <code>HAL_I2C_Mem_Read</code>.</p>
+    <p>Séquence complète : START, <code>0xD0</code>, ACK, <code>0x75</code>, ACK, Repeated START, <code>0xD1</code>, ACK, donnée, <strong>NACK</strong>, STOP.</p>
+    <p><strong>b) C.</strong> Le maître répond NACK au dernier octet pour dire à l'esclave d'arrêter d'envoyer, puis il fait STOP.</p>
+    <p><strong>c)</strong> Valeur = <code>(int16_t)(buff[0] &lt;&lt; 8 | buff[1])</code>. X : <code>0x2000</code> = 8192 → 8192 / 16 384 = <strong>0,5 g</strong>. Z : <code>0xC000</code> = −16 384 en int16 → <strong>−1 g</strong> (la carte est à l'envers).</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Une lecture de registre I2C se fait en deux temps : on écrit d'abord le numéro du registre voulu (adresse + W), puis on relance avec un Repeated START pour lire (adresse + R), sans relâcher le bus. Le premier octet du capteur est l'octet de poids fort (MSB <span class="sigle">(<i>Most Significant Bit</i> : bit de poids fort)</span>), d'où le décalage de 8. Le cast en int16_t est essentiel : sans lui, 0xC000 serait lu comme 49 152 au lieu de −16 384.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s6" target="_blank">Révision 6, § 6 : le bus à 2 fils et le MPU-6050</a> · <a href="revision_7_labos.html#s7" target="_blank">Révision 7, § 7 : les phases du jeu</a></div>
+</section>
+
+<!-- B11 -->
+<section class="q dev" id="b11" data-pts="4" data-title="B11 ADC + DMA">
+  <h3>Question no B11 <span class="pts">(4 points, maximum 10 minutes)</span></h3>
+  <div class="qtext">
+    <p>On veut lire en continu 3 canaux de l'ADC (12 bits, mode balayage) avec le DMA en mode circulaire vers <code>uint16_t buf[3]</code> en RAM <span class="sigle">(<i>Random Access Memory</i> : mémoire vive, où sont les variables)</span>. Choisis la bonne configuration pour chaque ligne, puis réponds à la dernière question.</p>
+  </div>
+  <ul class="mc" data-ans="1" data-label="a) NDTR">
+    <li><input type="radio"><span class="lt">A</span>a) NDTR (nombre de données) = 6</li>
+    <li><input type="radio"><span class="lt">B</span>a) NDTR = 3</li>
+    <li><input type="radio"><span class="lt">C</span>a) NDTR = 12</li>
+  </ul>
+  <ul class="mc" data-ans="1" data-label="b) taille">
+    <li><input type="radio"><span class="lt">A</span>b) taille des données : Byte</li>
+    <li><input type="radio"><span class="lt">B</span>b) taille des données : Half-word (16 bits)</li>
+    <li><input type="radio"><span class="lt">C</span>b) taille des données : Word (32 bits)</li>
+  </ul>
+  <ul class="mc" data-ans="2" data-label="c) incréments">
+    <li><input type="radio"><span class="lt">A</span>c) incrément d'adresse côté périphérique ET côté mémoire</li>
+    <li><input type="radio"><span class="lt">B</span>c) incrément côté périphérique seulement</li>
+    <li><input type="radio"><span class="lt">C</span>c) incrément côté mémoire seulement</li>
+  </ul>
+  <ul class="mc" data-ans="0" data-label="d) avantage">
+    <li><input type="radio"><span class="lt">A</span>d) Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> n'a plus à lire le registre de données après chaque conversion ; buf contient toujours les 3 dernières mesures</li>
+    <li><input type="radio"><span class="lt">B</span>d) Les conversions deviennent plus rapides que N cycles par bit</li>
+    <li><input type="radio"><span class="lt">C</span>d) La résolution passe à 16 bits</li>
+  </ul>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+    <p><strong>a) B.</strong> NDTR compte des <em>données</em>, pas des octets : 3 conversions = 3 transferts.</p>
+    <p><strong>b) B.</strong> Une mesure de 12 bits tient dans 16 bits, et <code>buf</code> est un tableau de <code>uint16_t</code>.</p>
+    <p><strong>c) C.</strong> Côté périphérique, on lit toujours le même registre de données de l'ADC (adresse fixe). Côté mémoire, on avance d'une case de <code>buf</code> à chaque transfert ; en mode circulaire, on revient à <code>buf[0]</code> après 3.</p>
+    <p><strong>d) A.</strong> Le DMA libère le CPU, mais ne rend pas l'ADC plus rapide ni plus précis. Dans Pac-Man, au contraire, l'ADC1 (potentiomètre du volume) est lu par polling avec <code>HAL_ADC_PollForConversion</code>.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Pour configurer un DMA, on répond à quatre questions : d'où (adresse source, incrémentée ou non), vers où (adresse destination, incrémentée ou non), combien (NDTR en nombre d'éléments) et de quelle taille. Un registre de périphérique est une adresse fixe, un tableau en RAM se parcourt : d'où l'incrément côté mémoire seulement. C'est le même raisonnement que pour le son de Pac-Man, à l'envers (mémoire vers DAC).</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_5_convertisseurs.html#s3" target="_blank">Révision 5, § 3 : le transfert sans le CPU</a> · <a href="revision_5_convertisseurs.html#s8" target="_blank">§ 8 : temps de conversion et modes de l'ADC</a> · <a href="0_resumes_cours.html#c9" target="_blank">Résumé du cours 9</a></div>
+</section>
+
+<!-- B12 -->
+<section class="q dev" id="b12" data-pts="3" data-title="B12 code Pac-Man">
+  <h3>Question no B12 <span class="pts">(3 points, maximum 8 minutes)</span> – réponse courte</h3>
+  <div class="qtext">
+    <p><strong>a) (1 point)</strong> Dans quel ordre s'exécutent ces étapes au démarrage de Pac-Man ?</p>
+  </div>
+  <ul class="mc" data-ans="2" data-label="a) ordre">
+    <li><input type="radio"><span class="lt">A</span>a) main → Reset_Handler → Game::run → cpp_main</li>
+    <li><input type="radio"><span class="lt">B</span>a) cpp_main → main → Reset_Handler → Game::run</li>
+    <li><input type="radio"><span class="lt">C</span>a) Reset_Handler → main → cpp_main → Game::run</li>
+    <li><input type="radio"><span class="lt">D</span>a) Reset_Handler → cpp_main → main → Game::run</li>
+  </ul>
+  <div class="qtext">
+    <p><strong>b) (2 points)</strong> Les callbacks HAL <span class="sigle">(<i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code>)</span> (par exemple <code>HAL_UART_RxCpltCallback</code>) sont appelés par du code C, mais le traitement est fait par une méthode d'un objet C++. Explique en 2 ou 3 phrases comment Pac-Man fait ce lien (pense à <code>extern "C"</code> et à un pointeur statique).</p>
+  </div>
+  <textarea class="write" data-label="b) lien callback C vers objet C++"></textarea>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé (réponse type)</summary><div class="solbody">
+    <p><strong>a) C.</strong> Au reset, le processeur lit le SP initial à l'adresse 0 et saute à <code>Reset_Handler</code> (adresse 4), qui initialise la RAM puis appelle <code>main()</code>. <code>main.c</code> configure l'horloge et les périphériques (code généré), puis appelle <code>cpp_main()</code>, qui crée l'objet <code>Game</code> et lance la boucle infinie <code>Game::run()</code>.</p>
+    <p><strong>b)</strong> La HAL appelle des fonctions C au nom fixe ; on définit donc ces callbacks dans le code C++ avec <code>extern "C"</code>, ce qui supprime le name mangling pour que le linker les trouve. Le constructeur de la classe pilote enregistre son adresse dans un pointeur statique (<code>activeX = this</code>). Le callback se contente alors d'appeler la méthode de l'objet à travers ce pointeur (par exemple <code>activeUart-&gt;onReceive()</code>), ce qui fait entrer l'interruption dans le monde C++.</p>
+  </div></details>
+  <details class="why"><summary>Explication de la démarche</summary><div class="whybody">Pour le démarrage, suis le chemin physique : le matériel ne connaît que la table des vecteurs, le code de démarrage (en assembleur) ne connaît que <code>main</code>, et c'est <code>main</code> (en C) qui passe la main au C++. Pour b), il y a deux obstacles : le nom (le C++ décore les noms, d'où <code>extern "C"</code>) et l'objet (une fonction C n'a pas de <code>this</code>, d'où le pointeur statique qui le mémorise).</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_7_labos.html#s2" target="_blank">Révision 7, § 2 : du reset à Game::run</a> · <a href="revision_7_labos.html#s5" target="_blank">§ 5 : le patron « callback HAL vers objet C++ »</a> · <a href="0_resumes_cours.html#labos" target="_blank">Résumé : laboratoires et Pac-Man</a></div>
+</section>
+
+<h2 id="fin">Fin de l'examen</h2>
+<div class="box exam"><strong>Bilan</strong>
+<p>Pour chaque question ratée, clique sur son lien <em>Pour revoir cette matière</em>, relis seulement cette section, puis refais la question avec <em>Recommencer</em>. Reporte l'erreur dans la case « Mes erreurs à moi » de ta feuille de notes.</p>
+<p id="bilan" class="note"></p>
+</div>
+
+
+<h2 id="lexique">Lexique des sigles de ce document</h2>
+<p>Chaque sigle est expliqué entre parenthèses la première fois qu'il apparaît. Ce tableau les regroupe, par ordre alphabétique, pour les retrouver vite.</p>
+<table class="lexique">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>AAPCS</td><td><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions [registres des arguments, registres à préserver]</td></tr>
+<tr><td>ACK</td><td><i>ACKnowledge</i> : accusé de réception</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>APSR</td><td><i>Application Program Status Register</i> : la partie de xPSR qui contient les flags N, Z, C, V</td></tr>
+<tr><td>ARM</td><td><i>Advanced RISC Machines</i> : l'entreprise qui conçoit le cœur du processeur et son jeu d'instructions</td></tr>
+<tr><td>ARPE</td><td><i>Auto-Reload Preload Enable</i> : la nouvelle valeur d'ARR ne s'applique qu'au prochain débordement</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>BASEPRI</td><td><i>BASE PRIority</i> : masque les interruptions dont la priorité est moins urgente qu'un seuil</td></tr>
+<tr><td>BRR</td><td><i>Baud Rate Register</i> : registre qui fixe la vitesse de l'UART</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur [compare] ou copie du compteur lors d'un front [capture]</td></tr>
+<tr><td>CCxIE</td><td><i>Capture/Compare x Interrupt Enable</i> : autorise ce flag à déclencher une interruption</td></tr>
+<tr><td>CCxIF</td><td><i>Capture/Compare x Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal x</td></tr>
+<tr><td>CLKSOURCE</td><td><i>CLocK SOURCE</i> : bit qui choisit l'horloge du SysTick</td></tr>
+<tr><td>CMSIS</td><td><i>Cortex Microcontroller Software Interface Standard</i> : la bibliothèque standard d'ARM [noms des registres, fonctions <code>NVIC_...</code>, fonctions DSP]</td></tr>
+<tr><td>CNT</td><td><i>CouNTer</i> : le compteur du timer</td></tr>
+<tr><td>CONTROL</td><td>registre spécial du processeur qui choisit la pile [bit SPSEL], le niveau de privilège [nPRIV] et indique si la FPU est utilisée [FPCA]</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>CTRL</td><td><i>ConTRoL</i> : registre de contrôle du SysTick</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>DSP</td><td><i>Digital Signal Processing</i> : traitement numérique du signal ; ici, instructions spéciales pour calculer vite [multiplier-accumuler, saturer]</td></tr>
+<tr><td>EXC_RETURN</td><td><i>EXCeption RETURN</i> : valeur spéciale mise dans LR à l'entrée d'une interruption ; un <code>BX LR</code> avec elle déclenche le retour d'interruption</td></tr>
+<tr><td>FAULTMASK</td><td><i>FAULT MASK</i> : bloque aussi HardFault</td></tr>
+<tr><td>FPU</td><td><i>Floating-Point Unit</i> : unité de calcul en virgule flottante, le circuit du processeur qui fait les calculs sur les <code>float</code></td></tr>
+<tr><td>GE</td><td><i>Greater or Equal</i> : flags mis par les instructions SIMD, un par octet ou demi-mot</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>I2C</td><td><i>Inter-Integrated Circuit</i> : bus série à 2 fils [SDA, SCL], avec adresses</td></tr>
+<tr><td>IEEE</td><td><i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants</td></tr>
+<tr><td>IPSR</td><td><i>Interrupt Program Status Register</i> : la partie de xPSR qui contient le numéro de l'exception en cours</td></tr>
+<tr><td>IRQ</td><td><i>Interrupt ReQuest</i> : demande d'interruption envoyée par un périphérique</td></tr>
+<tr><td>IRQn</td><td><i>Interrupt ReQuest number</i> : le numéro d'une interruption dans la numérotation CMSIS</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>IT</td><td><i>If-Then</i> : instruction qui rend conditionnelles les 1 à 4 instructions suivantes</td></tr>
+<tr><td>LED</td><td><i>Light-Emitting Diode</i> : diode électroluminescente</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien [R14], qui garde l'adresse de retour</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>MISO</td><td><i>Master In Slave Out</i> : données de l'esclave vers le maître</td></tr>
+<tr><td>MOSI</td><td><i>Master Out Slave In</i> : données du maître vers l'esclave</td></tr>
+<tr><td>MPU</td><td><i>Motion Processing Unit</i> : le MPU-6050 est le capteur de mouvement [accéléromètre + gyroscope]</td></tr>
+<tr><td>MSB</td><td><i>Most Significant Bit</i> : bit de poids fort</td></tr>
+<tr><td>MSP</td><td><i>Main Stack Pointer</i> : le pointeur de la pile principale</td></tr>
+<tr><td>NACK</td><td><i>Not ACKnowledge</i> : pas d'accusé de réception</td></tr>
+<tr><td>NaN</td><td><i>Not a Number</i> : résultat invalide [ex. 0/0]</td></tr>
+<tr><td>NMI</td><td><i>Non-Maskable Interrupt</i> : interruption qu'on ne peut pas masquer</td></tr>
+<tr><td>OVER8</td><td><i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16</td></tr>
+<tr><td>PC</td><td><i>Program Counter</i> : compteur de programme [R15], l'adresse de l'instruction en cours</td></tr>
+<tr><td>PCLK1</td><td><i>Peripheral CLocK</i> : l'horloge du bus des périphériques [PCLK1 pour APB1, PCLK2 pour APB2]</td></tr>
+<tr><td>PRIMASK</td><td><i>PRIority MASK</i> : bit qui bloque toutes les interruptions sauf NMI et HardFault</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PSP</td><td><i>Process Stack Pointer</i> : le pointeur de la pile des tâches [processus]</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>Q7</td><td>format virgule fixe signé de CMSIS avec 7 bits de fraction [valeurs entre −1 et 1]</td></tr>
+<tr><td>Q7.8</td><td>notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé [<i>Unsigned</i>] ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</td></tr>
+<tr><td>RAM</td><td><i>Random Access Memory</i> : mémoire vive, où sont les variables</td></tr>
+<tr><td>RGB</td><td><i>Red Green Blue</i> : rouge, vert, bleu</td></tr>
+<tr><td>SCLK</td><td><i>Serial CLocK</i> : l'horloge du SPI</td></tr>
+<tr><td>SDA</td><td><i>Serial DAta</i> : la ligne de données de l'I2C</td></tr>
+<tr><td>SIMD</td><td><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</td></tr>
+<tr><td>SP</td><td><i>Stack Pointer</i> : pointeur de pile [registre R13]</td></tr>
+<tr><td>SPI</td><td><i>Serial Peripheral Interface</i> : bus série synchrone rapide, 1 maître et des esclaves</td></tr>
+<tr><td>SPSEL</td><td><i>Stack Pointer SELect</i> : bit qui choisit MSP ou PSP en mode Thread</td></tr>
+<tr><td>TICKINT</td><td><i>TICK INTerrupt</i> : bit qui autorise l'interruption du SysTick</td></tr>
+<tr><td>TIM1</td><td><i>TIMer</i> numéro 1 : un des périphériques timers</td></tr>
+<tr><td>TX</td><td><i>Transmit</i> : le fil d'émission</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée [fils TX et RX]</td></tr>
+<tr><td>USART2</td><td><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</td></tr>
+<tr><td>USARTDIV</td><td><i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate</td></tr>
+<tr><td>xPSR</td><td><i>Program Status Register</i> : registre d'état [flags N, Z, C, V et numéro de l'exception]</td></tr>
+</table>
+</main>
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'ele3312_examen2_';
+  var mem = {};
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem.hasOwnProperty(k) ? mem[k] : null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
+    keys: function () { try { return Object.keys(localStorage); } catch (e) { return Object.keys(mem); } }
+  };
+  var questions = Array.prototype.slice.call(document.querySelectorAll('section.q'));
+  var earned = {};
+
+  /* ---------- sauvegarde locale ---------- */
+  var fields = [];
+  questions.forEach(function (q) {
+    q.querySelectorAll('input, textarea').forEach(function (el, i) {
+      var id = q.id + '_' + i; el.dataset.sid = id; fields.push(el);
+      var v = store.get(KEY + id);
+      if (v !== null) { if (el.type === 'radio' || el.type === 'checkbox') el.checked = v === '1'; else el.value = v; }
+      el.addEventListener('input', save); el.addEventListener('change', save);
+    });
+  });
+  function save(e) { var el = e.target; store.set(KEY + el.dataset.sid, (el.type === 'radio' || el.type === 'checkbox') ? (el.checked ? '1' : '0') : el.value); }
+  document.getElementById('resetall').onclick = function () {
+    if (!confirm('Effacer toutes tes réponses et recommencer ?')) return;
+    store.keys().forEach(function (k) { if (k.indexOf(KEY) === 0) store.del(k); });
+    location.reload();
+  };
+
+  /* ---------- choix multiples : radio groupés, clic sur la ligne ---------- */
+  document.querySelectorAll('ul.mc').forEach(function (ul, n) {
+    var multi = ul.dataset.multi === '1';
+    ul.querySelectorAll('li').forEach(function (li) {
+      var inp = li.querySelector('input');
+      if (!multi) inp.name = 'mc' + n;
+      li.addEventListener('click', function (e) {
+        if (e.target === inp) return;
+        if (multi) inp.checked = !inp.checked; else inp.checked = true;
+        inp.dispatchEvent(new Event('change'));
+      });
+    });
+    if (!multi) ul.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('change', function () { ul.querySelectorAll('input').forEach(function (o) { save({ target: o }); }); });
+    });
+  });
+
+  /* ---------- lecture des nombres ---------- */
+  function parseNum(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(',', '.').toLowerCase();
+    if (!s) return NaN;
+    var neg = false; if (s[0] === '-' || s[0] === '−') { neg = true; s = s.slice(1); }
+    var v;
+    if (/^0x[0-9a-f]+$/.test(s)) v = parseInt(s.slice(2), 16);
+    else if (/^0b[01]+$/.test(s)) v = parseInt(s.slice(2), 2);
+    else if (/^[0-9a-f]+h$/.test(s)) v = parseInt(s.slice(0, -1), 16);
+    else if (/^[0-9a-f]*[a-f][0-9a-f]*$/.test(s)) v = parseInt(s, 16);   // hex sans 0x (ex. D3)
+    else v = Number(s);
+    return neg ? -v : v;
+  }
+  function numOk(inp) {
+    var exp = parseNum(inp.dataset.ans), tol = parseFloat(inp.dataset.tol || '0');
+    var raw = (inp.value || '').trim().replace(/\s+/g, '');
+    var v = parseNum(raw);
+    if (Math.abs(v - exp) <= tol + 1e-9) return true;
+    // accepter un code binaire écrit sans 0b (ex. 1010 pour 10)
+    if (/^[01]+$/.test(raw) && raw.length >= 3) { var b = parseInt(raw, 2); if (Math.abs(b - exp) <= tol + 1e-9) return true; }
+    return false;
+  }
+  function mark(el, ok) { el.classList.remove('ok', 'miss'); el.classList.add(ok ? 'ok' : 'miss'); }
+
+  /* ---------- vérification ---------- */
+  function check(q) {
+    var total = 0, good = 0;
+    q.querySelectorAll('ul.mc').forEach(function (ul) {
+      var ans = ul.dataset.ans.split(',').map(Number);
+      var lis = ul.querySelectorAll('li'), allOk = true;
+      lis.forEach(function (li, i) {
+        li.classList.remove('ok', 'miss');
+        var c = li.querySelector('input').checked, should = ans.indexOf(i) >= 0;
+        if (c !== should) allOk = false;
+        if (should) li.classList.add(c ? 'ok' : 'miss');
+      });
+      total++; if (allOk) good++;
+    });
+    q.querySelectorAll('input.f[data-ans]').forEach(function (inp) { var ok = numOk(inp); mark(inp, ok); total++; if (ok) good++; });
+    q.querySelectorAll('input.t[data-text]').forEach(function (inp) {
+      var ok = inp.value.replace(/\s+/g, '') === inp.dataset.text; mark(inp, ok); total++; if (ok) good++;
+    });
+    var pwm = q.querySelectorAll('input[data-group="pwm"]');
+    if (pwm.length) {
+      var p = parseNum(pwm[0].value), a = parseNum(pwm[1].value), c = parseNum(pwm[2].value);
+      var okF = Number.isInteger(p) && Number.isInteger(a) && p >= 0 && a >= 0 && p <= 65535 && a <= 65535 && (p + 1) * (a + 1) === 84000;
+      var okC = okF && Math.abs(c - 0.3 * (a + 1)) < 1e-6;
+      mark(pwm[0], okF); mark(pwm[1], okF); mark(pwm[2], okC);
+      total += 2; if (okF) good++; if (okC) good++;
+    }
+    var pts = parseFloat(q.dataset.pts), res = q.querySelector('.res');
+    var hasManual = q.querySelector('textarea');
+    var frac = total ? good / total : 0;
+    var autoPts = hasManual ? null : Math.round(frac * pts * 10) / 10;
+    if (res) {
+      res.className = 'res' + (good === total ? ' good' : '');
+      res.textContent = good + ' / ' + total + ' éléments corrects' + (hasManual ? ' (le code ou le texte se corrige avec le corrigé ou avec Claude)' : ' : ' + autoPts + ' / ' + pts + ' points');
+    }
+    if (!hasManual) { earned[q.id] = autoPts; updateScore(); }
+  }
+  function updateScore() {
+    var s = 0, max = 0;
+    questions.forEach(function (q) { if (earned[q.id] !== undefined) { s += earned[q.id]; max += parseFloat(q.dataset.pts); } });
+    var txt = 'Points vérifiés : ' + (Math.round(s * 10) / 10) + ' / ' + max;
+    document.getElementById('score').textContent = txt;
+    document.getElementById('bilan').textContent = txt + ' (questions corrigées automatiquement seulement ; ajoute tes points des questions de code selon le corrigé).';
+  }
+
+  questions.forEach(function (q) {
+    // QCM de la partie A : ajouter la barre
+    if (!q.querySelector('.bar')) {
+      var bar = document.createElement('div'); bar.className = 'bar';
+      bar.innerHTML = '<button class="chk">Vérifier</button><span class="res"></span>';
+      q.querySelector('ul.mc').after(bar);
+    }
+    var bar = q.querySelector('.bar');
+    var rst = document.createElement('button'); rst.textContent = 'Recommencer';
+    bar.insertBefore(rst, bar.querySelector('.res'));
+    rst.onclick = function () {
+      q.querySelectorAll('input, textarea').forEach(function (el) {
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = false; else el.value = '';
+        el.classList.remove('ok', 'miss'); store.del(KEY + el.dataset.sid);
+      });
+      q.querySelectorAll('li').forEach(function (li) { li.classList.remove('ok', 'miss'); });
+      q.querySelectorAll('details').forEach(function (d) { d.open = false; });
+      var r = q.querySelector('.res'); if (r) { r.textContent = ''; r.className = 'res'; }
+      delete earned[q.id]; updateScore();
+    };
+    var chk = q.querySelector('button.chk');
+    if (chk) chk.onclick = function () { check(q); };
+    var ask = q.querySelector('button.ask');
+    if (ask) ask.onclick = function () { askClaude(q); };
+  });
+
+  /* ---------- tabulation dans les zones de code ---------- */
+  document.querySelectorAll('textarea.code').forEach(function (ta) {
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var s = ta.selectionStart, en = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(en);
+        ta.selectionStart = ta.selectionEnd = s + 4; save({ target: ta });
+      }
+    });
+  });
+
+  /* ---------- demander à Claude ---------- */
+  function txt(el) { return el ? el.innerText.replace(/\n{3,}/g, '\n\n').trim() : ''; }
+  function myAnswer(q) {
+    var out = [];
+    q.querySelectorAll('ul.mc').forEach(function (ul) {
+      var ch = [];
+      ul.querySelectorAll('li').forEach(function (li) { if (li.querySelector('input').checked) ch.push(li.innerText.trim()); });
+      out.push((ul.dataset.label ? ul.dataset.label + ' : ' : 'Choix : ') + (ch.length ? ch.join(' ; ') : '(aucun choix)'));
+    });
+    q.querySelectorAll('input.f, input.t').forEach(function (inp) { out.push((inp.dataset.label || 'réponse') + ' = ' + (inp.value.trim() || '(vide)')); });
+    q.querySelectorAll('textarea').forEach(function (ta) { out.push((ta.dataset.label || 'réponse') + ' :\n' + (ta.value.trim() || '(vide)')); });
+    return out.join('\n');
+  }
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 6000); }
+  function askClaude(q) {
+    var title = q.querySelector('h3').innerText.trim();
+    var head = "Je révise pour mon examen final d'ELE3312 (microcontrôleurs, STM32F446 avec Cortex-M4, assembleur Thumb-2, C/C++). " +
+      "Corrige ma réponse à cette question d'examen pratique. Dis clairement si elle est bonne, partiellement bonne ou fausse, " +
+      "donne une note sur les points de la question, et explique mes erreurs simplement, en français, sans emoji. " +
+      "Une réponse différente du corrigé peut être bonne si elle est équivalente (pour du code, vérifie qu'il fait vraiment la même chose et respecte l'AAPCS).\n\n";
+    var body = 'QUESTION (' + title + ') :\n' + Array.prototype.map.call(q.querySelectorAll('.qtext'), txt).join('\n') + '\n\nMA RÉPONSE :\n' + myAnswer(q) + '\n\n';
+    var sol = q.querySelector('details.sol'), wasOpen = sol.open;
+    sol.open = true; var ref = txt(sol.querySelector('.solbody')); sol.open = wasOpen;
+    var full = head + body + 'CORRIGÉ DE RÉFÉRENCE (pour toi, à ne pas recopier tel quel) :\n' + ref;
+    if (navigator.clipboard) navigator.clipboard.writeText(full).catch(function () {});
+    var short = full;
+    if (encodeURIComponent(short).length > 14000) {
+      short = head + body + 'CORRIGÉ DE RÉFÉRENCE (abrégé) :\n' + ref;
+      while (encodeURIComponent(short).length > 14000 && ref.length > 200) { ref = ref.slice(0, Math.floor(ref.length * 0.85)); short = head + body + 'CORRIGÉ DE RÉFÉRENCE (abrégé) :\n' + ref + ' […]'; }
+    }
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(short), '_blank', 'noopener');
+    toast('Claude s\'ouvre dans un nouvel onglet. Le texte complet est aussi copié : si la boîte est vide, colle avec Ctrl+V puis Entrée.');
+  }
+
+  /* ---------- chrono ---------- */
+  var left = parseInt(store.get(KEY + 'clock') || '9000', 10), running = false, h = null;
+  var clock = document.getElementById('clock'), sb = document.getElementById('startbtn');
+  function show() { var m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60; clock.textContent = (left < 0 ? '+' : '') + m + ':' + (s < 10 ? '0' : '') + s; clock.style.color = left < 0 ? 'var(--bad)' : (left < 600 ? '#ffb3ad' : 'var(--warn)'); }
+  show();
+  sb.onclick = function () {
+    running = !running; sb.textContent = running ? 'Pause' : 'Reprendre';
+    if (running) h = setInterval(function () { left--; store.set(KEY + 'clock', left); show(); }, 1000); else clearInterval(h);
+  };
+
+  /* ---------- fil d'Ariane ---------- */
+  var cur = document.getElementById('cur');
+  var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) cur.textContent = e.target.dataset.title || e.target.textContent; }); }, { rootMargin: '-40% 0px -55% 0px' });
+  questions.forEach(function (q) { obs.observe(q); });
+})();
+</script>
+</body>
+</html>

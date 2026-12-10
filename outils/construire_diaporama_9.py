@@ -99,7 +99,7 @@ BLOCS = [
          intro='La Q3 de l\'ancien examen : un format de 8 bits (1/4/3, biais 7).',
          sig_='<b>IEEE 754</b> : norme des flottants · <b>NaN</b> = <i>Not a Number</i> · <b>ulp</b> = <i>unit in the last place</i> : écart entre deux voisins',
          groupes=[
-             ('Champs', ['`S | E (k bits) | F (f bits)`', '`biais = 2^(k−1) − 1`', '32 b : 1/8/23 · biais 127'],
+             ('Champs', ['`S | E (k bits) | F (f bits)`', '`biais = 2^(k−1) − 1`', 'k=8 → 127 · k=11 → 1023 · k=4 → 7'],
               'Le biais se calcule, rien d\'autre à retenir.'),
              ('Valeur', ['`(−1)^S · 1,F · 2^(E − biais)`', 'sous-normal : `0,F · 2^(1−biais)`'],
               'La formule générale.'),
@@ -123,8 +123,10 @@ BLOCS = [
               'Offsets et taille avec le bourrage.'),
              ('Types', ['u8 LDRB · s8 LDRSB', 'u16 LDRH · *s16 LDRSH*', 'signé BGT · non signé BHI'],
               'Le type choisit l\'instruction et la condition.'),
-             ('Mangling', ['`_ZN` lg Classe lg méthode `E` …', 'i int · j uint · h u8 · s short', 'extern "C" : pas de mangling'],
+             ('Mangling', ['`_ZN` lg Classe lg méthode `E` …', '_ZN5Point4moveEii', 'extern "C" : pas de mangling'],
               '_ZN7Counter6updateEji : Counter, update, (uint, int).'),
+             ('Codes types', ['v void · *P…* pointeur', 'i int · j uint', 's short · t ushort', 'c char · h uchar', 'l long · m ulong', 'f float · d double'],
+              'Une lettre par paramètre ; this n\'apparaît pas.'),
              ('Traduire', ['PUSH → boucle (B test … Bcc)', '→ POP {…, PC}', 'optim : SUBS/BNE · [p],#4'],
               'La recette du cours 6 en une chaîne.'),
              ('DSP', ['SMLAD (32 b) · SMLALD (64 b)', 'SMULBB/BT/TB/TT · QADD16', '2 int16 / LDR → i += 2'],
@@ -215,6 +217,23 @@ BLOCS = [
               'La démarche rapporte des points.'),
              ('Sur Moodle', ['calc.exe (hex) · acétates', 'Pac-Man · datasheets ARM'],
               'Ce qu\'on n\'a pas besoin d\'écrire.')]),
+    dict(id='base', cls='t-qcm', n=11, centre='Besoins|généraux', titre='Besoins généraux', face='recto',
+         but='avoir sous la main les tailles, plages et conversions qui servent partout.',
+         intro='Les faits de base qu\'on oublie sous le stress.',
+         sig_='',
+         groupes=[
+             ('Tailles (octets)', ['char 1 · short 2 · int 4', 'long 4 · long long 8', 'float 4 · double 8 · pointeur 4'],
+              'Cortex-M4 : int, long et pointeur = 4 octets.'),
+             ('Plages', ['int8 −128..127 · uint8 0..255', 'int16 −32 768..32 767', 'uint16 0..65 535 · int32 ±2,1·10⁹'],
+              'Signé N bits : −2^(N−1) à 2^(N−1)−1.'),
+             ('Puissances de 2', ['2^10 = 1024 · 2^12 = 4096', '2^16 = 65 536 · 2^24 ≈ 16,8 M', '2^31 ≈ 2,1·10⁹ · 2^32 ≈ 4,3·10⁹'],
+              'Pour les plages, l\'ADC, le SysTick.'),
+             ('Hex ⇄ binaire', ['1 hex = 4 bits · 2 hex = 1 octet', 'A10 B11 C12 D13 E14 F15', '0x80 = 128 · 0xFF = 255'],
+              'Grouper par 4 bits depuis la droite.'),
+             ('Mémoire', ['little-endian : octet faible 1er', 'mot 32 b · demi-mot 16 b', 'adresse = multiple de taille'],
+              'Ordre des octets et alignement.'),
+             ('Complément à 2', ['−x = ~x + 1', 'bit fort = signe, vaut −2^(N−1)', '0xFF…FF = −1 · int8 0x80 = −128'],
+              'Lire un nombre signé.')]),
 ]
 B = {b['id']: b for b in BLOCS}
 
@@ -361,7 +380,7 @@ def sheet(face, pid, hl=False):
     if face == 'recto':
         body = ('<div class="shead"><span><b>ELE3312 · Feuille de notes</b> · RECTO</span><span>la puce · interruptions · nombres</span><span>mots clés et formules</span></div>'
                 '<div class="drawzone"%s>' % (' data-hl="1"' if hl else '') + drawing_svg(False, 790, 340) + '</div><div class="mgrid r">')
-        ids, first = ['int', 'pile', 'fixe', 'flot'], 2
+        ids, first = ['int', 'pile', 'fixe', 'flot', 'base'], 2
     else:
         body = ('<div class="shead"><span><b>ELE3312 · Feuille de notes</b> · VERSO</span><span>C++/asm · périphériques · Pac-Man</span><span>final : 10 déc. 2026</span></div>'
                 '<div class="mgrid v">')
@@ -369,7 +388,8 @@ def sheet(face, pid, hl=False):
     for k, i in enumerate(ids):
         svg, _ = mindmap(B[i])
         body += '<div class="mcell %s"%s>%s</div>' % (B[i]['cls'], ' data-hl="%d"' % (first + k) if hl else '', svg)
-    body += ('<div class="mcell mine"%s><b>Mes erreurs à moi</b> <i>(à remplir pendant les examens pratiques)</i>' % (' data-hl="%d"' % (first + len(ids)) if hl else '')
+    body += ('<div class="mcell mine%s"%s><b>Mes erreurs à moi</b> <i>(à remplir pendant les examens pratiques)</i>'
+             % (' half' if face == 'recto' else '', ' data-hl="%d"' % (first + len(ids)) if hl else '')
              + '<div class="lnv"></div>' * 12 + '</div>')
     body += '</div>'
     return '<div class="sheet" id="%s">%s</div>' % (pid, body)
@@ -437,7 +457,7 @@ def page_map(x, title, zones, s_):
 
 
 rz = [(6, 30, 238, 108, 'v', 'Dessin : la puce'), (6, 142, 117, 78, 'v', '1 Interruptions'), (127, 142, 117, 78, 'v', '2 Pile'),
-      (6, 224, 117, 78, 'r', '3 Virgule fixe'), (127, 224, 117, 78, 'r', '4 Flottant'), (6, 306, 238, 36, 'q', 'Mes erreurs')]
+      (6, 224, 117, 78, 'r', '3 Virgule fixe'), (127, 224, 117, 78, 'r', '4 Flottant'), (6, 306, 117, 36, 'q', '11 Généraux'), (127, 306, 117, 36, 'q', 'Mes erreurs')]
 vz = [(6, 30, 117, 92, 'b', '5 C++ ⇄ asm'), (127, 30, 117, 92, 'g', '6 Timers'), (6, 126, 117, 92, 'y', '7 DAC ADC'), (127, 126, 117, 92, 'c', '8 Comm.'),
       (6, 222, 117, 84, 'o', '9 Pac-Man'), (127, 222, 117, 84, 'q', '10 Réflexes'), (6, 310, 238, 32, 'q', 'Mes erreurs')]
 g = page_map(0, 'RECTO : le cœur', rz, 1) + page_map(280, 'VERSO : autour', vz, 2)
@@ -533,7 +553,7 @@ S = [slide(0, 'Introduction',
          'recopier à la main la feuille permise à l\'examen (lettre, recto-verso).')
     + '<div class="content"><div style="display:grid;grid-template-columns:540px 1fr;gap:28px">'
     '<div><svg viewBox="0 0 540 352" width="540" height="352">' + page_map(0, 'RECTO : le cœur', rz, 0) + page_map(280, 'VERSO : autour', vz, 0) + '</svg></div>'
-    '<div><div class="card y"><div class="ct">Contenu</div><p>1 dessin de la puce<br>10 cartes mentales : mots clés, formules, recettes en flèches</p></div>'
+    '<div><div class="card y"><div class="ct">Contenu</div><p>1 dessin de la puce<br>11 cartes mentales : mots clés, formules, recettes en flèches (la 11 : besoins généraux, tailles des types)</p></div>'
     '<div class="card g"><div class="ct">À faire</div><p>Recopier à la main · une couleur par thème<br>Remplir « Mes erreurs à moi » pendant les examens pratiques</p></div>'
     '<div class="card b"><div class="ct">Navigation</div><p><span class="key">→</span> diapo suivante : recto, puis verso<br><span class="key">Z</span> agrandir la page</p></div></div>'
     '</div></div>')]
@@ -545,6 +565,7 @@ S.append(page_slide('recto', 'pg-recto', [
     'Carte 2 : exception et pile.',
     'Carte 3 : virgule fixe.',
     'Carte 4 : virgule flottante.',
+    'Carte 11 : besoins généraux (tailles des types, plages, hex).',
     'La place libre : tes propres erreurs (interruptions, nombres).'], 'Recto'))
 S.append(page_slide('verso', 'pg-verso', [
     'Le verso entier.',
@@ -577,6 +598,7 @@ svg .mmg.hl .mmb{stroke:#f2cc60;stroke-width:2.2}
 .mcell svg{display:block;width:100%;height:auto}
 .mcell.mine{grid-column:span 2;overflow:hidden;padding:5px 8px;border:1px dashed #6b7280;background:transparent;color:#e3e6eb;font-size:10px}
 .mcell.mine i{color:#8b94a3}
+.mcell.mine.half{grid-column:span 1}
 .lnv{border-bottom:1px dashed #3a4250;height:18px}
 .t-int{border-color:#6b4f99}.t-num{border-color:#8a3a36}.t-cpp{border-color:#3d6a9c}.t-tim{border-color:#2f6b3f}
 .t-conv{border-color:#8a7430}.t-com{border-color:#2f7c84}.t-lab{border-color:#9a6a30}.t-qcm{border-color:#4a5263}
