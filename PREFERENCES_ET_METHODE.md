@@ -17,7 +17,7 @@ Quand je donne une nouvelle préférence dans un cours, l'ajouter dans le `CLAUD
 - **Je dois être super interactif** : choix de réponses, glisser-déposer, relier, calculer, simulateurs, pas à pas. **Au moins 3 interactions par section.**
 - **Peu de texte dans les synthèses** : je trouve vite qu'il y a « trop de texte ». Pour les résumés et la feuille de notes : **mots clés et formules**, **cartes mentales / schémas**, recettes en **chaînes de flèches** (ex. « mode → pile → SP − 0x20 → offsets »), pas de phrases.
 - **Je me perds facilement** : il faut toujours me dire où je suis, à quoi sert ce que j'apprends et où ça mène (voir « Repères »).
-- **J'ai beaucoup de difficultés avec les abréviations** : chaque sigle doit être expliqué à sa première apparition (voir section 4).
+- **J'ai beaucoup de difficultés avec les abréviations et le vocabulaire technique** : chaque sigle et chaque mot technique difficile est **surligné**, et une **infobulle** apparaît au-dessus quand je passe la souris dessus (voir section 4).
 - Je pars souvent **de zéro** (cours manqués) : un document est un **apprentissage**, pas une simple révision. Chaque notion est expliquée avant les exercices.
 - Quand j'ai eu du mal avec quelque chose (ex. le code d'un projet de labo), il faut l'expliquer **pas à pas, en partant du chemin d'exécution**, et relier chaque morceau à un thème du cours.
 
@@ -56,11 +56,16 @@ Dans cet ordre :
 5. **Exercices au format de l'examen** : choix multiples style Moodle (« Toutes ces réponses », « Aucune de ces réponses »…), puis questions développées notées en points avec un temps maximal et un chrono (« Question no 5 (4 points, maximum 10 minutes) »), indice puis solution cachés.
 6. **1 ou 2 questions à réponse courte** (2 ou 3 phrases) avec une réponse type cachée.
 7. **Pour ta feuille de notes** (formules à recopier à la main) et **liste de contrôle** à cocher (sauvegardée dans le navigateur).
-8. **Lexique des sigles** du document (tableau alphabétique).
+8. **Lexique des sigles et du vocabulaire** du document (deux tableaux alphabétiques).
 
-**Sigles** : chaque sigle est expliqué à sa **première apparition** par
-`<span class="sigle">(<i>nom anglais complet</i> : explication très courte)</span>`, en mauve atténué.
-Le script `outils/ajouter_sigles.py` le fait automatiquement (dictionnaire à compléter pour chaque cours ; il ne touche pas aux blocs de code, aux titres ni aux éléments à glisser-déposer).
+**Sigles et vocabulaire : infobulles** (adopté le 10 déc. 2026, remplace les parenthèses) :
+- le mot est **surligné** dans le texte (soulignement pointillé + fond teinté léger) : **violet = sigle**, **turquoise = mot de vocabulaire** ;
+- quand je passe la souris dessus (**sans cliquer**), un petit encadré sombre apparaît **au-dessus** du mot : le mot en gras, puis une description rapide (pour un sigle : `<i>nom anglais complet</i> : explication très courte`) ; s'il n'y a pas de place au-dessus, il apparaît en dessous ;
+- balisage : `<span class="vt" tabindex="0" data-t="FPU">FPU<span class="vtip">…</span></span>` (ajouter `voc` pour le vocabulaire) ; CSS `.vt`, `.vtip`, `#vtbox` et petit script en bas du document ;
+- chaque mot est surligné à sa **première apparition dans chaque section ou question** (on peut arriver n'importe où) ;
+- **rester léger** : seulement les sigles et les mots **techniques qu'on ne devine pas** (ex. préemption, rapport cyclique, sous-normal, padding, open-drain, name mangling). **Jamais les mots courants du cours** (timer, front, interruption, pile, flag, priorité, canal, méthode, bus…) : trop de surlignage, c'était trop lourd ;
+- une ligne sous le titre explique les deux couleurs ; le texte caché des infobulles ne doit pas être recopié par les boutons d'export.
+Méthode : écrire le document avec les sigles en clair, passer `outils/ajouter_sigles.py` (sigles), puis `outils/ajouter_infobulles.py` (transforme les parenthèses en infobulles et ajoute le vocabulaire ; les dictionnaires `E` et `VOCAB` sont à compléter pour chaque cours ; le script ne touche pas aux blocs de code, aux titres, aux liens ni aux éléments à glisser-déposer).
 
 ## 5. Les interactions (moteur JS commun, balisage déclaratif `.ix`)
 
@@ -102,7 +107,13 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 
 - Reproduire le format réel de l'examen (Moodle : choix multiples et questions développées en points avec temps maximal), chronométrés.
 - S'inspirer en priorité des anciens examens et du guide de révision du cours.
-- Fichiers `examen_pratique_N.html`, mêmes règles de style.
+- Fichiers `examen_pratique_N.html`, mêmes règles de style (dark mode, infobulles, lexique).
+- **Corrigé détaillé à chaque numéro** (`details.sol`) + « Explication de la démarche » (`details.why`) : quand je manque de temps, je regarde le corrigé tout de suite.
+- **Cases pour programmer** (`textarea.code`) et cases de calcul (décimal, hexadécimal ou binaire acceptés), **correction automatique** des choix multiples et des cases numériques, points vérifiés affichés en haut, chrono, réponses gardées dans le navigateur.
+- Pour le code et les réponses ouvertes : bouton **« Demander à Claude si ma réponse est bonne »** (ouvre `https://claude.ai/new?q=` avec la question, ma réponse et le corrigé ; texte aussi copié).
+- Au bas de chaque question, un encadré bleu **« Pour revoir cette matière »** avec des liens (nouvel onglet) vers la **section exacte** des documents de révision.
+- Bouton **« Exporter mes réponses »** : texte avec [JUSTE] / [FAUX] / [VIDE] / [À CORRIGER PAR CLAUDE] pour chaque case ; quand je le colle, analyser mes erreurs par concept et compléter ma feuille de notes.
+- Un **ancien examen** du prof est réécrit dans ce même format (énoncé recopié, corrigé, explications, liens).
 
 ## 8. Organisation des fichiers d'un cours
 
@@ -130,5 +141,5 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 2. Créer le dossier du cours avec la structure ci-dessus et un `CLAUDE.md` à partir de `CLAUDE_modele.md`.
 3. Lire les documents du prof (diapos, guide de révision, anciens examens) et remplir le `CLAUDE.md` : conditions de l'examen, thèmes et poids, faits vérifiés, aide-mémoire.
 4. Faire `0_plan_etude.html`, puis un document d'apprentissage par thème (gabarit), puis les diaporamas si je les demande, puis les examens pratiques.
-5. Passer `outils/ajouter_sigles.py` sur chaque document (compléter le dictionnaire avec les sigles du cours).
+5. Passer `outils/ajouter_sigles.py` puis `outils/ajouter_infobulles.py` sur chaque document (compléter les dictionnaires avec les sigles et le vocabulaire technique du cours).
 6. Ajouter chaque document à `00_COMMENCER_ICI.html`.

@@ -211,6 +211,27 @@
   .sigle i { color:#d6cbf3; }
   .sigle code { font-size:0.95em; }
   table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+  /* Infobulles de vocabulaire (outils/ajouter_infobulles.py) */
+  .vt { cursor: help; border-bottom: 1px dashed #8f7bc8; background: rgba(140,110,210,.10); border-radius: 3px; padding: 0 1px; }
+  .vt.voc { border-bottom-color: #4fa3a0; background: rgba(70,160,155,.10); }
+  .vt:hover, .vt:focus { background: rgba(140,110,210,.24); outline: none; }
+  .vt.voc:hover, .vt.voc:focus { background: rgba(70,160,155,.24); }
+  .vtip { display: none; }
+  #vtbox { position: fixed; z-index: 50; max-width: 340px; padding: 7px 11px; border-radius: 7px; font-size: .86rem; line-height: 1.45;
+           background: #1d1830; border: 1px solid #6b58a3; color: #ddd3f5; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none;
+           opacity: 0; transition: opacity .12s; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: normal; font-style: normal; }
+  #vtbox.voc { background: #13252a; border-color: #3d8582; color: #cdeceb; }
+  #vtbox.on { opacity: 1; }
+  #vtbox b.vth { display: block; color: #f0eaff; margin-bottom: 2px; font-size: .92rem; }
+  #vtbox.voc b.vth { color: #e6fbfa; }
+  #vtbox i { color: #c9bbf0; } #vtbox.voc i { color: #a9dedb; }
+  #vtbox code { font-size: .9em; }
+  #vtbox::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+  #vtbox.up::after { bottom: -6px; border-right: 1px solid; border-bottom: 1px solid; border-color: inherit; }
+  #vtbox.down::after { top: -6px; border-left: 1px solid; border-top: 1px solid; border-color: inherit; }
+  .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
+  table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
+  table.lexique.voc td:first-child { color: #bfe8e6; }
 </style>
 </head>
 <body data-checks="COURS-themeN-checks">
@@ -235,6 +256,7 @@
 
 <h1>Révision [N] : [titre du thème]</h1>
 <div class="byline">[SIGLE du cours] · [cours et labos concernés] · [poids à l'examen] · Document autonome : aucune diapo à ouvrir</div>
+<p class="vtnote">Mots surlignés : passe la souris dessus (sans cliquer) pour voir une explication rapide. <span class="vt" tabindex="0" data-t="Violet">violet<span class="vtip">un sigle (abréviation) : son nom anglais complet et ce qu'il veut dire</span></span> = sigle, <span class="vt voc" tabindex="0" data-t="Turquoise">turquoise<span class="vtip">un mot de vocabulaire important du cours</span></span> = vocabulaire. Chaque mot est surligné à sa première apparition dans chaque question. Tout est regroupé dans le <a href="#lexique">lexique</a> à la fin.</p>
 
 <!-- ============ REPÈRES : toujours en premier (il se perd facilement) ============ -->
 <div class="reperes">
@@ -290,8 +312,8 @@
 </div>
 
 <!-- Explication : texte court, schéma, tableau, image mentale. Expliquer la LOGIQUE, pas une liste à apprendre par cœur. -->
-<p>[Explication de la notion. Chaque sigle est expliqué à sa première apparition, par exemple :]
-Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions)</span> lit les nombres en binaire.</p>
+<p>[Explication de la notion. Sigles (violet) et mots techniques (turquoise) sont surlignés à leur première apparition dans la section ; l'infobulle apparaît au survol. Exemple :]
+Le <span class="vt" tabindex="0" data-t="CPU">CPU<span class="vtip"><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</span></span> lit les nombres en binaire, en <span class="vt voc" tabindex="0" data-t="complément à 2">complément à 2<span class="vtip">codage des entiers signés : le bit de poids fort vaut −2<sup>N−1</sup></span></span> pour les nombres signés.</p>
 
 <div class="diagram">
   <div class="blk">[Étape 1]<br><small>[détail]</small></div><span class="arrow">→</span>
@@ -441,12 +463,20 @@ Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la p
 </ul>
 
 <!-- Lexique : généré par outils/ajouter_sigles.py (ou écrit à la main) -->
-<h2 id="lexique">Lexique des sigles de ce document</h2>
-<table class="lexique">
-<tr><th>Sigle</th><th>Signification</th></tr>
-<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur</td></tr>
-</table>
 
+
+<h2 id="lexique">Lexique des sigles et du vocabulaire</h2>
+<p>Les mêmes explications que dans les encadrés, regroupées par ordre alphabétique.</p>
+<h3>Sigles</h3>
+<table class="lexique ">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+</table>
+<h3>Vocabulaire</h3>
+<table class="lexique voc">
+<tr><th>Mot</th><th>Signification</th></tr>
+<tr><td>complément à 2</td><td>codage des entiers signés : le bit de poids fort vaut −2<sup>N−1</sup></td></tr>
+</table>
 </main>
 <script>
 (function () {
@@ -1160,6 +1190,35 @@ Le CPU <span class="sigle">(<i>Central Processing Unit</i> : le processeur, la p
   const hs = $$('h2[id]');
   function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
   document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
+</script>
+<script>
+/* Infobulles de vocabulaire : un seul encadré, placé au-dessus du mot survolé */
+(function () {
+  var box = document.createElement('div'); box.id = 'vtbox'; document.body.appendChild(box);
+  var cur = null;
+  function show(el) {
+    cur = el;
+    var tip = el.querySelector('.vtip');
+    box.className = el.classList.contains('voc') ? 'voc' : '';
+    box.innerHTML = '<b class="vth">' + el.getAttribute('data-t') + '</b>' + tip.innerHTML;
+    var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, m = 8;
+    var x = r.left + r.width / 2 - bw / 2;
+    x = Math.max(m, Math.min(x, window.innerWidth - bw - m));
+    var up = r.top - bh - 10 > 50;  /* 50 px : barre du haut fixe */
+    var y = up ? r.top - bh - 9 : r.bottom + 9;
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    box.style.setProperty('--ax', Math.max(12, Math.min(bw - 12, r.left + r.width / 2 - x)) + 'px');
+    box.classList.add(up ? 'up' : 'down', 'on');
+  }
+  function hide() { cur = null; box.classList.remove('on'); }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest && e.target.closest('.vt');
+    if (el && el !== cur) show(el); else if (!el && cur) hide();
+  });
+  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
+  document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
+  window.addEventListener('scroll', hide, { passive: true });
 })();
 </script>
 </body>
