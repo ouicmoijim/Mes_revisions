@@ -113,6 +113,7 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 - Pour le code et les réponses ouvertes : bouton **« Demander à Claude si ma réponse est bonne »** (ouvre `https://claude.ai/new?q=` avec la question, ma réponse et le corrigé ; texte aussi copié).
 - Au bas de chaque question, un encadré bleu **« Pour revoir cette matière »** avec des liens (nouvel onglet) vers la **section exacte** des documents de révision.
 - Bouton **« Exporter mes réponses »** : texte avec [JUSTE] / [FAUX] / [VIDE] / [À CORRIGER PAR CLAUDE] pour chaque case ; quand je le colle, analyser mes erreurs par concept et compléter ma feuille de notes.
+- **Ma note** : petite case « Ma note : __ / N » sous chaque question corrigée par Claude, compteur de ma note en haut à côté du chrono, avec une animation (les points gagnés sautent jusqu'au compteur, qui monte graduellement), et bouton « Calculer ma note finale » (script `outils/ajouter_note_examen.py`).
 - Un **ancien examen** du prof est réécrit dans ce même format (énoncé recopié, corrigé, explications, liens).
 
 ## 8. Organisation des fichiers d'un cours
