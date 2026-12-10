@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3312 – Examen final d'automne 2024 (réécrit, avec corrigé et liens)</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 8px 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 18px; }
+  h2 { font-size: 1.4rem; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.08rem; margin: 6px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 80ch; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 5px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details[open] summary { margin-bottom: 8px; }
+  details.sol { background: #13201a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); }
+  details.sol summary { color: var(--good); }
+  details.sol .solbody { color: #d4f5dc; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why .whybody { color: #ddd6ec; }
+  /* questions */
+  .q { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 10px; padding: 10px 18px 12px; margin: 22px 0; }
+  .q.dev { border-left-color: #b08a3a; }
+  .q .qtext { margin-bottom: 8px; }
+  .q .pts { color: var(--warn); font-weight: 600; }
+  ul.mc { list-style: none; padding-left: 0; margin: 6px 0; }
+  ul.mc li { margin: 4px 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); display: flex; gap: 10px; align-items: baseline; max-width: none; cursor: pointer; }
+  ul.mc li:hover { border-color: var(--selline); }
+  ul.mc li.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  ul.mc li.miss { border-style: dashed; border-color: #6b7380; }
+  ul.mc input { accent-color: var(--accent); }
+  ul.mc .lt { font-weight: 700; color: var(--quiet); min-width: 1.4em; }
+  .fill { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; margin: 8px 0; }
+  .fill label { color: #cfd6df; }
+  input.f, input.t { font: inherit; font-family: ui-monospace, Consolas, monospace; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; width: 240px; }
+  input.f.ok, input.t.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  input.f.miss, input.t.miss { border-style: dashed; border-color: #6b7380; }
+  textarea.code { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; line-height: 1.45; background: var(--codebg); color: var(--ink); border: 1px solid var(--selline); border-radius: 8px; padding: 10px 12px; resize: vertical; tab-size: 4; }
+  textarea.write { width: 100%; min-height: 90px; font: inherit; background: var(--codebg); color: var(--ink); border: 1px solid var(--selline); border-radius: 8px; padding: 8px 12px; resize: vertical; }
+  .lbl { font-size: .85rem; color: var(--quiet); margin: 10px 0 2px; }
+  .bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.86rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  button.ask { background: #1f1a2c; border-color: #5a4a80; color: #d9ccf5; font-weight: 600; }
+  .res { font-size: .9rem; color: var(--quiet); }
+  .res.good { color: var(--good); font-weight: 600; }
+  .note { font-size: .85rem; color: var(--quiet); }
+  /* barre du haut */
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 24px; z-index: 5; border-bottom: 1px solid var(--line); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .crumb { color: var(--quiet); font-size: 0.86rem; }
+  .crumb a { text-decoration: none; }
+  .crumb #cur { color: var(--ink); font-weight: 600; }
+  #clock { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; color: var(--warn); margin-left: auto; }
+  #score { font-size: .88rem; color: var(--good); }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 14px 0; background: var(--surface); }
+  .reperes h2 { margin: 6px 0 6px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); }
+  .toc { columns: 2; column-gap: 30px; font-size: .9rem; }
+  .toc a { text-decoration: none; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1f1a2c; border: 1px solid #5a4a80; color: #e6dcfa; padding: 8px 16px; border-radius: 8px; display: none; z-index: 9; max-width: 90vw; }
+  @media (max-width: 760px) { .toc { columns: 1; } .fill { grid-template-columns: 1fr; } }
+  .refs { background: #14202e; border: 1px solid #23405e; border-left: 4px solid var(--accent); border-radius: 6px; padding: 6px 12px; margin: 8px 0 2px; color: #cfe3f7; font-size: .9rem; }
+  .refs strong { color: var(--accent); }
+  .refs a { color: #9ccbff; }
+  #exportov { position: fixed; inset: 0; background: rgba(5,7,10,.78); z-index: 20; display: none; align-items: center; justify-content: center; }
+  #exportov .exbox { background: var(--surface); border: 1px solid var(--selline); border-radius: 10px; padding: 12px 18px; width: min(900px, 94vw); max-height: 90vh; display: flex; flex-direction: column; }
+  #exportov h3 { margin: 4px 0; }
+  #exportov textarea { flex: 1; min-height: 50vh; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  #exportbtn { background: #1f1a2c; border-color: #5a4a80; color: #d9ccf5; font-weight: 600; }
+
+  select.s { font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .88rem; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; min-width: 220px; }
+  select.s.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  select.s.miss { border-style: dashed; border-color: #6b7380; }
+  input.f.sm, input.t.sm { width: 120px; }
+  input.t.bits1 { width: 48px; } input.t.bits8 { width: 120px; } input.t.bits7 { width: 110px; }
+  table.sar input { width: 110px; }
+  table.sar td, table.sar th { text-align: center; }
+  .asm td { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+  /* Infobulles de vocabulaire (outils/ajouter_infobulles.py) */
+  .vt { cursor: help; border-bottom: 1px dashed #8f7bc8; background: rgba(140,110,210,.10); border-radius: 3px; padding: 0 1px; }
+  .vt.voc { border-bottom-color: #4fa3a0; background: rgba(70,160,155,.10); }
+  .vt:hover, .vt:focus { background: rgba(140,110,210,.24); outline: none; }
+  .vt.voc:hover, .vt.voc:focus { background: rgba(70,160,155,.24); }
+  .vtip { display: none; }
+  #vtbox { position: fixed; z-index: 50; max-width: 340px; padding: 7px 11px; border-radius: 7px; font-size: .86rem; line-height: 1.45;
+           background: #1d1830; border: 1px solid #6b58a3; color: #ddd3f5; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none;
+           opacity: 0; transition: opacity .12s; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: normal; font-style: normal; }
+  #vtbox.voc { background: #13252a; border-color: #3d8582; color: #cdeceb; }
+  #vtbox.on { opacity: 1; }
+  #vtbox b.vth { display: block; color: #f0eaff; margin-bottom: 2px; font-size: .92rem; }
+  #vtbox.voc b.vth { color: #e6fbfa; }
+  #vtbox i { color: #c9bbf0; } #vtbox.voc i { color: #a9dedb; }
+  #vtbox code { font-size: .9em; }
+  #vtbox::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+  #vtbox.up::after { bottom: -6px; border-right: 1px solid; border-bottom: 1px solid; border-color: inherit; }
+  #vtbox.down::after { top: -6px; border-left: 1px solid; border-top: 1px solid; border-color: inherit; }
+  .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
+  table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
+  table.lexique.voc td:first-child { color: #bfe8e6; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Ancien examen final 2024 › <span id="cur">Début</span></span>
+  <span id="score">Points vérifiés : 0</span>
+  <span id="clock">150:00</span>
+  <button id="startbtn">Démarrer le chrono</button>
+  <button id="exportbtn">Exporter mes réponses</button>
+</div>
+<main>
+
+<h1>Ancien examen final : automne 2024</h1>
+<div class="byline">ELE3312 – Microcontrôleurs et applications · examen réel de décembre 2024 sur Moodle Examen · durée 150 minutes · 16 questions · 95 points</div>
+<p class="vtnote">Mots surlignés : passe la souris dessus (sans cliquer) pour voir une explication rapide. <span class="vt" tabindex="0" data-t="Violet">violet<span class="vtip">un sigle (abréviation) : son nom anglais complet et ce qu'il veut dire</span></span> = sigle, <span class="vt voc" tabindex="0" data-t="Turquoise">turquoise<span class="vtip">un mot de vocabulaire important du cours</span></span> = vocabulaire. Chaque mot est surligné à sa première apparition dans chaque question. Tout est regroupé dans le <a href="#lexique">lexique</a> à la fin.</p>
+
+<div class="reperes">
+  <h2>Repères</h2>
+  <div class="map"><span>1 Interruptions</span><span>2 Décimaux</span><span>3 C++ et asm</span><span>4 Timers</span><span>5 Convertisseurs</span><span>6 Communication</span><span>7 Labos et Pac-Man</span></div>
+  <p><strong>Ce que c'est :</strong> le vrai examen final de l'automne 2024, recopié question par question (énoncés, codes, cases) et complété par un corrigé détaillé, une explication de la démarche et des liens vers la matière. C'est le meilleur indicateur de ton examen : même professeur, même format.</p>
+  <p><strong>Ce qu'il contient :</strong> beaucoup d'assembleur ⇄ C (Q1 à Q5 : 30 points sur 95), des calculs (Q6 à Q10 : <span class="vt" tabindex="0" data-t="ADC">ADC<span class="vtip"><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</span></span>, <span class="vt" tabindex="0" data-t="UART">UART<span class="vtip"><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</span></span>, virgule fixe, flottant, <span class="vt" tabindex="0" data-t="SIMD">SIMD<span class="vtip"><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</span></span>) et 6 questions rédigées sur les laboratoires et Pac-Man (Q11 à Q16, 30 points). Les labos 2024 ont des numéros différents des tiens, mais la matière (bouton, <span class="vt" tabindex="0" data-t="GPIO">GPIO<span class="vtip"><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</span></span>, clavier, <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span>, ultrason, <span class="vt" tabindex="0" data-t="DMA">DMA<span class="vtip"><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</span></span>) est la même.</p>
+  <p><strong>Comment l'utiliser :</strong> démarre le chrono et fais tout l'examen dans les conditions réelles. <em>Vérifier</em> corrige les cases de calcul et les listes ; pour le code et le texte, ouvre le <em>Corrigé détaillé</em> ou utilise <em>Demander à Claude si ma réponse est bonne</em>. À la fin, <em>Exporter mes réponses</em> et colle le texte dans la conversation.</p>
+  <div class="toc"><div><a href="#q1">Q1</a> commenter l'assembleur (8) · <a href="#q2">Q2</a> retrouver le C (8) · <a href="#q3">Q3</a> appel de Final (2) · <a href="#q4">Q4</a> variables et registres (6) · <a href="#q5">Q5</a> instructions et C (6) · <a href="#q6">Q6</a> ADC SAR (6) · <a href="#q7">Q7</a> baud rate (6) · <a href="#q8">Q8</a> virgule fixe (6) · <a href="#q9">Q9</a> flottant 16 bits (7) · <a href="#q10">Q10</a> SIMD 8 bits (5) · <a href="#q11">Q11</a> labo : bouton (5) · <a href="#q12">Q12</a> labo : asm (5) · <a href="#q13">Q13</a> labo : clavier (5) · <a href="#q14">Q14</a> labo : SysTick (5) · <a href="#q15">Q15</a> ultrason (5) · <a href="#q16">Q16</a> polling / IT / DMA (5)</div></div>
+  <p class="note"><button id="resetall">Tout effacer et recommencer l'examen</button></p>
+</div>
+
+<p class="note">Formats acceptés dans les cases de nombres : décimal (<code>176</code>, <code>51,6</code>, <code>1,64e-8</code>), hexadécimal (<code>0xB0</code> ou <code>B0</code>) ou binaire (<code>0b1010</code>). Les cases de bits (Q9) et l'encodage de Q8 e) se tapent en 0 et 1.</p>
+
+<section class="q dev" id="q1" data-pts="8" data-title="Q1 commenter l'assembleur">
+  <h3>Question no 1 <span class="pts">(8 points, maximum 12 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le compilateur Keil a produit le code assembleur suivant pour les fonctions <em>Match</em> et <em>Final</em> :</p>
+<pre><code>    int Match(int a, int b, int c) {
+0x08002424 4288      CMP     r0,r1
+0x08002426 DC03      BGT     0x08002430
+0x08002428 4290      CMP     r0,r2
+0x0800242A DC01      BGT     0x08002430
+0x0800242C 2001      MOVS    r0,#0x01
+0x0800242E 4770      BX      lr
+0x08002430 2000      MOVS    r0,#0x00
+0x08002432 4770      BX      lr
+
+    int Final(int Tab[], int width, int height) {
+0x080003E6 E92D4FF0  PUSH    {r4-r11,lr}
+0x080003EA 4682      MOV     r10,r0
+0x080003EC 460E      MOV     r6,r1
+0x080003EE 4693      MOV     r11,r2
+0x080003F0 2700      MOVS    r7,#0x00
+0x080003F2 2500      MOVS    r5,#0x00
+0x080003F4 F1A60901  SUB     r9,r6,#0x01
+0x080003F8 E012      B       0x08000420
+0x080003FA 2300      MOVS    r3,#0x00
+0x080003FC F1AB0801  SUB     r8,r11,#0x01
+0x08000400 E00B      B       0x0800041A
+0x08000402 FB035006  MLA     r0,r3,r6,r5
+0x08000406 EB0A0480  ADD     r4,r10,r0,LSL #2
+0x0800040A 6820      LDR     r0,[r4,#0x00]
+0x0800040C 6861      LDR     r1,[r4,#0x04]
+0x0800040E F8542026  LDR     r2,[r4,r6,LSL #2]
+0x08000412 F002F807  BL.W    0x08002424 Match
+0x08000416 4407      ADD     r7,r7,r0
+0x08000418 1C5B      ADDS    r3,r3,#1
+0x0800041A 4543      CMP     r3,r8
+0x0800041C DBF1      BLT     0x08000402
+0x0800041E 1C6D      ADDS    r5,r5,#1
+0x08000420 454D      CMP     r5,r9
+0x08000422 DBEA      BLT     0x080003FA
+0x08000424 4638      MOV     r0,r7
+0x08000426 E8BD8FF0  POP     {r4-r11,pc}</code></pre>
+    <p>On vous donne aussi le gabarit du code source de la fonction <em>Final</em> :</p>
+<pre><code>int Final(int Tab[], int width, int height) {
+    int count = 0;
+
+    int x;
+    for (...; ...; ...) {
+        int y;
+        for (...; ...; ...) {
+            int pos = ...;
+            int *pVal = ...;
+
+            int valA = ...;
+            int valB = ...;
+            int valC = ...;
+
+            count += ...;
+        }
+    }
+    return ...;
+}</code></pre>
+    <p><strong>On vous demande :</strong> pour chaque ligne en assembleur de la fonction <em>Final</em> <strong>qui modifie un registre r0 à r14</strong>, ajoutez un commentaire qui fait apparaître l'opération réalisée sur les registres. Indiquez les noms des variables C équivalentes entre parenthèses pour chaque registre, quand c'est possible.</p>
+    <p>Exemple : l'instruction <code>MOV r10,r0</code> recopie r0 dans r10. Comme r0 représente la variable <code>Tab</code> et que r10 contient ensuite cette même valeur, on écrit en commentaire <code>r10(Tab) = r0(Tab)</code>.</p>
+  </div>
+  <div class="lbl">Complète les commentaires après chaque <code>;</code> (la touche Tab insère des espaces) :</div>
+  <textarea class="code" data-label="commentaires de Final" style="min-height:560px">    int Final(int Tab[], int width, int height) {
+0x080003E6 E92D4FF0  PUSH    {r4-r11,lr}       ; 
+0x080003EA 4682      MOV     r10,r0            ; r10(Tab) = r0(Tab)   (exemple)
+0x080003EC 460E      MOV     r6,r1             ; 
+0x080003EE 4693      MOV     r11,r2            ; 
+0x080003F0 2700      MOVS    r7,#0x00          ; 
+0x080003F2 2500      MOVS    r5,#0x00          ; 
+0x080003F4 F1A60901  SUB     r9,r6,#0x01       ; 
+0x080003F8 E012      B       0x08000420
+0x080003FA 2300      MOVS    r3,#0x00          ; 
+0x080003FC F1AB0801  SUB     r8,r11,#0x01      ; 
+0x08000400 E00B      B       0x0800041A
+0x08000402 FB035006  MLA     r0,r3,r6,r5       ; 
+0x08000406 EB0A0480  ADD     r4,r10,r0,LSL #2  ; r10(Tab) = r0(Tab)   (exemple)
+0x0800040A 6820      LDR     r0,[r4,#0x00]     ; 
+0x0800040C 6861      LDR     r1,[r4,#0x04]     ; 
+0x0800040E F8542026  LDR     r2,[r4,r6,LSL #2] ; 
+0x08000412 F002F807  BL.W    0x08002424 Match
+0x08000416 4407      ADD     r7,r7,r0          ; 
+0x08000418 1C5B      ADDS    r3,r3,#1          ; 
+0x0800041A 4543      CMP     r3,r8
+0x0800041C DBF1      BLT     0x08000402
+0x0800041E 1C6D      ADDS    r5,r5,#1          ; 
+0x08000420 454D      CMP     r5,r9
+0x08000422 DBEA      BLT     0x080003FA
+0x08000424 4638      MOV     r0,r7             ; 
+0x08000426 E8BD8FF0  POP     {r4-r11,pc}</textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+<pre><code>PUSH  {r4-r11,lr}        ; sp(r13) = sp − 36 : sauvegarde r4-r11 et lr (9 registres × 4 octets)
+MOV   r10,r0             ; r10(Tab) = r0(Tab)
+MOV   r6,r1              ; r6(width) = r1(width)
+MOV   r11,r2             ; r11(height) = r2(height)
+MOVS  r7,#0x00           ; r7(count) = 0
+MOVS  r5,#0x00           ; r5(x) = 0
+SUB   r9,r6,#0x01        ; r9(width−1) = r6(width) − 1        borne de la boucle sur x
+B     0x08000420         ;   (aller au test de la boucle x)
+MOVS  r3,#0x00           ; r3(y) = 0
+SUB   r8,r11,#0x01       ; r8(height−1) = r11(height) − 1     borne de la boucle sur y
+B     0x0800041A         ;   (aller au test de la boucle y)
+MLA   r0,r3,r6,r5        ; r0(pos) = r3(y) × r6(width) + r5(x)
+ADD   r4,r10,r0,LSL #2   ; r4(pVal) = r10(Tab) + 4 × r0(pos)   = &amp;Tab[pos]
+LDR   r0,[r4,#0x00]      ; r0(valA) = mem32[r4(pVal)]          = pVal[0]
+LDR   r1,[r4,#0x04]      ; r1(valB) = mem32[r4(pVal) + 4]      = pVal[1]
+LDR   r2,[r4,r6,LSL #2]  ; r2(valC) = mem32[r4(pVal) + 4 × r6(width)] = pVal[width]
+BL.W  Match              ;   (appel : r0 = Match(valA, valB, valC), lr écrasé)
+ADD   r7,r7,r0           ; r7(count) = r7(count) + r0(Match(...))
+ADDS  r3,r3,#1           ; r3(y) = r3(y) + 1
+CMP   r3,r8              ;   (y &lt; height−1 ? on recommence)
+BLT   0x08000402
+ADDS  r5,r5,#1           ; r5(x) = r5(x) + 1
+CMP   r5,r9              ;   (x &lt; width−1 ? on recommence)
+BLT   0x080003FA
+MOV   r0,r7              ; r0(valeur de retour) = r7(count)
+POP   {r4-r11,pc}        ;   (pas de commentaire demandé)</code></pre>
+    <p>Barème indicatif : environ 0,5 point par ligne, surtout pour les noms de variables. Les lignes clés sont <code>MLA</code> (pos = y × width + x), le <code>ADD … LSL #2</code> (adresse = base + 4 × indice, car un <code>int</code> fait 4 octets) et le dernier <code>LDR</code> (décalage de <code>width</code> cases = la ligne suivante du tableau 2D).</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On commence par repérer le rôle de chaque registre à l'entrée (<span class="vt" tabindex="0" data-t="AAPCS">AAPCS<span class="vtip"><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions (registres des arguments, registres à préserver)</span></span> : r0, r1, r2 = Tab, width, height), puis on suit leurs copies : r10, r6 et r11 gardent les arguments parce que r0 à r3 seront écrasés par l'appel à Match. Ensuite, chaque compteur se reconnaît à son motif « mis à 0, puis +1, puis CMP/BLT » (r5 = x, r3 = y). Enfin, un <code>LSL #2</code> signale toujours un indice de tableau d'<code>int</code> : on multiplie l'indice par 4 pour obtenir un décalage en octets.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette de traduction</a> · <a href="revision_3_cpp_asm.html#s1" target="_blank">§ 1 : rappels de l'intra</a> · <a href="diaporama_0_bases_intra.html" target="_blank">Diaporama 0 : bases de l'intra (boucles, BL/LR, pile)</a></div>
+</section>
+
+<section class="q dev" id="q2" data-pts="8" data-title="Q2 retrouver le code C">
+  <h3>Question no 2 <span class="pts">(8 points, maximum 12 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Toujours avec le même code assembleur des fonctions <em>Match</em> et <em>Final</em> (question 1, recopié ici) :</p>
+<pre><code>    int Match(int a, int b, int c) {
+0x08002424 4288      CMP     r0,r1
+0x08002426 DC03      BGT     0x08002430
+0x08002428 4290      CMP     r0,r2
+0x0800242A DC01      BGT     0x08002430
+0x0800242C 2001      MOVS    r0,#0x01
+0x0800242E 4770      BX      lr
+0x08002430 2000      MOVS    r0,#0x00
+0x08002432 4770      BX      lr
+
+    int Final(int Tab[], int width, int height) {
+0x080003E6 E92D4FF0  PUSH    {r4-r11,lr}
+0x080003EA 4682      MOV     r10,r0
+0x080003EC 460E      MOV     r6,r1
+0x080003EE 4693      MOV     r11,r2
+0x080003F0 2700      MOVS    r7,#0x00
+0x080003F2 2500      MOVS    r5,#0x00
+0x080003F4 F1A60901  SUB     r9,r6,#0x01
+0x080003F8 E012      B       0x08000420
+0x080003FA 2300      MOVS    r3,#0x00
+0x080003FC F1AB0801  SUB     r8,r11,#0x01
+0x08000400 E00B      B       0x0800041A
+0x08000402 FB035006  MLA     r0,r3,r6,r5
+0x08000406 EB0A0480  ADD     r4,r10,r0,LSL #2
+0x0800040A 6820      LDR     r0,[r4,#0x00]
+0x0800040C 6861      LDR     r1,[r4,#0x04]
+0x0800040E F8542026  LDR     r2,[r4,r6,LSL #2]
+0x08000412 F002F807  BL.W    0x08002424 Match
+0x08000416 4407      ADD     r7,r7,r0
+0x08000418 1C5B      ADDS    r3,r3,#1
+0x0800041A 4543      CMP     r3,r8
+0x0800041C DBF1      BLT     0x08000402
+0x0800041E 1C6D      ADDS    r5,r5,#1
+0x08000420 454D      CMP     r5,r9
+0x08000422 DBEA      BLT     0x080003FA
+0x08000424 4638      MOV     r0,r7
+0x08000426 E8BD8FF0  POP     {r4-r11,pc}</code></pre>
+    <p>Retrouvez le code C original en remplaçant les « ... » par leur code source dans le gabarit suivant.</p>
+    <p><strong>Important :</strong> il n'est pas permis de modifier la structure du code. Limitez-vous à remplacer les « ... » par le code source original.</p>
+  </div>
+  <div class="lbl">Ton code C :</div>
+  <textarea class="code" data-label="code C de Match et Final" style="min-height:520px">int Match(int a, int b, int c) {
+    if ( ... )
+        return ...;
+    else
+        return ...;
+}
+
+int Final(int Tab[], int width, int height) {
+    int count = 0;
+
+    int x;
+    for (...; ...; ...) {
+        int y;
+        for (...; ...; ...) {
+            int pos = ...;
+            int *pVal = ...;
+
+            int valA = ...;
+            int valB = ...;
+            int valC = ...;
+
+            count += ...;
+        }
+    }
+    return ...;
+}</textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+<pre><code>int Match(int a, int b, int c) {
+    if ( (a &lt;= b) &amp;&amp; (a &lt;= c) )      // BGT = « si a &gt; b (ou a &gt; c), aller au return 0 »
+        return 1;
+    else
+        return 0;
+}
+
+int Final(int Tab[], int width, int height) {
+    int count = 0;
+
+    int x;
+    for (x = 0; x &lt; width - 1; x++) {          // r5 = x, r9 = width − 1
+        int y;
+        for (y = 0; y &lt; height - 1; y++) {     // r3 = y, r8 = height − 1
+            int pos = y * width + x;            // MLA r0, r3, r6, r5
+            int *pVal = &amp;Tab[pos];              // ADD r4, r10, r0, LSL #2  (ou Tab + pos)
+
+            int valA = pVal[0];                 // LDR r0, [r4, #0]
+            int valB = pVal[1];                 // LDR r1, [r4, #4]
+            int valC = pVal[width];             // LDR r2, [r4, r6, LSL #2]
+
+            count += Match(valA, valB, valC);   // BL Match ; ADD r7, r7, r0
+        }
+    }
+    return count;                               // MOV r0, r7
+}</code></pre>
+    <p>Équivalents acceptés : <code>if (!(a &gt; b) &amp;&amp; !(a &gt; c))</code> ; <code>int *pVal = Tab + pos;</code> ; <code>valA = *pVal;</code>. La fonction compte les cases du tableau 2D (largeur <code>width</code>) qui sont inférieures ou égales à leur voisine de droite et à leur voisine du dessous.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les comparaisons sont signées (BGT) parce que les paramètres sont des <code>int</code>. Le compilateur saute vers « return 0 » quand la condition est fausse : il faut donc <em>inverser</em> le test (a &gt; b devient a &lt;= b) et relier les deux tests par un ET, car il faut passer les deux pour arriver à « return 1 ». Pour les boucles, Keil place le test à la fin (le <code>B</code> du début saute directement au test) : c'est la forme compilée normale d'un <code>for</code>, et la borne se lit dans le registre comparé (r9 = width − 1, r8 = height − 1).</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette de traduction</a> · <a href="revision_3_cpp_asm.html#s1" target="_blank">§ 1 : rappels de l'intra (conditions signées)</a> · <a href="0_resumes_cours.html#c6" target="_blank">Résumé du cours 6</a></div>
+</section>
+
+<section class="q dev" id="q3" data-pts="2" data-title="Q3 appel de Final">
+  <h3>Question no 3 <span class="pts">(2 points, maximum 3 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Si, dans la fonction <code>main</code>, on trouve l'appel suivant : <code>Final(Tab, 2, 2);</code></p>
+    <p>a) Combien de fois la fonction <em>Match</em> sera-t-elle appelée ?<br>b) Quelle sera la valeur retournée par la fonction si le tableau <code>Tab</code> contient les nombres de 0 à 99 (dans l'ordre) ?</p>
+  </div>
+  <div class="fill">
+    <label>a) nombre d'appels de Match</label><input class="f" data-ans="1" data-label="a) appels de Match">
+    <label>b) valeur retournée</label><input class="f" data-ans="1" data-label="b) valeur retournée">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a) 1 fois.</strong> x va de 0 tant que x &lt; width − 1 = 1 : seulement x = 0. De même y = 0 seulement. Une seule itération, donc un seul appel.</p>
+    <p><strong>b) 1.</strong> pos = 0 × 2 + 0 = 0 ; valA = Tab[0] = 0, valB = Tab[1] = 1, valC = Tab[width] = Tab[2] = 2. Match(0, 1, 2) : 0 ≤ 1 et 0 ≤ 2, donc 1. count = 1.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le piège est la borne « − 1 » : les deux boucles s'arrêtent une case avant le bord, parce que chaque case est comparée à sa voisine de droite (pVal[1]) et à sa voisine du dessous (pVal[width]) ; sans ce − 1, on lirait en dehors du tableau. Avec un tableau croissant, chaque case est plus petite que ses voisines, donc Match vaut toujours 1 et le résultat est simplement le nombre d'appels.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette de traduction</a></div>
+</section>
+
+<section class="q dev" id="q4" data-pts="6" data-title="Q4 variables et registres">
+  <h3>Question no 4 <span class="pts">(6 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le compilateur Keil a compilé la fonction C suivante <em>Final2</em> et produit le code assembleur qui suit :</p>
+<pre><code>int Final2(int Tab[], int low, int high) {
+    int result = 0;
+    int i = low;
+    int j = high;
+
+    if (i &gt;= j) return 0;
+    else {
+        while ( ( (Tab[i] &amp; 1) == 0) &amp;&amp; (i &lt;= high - 1) ) {
+            i++;
+        }
+        while ( ( (Tab[j] &amp; 1) == 1) &amp;&amp; (j &gt;= low + 1) ) {
+            j--;
+        }
+        if (i &lt; j) {
+            int temp = Tab[i];
+            Tab[i] = Tab[j];
+            Tab[j] = temp;
+            result = Final2(Tab, i+1, j-1) + 1;
+        }
+    }
+    return result;
+}</code></pre>
+    <p>Code assembleur produit :</p>
+<pre><code>    int Final2(int Tab[], int low, int high) {
+0x0800042A B570      PUSH    {r4-r6,lr}
+0x0800042C 460B      MOV     r3,r1
+0x0800042E 2500      MOVS    r5,#0x00
+0x08000430 4619      MOV     r1,r3
+0x08000432 4291      CMP     r1,r2
+0x08000434 DB01      BLT     0x0800043A
+0x08000436 2000      MOVS    r0,#0x00
+0x08000438 BD70      POP     {r4-r6,pc}
+0x0800043A 1E54      SUBS    r4,r2,#1
+0x0800043C E000      B       0x08000440
+0x0800043E 1C49      ADDS    r1,r1,#1
+0x08000440 F8106021  LDRB    r6,[r0,r1,LSL #2]
+0x08000444 07F6      LSLS    r6,r6,#31
+0x08000446 D101      BNE     0x0800044C
+0x08000448 42A1      CMP     r1,r4
+0x0800044A DDF8      BLE     0x0800043E
+0x0800044C 1C5B      ADDS    r3,r3,#1
+0x0800044E E000      B       0x08000452
+0x08000450 1E52      SUBS    r2,r2,#1
+0x08000452 F8104022  LDRB    r4,[r0,r2,LSL #2]
+0x08000456 07E4      LSLS    r4,r4,#31
+0x08000458 D001      BEQ     0x0800045E
+0x0800045A 429A      CMP     r2,r3
+0x0800045C DAF8      BGE     0x08000450
+0x0800045E 4291      CMP     r1,r2
+0x08000460 DA0C      BGE     0x0800047C
+0x08000462 F8503021  LDR     r3,[r0,r1,LSL #2]
+0x08000466 F8504022  LDR     r4,[r0,r2,LSL #2]
+0x0800046A F8404021  STR     r4,[r0,r1,LSL #2]
+0x0800046E F8403022  STR     r3,[r0,r2,LSL #2]
+0x08000472 1E52      SUBS    r2,r2,#1
+0x08000474 1C49      ADDS    r1,r1,#1
+0x08000476 F7FFFFD8  BL.W    0x0800042A Final2
+0x0800047A 1C45      ADDS    r5,r0,#1
+0x0800047C 4628      MOV     r0,r5
+0x0800047E BD70      POP     {r4-r6,pc}</code></pre>
+    <p>Associez chacune des variables C suivantes avec le (<strong>ou les</strong>) registre(s) utilisé(s) pour la représenter.</p>
+  </div>
+  <div class="fill">
+    <label><code>i</code></label><select class="s" data-ans="r1" data-label="i"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+    <label><code>j</code></label><select class="s" data-ans="r2" data-label="j"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+    <label><code>result</code></label><select class="s" data-ans="r5" data-label="result"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+    <label><code>low</code></label><select class="s" data-ans="r1 et r3" data-label="low"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+    <label><code>high</code></label><select class="s" data-ans="r2 et r4" data-label="high"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+    <label><code>Tab</code></label><select class="s" data-ans="r0" data-label="Tab"><option value="">Choisir…</option><option>r0</option><option>r1</option><option>r2</option><option>r3</option><option>r4</option><option>r5</option><option>r6</option><option>r1 et r3</option><option>r2 et r4</option></select>
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <table class="asm"><tr><th>Variable</th><th>Registre(s)</th><th>Preuve dans le code</th></tr>
+    <tr><td>i</td><td>r1</td><td><code>MOV r1,r3</code> (i = low), <code>ADDS r1,r1,#1</code> (i++), <code>LDRB r6,[r0,r1,LSL #2]</code> (Tab[i])</td></tr>
+    <tr><td>j</td><td>r2</td><td>j = high reste dans r2 (aucune copie), <code>SUBS r2,r2,#1</code> (j--), <code>LDRB r4,[r0,r2,LSL #2]</code> (Tab[j])</td></tr>
+    <tr><td>result</td><td>r5</td><td><code>MOVS r5,#0</code>, <code>ADDS r5,r0,#1</code> (result = Final2(...) + 1), <code>MOV r0,r5</code> (return)</td></tr>
+    <tr><td>low</td><td>r1 et r3</td><td>low arrive dans r1 (2e argument), est copié dans r3 (<code>MOV r3,r1</code>) ; plus tard r3 devient low + 1 (<code>ADDS r3,r3,#1</code>)</td></tr>
+    <tr><td>high</td><td>r2 et r4</td><td>high arrive dans r2 (3e argument, partagé avec j au début) ; r4 = high − 1 (<code>SUBS r4,r2,#1</code>) sert de borne au 1er while</td></tr>
+    <tr><td>Tab</td><td>r0</td><td>1er argument, base de toutes les adresses <code>[r0, rX, LSL #2]</code></td></tr></table>
+    <p>Remarque : selon le correcteur, « r3 » seul pour low et « r2 » ou « r4 » seul pour high peuvent aussi être acceptés ; l'important est de justifier avec le code.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On part toujours de l'<span class="vt" tabindex="0" data-t="AAPCS">AAPCS<span class="vtip"><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions (registres des arguments, registres à préserver)</span></span> : les arguments arrivent dans r0, r1, r2 (Tab, low, high). Ensuite, on cherche où chaque valeur est copiée ou modifiée. Le compilateur économise des registres : comme <code>j = high</code> et que <code>high</code> ne sert plus ensuite que sous la forme <code>high − 1</code>, il garde j dans r2 et range seulement high − 1 dans r4. De même, low n'est utilisé que pour <code>low + 1</code>, d'où r3 = low puis low + 1.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette de traduction</a> · <a href="revision_3_cpp_asm.html#s2" target="_blank">§ 2 : arguments dans R0-R3</a></div>
+</section>
+
+<section class="q dev" id="q5" data-pts="6" data-title="Q5 instructions et code C">
+  <h3>Question no 5 <span class="pts">(6 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Toujours avec la fonction <em>Final2</em> de la question 4 (code C et assembleur recopiés ici), associez les instructions en assembleur suivantes au code C dont elles sont issues.</p>
+<pre><code>int Final2(int Tab[], int low, int high) {
+    int result = 0;
+    int i = low;
+    int j = high;
+
+    if (i &gt;= j) return 0;
+    else {
+        while ( ( (Tab[i] &amp; 1) == 0) &amp;&amp; (i &lt;= high - 1) ) {
+            i++;
+        }
+        while ( ( (Tab[j] &amp; 1) == 1) &amp;&amp; (j &gt;= low + 1) ) {
+            j--;
+        }
+        if (i &lt; j) {
+            int temp = Tab[i];
+            Tab[i] = Tab[j];
+            Tab[j] = temp;
+            result = Final2(Tab, i+1, j-1) + 1;
+        }
+    }
+    return result;
+}</code></pre>
+<pre><code>    int Final2(int Tab[], int low, int high) {
+0x0800042A B570      PUSH    {r4-r6,lr}
+0x0800042C 460B      MOV     r3,r1
+0x0800042E 2500      MOVS    r5,#0x00
+0x08000430 4619      MOV     r1,r3
+0x08000432 4291      CMP     r1,r2
+0x08000434 DB01      BLT     0x0800043A
+0x08000436 2000      MOVS    r0,#0x00
+0x08000438 BD70      POP     {r4-r6,pc}
+0x0800043A 1E54      SUBS    r4,r2,#1
+0x0800043C E000      B       0x08000440
+0x0800043E 1C49      ADDS    r1,r1,#1
+0x08000440 F8106021  LDRB    r6,[r0,r1,LSL #2]
+0x08000444 07F6      LSLS    r6,r6,#31
+0x08000446 D101      BNE     0x0800044C
+0x08000448 42A1      CMP     r1,r4
+0x0800044A DDF8      BLE     0x0800043E
+0x0800044C 1C5B      ADDS    r3,r3,#1
+0x0800044E E000      B       0x08000452
+0x08000450 1E52      SUBS    r2,r2,#1
+0x08000452 F8104022  LDRB    r4,[r0,r2,LSL #2]
+0x08000456 07E4      LSLS    r4,r4,#31
+0x08000458 D001      BEQ     0x0800045E
+0x0800045A 429A      CMP     r2,r3
+0x0800045C DAF8      BGE     0x08000450
+0x0800045E 4291      CMP     r1,r2
+0x08000460 DA0C      BGE     0x0800047C
+0x08000462 F8503021  LDR     r3,[r0,r1,LSL #2]
+0x08000466 F8504022  LDR     r4,[r0,r2,LSL #2]
+0x0800046A F8404021  STR     r4,[r0,r1,LSL #2]
+0x0800046E F8403022  STR     r3,[r0,r2,LSL #2]
+0x08000472 1E52      SUBS    r2,r2,#1
+0x08000474 1C49      ADDS    r1,r1,#1
+0x08000476 F7FFFFD8  BL.W    0x0800042A Final2
+0x0800047A 1C45      ADDS    r5,r0,#1
+0x0800047C 4628      MOV     r0,r5
+0x0800047E BD70      POP     {r4-r6,pc}</code></pre>
+  </div>
+  <div class="fill">
+    <label><code>0x0800042E 2500      MOVS  r5,#0x00</code></label><select class="s" data-ans="int result = 0;" data-label="42E MOVS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000430 4619      MOV   r1,r3</code></label><select class="s" data-ans="int i = low;" data-label="430 MOV"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000432 4291      CMP   r1,r2</code></label><select class="s" data-ans="if (i &gt;= j)" data-label="432 CMP"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x0800043A 1E54      SUBS  r4,r2,#1</code></label><select class="s" data-ans="high - 1" data-label="43A SUBS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x0800043E 1C49      ADDS  r1,r1,#1</code></label><select class="s" data-ans="i++;" data-label="43E ADDS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000440 F8106021  LDRB  r6,[r0,r1,LSL #2]</code></label><select class="s" data-ans="(Tab[i] &amp; 1) == 0" data-label="440 LDRB"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000450 1E52      SUBS  r2,r2,#1</code></label><select class="s" data-ans="j--;" data-label="450 SUBS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000456 07E4      LSLS  r4,r4,#31</code></label><select class="s" data-ans="(Tab[j] &amp; 1) == 1" data-label="456 LSLS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x0800045A 429A      CMP   r2,r3</code></label><select class="s" data-ans="j &gt;= low + 1" data-label="45A CMP"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000472 1E52      SUBS  r2,r2,#1</code></label><select class="s" data-ans="j-1 (argument de l&#x27;appel)" data-label="472 SUBS"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x08000476 F7FFFFD8  BL.W  0x0800042A Final2</code></label><select class="s" data-ans="Final2(Tab, i+1, j-1)" data-label="476 BL.W"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+    <label><code>0x0800047C 4628      MOV   r0,r5</code></label><select class="s" data-ans="return result;" data-label="47C MOV"><option value="">Choisir…</option><option>(Tab[i] &amp; 1) == 0</option><option>(Tab[j] &amp; 1) == 1</option><option>Final2(Tab, i+1, j-1)</option><option>high - 1</option><option>i++;</option><option>if (i &lt; j)</option><option>if (i &gt;= j)</option><option>int i = low;</option><option>int j = high;</option><option>int result = 0;</option><option>j &gt;= low + 1</option><option>j--;</option><option>j-1 (argument de l&#x27;appel)</option><option>result = Final2(...) + 1;</option><option>return result;</option><option>Tab[i] = Tab[j];</option></select>
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <table class="asm"><tr><th>Instruction</th><th>Code C</th><th>Pourquoi</th></tr>
+    <tr><td>MOVS r5,#0</td><td>int result = 0;</td><td>r5 = result</td></tr>
+    <tr><td>MOV r1,r3</td><td>int i = low;</td><td>r3 contient une copie de low ; <code>int j = high;</code> ne produit aucune instruction (j reste dans r2)</td></tr>
+    <tr><td>CMP r1,r2 (0x432)</td><td>if (i &gt;= j)</td><td>suivi de BLT (sinon return 0)</td></tr>
+    <tr><td>SUBS r4,r2,#1</td><td>high - 1</td><td>calculé une seule fois avant la boucle (borne du 1er while)</td></tr>
+    <tr><td>ADDS r1,r1,#1</td><td>i++;</td><td>corps du 1er while</td></tr>
+    <tr><td>LDRB r6,[r0,r1,LSL #2]</td><td>(Tab[i] &amp; 1) == 0</td><td>lit l'octet de poids faible de Tab[i] (little-endian : il contient le bit 0)</td></tr>
+    <tr><td>SUBS r2,r2,#1 (0x450)</td><td>j--;</td><td>corps du 2e while</td></tr>
+    <tr><td>LSLS r4,r4,#31</td><td>(Tab[j] &amp; 1) == 1</td><td>le bit 0 passe en bit 31 : Z = 1 si le bit valait 0 (BEQ sort de la boucle)</td></tr>
+    <tr><td>CMP r2,r3</td><td>j &gt;= low + 1</td><td>r3 = low + 1, suivi de BGE</td></tr>
+    <tr><td>SUBS r2,r2,#1 (0x472)</td><td>j-1 (argument de l'appel)</td><td>prépare le 3e argument, juste avant BL</td></tr>
+    <tr><td>BL.W Final2</td><td>Final2(Tab, i+1, j-1)</td><td>l'appel récursif ; le « + 1 » vient ensuite (<code>ADDS r5,r0,#1</code>)</td></tr>
+    <tr><td>MOV r0,r5</td><td>return result;</td><td>la valeur de retour va dans r0</td></tr></table>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Deux instructions identiques (<code>SUBS r2,r2,#1</code>) n'ont pas le même sens : il faut regarder <em>où</em> elles sont. Celle de 0x450 est la cible du saut arrière BGE (corps de boucle : j--), celle de 0x472 est juste avant le BL (préparation d'un argument : j − 1). Le truc <code>LSLS rX,rX,#31</code> est l'astuce du compilateur pour tester le bit 0 sans masque : il ne garde que ce bit, en position 31, et met à jour le flag Z.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette de traduction</a> · <a href="diaporama_0_bases_intra.html" target="_blank">Diaporama 0 : décalages, masques, conditions</a></div>
+</section>
+
+<section class="q dev" id="q6" data-pts="6" data-title="Q6 ADC à approximations successives">
+  <h3>Question no 6 <span class="pts">(6 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p><strong>Pour cette question, utilisez une précision minimale de 4 chiffres décimaux significatifs.</strong></p>
+    <p>Un convertisseur analogique-numérique (<span class="vt" tabindex="0" data-t="ADC">ADC<span class="vtip"><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</span></span>) à approximations successives est basé sur un <span class="vt" tabindex="0" data-t="DAC">DAC<span class="vtip"><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</span></span> interne de 6 bits. La tension de référence <span class="vt voc" tabindex="0" data-t="Vref">Vref<span class="vtip">tension de référence : la tension pleine échelle du convertisseur (code max ↔ Vref)</span></span> vaut 5 V. Par ailleurs, vous savez que lorsque le DAC interne reçoit la valeur d'entrée binaire <code>100000</code>, il produit une tension de Vref/2.</p>
+    <p>Considérant une tension d'entrée Vin de 4,086 V, trouvez la séquence des six vecteurs binaires envoyés au DAC interne, les tensions produites par ce dernier, et finalement la valeur binaire produite (valeur finale de chaque bit).</p>
+  </div>
+  <table class="sar"><tr><th>Étape</th><th>Vecteur binaire (6 bits)</th><th>Tension du DAC (V)</th><th></th><th>Valeur finale</th></tr>
+<tr><td>1</td><td><input class="f" data-ans="0b100000" data-label="vecteur 1"></td><td><input class="f" data-ans="2.5" data-tol="0.0006" data-label="tension 1 (V)"></td><td>bit 5</td><td><input class="f" data-ans="1" data-label="bit 5"></td></tr>
+<tr><td>2</td><td><input class="f" data-ans="0b110000" data-label="vecteur 2"></td><td><input class="f" data-ans="3.75" data-tol="0.0006" data-label="tension 2 (V)"></td><td>bit 4</td><td><input class="f" data-ans="1" data-label="bit 4"></td></tr>
+<tr><td>3</td><td><input class="f" data-ans="0b111000" data-label="vecteur 3"></td><td><input class="f" data-ans="4.375" data-tol="0.0006" data-label="tension 3 (V)"></td><td>bit 3</td><td><input class="f" data-ans="0" data-label="bit 3"></td></tr>
+<tr><td>4</td><td><input class="f" data-ans="0b110100" data-label="vecteur 4"></td><td><input class="f" data-ans="4.0625" data-tol="0.0006" data-label="tension 4 (V)"></td><td>bit 2</td><td><input class="f" data-ans="1" data-label="bit 2"></td></tr>
+<tr><td>5</td><td><input class="f" data-ans="0b110110" data-label="vecteur 5"></td><td><input class="f" data-ans="4.21875" data-tol="0.0006" data-label="tension 5 (V)"></td><td>bit 1</td><td><input class="f" data-ans="0" data-label="bit 1"></td></tr>
+<tr><td>6</td><td><input class="f" data-ans="0b110101" data-label="vecteur 6"></td><td><input class="f" data-ans="4.140625" data-tol="0.0006" data-label="tension 6 (V)"></td><td>bit 0</td><td><input class="f" data-ans="0" data-label="bit 0"></td></tr>
+</table>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p>Comme <code>100000</code> = 32 donne Vref/2, le DAC suit V = Vref × D / 2<sup>6</sup> = 5 × D / 64 (1 <span class="vt" tabindex="0" data-t="LSB">LSB<span class="vtip"><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</span></span> = 0,078125 V). À chaque étape, on met le bit à essayer à 1 ; si Vin ≥ V<sub>DAC</sub>, le bit reste à 1, sinon il revient à 0.</p>
+    <table class="asm"><tr><th>Étape</th><th>Vecteur</th><th>D</th><th>V<sub>DAC</sub></th><th>Comparaison</th><th>Bit</th></tr>
+    <tr><td>1</td><td>100000</td><td>32</td><td>2,500</td><td>4,086 ≥ 2,500</td><td>b5 = 1</td></tr>
+    <tr><td>2</td><td>110000</td><td>48</td><td>3,750</td><td>4,086 ≥ 3,750</td><td>b4 = 1</td></tr>
+    <tr><td>3</td><td>111000</td><td>56</td><td>4,375</td><td>4,086 &lt; 4,375</td><td>b3 = 0</td></tr>
+    <tr><td>4</td><td>110100</td><td>52</td><td>4,0625</td><td>4,086 ≥ 4,0625</td><td>b2 = 1</td></tr>
+    <tr><td>5</td><td>110110</td><td>54</td><td>4,219</td><td>4,086 &lt; 4,219</td><td>b1 = 0</td></tr>
+    <tr><td>6</td><td>110101</td><td>53</td><td>4,141</td><td>4,086 &lt; 4,141</td><td>b0 = 0</td></tr></table>
+    <p>Résultat : <strong>110100</strong> (52). Vérification : 4,086 / 0,078125 = 52,3, on tombe bien sur 52 (<span class="vt voc" tabindex="0" data-t="troncature">troncature<span class="vtip">couper les bits en trop sans arrondir (on garde la partie entière vers le bas)</span></span>, ce qui est normal pour un <span class="vt" tabindex="0" data-t="SAR">SAR<span class="vtip"><i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle</span></span>).</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Le SAR fait une recherche binaire, comme deviner un nombre entre 0 et 63 en demandant « plus grand ou plus petit ? » : chaque essai coupe l'intervalle en deux, d'où 6 étapes pour 6 bits. La phrase « 100000 donne Vref/2 » fixe la convention : on divise par 2<sup>6</sup> = 64 et non par 63. Un bit refusé repasse à 0 et on essaie le suivant ; un bit accepté reste à 1 pour toutes les étapes suivantes.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_5_convertisseurs.html#s7" target="_blank">Révision 5, § 7 : l'ADC SAR</a> · <a href="revision_5_convertisseurs.html#s9" target="_blank">§ 9 : la question 6 d'un ancien examen</a> · <a href="0_resumes_cours.html#c9" target="_blank">Résumé du cours 9</a></div>
+</section>
+
+<section class="q dev" id="q7" data-pts="6" data-title="Q7 baud rate de l'USART">
+  <h3>Question no 7 <span class="pts">(6 points, maximum 10 minutes)</span></h3>
+
+  <div class="qtext">
+    <p><strong>Sauf indication contraire, utilisez une précision de 6 chiffres décimaux significatifs.</strong></p>
+    <p>Le <span class="vt" tabindex="0" data-t="USART">USART<span class="vtip"><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</span></span> d'un microcontrôleur de la famille <span class="vt" tabindex="0" data-t="STM32F4">STM32F4<span class="vtip">famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</span></span> est configuré en <span class="vt" tabindex="0" data-t="UART">UART<span class="vtip"><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</span></span>. Il est alimenté par une horloge de 84 MHz et doit être configuré comme suit : un <span class="vt voc" tabindex="0" data-t="bit de start">bit de start<span class="vtip">premier bit de la trame UART, toujours 0 : la ligne quitte le repos (1) et le récepteur se synchronise</span></span> ; chaque mot transmis contient 8 bits de donnée ; il n'y a pas de bit de parité ; 1 <span class="vt voc" tabindex="0" data-t="bit de stop">bit de stop<span class="vtip">dernier bit de la trame UART, toujours 1 (retour au repos) ; lu à 0 → erreur de trame</span></span> ; débit (<span class="vt voc" tabindex="0" data-t="baud rate">baud rate<span class="vtip">nombre de bits transmis par seconde sur la ligne (start et stop compris)</span></span>) demandé : 33250 bauds ; le bit de configuration <span class="vt" tabindex="0" data-t="OVER8">OVER8<span class="vtip"><i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16</span></span> est faux (0).</p>
+    <p>Rappel (manuel de référence du STM32F446) : baud = f<sub><span class="vt" tabindex="0" data-t="PCLK">PCLK<span class="vtip"><i>Peripheral CLocK</i> : l'horloge du bus des périphériques (PCLK1 pour APB1, PCLK2 pour APB2)</span></span></sub> / (8 × (2 − OVER8) × <span class="vt" tabindex="0" data-t="USARTDIV">USARTDIV<span class="vtip"><i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate</span></span>), et USARTDIV = <span class="vt voc" tabindex="0" data-t="mantisse">mantisse<span class="vtip">UART : partie entière de USARTDIV, placée dans les bits 15-4 de BRR</span></span> + fraction / 16 quand OVER8 = 0 ; <span class="vt" tabindex="0" data-t="BRR">BRR<span class="vtip"><i>Baud Rate Register</i> : registre qui fixe la vitesse de l'UART</span></span> = (mantisse &lt;&lt; 4) | fraction.</p>
+  </div>
+  <div class="fill">
+    <label>a) durée du bit de start si le débit était exact (µs)</label><input class="f" data-ans="30.0752" data-tol="0.0005" data-label="a) bit de start (us)">
+    <label>b) mots transmis par seconde si le débit était exact</label><input class="f" data-ans="3325" data-tol="0.01" data-label="b) mots/s">
+    <label>c) USARTDIV idéal (sans limite de précision de BRR)</label><input class="f" data-ans="157.895" data-tol="0.0006" data-label="c) USARTDIV ideal">
+    <label>d) meilleur USARTDIV possible avec BRR</label><input class="f" data-ans="157.875" data-tol="0.0001" data-label="d) USARTDIV reel">
+    <label>e) valeur de BRR (entier de 16 bits)</label><input class="f" data-ans="2526" data-label="e) BRR">
+    <label>f) débit obtenu (2 décimales)</label><input class="f" data-ans="33254.16" data-tol="0.006" data-label="f) baud obtenu">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> 1 / 33 250 = <strong>30,0752 µs</strong>.</p>
+    <p><strong>b)</strong> 8N1 = 1 start + 8 données + 1 stop = 10 bits par mot : 33 250 / 10 = <strong>3325,00 mots/s</strong>.</p>
+    <p><strong>c)</strong> USARTDIV = 84 000 000 / (16 × 33 250) = 84 000 000 / 532 000 = <strong>157,895</strong>.</p>
+    <p><strong>d)</strong> La fraction n'a que 4 bits (des seizièmes) : 0,894737 × 16 = 14,316 → arrondi à 14. USARTDIV = 157 + 14/16 = <strong>157,875</strong> (158 serait plus loin : écart 0,105 contre 0,020).</p>
+    <p><strong>e)</strong> BRR = 157 × 16 + 14 = <strong>2526</strong> (<code>0x09DE</code> : mantisse 0x09D, fraction 0xE).</p>
+    <p><strong>f)</strong> baud = 84 000 000 / (16 × 157,875) = 84 000 000 / 2526 = <strong>33 254,16 bauds</strong> (erreur de 0,013 %, sans problème pour l'UART).</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">On travaille en trois temps : le débit idéal donne la durée d'un bit (1/baud) et le nombre de mots (baud / bits par trame) ; ensuite, la formule du manuel donne le diviseur idéal ; enfin, on l'arrondit à ce que le registre peut stocker (partie entière + seizièmes), et on refait le calcul à l'envers pour connaître le débit réellement obtenu. Astuce : 16 × USARTDIV = BRR, donc baud réel = f<sub>PCLK</sub> / BRR directement.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s3" target="_blank">Révision 6, § 3 : débit et baudrate</a> · <a href="revision_6_communication.html#s2" target="_blank">§ 2 : la trame</a> · <a href="0_resumes_cours.html#c10" target="_blank">Résumé du cours 10</a></div>
+</section>
+
+<section class="q dev" id="q8" data-pts="6" data-title="Q8 nombre d'or en virgule fixe">
+  <h3>Question no 8 <span class="pts">(6 points, maximum 10 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>On souhaite représenter le nombre d'or (1,6180339887498948482045868343656…) en représentation « virgule fixe ».</p>
+    <p>On souhaite ensuite trouver le format UQxx.yy qui minimise le nombre de bits nécessaires pour une erreur maximale de 1E-5.</p>
+  </div>
+  <div class="fill">
+    <label>a) valeur hexadécimale qui minimise l'erreur en UQ8.24 (8 chiffres)</label><input class="f" data-ans="0x019E377A" data-label="a) UQ8.24 hex">
+    <label>b) valeur absolue de l'erreur (3 chiffres significatifs)</label><input class="f" data-ans="1.642e-8" data-tol="3e-11" data-label="b) erreur UQ8.24">
+    <label>c) plus petite valeur de xx</label><input class="f" data-ans="1" data-label="c) xx">
+    <label>d) plus petite valeur de yy</label><input class="f" data-ans="16" data-label="d) yy">
+    <label>e) encodage dans ce format (binaire, avec le point)</label><input class="t" data-text="1.1001111000110111" data-label="e) encodage UQxx.yy">
+    <label>f) valeur absolue de l'erreur d'encodage (3 chiffres significatifs)</label><input class="f" data-ans="7.255e-6" data-tol="3e-9" data-label="f) erreur UQxx.yy">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> φ × 2<sup>24</sup> = 1,6180339887 × 16 777 216 = 27 146 105,51… → arrondi 27 146 106 = <strong><code>0x019E377A</code></strong>.</p>
+    <p><strong>b)</strong> |27 146 106 / 2<sup>24</sup> − φ| = <strong>1,64 × 10<sup>−8</sup></strong> (au plus ½ <span class="vt" tabindex="0" data-t="LSB">LSB<span class="vtip"><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</span></span> = 2<sup>−25</sup> ≈ 2,98 × 10<sup>−8</sup>).</p>
+    <p><strong>c)</strong> φ &lt; 2 : un seul bit entier suffit, <strong>xx = 1</strong>.</p>
+    <p><strong>d)</strong> Avec arrondi, l'erreur maximale d'un format est ½ LSB = 2<sup>−(yy+1)</sup>. Il faut 2<sup>−(yy+1)</sup> ≤ 10<sup>−5</sup> : yy = 15 donne 1,53 × 10<sup>−5</sup> (trop), <strong>yy = 16</strong> donne 7,63 × 10<sup>−6</sup>. Format <span class="vt" tabindex="0" data-t="UQ1.16">UQ1.16<span class="vtip">notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé (<i>Unsigned</i>) ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</span></span> (17 bits).</p>
+    <p><strong>e)</strong> φ × 2<sup>16</sup> = 106 038,6 → 106 039 = <code>1 1001 1110 0011 0111</code> → <strong>1.1001111000110111</strong>.</p>
+    <p><strong>f)</strong> |106 039 / 65 536 − φ| = <strong>7,26 × 10<sup>−6</sup></strong> (bien sous 10<sup>−5</sup>).</p>
+    <p>Nuance : si on exige seulement que l'erreur <em>du nombre d'or</em> soit sous 10<sup>−5</sup> (et non l'erreur maximale du format), UQ1.13 suffit par chance (erreur 8,0 × 10<sup>−6</sup>). La lecture habituelle du cours est celle de l'erreur maximale du format (½ LSB).</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Encoder en virgule fixe, c'est toujours la même recette : multiplier par 2<sup>n</sup>, arrondir à l'entier, écrire cet entier en hex ou en binaire. L'erreur vient de l'arrondi : elle ne peut pas dépasser la moitié du pas (½ × 2<sup>−n</sup>). Pour choisir un format, on prend donc le plus petit n dont le demi-pas est sous la limite, et le plus petit nombre de bits entiers qui contient la partie entière.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s2" target="_blank">Révision 2, § 2 : formats UQm.n</a> · <a href="revision_2_decimaux.html#s3" target="_blank">§ 3 : décoder et encoder</a> · <a href="0_resumes_cours.html#c11" target="_blank">Résumé du cours 11</a></div>
+</section>
+
+<section class="q dev" id="q9" data-pts="7" data-title="Q9 flottant de 16 bits">
+  <h3>Question no 9 <span class="pts">(7 points, maximum 10 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Un microcontrôleur travaille avec un format spécialisé de virgule flottante. Ce format est très similaire au format <strong><span class="vt" tabindex="0" data-t="IEEE">IEEE<span class="vtip"><i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants</span></span>-754 <span class="vt voc" tabindex="0" data-t="simple précision">simple précision<span class="vtip">flottant de 32 bits : 1 bit de signe, 8 d'exposant, 23 de fraction, biais 127 (le seul que la FPU du M4 calcule)</span></span> mais il n'en conserve que les 16 bits de gauche</strong> (1 bit de signe, 8 bits d'exposant et 7 bits de <span class="vt voc" tabindex="0" data-t="mantisse">mantisse<span class="vtip">flottant : les bits après la virgule du nombre normalisé 1,xxx (le 1 n'est pas stocké)</span></span>). Tous les nombres sont donc encodés sur 16 bits.</p>
+    <p>Pour a) à d), donnez l'encodage binaire en trois cases : signe (1 bit) / exposant (8 bits) / mantisse (7 bits).</p>
+  </div>
+  <div class="fill">
+    <label>a) le nombre 2</label><span><input class="t bits1" data-text="0" data-label="a) signe"> <input class="t bits8" data-text="10000000" data-label="a) exposant"> <input class="t bits7" data-text="0000000" data-label="a) mantisse"></span>
+    <label>b) le nombre −32</label><span><input class="t bits1" data-text="1" data-label="b) signe"> <input class="t bits8" data-text="10000100" data-label="b) exposant"> <input class="t bits7" data-text="0000000" data-label="b) mantisse"></span>
+    <label>c) le nombre 7,25</label><span><input class="t bits1" data-text="0" data-label="c) signe"> <input class="t bits8" data-text="10000001" data-label="c) exposant"> <input class="t bits7" data-text="1101000" data-label="c) mantisse"></span>
+    <label>d) le plus grand nombre positif représentable (l'infini n'est pas un nombre)</label><span><input class="t bits1" data-text="0" data-label="d) signe"> <input class="t bits8" data-text="11111110" data-label="d) exposant"> <input class="t bits7" data-text="1111111" data-label="d) mantisse"></span>
+    <label>e) valeur décimale de ce nombre (5 chiffres significatifs)</label><input class="f" data-ans="3.3895e38" data-tol="6e33" data-label="e) valeur max">
+    <label>f) plus grand nombre représentable strictement inférieur (5 chiffres significatifs)</label><input class="f" data-ans="3.3762e38" data-tol="6e33" data-label="f) valeur juste en dessous">
+    <label>g) erreur maximale sur le coefficient 0-10000001-1010011 (bien arrondi)</label><input class="f" data-ans="0.015625" data-tol="1e-7" data-label="g) erreur max">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><span class="vt voc" tabindex="0" data-t="Biais">Biais<span class="vtip">nombre soustrait au champ E pour obtenir l'exposant réel (127 en simple précision) ; permet des exposants négatifs sans bit de signe</span></span> 127 (comme en simple précision). Valeur = (−1)<sup>S</sup> × 1,M × 2<sup>E − 127</sup>.</p>
+    <p><strong>a)</strong> 2 = 1,0 × 2<sup>1</sup> → E = 128 = <code>10000000</code> : <strong>0 | 10000000 | 0000000</strong>.</p>
+    <p><strong>b)</strong> −32 = −1,0 × 2<sup>5</sup> → E = 132 = <code>10000100</code> : <strong>1 | 10000100 | 0000000</strong>.</p>
+    <p><strong>c)</strong> 7,25 = 111,01<sub>2</sub> = 1,1101 × 2<sup>2</sup> → E = 129 = <code>10000001</code> : <strong>0 | 10000001 | 1101000</strong>.</p>
+    <p><strong>d)</strong> E = 255 est réservé (infini, <span class="vt" tabindex="0" data-t="NaN">NaN<span class="vtip"><i>Not a Number</i> : résultat invalide (ex. 0/0)</span></span>), donc E max = 254 et mantisse pleine : <strong>0 | 11111110 | 1111111</strong>.</p>
+    <p><strong>e)</strong> (2 − 2<sup>−7</sup>) × 2<sup>127</sup> = 1,9921875 × 1,7014118 × 10<sup>38</sup> = <strong>3,3895 × 10<sup>38</sup></strong>.</p>
+    <p><strong>f)</strong> Mantisse <code>1111110</code> : (2 − 2<sup>−6</sup>) × 2<sup>127</sup> = 1,984375 × 2<sup>127</sup> = <strong>3,3762 × 10<sup>38</sup></strong>.</p>
+    <p><strong>g)</strong> E = <code>10000001</code> = 129 → 2<sup>2</sup>. Le pas entre deux nombres voisins est 2<sup>−7</sup> × 2<sup>2</sup> = 2<sup>−5</sup> = 0,03125. Bien arrondi, l'erreur est au plus la moitié : <strong>2<sup>−6</sup> = 0,015625</strong>. (Le coefficient vaut 1,1010011 × 4 = 6,59375.)</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Ce format (appelé bfloat16 dans l'industrie) garde l'exposant de 8 bits du float : la plage est la même (jusqu'à environ 3,4 × 10<sup>38</sup>), seule la précision baisse (7 bits de mantisse au lieu de 23). Pour encoder, on normalise en 1,xxx × 2<sup>e</sup>, on ajoute le biais 127 et on recopie les bits après la virgule. Pour l'erreur, le pas dépend de l'exposant : 2<sup>−7</sup> × 2<sup>e</sup>, et l'arrondi au plus proche divise ce pas par deux.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_2_decimaux.html#s7" target="_blank">Révision 2, § 7 : IEEE 754</a> · <a href="revision_2_decimaux.html#s9" target="_blank">§ 9 : format flottant « jouet »</a> · <a href="revision_2_decimaux.html#s8" target="_blank">§ 8 : valeurs spéciales et arrondis</a></div>
+</section>
+
+<section class="q dev" id="q10" data-pts="5" data-title="Q10 instructions SIMD 8 bits">
+  <h3>Question no 10 <span class="pts">(5 points, maximum 6 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Indiquez le contenu des registres R0 à R4 juste après l'exécution du code suivant sur votre microcontrôleur <span class="vt" tabindex="0" data-t="STM32F446">STM32F446<span class="vtip">famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</span></span>. Utilisez le format à <strong>8 chiffres en hexadécimal SANS le préfixe 0x</strong>.</p>
+<pre><code>LDR     R7,=0x01807FFF
+LDR     R8,=0x02817FFE
+UADD8   R0,R7,R8
+UQADD8  R1,R7,R8
+UHADD8  R2,R7,R8
+SSUB8   R3,R7,R8
+SHSUB8  R4,R7,R8</code></pre>
+  </div>
+  <div class="fill">
+    <label>R0 = 0x</label><input class="f" data-ans="0x0301FEFD" data-label="R0">
+    <label>R1 = 0x</label><input class="f" data-ans="0x03FFFEFF" data-label="R1">
+    <label>R2 = 0x</label><input class="f" data-ans="0x01807FFE" data-label="R2">
+    <label>R3 = 0x</label><input class="f" data-ans="0xFFFF0001" data-label="R3">
+    <label>R4 = 0x</label><input class="f" data-ans="0xFFFF0000" data-label="R4">
+  </div>
+  <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p>On découpe en 4 octets (de l'octet 3 à l'octet 0) : R7 = <code>01 | 80 | 7F | FF</code>, R8 = <code>02 | 81 | 7F | FE</code>. Chaque octet est calculé seul.</p>
+    <table class="asm"><tr><th>Instruction</th><th>01 , 02</th><th>80 , 81</th><th>7F , 7F</th><th>FF , FE</th><th>Résultat</th></tr>
+    <tr><td>UADD8 (non signé, modulo 256)</td><td>03</td><td>101 → 01</td><td>FE</td><td>1FD → FD</td><td><strong>0301FEFD</strong></td></tr>
+    <tr><td>UQADD8 (non signé, <span class="vt voc" tabindex="0" data-t="saturation">saturé<span class="vtip">si le résultat dépasse la plage, on le remplace par la valeur extrême la plus proche (au lieu de déborder et de changer de signe)</span></span> à FF)</td><td>03</td><td>FF</td><td>FE</td><td>FF</td><td><strong>03FFFEFF</strong></td></tr>
+    <tr><td>UHADD8 ((a+b)/2 non signé, sans perte du 9e bit)</td><td>01</td><td>80</td><td>7F</td><td>FE</td><td><strong>01807FFE</strong></td></tr>
+    <tr><td>SSUB8 (signé, a − b)</td><td>1 − 2 = −1 → FF</td><td>−128 − (−127) = −1 → FF</td><td>00</td><td>−1 − (−2) = 1 → 01</td><td><strong>FFFF0001</strong></td></tr>
+    <tr><td>SHSUB8 ((a − b)/2 signé, vers −∞)</td><td>−1/2 → −1 → FF</td><td>FF</td><td>00</td><td>1/2 → 0 → 00</td><td><strong>FFFF0000</strong></td></tr></table>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les instructions <span class="vt" tabindex="0" data-t="SIMD">SIMD<span class="vtip"><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</span></span> traitent un registre comme 4 petits nombres indépendants : aucune retenue ne passe d'un octet à l'autre. Le préfixe dit quoi faire du résultat : U/S = non signé ou signé, Q = saturer au lieu de tourner, H = diviser par 2 (« halving ») en gardant le 9e bit, ce qui évite tout débordement. Pour les versions signées, relis chaque octet en <span class="vt voc" tabindex="0" data-t="complément à 2">complément à 2<span class="vtip">codage des entiers signés : le bit de poids fort vaut −2<sup>N−1</sup> ; pour changer le signe : inverser tous les bits puis ajouter 1</span></span> (0x80 = −128, 0xFF = −1) avant de calculer ; la division par 2 signée arrondit vers −∞ (−0,5 donne −1).</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_3_cpp_asm.html#s7" target="_blank">Révision 3, § 7 : instructions DSP et SIMD</a> · <a href="0_resumes_cours.html#c12" target="_blank">Résumé du cours 12 : DSP et CMSIS</a></div>
+</section>
+
+<section class="q dev" id="q11" data-pts="5" data-title="Q11 labo : compteur sur bouton">
+  <h3>Question no 11 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le code suivant est extrait du laboratoire no 2 :</p>
+<pre><code>int count = 0;
+while (1) {    //EXP1
+    while (HAL_GPIO_ReadPin(INPUT0_GPIO_Port, INPUT0_Pin) == GPIO_PIN_RESET);    //EXP2
+    GPIOC-&gt;ODR = count;    //EXP3
+    count = count+1;
+    if (count == 16) count = 0;
+    while (HAL_GPIO_ReadPin(INPUT0_GPIO_Port, INPUT0_Pin) == GPIO_PIN_SET);    //EXP4
+}</code></pre>
+    <p>a) De manière générale, expliquez ce que le code est supposé faire dans le contexte du laboratoire (1 pt).<br>
+    b) Expliquez chaque ligne identifiée par le commentaire EXP… (4 lignes au total, 2 pts).<br>
+    c) Expliquez pourquoi le code ne fonctionne pas comme prévu au laboratoire (1 pt).<br>
+    d) Suggérez une amélioration et expliquez pourquoi cela fonctionnerait ainsi (1 pt).<br>
+    (Soyez bref : une phrase ou deux au maximum par point.)</p>
+  </div>
+  <div class="lbl">a) but du code</div><textarea class="write" data-label="a) but du code"></textarea>
+  <div class="lbl">b) EXP1</div><textarea class="write" data-label="b) EXP1"></textarea>
+  <div class="lbl">b) EXP2</div><textarea class="write" data-label="b) EXP2"></textarea>
+  <div class="lbl">b) EXP3</div><textarea class="write" data-label="b) EXP3"></textarea>
+  <div class="lbl">b) EXP4</div><textarea class="write" data-label="b) EXP4"></textarea>
+  <div class="lbl">c) pourquoi ça ne marche pas</div><textarea class="write" data-label="c) pourquoi ça ne marche pas"></textarea>
+  <div class="lbl">d) amélioration</div><textarea class="write" data-label="d) amélioration"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> Un compteur binaire de 0 à 15 affiché sur 4 <span class="vt" tabindex="0" data-t="DEL">DEL<span class="vtip">diode électroluminescente (LED en anglais)</span></span> branchées au port C : il avance de 1 à chaque appui sur le bouton INPUT0, puis revient à 0 après 15.</p>
+    <p><strong>EXP1</strong> : boucle infinie du programme principal (un microcontrôleur ne « termine » jamais).<br>
+    <strong>EXP2</strong> : attente active (<span class="vt voc" tabindex="0" data-t="polling">polling<span class="vtip">attendre en vérifiant sans arrêt un flag ; le CPU ne fait rien d'autre pendant ce temps</span></span>) tant que le bouton n'est pas appuyé (broche lue à 0) : on attend le front d'appui.<br>
+    <strong>EXP3</strong> : écrit count dans le registre de sortie <span class="vt" tabindex="0" data-t="ODR">ODR<span class="vtip"><i>Output Data Register</i> : on y écrit l'état des sorties</span></span> du port C : les 4 bits de poids faible allument les DEL (<span class="vt" tabindex="0" data-t="PC0">PC0<span class="vtip">broche (<i>pin</i>) 0 du port C</span></span> à PC3) selon la valeur binaire.<br>
+    <strong>EXP4</strong> : attend que le bouton soit relâché, pour qu'un appui maintenu ne compte qu'une seule fois.</p>
+    <p><strong>c)</strong> Les <strong>rebonds</strong> du bouton : un contact mécanique oscille pendant quelques millisecondes entre 0 et 1 à l'appui et au relâchement. Le code, très rapide, voit plusieurs appuis et le compteur saute plusieurs valeurs.</p>
+    <p><strong>d)</strong> Ajouter un <strong>anti-rebond</strong> : par exemple <code>HAL_Delay(20);</code> après chaque détection (après EXP2 et après EXP4), ou vérifier que l'état reste stable pendant ~20 ms. Les rebonds sont finis avant la relecture, donc un appui = un seul changement. (Autre amélioration : écrire seulement les bits des DEL, avec un masque ou <span class="vt" tabindex="0" data-t="BSRR">BSRR<span class="vtip"><i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres</span></span>, au lieu d'écraser tout ODR.)</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Pour lire du code de labo, on cherche d'abord ce qui entre (le bouton) et ce qui sort (le port C), puis l'ordre des attentes : attendre l'appui, agir, attendre le relâchement, c'est le motif classique de détection d'un appui par polling. Le défaut se trouve en se demandant ce que le matériel fait vraiment : un bouton réel rebondit, et un programme qui tourne à des millions d'instructions par seconde voit chaque rebond comme un nouvel appui.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_7_labos.html#s10" target="_blank">Révision 7, § 10 : GPIO et memory-mapped I/O</a> · <a href="0_resumes_cours.html#labos" target="_blank">Résumé : laboratoires</a></div>
+</section>
+
+<section class="q dev" id="q12" data-pts="5" data-title="Q12 labo : fonction en assembleur">
+  <h3>Question no 12 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le code suivant est extrait du laboratoire no 3 :</p>
+<pre><code>            PRESERVE8
+            AREA |.data|, DATA
+mycount     DCD 0                ;EXP1
+
+            AREA |.text|, CODE, READONLY
+            EXPORT fct_count     ;EXP2
+            IMPORT HAL_Delay     ;EXP3
+
+fct_count   PROC
+            PUSH {lr}            ;EXP4 : en particulier, est-ce bien nécessaire ?
+            LDR r0,=mycount
+            LDR r1,[r0]
+            LDR r2,=0x40020814   ;EXP5 : en particulier, pourquoi ce nombre ?
+            STR r1,[r2]
+            ADDS r1,r1,#1
+            STR r1,[r0]
+            MOV r0,#1000         ;EXP6 : en particulier, pourquoi ce nombre ?
+            BL HAL_Delay
+            POP {lr}
+            BX lr
+            ENDP
+            END</code></pre>
+    <p>a) De manière générale, expliquez ce que le code est supposé faire dans le contexte du laboratoire (1 pt).<br>
+    b) Expliquez chaque ligne identifiée par le commentaire EXP… (6 lignes au total, 3 pts).<br>
+    c) Que faut-il écrire dans la boucle infinie du <code>main()</code> pour que le projet fonctionne comme prévu ? (1 pt)</p>
+  </div>
+  <div class="lbl">a) but du code</div><textarea class="write" data-label="a) but du code"></textarea>
+  <div class="lbl">b) EXP1</div><textarea class="write" data-label="b) EXP1"></textarea>
+  <div class="lbl">b) EXP2</div><textarea class="write" data-label="b) EXP2"></textarea>
+  <div class="lbl">b) EXP3</div><textarea class="write" data-label="b) EXP3"></textarea>
+  <div class="lbl">b) EXP4</div><textarea class="write" data-label="b) EXP4"></textarea>
+  <div class="lbl">b) EXP5</div><textarea class="write" data-label="b) EXP5"></textarea>
+  <div class="lbl">b) EXP6</div><textarea class="write" data-label="b) EXP6"></textarea>
+  <div class="lbl">c) Ton code C pour la boucle du main :</div><textarea class="code" data-label="c) boucle du main" style="min-height:120px"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> Une fonction en assembleur, appelée depuis le C, qui affiche la valeur d'un compteur sur les <span class="vt" tabindex="0" data-t="DEL">DEL<span class="vtip">diode électroluminescente (LED en anglais)</span></span> du port C, incrémente ce compteur, puis attend 1 seconde. Appelée en boucle, elle fait un compteur qui avance d'une unité par seconde.</p>
+    <p><strong>EXP1</strong> : réserve un mot de 32 bits en <span class="vt" tabindex="0" data-t="RAM">RAM<span class="vtip"><i>Random Access Memory</i> : mémoire vive, où sont les variables</span></span> (section de données), initialisé à 0 et nommé <code>mycount</code> : c'est une variable globale.<br>
+    <strong>EXP2</strong> : rend le symbole <code>fct_count</code> visible des autres fichiers, pour que le <span class="vt voc" tabindex="0" data-t="linker">linker<span class="vtip">éditeur de liens : assemble les fichiers compilés et remplace chaque nom de fonction par son adresse</span></span> puisse relier l'appel fait dans <code>main.c</code>.<br>
+    <strong>EXP3</strong> : annonce que <code>HAL_Delay</code> est définie ailleurs (dans la <span class="vt" tabindex="0" data-t="HAL">HAL<span class="vtip"><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></span></span>, en C) ; le linker fournira son adresse.<br>
+    <strong>EXP4</strong> : sauvegarde <span class="vt" tabindex="0" data-t="LR">LR<span class="vtip"><i>Link Register</i> : registre de lien (R14), qui garde l'adresse de retour</span></span> sur la pile. <strong>Oui, c'est nécessaire</strong> : <code>BL HAL_Delay</code> écrase LR avec sa propre adresse de retour ; sans la sauvegarde, <code>BX lr</code> reviendrait juste après le BL (boucle infinie) au lieu de revenir au main. (Détail : l'<span class="vt" tabindex="0" data-t="AAPCS">AAPCS<span class="vtip"><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions (registres des arguments, registres à préserver)</span></span> veut une pile <span class="vt voc" tabindex="0" data-t="alignement">alignée<span class="vtip">une donnée de k octets doit commencer à une adresse multiple de k ; la taille de l'objet est arrondie au plus grand alignement</span></span> sur 8 octets aux appels ; <code>PUSH {r4, lr}</code> serait plus propre. On peut aussi finir par <code>POP {pc}</code>.)<br>
+    <strong>EXP5</strong> : <code>0x40020814</code> = adresse du registre <strong><span class="vt" tabindex="0" data-t="ODR">ODR<span class="vtip"><i>Output Data Register</i> : on y écrit l'état des sorties</span></span> du <span class="vt" tabindex="0" data-t="GPIOC">GPIOC<span class="vtip"><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</span></span></strong> (base GPIOC 0x40020800 + décalage 0x14). Écrire à cette adresse change les sorties du port C, donc les DEL (memory-mapped I/O).<br>
+    <strong>EXP6</strong> : l'argument de <code>HAL_Delay</code> passe dans r0 (AAPCS) : 1000 ms = 1 s (le <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span> compte des millisecondes).</p>
+    <p><strong>c)</strong></p>
+<pre><code>extern void fct_count(void);   // déclaration (extern "C" si le fichier est en C++)
+
+while (1) {
+    fct_count();
+}</code></pre>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les directives (AREA, DCD, EXPORT, IMPORT) ne s'exécutent pas : elles disent à l'assembleur et au linker où ranger les choses et comment relier les fichiers. Pour une adresse « magique », on la découpe en base du périphérique + décalage du registre (0x40020800 = GPIOC, 0x14 = ODR). La question « PUSH {lr} est-il nécessaire ? » revient toujours à : la fonction contient-elle un BL ? Si oui, LR sera écrasé et doit être sauvegardé.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_7_labos.html#s10" target="_blank">Révision 7, § 10 : GPIO et memory-mapped I/O</a> · <a href="revision_1_interruptions.html#s9" target="_blank">Révision 1, § 9 : le piège du BL qui écrase LR</a> · <a href="revision_3_cpp_asm.html#s5" target="_blank">Révision 3, § 5 : recette (sauvegarder LR)</a></div>
+</section>
+
+<section class="q dev" id="q13" data-pts="5" data-title="Q13 labo : clavier matriciel">
+  <h3>Question no 13 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le code suivant est extrait du laboratoire no 4 :</p>
+<pre><code>int keyPressed() {
+    int rowPos;
+    int rowValue;
+    for (rowPos=1; rowPos &lt;= 4; rowPos++) {
+        selectRow(rowPos);                    //EXP1
+        HAL_Delay(10);                        //EXP2
+        rowValue=readCol();                   //EXP3
+        if (rowValue != 0) {                  //EXP4
+            int result = 4*(rowPos-1);
+            while (!(rowValue &amp; 1)) {         //EXP5
+                result++;
+                rowValue&gt;&gt;=1;
+            }
+            while (readCol() != 0);           //EXP6
+            return result;
+        }
+    }
+    return -1;
+}</code></pre>
+    <p>a) De manière générale, expliquez ce que le code est supposé faire dans le contexte du laboratoire (1 pt).<br>
+    b) Expliquez chaque ligne identifiée par le commentaire EXP… (6 lignes au total, 3 pts).<br>
+    c) Expliquez comment il faut configurer les 8 <span class="vt" tabindex="0" data-t="GPIO">GPIO<span class="vtip"><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</span></span> concernés par cette fonction, et pourquoi (1 pt).</p>
+  </div>
+  <div class="lbl">a) but du code</div><textarea class="write" data-label="a) but du code"></textarea>
+  <div class="lbl">b) EXP1</div><textarea class="write" data-label="b) EXP1"></textarea>
+  <div class="lbl">b) EXP2</div><textarea class="write" data-label="b) EXP2"></textarea>
+  <div class="lbl">b) EXP3</div><textarea class="write" data-label="b) EXP3"></textarea>
+  <div class="lbl">b) EXP4</div><textarea class="write" data-label="b) EXP4"></textarea>
+  <div class="lbl">b) EXP5</div><textarea class="write" data-label="b) EXP5"></textarea>
+  <div class="lbl">b) EXP6</div><textarea class="write" data-label="b) EXP6"></textarea>
+  <div class="lbl">c) configuration des 8 GPIO</div><textarea class="write" data-label="c) configuration des 8 GPIO"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> Balayer le clavier matriciel 4 × 4 : la fonction renvoie le numéro (0 à 15) de la touche enfoncée, ou −1 si aucune touche n'est enfoncée, et attend que la touche soit relâchée.</p>
+    <p><strong>EXP1</strong> : active une seule ligne du clavier (la met à 0, les autres restent relâchées).<br>
+    <strong>EXP2</strong> : attend 10 ms que les niveaux se stabilisent (temps de changement de la ligne, rebonds) avant de lire.<br>
+    <strong>EXP3</strong> : lit les 4 colonnes ; chaque bit à 1 de rowValue signale une colonne reliée à la ligne active, donc une touche enfoncée.<br>
+    <strong>EXP4</strong> : si au moins une colonne est active, une touche de cette ligne est enfoncée.<br>
+    <strong>EXP5</strong> : cherche la position du premier bit à 1 (le numéro de colonne) en décalant vers la droite ; result = 4 × (ligne − 1) + colonne.<br>
+    <strong>EXP6</strong> : attend le relâchement de la touche, pour ne la compter qu'une fois.</p>
+    <p><strong>c)</strong> Les 4 <strong>lignes en sortie <span class="vt voc" tabindex="0" data-t="open-drain">open-drain<span class="vtip">la broche peut seulement tirer la ligne à 0 ; une résistance de pull-up ramène la ligne à 1 (I2C, lignes du clavier)</span></span></strong> : une seule est tirée à 0 à la fois, les autres flottent ; si on appuie sur deux touches d'une même colonne, il n'y a pas de court-circuit entre une sortie à 1 et une sortie à 0. Les 4 <strong>colonnes en entrée avec résistance de <span class="vt voc" tabindex="0" data-t="pull-up">pull-up<span class="vtip">résistance qui ramène une ligne à 1 quand personne ne la tire à 0</span></span></strong> : elles valent 1 au repos et passent à 0 seulement quand une touche les relie à la ligne active (readCol inverse ensuite la lecture). Dans Pac-Man : lignes <span class="vt" tabindex="0" data-t="PC4">PC4<span class="vtip">broche (<i>pin</i>) 4 du port C</span></span>, PC5, PC6, PC8 en open-drain, colonnes PC0 à PC3 en pull-up.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un clavier matriciel économise des broches (8 au lieu de 16) : on ne peut pas lire toutes les touches d'un coup, alors on interroge une ligne à la fois. Le numéro de touche se calcule comme une case dans un tableau 2D : 4 touches par ligne, d'où 4 × (ligne − 1) + colonne. La configuration électrique découle de la sécurité : open-drain pour qu'aucune broche ne force un 1 contre un 0, pull-up pour qu'une colonne non reliée ait un niveau défini.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_7_labos.html#s6" target="_blank">Révision 7, § 6 : le clavier matriciel</a> · <a href="revision_7_labos.html#s10" target="_blank">§ 10 : GPIO</a> · <a href="0_resumes_cours.html#labos" target="_blank">Résumé : laboratoires</a></div>
+</section>
+
+<section class="q dev" id="q14" data-pts="5" data-title="Q14 labo : machine à états SysTick">
+  <h3>Question no 14 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Le code suivant est extrait du laboratoire no 7 :</p>
+<pre><code>volatile int flag_systick_timer = 0;
+volatile int current_state = 0;
+
+void HAL_SYSTICK_Callback(void) {
+    static int local_time = 0;
+    local_time++;
+    switch (current_state) {
+    case 0: // state x
+        if (local_time == 10000) {
+            local_time = 0; flag_systick_timer = 1; current_state = 1; }
+        break;
+    case 1: // state y
+        if (local_time == 2000) {
+            local_time = 0; flag_systick_timer = 1; current_state = 2; }
+        break;
+    case 2: // state z
+        if (local_time == 5000) {
+            local_time = 0; flag_systick_timer = 1; current_state = 0; }
+        break;
+    }
+}</code></pre>
+    <p>a) De manière générale, expliquez ce que le code est supposé faire dans le contexte du laboratoire (1 pt).<br>
+    b) À quoi sert le mot clé <code><span class="vt voc" tabindex="0" data-t="volatile">volatile<span class="vtip">mot clé C : la variable peut changer à tout moment (ex. dans une ISR) ; le compilateur doit la relire en mémoire à chaque accès au lieu d'en garder une copie dans un registre</span></span></code> dans ce contexte, et que se passerait-il si on ne le mettait pas ? (1 pt)<br>
+    c) Dans quelles conditions (quand) ET par qui la fonction <code>HAL_SYSTICK_Callback()</code> est-elle appelée ? (1 pt)<br>
+    d) Écrivez le code qu'on devrait mettre dans la boucle infinie du main pour afficher (avec un printf) en temps réel dans quel état on se trouve. Commentez votre code et expliquez son fonctionnement. (2 pts)</p>
+  </div>
+  <div class="lbl">a) but du code</div><textarea class="write" data-label="a) but du code"></textarea>
+  <div class="lbl">b) volatile</div><textarea class="write" data-label="b) volatile"></textarea>
+  <div class="lbl">c) quand et par qui</div><textarea class="write" data-label="c) quand et par qui"></textarea>
+  <div class="lbl">d) Ton code C (commenté) :</div><textarea class="code" data-label="d) boucle du main" style="min-height:200px"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> Une machine à états cadencée par le <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span> (1 ms) : on reste 10 s dans l'état x, puis 2 s dans l'état y, puis 5 s dans l'état z, et on recommence (comme un feu de circulation vert, jaune, rouge). À chaque changement d'état, le callback lève un flag pour prévenir le main.</p>
+    <p><strong>b)</strong> Ces variables sont modifiées dans une interruption et lues dans le main. <code>volatile</code> oblige le compilateur à les relire en mémoire à chaque accès. Sans lui, l'optimiseur peut garder une copie dans un registre (ou supprimer le test, qui lui semble toujours faux) : le main ne verrait jamais le flag changer.</p>
+    <p><strong>c)</strong> Toutes les 1 ms, à chaque interruption du SysTick (quand son décompteur passe à 0). Elle est appelée par le code d'interruption : <code>SysTick_Handler</code> (dont l'adresse est dans la <span class="vt voc" tabindex="0" data-t="table des vecteurs">table des vecteurs<span class="vtip">tableau en mémoire à l'adresse 0 : <code>0x0</code> = SP initial, <code>0x4</code> = adresse de Reset_Handler, puis une adresse d'ISR par exception</span></span>) appelle <code>HAL_IncTick()</code> et <code>HAL_SYSTICK_IRQHandler()</code>, qui appelle notre callback. Le main ne l'appelle jamais lui-même.</p>
+    <p><strong>d)</strong></p>
+<pre><code>while (1) {
+    if (flag_systick_timer) {          // un changement d'état vient d'arriver
+        flag_systick_timer = 0;        // on abaisse le flag : on ne traite qu'une fois
+        switch (current_state) {       // on lit l'état (volatile : valeur à jour)
+        case 0: printf("Etat x\r\n"); break;
+        case 1: printf("Etat y\r\n"); break;
+        case 2: printf("Etat z\r\n"); break;
+        }
+    }
+    // le reste du main peut travailler ici
+}</code></pre>
+    <p>Fonctionnement : l'<span class="vt" tabindex="0" data-t="ISR">ISR<span class="vtip"><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</span></span> fait le minimum (compter, lever un flag) et le travail lent (printf par l'<span class="vt" tabindex="0" data-t="UART">UART<span class="vtip"><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</span></span>) est fait dans le main. On n'affiche qu'au changement d'état, donc l'affichage suit le temps réel sans inonder la console.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">C'est le patron « flag » du cours : l'ISR remarque l'événement, le main le traite. Le mot clé volatile est la condition pour que ce patron fonctionne : sans lui, le compilateur suppose que personne d'autre ne modifie la variable. Pour le « par qui », suis la chaîne matérielle : le SysTick lève une exception, le processeur saute à l'adresse de la table des vecteurs (SysTick_Handler), et la <span class="vt" tabindex="0" data-t="HAL">HAL<span class="vtip"><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></span></span> relaie vers le callback.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_1_interruptions.html#s13" target="_blank">Révision 1, § 13 : le SysTick et les labos</a> · <a href="revision_4_timers.html#s8" target="_blank">Révision 4, § 8 : machine à états</a> · <a href="0_resumes_cours.html#c7" target="_blank">Résumé du cours 7</a></div>
+</section>
+
+<section class="q dev" id="q15" data-pts="5" data-title="Q15 ultrason par capture">
+  <h3>Question no 15 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Dans le cadre du projet Pac-Man 2024, vous deviez mesurer la distance au moyen du capteur à ultrasons. Expliquez comment vous avez utilisé les ressources de type « Capture/Compare » et les interruptions pour réaliser cette mesure. Vous décrirez notamment :</p>
+    <p>a) À quoi servent les signaux TRIG et ECHO ?<br>
+    b) Comment avez-vous configuré la ressource qui s'occupe de TRIG ?<br>
+    c) Comment avez-vous configuré la ressource qui s'occupe de ECHO ?<br>
+    d) Ce qui se passe lorsque le timer atteint la valeur <span class="vt" tabindex="0" data-t="ARR">ARR<span class="vtip"><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</span></span>, l'impact que cela peut avoir sur votre mesure, et comment gérer adéquatement cette situation.<br>
+    e) Ce que la ou les <span class="vt voc" tabindex="0" data-t="routine d'interruption">routines d'interruption<span class="vtip">la fonction exécutée automatiquement quand l'interruption arrive (= ISR)</span></span> font, et comment elles sont déclenchées.</p>
+  </div>
+  <div class="lbl">a) TRIG et ECHO</div><textarea class="write" data-label="a) TRIG et ECHO"></textarea>
+  <div class="lbl">b) configuration de TRIG</div><textarea class="write" data-label="b) configuration de TRIG"></textarea>
+  <div class="lbl">c) configuration de ECHO</div><textarea class="write" data-label="c) configuration de ECHO"></textarea>
+  <div class="lbl">d) quand le timer atteint ARR</div><textarea class="write" data-label="d) quand le timer atteint ARR"></textarea>
+  <div class="lbl">e) routines d'interruption</div><textarea class="write" data-label="e) routines d&#x27;interruption"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> TRIG : impulsion d'au moins 10 µs envoyée au capteur pour lancer une mesure. ECHO : impulsion renvoyée par le capteur, dont la largeur est le temps d'aller-retour du son. Distance = v<sub>son</sub> × Δt / 2 (dans Pac-Man : 0,034 × Δt(µs) / 2 cm).</p>
+    <p><strong>b)</strong> <span class="vt" tabindex="0" data-t="TIM2">TIM2<span class="vtip"><i>TIMer</i> numéro 2 : un des périphériques timers</span></span> canal 2 en <strong><span class="vt" tabindex="0" data-t="PWM">PWM<span class="vtip"><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</span></span></strong> : <span class="vt" tabindex="0" data-t="PSC">PSC<span class="vtip"><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</span></span> = 83 (84 MHz / 84 = 1 MHz, 1 µs par coup), ARR = 199 999 (période 200 ms = une mesure toutes les 200 ms), <span class="vt" tabindex="0" data-t="CCR">CCR<span class="vtip"><i>Capture/Compare Register</i> : valeur comparée au compteur (compare) ou copie du compteur lors d'un front (capture)</span></span> = 10 (impulsion de 10 µs). Démarré avec <code>HAL_TIM_PWM_Start</code> : le matériel génère TRIG tout seul.</p>
+    <p><strong>c)</strong> TIM2 canal 1 en <strong><span class="vt voc" tabindex="0" data-t="input capture">input capture<span class="vtip">à chaque front choisi, le timer copie CNT dans CCR : il note « l'heure » de l'événement</span></span></strong>, polarité <strong>sur les deux fronts</strong>, avec interruption (<code>HAL_TIM_IC_Start_IT</code>). Au front montant de ECHO, <span class="vt" tabindex="0" data-t="CNT">CNT<span class="vtip"><i>CouNTer</i> : le compteur du timer</span></span> est copié dans CCR1 (début) ; au front descendant, CNT est copié dans CCR1 (fin).</p>
+    <p><strong>d)</strong> À ARR, le compteur revient à 0 (débordement). Si l'impulsion commence avant et finit après, fin &lt; début et la différence simple est fausse (négative). Solution : si fin ≥ début, Δt = fin − début ; sinon Δt = (ARR + 1 − début) + fin. (On peut aussi compter les débordements avec l'interruption de mise à jour.)</p>
+    <p><strong>e)</strong> Chaque front sur la broche ECHO lève le flag <span class="vt" tabindex="0" data-t="CC1IF">CC1IF<span class="vtip"><i>Capture/Compare 1 Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal 1</span></span> ; comme l'interruption est autorisée, <code>TIM2_IRQHandler</code> s'exécute, appelle <code>HAL_TIM_IRQHandler</code>, qui appelle <code>HAL_TIM_IC_CaptureCallback</code>. Le callback lit la valeur capturée (<code>HAL_TIM_ReadCapturedValue</code>) : au front montant, il mémorise le début ; au front descendant, il calcule la durée et la distance, puis lève un flag pour le main.</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Un même timer fait les deux rôles parce qu'il a plusieurs canaux : un canal en sortie (compare / PWM) produit TRIG au bon moment, un canal en entrée (capture) note l'heure des fronts de ECHO. Mesurer une durée avec une capture revient toujours à soustraire deux « photos » du compteur ; il faut seulement penser au cas où le compteur a fait le tour entre les deux.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_4_timers.html#s6" target="_blank">Révision 4, § 6 : input capture et ultrason</a> · <a href="revision_4_timers.html#s5" target="_blank">§ 5 : PWM</a> · <a href="revision_4_timers.html#s7" target="_blank">§ 7 : les timers dans Pac-Man</a></div>
+</section>
+
+<section class="q dev" id="q16" data-pts="5" data-title="Q16 polling, interruptions, DMA">
+  <h3>Question no 16 <span class="pts">(5 points, maximum 8 minutes)</span></h3>
+
+  <div class="qtext">
+    <p>Dans le cadre du projet Pac-Man 2024, vous deviez transférer des données entre les périphériques et la mémoire. Trois méthodes sont possibles : le <em><span class="vt voc" tabindex="0" data-t="polling">polling<span class="vtip">attendre en vérifiant sans arrêt un flag ; le CPU ne fait rien d'autre pendant ce temps</span></span></em>, les interruptions et le <span class="vt" tabindex="0" data-t="DMA">DMA<span class="vtip"><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</span></span>.</p>
+    <p>a) Comment fonctionne le polling (considérer la lecture et l'écriture) ?<br>
+    b) Comment fonctionne la méthode par interruptions (considérer la lecture seulement) ? Quel est son avantage par rapport au polling ?<br>
+    c) Comment fonctionne la méthode par DMA (considérer la lecture seulement) ? Expliquez le rôle des interruptions dans ce cas.<br>
+    d) Quel est l'avantage de la méthode par DMA par rapport à la méthode par interruptions ?<br>
+    e) Pour la communication série, on vous a recommandé d'utiliser la méthode par DMA pour les envois et la méthode par interruptions pour les réceptions. Expliquez pourquoi il est plus intéressant d'agir ainsi dans ces circonstances.</p>
+  </div>
+  <div class="lbl">a) polling</div><textarea class="write" data-label="a) polling"></textarea>
+  <div class="lbl">b) interruptions</div><textarea class="write" data-label="b) interruptions"></textarea>
+  <div class="lbl">c) DMA</div><textarea class="write" data-label="c) DMA"></textarea>
+  <div class="lbl">d) avantage du DMA</div><textarea class="write" data-label="d) avantage du DMA"></textarea>
+  <div class="lbl">e) DMA pour envoyer, interruptions pour recevoir</div><textarea class="write" data-label="e) DMA pour envoyer, interruptions pour recevoir"></textarea>
+  <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
+
+    <p><strong>a)</strong> Le <span class="vt" tabindex="0" data-t="CPU">CPU<span class="vtip"><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</span></span> boucle en lisant un flag d'état du périphérique : en lecture, il attend <span class="vt" tabindex="0" data-t="RXNE">RXNE<span class="vtip"><i>Receive data register Not Empty</i> : un octet reçu attend d'être lu</span></span> (une donnée est arrivée) puis lit le registre de données ; en écriture, il attend <span class="vt" tabindex="0" data-t="TXE">TXE<span class="vtip"><i>Transmit data register Empty</i> : on peut écrire l'octet suivant</span></span> (le registre d'envoi est libre) puis écrit l'octet suivant. Pendant l'attente, le CPU ne fait rien d'autre.</p>
+    <p><strong>b)</strong> On autorise l'interruption de réception : quand un octet arrive, le périphérique lève RXNE, le <span class="vt" tabindex="0" data-t="NVIC">NVIC<span class="vtip"><i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions</span></span> lance l'<span class="vt" tabindex="0" data-t="ISR">ISR<span class="vtip"><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</span></span>, qui lit le registre de données (et le range dans un buffer). Avantage : le CPU est libre entre les octets, il n'y a plus d'attente active.</p>
+    <p><strong>c)</strong> Le contrôleur DMA est relié au périphérique : à chaque donnée reçue, le périphérique envoie une requête et le DMA copie lui-même la donnée du registre de données vers la mémoire, en avançant l'adresse et en décomptant le nombre de données (NDTR). Les interruptions ne servent qu'à signaler la fin du bloc (transfer complete), la moitié (half transfer) ou une erreur.</p>
+    <p><strong>d)</strong> Une seule interruption par bloc au lieu d'une par octet : beaucoup moins de travail pour le CPU (pas d'<span class="vt voc" tabindex="0" data-t="empilement automatique">empilement<span class="vtip">à l'entrée d'une interruption, le matériel copie 8 registres (R0-R3, R12, LR, PC, xPSR = 32 octets) sur la pile en cours</span></span> et de dépilement à chaque octet) et des débits plus élevés possibles.</p>
+    <p><strong>e)</strong> En envoi, on connaît le message et sa taille à l'avance : on lance un seul transfert DMA et le CPU est libre jusqu'à la fin. En réception, on ne sait ni quand ni combien d'octets vont arriver (messages de l'autre joueur à n'importe quel moment) : un DMA configuré pour N octets n'avertirait qu'après N octets. L'interruption octet par octet permet de traiter chaque octet dès son arrivée (<span class="vt voc" tabindex="0" data-t="circulaire">buffer circulaire<span class="vtip">quand on arrive au bout du tableau, on repart au début automatiquement (indice modulo la taille)</span></span>, recherche de l'octet de synchro 0xAA dans Pac-Man).</p>
+
+</div></details>
+<details class="why"><summary>Explication de la démarche</summary><div class="whybody">Les trois méthodes déplacent les mêmes octets au même <span class="vt voc" tabindex="0" data-t="baud rate">baud rate<span class="vtip">nombre de bits transmis par seconde sur la ligne (start et stop compris)</span></span> ; seule change la charge sur le CPU. Polling : le CPU attend. Interruptions : le CPU est dérangé une fois par octet. DMA : le CPU est dérangé une fois par bloc. Le bon choix dépend de ce qu'on sait à l'avance : une taille connue convient au DMA, des arrivées imprévisibles conviennent mieux aux interruptions.</div></details>
+  <div class="refs"><strong>Pour revoir cette matière :</strong> <a href="revision_6_communication.html#s4" target="_blank">Révision 6, § 4 : bloquant, interruption, DMA</a> · <a href="revision_5_convertisseurs.html#s3" target="_blank">Révision 5, § 3 : le DMA</a> · <a href="revision_1_interruptions.html#s1" target="_blank">Révision 1, § 1 : polling ou interruption ?</a> · <a href="revision_6_communication.html#s5" target="_blank">Révision 6, § 5 : protocole de Pac-Man</a></div>
+</section>
+
+
+<h2 id="fin">Fin de l'examen</h2>
+<div class="box exam"><strong>Bilan</strong>
+<p>Pour chaque question ratée, clique sur son lien <em>Pour revoir cette matière</em>, relis seulement cette section, puis refais la question avec <em>Recommencer</em>. Reporte l'erreur dans la case « Mes erreurs à moi » de ta feuille de notes.</p>
+<p id="bilan" class="note"></p>
+</div>
+
+
+
+<h2 id="lexique">Lexique des sigles et du vocabulaire</h2>
+<p>Les mêmes explications que dans les encadrés, regroupées par ordre alphabétique.</p>
+<h3>Sigles</h3>
+<table class="lexique ">
+<tr><th>Sigle</th><th>Signification</th></tr>
+<tr><td>AAPCS</td><td><i>ARM Architecture Procedure Call Standard</i> : la convention d'appel des fonctions (registres des arguments, registres à préserver)</td></tr>
+<tr><td>ADC</td><td><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</td></tr>
+<tr><td>ARR</td><td><i>Auto-Reload Register</i> : valeur maximale du compteur avant de revenir à 0</td></tr>
+<tr><td>BRR</td><td><i>Baud Rate Register</i> : registre qui fixe la vitesse de l'UART</td></tr>
+<tr><td>BSRR</td><td><i>Bit Set/Reset Register</i> : met une broche à 1 ou à 0 sans toucher aux autres</td></tr>
+<tr><td>CC1IF</td><td><i>Capture/Compare 1 Interrupt Flag</i> : flag d'une capture ou d'une comparaison sur le canal 1</td></tr>
+<tr><td>CCR</td><td><i>Capture/Compare Register</i> : valeur comparée au compteur (compare) ou copie du compteur lors d'un front (capture)</td></tr>
+<tr><td>CNT</td><td><i>CouNTer</i> : le compteur du timer</td></tr>
+<tr><td>CPU</td><td><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</td></tr>
+<tr><td>DAC</td><td><i>Digital-to-Analog Converter</i> : convertisseur numérique → analogique, transforme un nombre en tension</td></tr>
+<tr><td>DEL</td><td>diode électroluminescente (LED en anglais)</td></tr>
+<tr><td>DMA</td><td><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</td></tr>
+<tr><td>GPIO</td><td><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</td></tr>
+<tr><td>HAL</td><td><i>Hardware Abstraction Layer</i> : la bibliothèque de ST qui cache les registres derrière des fonctions <code>HAL_...</code></td></tr>
+<tr><td>IEEE</td><td><i>Institute of Electrical and Electronics Engineers</i> : l'organisme qui a écrit la norme 754 des nombres flottants</td></tr>
+<tr><td>ISR</td><td><i>Interrupt Service Routine</i> : la fonction exécutée automatiquement quand l'interruption arrive</td></tr>
+<tr><td>LR</td><td><i>Link Register</i> : registre de lien (R14), qui garde l'adresse de retour</td></tr>
+<tr><td>LSB</td><td><i>Least Significant Bit</i> : bit de poids faible ; pour un convertisseur, le plus petit pas de tension</td></tr>
+<tr><td>NaN</td><td><i>Not a Number</i> : résultat invalide (ex. 0/0)</td></tr>
+<tr><td>NVIC</td><td><i>Nested Vectored Interrupt Controller</i> : le contrôleur d'interruptions du processeur, qui active, met en attente et classe par priorité les interruptions</td></tr>
+<tr><td>ODR</td><td><i>Output Data Register</i> : on y écrit l'état des sorties</td></tr>
+<tr><td>OVER8</td><td><i>OVERsampling by 8</i> : échantillonnage de chaque bit 8 fois au lieu de 16</td></tr>
+<tr><td>PC0</td><td>broche (<i>pin</i>) 0 du port C</td></tr>
+<tr><td>PCLK</td><td><i>Peripheral CLocK</i> : l'horloge du bus des périphériques (PCLK1 pour APB1, PCLK2 pour APB2)</td></tr>
+<tr><td>PSC</td><td><i>PreSCaler</i> : prédiviseur, divise l'horloge du timer par PSC + 1</td></tr>
+<tr><td>PWM</td><td><i>Pulse Width Modulation</i> : modulation de largeur d'impulsion, un signal carré dont on règle le temps à 1</td></tr>
+<tr><td>RAM</td><td><i>Random Access Memory</i> : mémoire vive, où sont les variables</td></tr>
+<tr><td>RXNE</td><td><i>Receive data register Not Empty</i> : un octet reçu attend d'être lu</td></tr>
+<tr><td>SAR</td><td><i>Successive Approximation Register</i> : ADC qui trouve la valeur par recherche binaire, un bit par cycle</td></tr>
+<tr><td>SIMD</td><td><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</td></tr>
+<tr><td>STM32F4</td><td>famille de microcontrôleurs de STMicroelectronics ; la carte du cours utilise le STM32F446RE</td></tr>
+<tr><td>TIM2</td><td><i>TIMer</i> numéro 2 : un des périphériques timers</td></tr>
+<tr><td>TXE</td><td><i>Transmit data register Empty</i> : on peut écrire l'octet suivant</td></tr>
+<tr><td>UART</td><td><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</td></tr>
+<tr><td>UQ1.16</td><td>notation de la virgule fixe : Q = nombre à virgule fixe signé, UQ = non signé (<i>Unsigned</i>) ; le chiffre avant le point = bits de la partie entière, après = bits de la fraction</td></tr>
+<tr><td>USART</td><td><i>Universal Synchronous/Asynchronous Receiver-Transmitter</i> : UART qui peut aussi fonctionner avec une horloge</td></tr>
+<tr><td>USARTDIV</td><td><i>USART DIVider</i> : diviseur de l'horloge qui donne le baudrate</td></tr>
+</table>
+<h3>Vocabulaire</h3>
+<table class="lexique voc">
+<tr><th>Mot</th><th>Signification</th></tr>
+<tr><td>alignement</td><td>une donnée de k octets doit commencer à une adresse multiple de k ; la taille de l'objet est arrondie au plus grand alignement</td></tr>
+<tr><td>baud rate</td><td>nombre de bits transmis par seconde sur la ligne (start et stop compris)</td></tr>
+<tr><td>Biais</td><td>nombre soustrait au champ E pour obtenir l'exposant réel (127 en simple précision) ; permet des exposants négatifs sans bit de signe</td></tr>
+<tr><td>bit de start</td><td>premier bit de la trame UART, toujours 0 : la ligne quitte le repos (1) et le récepteur se synchronise</td></tr>
+<tr><td>bit de stop</td><td>dernier bit de la trame UART, toujours 1 (retour au repos) ; lu à 0 → erreur de trame</td></tr>
+<tr><td>circulaire</td><td>quand on arrive au bout du tableau, on repart au début automatiquement (indice modulo la taille)</td></tr>
+<tr><td>complément à 2</td><td>codage des entiers signés : le bit de poids fort vaut −2<sup>N−1</sup> ; pour changer le signe : inverser tous les bits puis ajouter 1</td></tr>
+<tr><td>empilement automatique</td><td>à l'entrée d'une interruption, le matériel copie 8 registres (R0-R3, R12, LR, PC, xPSR = 32 octets) sur la pile en cours</td></tr>
+<tr><td>input capture</td><td>à chaque front choisi, le timer copie CNT dans CCR : il note « l'heure » de l'événement</td></tr>
+<tr><td>linker</td><td>éditeur de liens : assemble les fichiers compilés et remplace chaque nom de fonction par son adresse</td></tr>
+<tr><td>mantisse</td><td>UART : partie entière de USARTDIV, placée dans les bits 15-4 de BRR</td></tr>
+<tr><td>open-drain</td><td>la broche peut seulement tirer la ligne à 0 ; une résistance de pull-up ramène la ligne à 1 (I2C, lignes du clavier)</td></tr>
+<tr><td>polling</td><td>attendre en vérifiant sans arrêt un flag ; le CPU ne fait rien d'autre pendant ce temps</td></tr>
+<tr><td>pull-up</td><td>résistance qui ramène une ligne à 1 quand personne ne la tire à 0</td></tr>
+<tr><td>routine d'interruption</td><td>la fonction exécutée automatiquement quand l'interruption arrive (= ISR)</td></tr>
+<tr><td>saturation</td><td>si le résultat dépasse la plage, on le remplace par la valeur extrême la plus proche (au lieu de déborder et de changer de signe)</td></tr>
+<tr><td>simple précision</td><td>flottant de 32 bits : 1 bit de signe, 8 d'exposant, 23 de fraction, biais 127 (le seul que la FPU du M4 calcule)</td></tr>
+<tr><td>SysTick</td><td><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</td></tr>
+<tr><td>table des vecteurs</td><td>tableau en mémoire à l'adresse 0 : <code>0x0</code> = SP initial, <code>0x4</code> = adresse de Reset_Handler, puis une adresse d'ISR par exception</td></tr>
+<tr><td>troncature</td><td>couper les bits en trop sans arrondir (on garde la partie entière vers le bas)</td></tr>
+<tr><td>volatile</td><td>mot clé C : la variable peut changer à tout moment (ex. dans une ISR) ; le compilateur doit la relire en mémoire à chaque accès au lieu d'en garder une copie dans un registre</td></tr>
+<tr><td>Vref</td><td>tension de référence : la tension pleine échelle du convertisseur (code max ↔ Vref)</td></tr>
+</table>
+</main>
+<div id="toast"></div>
+<script>
+(function () {
+  var KEY = 'ele3312_examen2024_';
+  var mem = {};
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return mem.hasOwnProperty(k) ? mem[k] : null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
+    keys: function () { try { return Object.keys(localStorage); } catch (e) { return Object.keys(mem); } }
+  };
+  var questions = Array.prototype.slice.call(document.querySelectorAll('section.q'));
+  var earned = {};
+
+  /* ---------- sauvegarde locale ---------- */
+  var fields = [];
+  questions.forEach(function (q) {
+    q.querySelectorAll('input, textarea, select').forEach(function (el, i) {
+      var id = q.id + '_' + i; el.dataset.sid = id; fields.push(el);
+      var v = store.get(KEY + id);
+      if (v !== null) { if (el.type === 'radio' || el.type === 'checkbox') el.checked = v === '1'; else el.value = v; }
+      el.addEventListener('input', save); el.addEventListener('change', save);
+    });
+  });
+  function save(e) { var el = e.target; store.set(KEY + el.dataset.sid, (el.type === 'radio' || el.type === 'checkbox') ? (el.checked ? '1' : '0') : el.value); }
+  document.getElementById('resetall').onclick = function () {
+    if (!confirm('Effacer toutes tes réponses et recommencer ?')) return;
+    store.keys().forEach(function (k) { if (k.indexOf(KEY) === 0) store.del(k); });
+    location.reload();
+  };
+
+  /* ---------- choix multiples : radio groupés, clic sur la ligne ---------- */
+  document.querySelectorAll('ul.mc').forEach(function (ul, n) {
+    var multi = ul.dataset.multi === '1';
+    ul.querySelectorAll('li').forEach(function (li) {
+      var inp = li.querySelector('input');
+      if (!multi) inp.name = 'mc' + n;
+      li.addEventListener('click', function (e) {
+        if (e.target === inp) return;
+        if (multi) inp.checked = !inp.checked; else inp.checked = true;
+        inp.dispatchEvent(new Event('change'));
+      });
+    });
+    if (!multi) ul.querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('change', function () { ul.querySelectorAll('input').forEach(function (o) { save({ target: o }); }); });
+    });
+  });
+
+  /* ---------- lecture des nombres ---------- */
+  function parseNum(s) {
+    s = (s || '').trim().replace(/\s+/g, '').replace(',', '.').toLowerCase();
+    if (!s) return NaN;
+    var neg = false; if (s[0] === '-' || s[0] === '−') { neg = true; s = s.slice(1); }
+    var v;
+    if (/^0x[0-9a-f]+$/.test(s)) v = parseInt(s.slice(2), 16);
+    else if (/^0b[01]+$/.test(s)) v = parseInt(s.slice(2), 2);
+    else if (/^[0-9a-f]+h$/.test(s)) v = parseInt(s.slice(0, -1), 16);
+    else if (/^[0-9a-f]*[a-f][0-9a-f]*$/.test(s)) v = parseInt(s, 16);   // hex sans 0x (ex. D3)
+    else v = Number(s);
+    return neg ? -v : v;
+  }
+  function numOk(inp) {
+    var exp = parseNum(inp.dataset.ans), tol = parseFloat(inp.dataset.tol || '0');
+    var raw = (inp.value || '').trim().replace(/\s+/g, '');
+    var v = parseNum(raw);
+    if (Math.abs(v - exp) <= tol + 1e-9) return true;
+    // accepter un code binaire écrit sans 0b (ex. 1010 pour 10)
+    if (/^[01]+$/.test(raw) && raw.length >= 3) { var b = parseInt(raw, 2); if (Math.abs(b - exp) <= tol + 1e-9) return true; }
+    return false;
+  }
+  function mark(el, ok) { el.classList.remove('ok', 'miss'); el.classList.add(ok ? 'ok' : 'miss'); }
+
+  /* ---------- vérification ---------- */
+  function check(q) {
+    var total = 0, good = 0;
+    q.querySelectorAll('ul.mc').forEach(function (ul) {
+      var ans = ul.dataset.ans.split(',').map(Number);
+      var lis = ul.querySelectorAll('li'), allOk = true;
+      lis.forEach(function (li, i) {
+        li.classList.remove('ok', 'miss');
+        var c = li.querySelector('input').checked, should = ans.indexOf(i) >= 0;
+        if (c !== should) allOk = false;
+        if (should) li.classList.add(c ? 'ok' : 'miss');
+      });
+      total++; if (allOk) good++;
+    });
+    q.querySelectorAll('input.f[data-ans]').forEach(function (inp) { var ok = numOk(inp); mark(inp, ok); total++; if (ok) good++; });
+    q.querySelectorAll('input.t[data-text]').forEach(function (inp) {
+      var ok = inp.value.replace(/\s+/g, '') === inp.dataset.text; mark(inp, ok); total++; if (ok) good++;
+    });
+    q.querySelectorAll('select.s[data-ans]').forEach(function (s) { var ok = s.value === s.dataset.ans; mark(s, ok); total++; if (ok) good++; });
+    var pwm = q.querySelectorAll('input[data-group="pwm"]');
+    if (pwm.length) {
+      var p = parseNum(pwm[0].value), a = parseNum(pwm[1].value), c = parseNum(pwm[2].value);
+      var okF = Number.isInteger(p) && Number.isInteger(a) && p >= 0 && a >= 0 && p <= 65535 && a <= 65535 && (p + 1) * (a + 1) === 84000;
+      var okC = okF && Math.abs(c - 0.3 * (a + 1)) < 1e-6;
+      mark(pwm[0], okF); mark(pwm[1], okF); mark(pwm[2], okC);
+      total += 2; if (okF) good++; if (okC) good++;
+    }
+    var pts = parseFloat(q.dataset.pts), res = q.querySelector('.res');
+    var hasManual = q.querySelector('textarea');
+    var frac = total ? good / total : 0;
+    var autoPts = hasManual ? null : Math.round(frac * pts * 10) / 10;
+    if (res) {
+      res.className = 'res' + (good === total ? ' good' : '');
+      res.textContent = good + ' / ' + total + ' éléments corrects' + (hasManual ? ' (le code ou le texte se corrige avec le corrigé ou avec Claude)' : ' : ' + autoPts + ' / ' + pts + ' points');
+    }
+    if (!hasManual) { earned[q.id] = autoPts; updateScore(); }
+  }
+  function updateScore() {
+    var s = 0, max = 0;
+    questions.forEach(function (q) { if (earned[q.id] !== undefined) { s += earned[q.id]; max += parseFloat(q.dataset.pts); } });
+    var txt = 'Points vérifiés : ' + (Math.round(s * 10) / 10) + ' / ' + max;
+    document.getElementById('score').textContent = txt;
+    document.getElementById('bilan').textContent = txt + ' (questions corrigées automatiquement seulement ; ajoute tes points des questions de code selon le corrigé).';
+  }
+
+  questions.forEach(function (q) {
+    // QCM de la partie A : ajouter la barre
+    if (!q.querySelector('.bar')) {
+      var bar = document.createElement('div'); bar.className = 'bar';
+      bar.innerHTML = '<button class="chk">Vérifier</button><span class="res"></span>';
+      q.querySelector('ul.mc').after(bar);
+    }
+    var bar = q.querySelector('.bar');
+    var rst = document.createElement('button'); rst.textContent = 'Recommencer';
+    bar.insertBefore(rst, bar.querySelector('.res'));
+    rst.onclick = function () {
+      q.querySelectorAll('input, textarea, select').forEach(function (el) {
+        if (el.type === 'radio' || el.type === 'checkbox') el.checked = false; else el.value = (el.tagName === 'TEXTAREA' ? el.defaultValue : '');
+        el.classList.remove('ok', 'miss'); store.del(KEY + el.dataset.sid);
+      });
+      q.querySelectorAll('li').forEach(function (li) { li.classList.remove('ok', 'miss'); });
+      q.querySelectorAll('details').forEach(function (d) { d.open = false; });
+      var r = q.querySelector('.res'); if (r) { r.textContent = ''; r.className = 'res'; }
+      delete earned[q.id]; updateScore();
+    };
+    var chk = q.querySelector('button.chk');
+    if (chk) chk.onclick = function () { check(q); };
+    var ask = q.querySelector('button.ask');
+    if (ask) ask.onclick = function () { askClaude(q); };
+  });
+
+  /* ---------- tabulation dans les zones de code ---------- */
+  document.querySelectorAll('textarea.code').forEach(function (ta) {
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var s = ta.selectionStart, en = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(en);
+        ta.selectionStart = ta.selectionEnd = s + 4; save({ target: ta });
+      }
+    });
+  });
+
+  /* ---------- demander à Claude ---------- */
+  function txt(el) { return el ? el.innerText.replace(/\n{3,}/g, '\n\n').trim() : ''; }
+  function myAnswer(q) {
+    var out = [];
+    q.querySelectorAll('ul.mc').forEach(function (ul) {
+      var ch = [];
+      ul.querySelectorAll('li').forEach(function (li) { if (li.querySelector('input').checked) ch.push(li.innerText.trim()); });
+      out.push((ul.dataset.label ? ul.dataset.label + ' : ' : 'Choix : ') + (ch.length ? ch.join(' ; ') : '(aucun choix)'));
+    });
+    q.querySelectorAll('input.f, input.t').forEach(function (inp) { out.push((inp.dataset.label || 'réponse') + ' = ' + (inp.value.trim() || '(vide)')); });
+    q.querySelectorAll('select.s').forEach(function (s) { out.push((s.dataset.label || 'choix') + ' = ' + (s.value || '(vide)')); });
+    q.querySelectorAll('textarea').forEach(function (ta) { out.push((ta.dataset.label || 'réponse') + ' :\n' + (ta.value.trim() || '(vide)')); });
+    return out.join('\n');
+  }
+  function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 6000); }
+  function askClaude(q) {
+    var title = q.querySelector('h3').innerText.trim();
+    var head = "Je révise pour mon examen final d'ELE3312 (microcontrôleurs, STM32F446 avec Cortex-M4, assembleur Thumb-2, C/C++). " +
+      "Corrige ma réponse à cette question d'examen pratique. Dis clairement si elle est bonne, partiellement bonne ou fausse, " +
+      "donne une note sur les points de la question, et explique mes erreurs simplement, en français, sans emoji. " +
+      "Une réponse différente du corrigé peut être bonne si elle est équivalente (pour du code, vérifie qu'il fait vraiment la même chose et respecte l'AAPCS).\n\n";
+    var body = 'QUESTION (' + title + ') :\n' + Array.prototype.map.call(q.querySelectorAll('.qtext'), txt).join('\n') + '\n\nMA RÉPONSE :\n' + myAnswer(q) + '\n\n';
+    var sol = q.querySelector('details.sol'), wasOpen = sol.open;
+    sol.open = true; var ref = txt(sol.querySelector('.solbody')); sol.open = wasOpen;
+    var full = head + body + 'CORRIGÉ DE RÉFÉRENCE (pour toi, à ne pas recopier tel quel) :\n' + ref;
+    if (navigator.clipboard) navigator.clipboard.writeText(full).catch(function () {});
+    var short = full;
+    if (encodeURIComponent(short).length > 14000) {
+      short = head + body + 'CORRIGÉ DE RÉFÉRENCE (abrégé) :\n' + ref;
+      while (encodeURIComponent(short).length > 14000 && ref.length > 200) { ref = ref.slice(0, Math.floor(ref.length * 0.85)); short = head + body + 'CORRIGÉ DE RÉFÉRENCE (abrégé) :\n' + ref + ' […]'; }
+    }
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(short), '_blank', 'noopener');
+    toast('Claude s\'ouvre dans un nouvel onglet. Le texte complet est aussi copié : si la boîte est vide, colle avec Ctrl+V puis Entrée.');
+  }
+
+
+  /* ---------- exporter mes réponses ---------- */
+  function cleanTxt(el) { var c = el.cloneNode(true); c.querySelectorAll('.sigle,.vtip').forEach(function (x) { x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
+  function exportAll() {
+    var nOk = 0, nBad = 0, nVide = 0, nCode = 0, body = [];
+    function tag(v, ok) { if (!v) { nVide++; return '[VIDE]'; } if (ok) { nOk++; return '[JUSTE]'; } nBad++; return '[FAUX]'; }
+    questions.forEach(function (q) {
+      body.push('== ' + q.querySelector('h3').innerText.replace(/\s+/g, ' ').trim() + ' ==');
+      q.querySelectorAll('ul.mc').forEach(function (ul) {
+        var ans = ul.dataset.ans.split(',').map(Number), mine = [], good = [], ok = true;
+        ul.querySelectorAll('li').forEach(function (li, i) {
+          var c = li.querySelector('input').checked, s = ans.indexOf(i) >= 0;
+          var lt = li.querySelector('.lt'), lab = (lt ? lt.textContent + ' : ' : '') + cleanTxt(li).replace(/^[A-F](?=\S)/, ''); if (c) mine.push(lab); if (s) good.push(lab); if (c !== s) ok = false;
+        });
+        body.push((ul.dataset.label ? ul.dataset.label + ' ' : '') + tag(mine.length, ok) + ' ma réponse = ' + (mine.length ? mine.join(' ; ') : '(aucune)') + (ok ? '' : '  |  bonne réponse = ' + good.join(' ; ')));
+      });
+      q.querySelectorAll('input.f[data-ans]').forEach(function (inp) {
+        var v = inp.value.trim(), ok = numOk(inp);
+        body.push((inp.dataset.label || 'case') + ' ' + tag(v, ok) + ' ma réponse = ' + (v || '(vide)') + (ok ? '' : '  |  attendu = ' + inp.dataset.ans));
+      });
+      q.querySelectorAll('input.t[data-text]').forEach(function (inp) {
+        var v = inp.value.trim(), ok = inp.value.replace(/\s+/g, '') === inp.dataset.text;
+        body.push((inp.dataset.label || 'case') + ' ' + tag(v, ok) + ' ma réponse = ' + (v || '(vide)') + (ok ? '' : '  |  attendu = ' + inp.dataset.text));
+      });
+      q.querySelectorAll('select.s[data-ans]').forEach(function (s) {
+        var v = s.value, ok = v === s.dataset.ans;
+        body.push((s.dataset.label || 'choix') + ' ' + tag(v, ok) + ' ma réponse = ' + (v || '(vide)') + (ok ? '' : '  |  attendu = ' + s.dataset.ans));
+      });
+      var pwm = q.querySelectorAll('input[data-group="pwm"]');
+      if (pwm.length) {
+        var p = parseNum(pwm[0].value), a = parseNum(pwm[1].value), c = parseNum(pwm[2].value);
+        var okF = Number.isInteger(p) && Number.isInteger(a) && p >= 0 && a >= 0 && p <= 65535 && a <= 65535 && (p + 1) * (a + 1) === 84000;
+        var okC = okF && Math.abs(c - 0.3 * (a + 1)) < 1e-6;
+        var v = pwm[0].value.trim() || pwm[1].value.trim();
+        body.push('a) PSC, ARR, CCR ' + tag(v, okF && okC) + ' ma réponse = PSC ' + (pwm[0].value || '?') + ', ARR ' + (pwm[1].value || '?') + ', CCR ' + (pwm[2].value || '?') + ((okF && okC) ? '' : '  |  attendu : (PSC+1)(ARR+1) = 84000 et CCR = 0,3(ARR+1), ex. 83 / 999 / 300'));
+      }
+      q.querySelectorAll('textarea').forEach(function (ta) {
+        var v = ta.value.trim(); if (v === ta.defaultValue.trim()) v = ''; if (v) nCode++;
+        body.push((ta.dataset.label || 'réponse') + ' ' + (v ? '[À CORRIGER PAR CLAUDE]' : '[VIDE]') + ' :' + (v ? '\n' + v : ' (vide)'));
+      });
+      body.push('');
+    });
+    var head = ['ANCIEN EXAMEN FINAL 2024 ELE3312 : mes réponses (' + new Date().toLocaleString('fr-CA') + ')',
+      'Bilan automatique : ' + nOk + ' justes, ' + nBad + ' fausses, ' + nVide + ' vides, ' + nCode + ' réponses de code ou de texte à corriger.',
+      'Consigne pour Claude : analyse mes erreurs, regroupe-les par concept, ajoute la formule ou la méthode qui me manquait dans ma feuille de notes, et fais un document de révision pour les gros concepts ratés.', ''];
+    var all = head.concat(body).join('\n');
+    var ov = document.getElementById('exportov');
+    ov.querySelector('textarea').value = all;
+    ov.style.display = 'flex';
+    copyExport();
+  }
+  function copyExport() {
+    var ta = document.querySelector('#exportov textarea');
+    ta.focus(); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(function () { ok = true; }).catch(function () {});
+    document.getElementById('exportmsg').textContent = 'Texte copié. Colle-le (Ctrl+V) dans la conversation avec Claude. Si rien ne se colle, le texte est déjà sélectionné : fais Ctrl+C.';
+  }
+  (function () {
+    var ov = document.createElement('div'); ov.id = 'exportov';
+    ov.innerHTML = '<div class="exbox"><h3>Mes réponses exportées</h3><p id="exportmsg" class="note"></p><textarea readonly></textarea><div class="bar"><button class="chk" id="excopy">Copier de nouveau</button><button id="exclose">Fermer</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('excopy').onclick = copyExport;
+    document.getElementById('exclose').onclick = function () { ov.style.display = 'none'; };
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.style.display = 'none'; });
+    document.getElementById('exportbtn').onclick = exportAll;
+    var fin = document.getElementById('bilan');
+    if (fin) { var b = document.createElement('button'); b.className = 'chk'; b.textContent = 'Exporter mes réponses pour Claude'; b.onclick = exportAll; fin.parentNode.appendChild(b); }
+  })();
+
+  /* ---------- chrono ---------- */
+  var left = parseInt(store.get(KEY + 'clock') || '9000', 10), running = false, h = null;
+  var clock = document.getElementById('clock'), sb = document.getElementById('startbtn');
+  function show() { var m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60; clock.textContent = (left < 0 ? '+' : '') + m + ':' + (s < 10 ? '0' : '') + s; clock.style.color = left < 0 ? 'var(--bad)' : (left < 600 ? '#ffb3ad' : 'var(--warn)'); }
+  show();
+  sb.onclick = function () {
+    running = !running; sb.textContent = running ? 'Pause' : 'Reprendre';
+    if (running) h = setInterval(function () { left--; store.set(KEY + 'clock', left); show(); }, 1000); else clearInterval(h);
+  };
+
+  /* ---------- fil d'Ariane ---------- */
+  var cur = document.getElementById('cur');
+  var obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) cur.textContent = e.target.dataset.title || e.target.textContent; }); }, { rootMargin: '-40% 0px -55% 0px' });
+  questions.forEach(function (q) { obs.observe(q); });
+})();
+</script>
+<script>
+/* Infobulles de vocabulaire : un seul encadré, placé au-dessus du mot survolé */
+(function () {
+  var box = document.createElement('div'); box.id = 'vtbox'; document.body.appendChild(box);
+  var cur = null;
+  function show(el) {
+    cur = el;
+    var tip = el.querySelector('.vtip');
+    box.className = el.classList.contains('voc') ? 'voc' : '';
+    box.innerHTML = '<b class="vth">' + el.getAttribute('data-t') + '</b>' + tip.innerHTML;
+    var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, m = 8;
+    var x = r.left + r.width / 2 - bw / 2;
+    x = Math.max(m, Math.min(x, window.innerWidth - bw - m));
+    var up = r.top - bh - 10 > 50;  /* 50 px : barre du haut fixe */
+    var y = up ? r.top - bh - 9 : r.bottom + 9;
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    box.style.setProperty('--ax', Math.max(12, Math.min(bw - 12, r.left + r.width / 2 - x)) + 'px');
+    box.classList.add(up ? 'up' : 'down', 'on');
+  }
+  function hide() { cur = null; box.classList.remove('on'); }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest && e.target.closest('.vt');
+    if (el && el !== cur) show(el); else if (!el && cur) hide();
+  });
+  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
+  document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+</body>
+</html>

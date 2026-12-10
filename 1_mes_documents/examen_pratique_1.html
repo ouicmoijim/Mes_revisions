@@ -93,6 +93,11 @@
   .sigle i { color:#d6cbf3; }
   .sigle code { font-size:0.95em; }
   table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+  #exportov { position: fixed; inset: 0; background: rgba(5,7,10,.78); z-index: 20; display: none; align-items: center; justify-content: center; }
+  #exportov .exbox { background: var(--surface); border: 1px solid var(--selline); border-radius: 10px; padding: 12px 18px; width: min(900px, 94vw); max-height: 90vh; display: flex; flex-direction: column; }
+  #exportov h3 { margin: 4px 0; }
+  #exportov textarea { flex: 1; min-height: 50vh; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  #exportbtn { background: #1f1a2c; border-color: #5a4a80; color: #d9ccf5; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -101,6 +106,7 @@
   <span id="score">Points vérifiés : 0</span>
   <span id="clock">150:00</span>
   <button id="startbtn">Démarrer le chrono</button>
+  <button id="exportbtn">Exporter mes réponses</button>
 </div>
 <main>
 
@@ -899,7 +905,7 @@ fin:    MOV    r0, r3          <span class="cm">@ retour 64 bits dans R1:R0</spa
     });
     q.querySelectorAll('input.f[data-ans]').forEach(function (inp) { var ok = numOk(inp); mark(inp, ok); total++; if (ok) good++; });
     q.querySelectorAll('input.t[data-text]').forEach(function (inp) {
-      var ok = inp.value.trim() === inp.dataset.text; mark(inp, ok); total++; if (ok) good++;
+      var ok = inp.value.replace(/\s+/g, '') === inp.dataset.text; mark(inp, ok); total++; if (ok) good++;
     });
     var pwm = q.querySelectorAll('input[data-group="pwm"]');
     if (pwm.length) {
@@ -998,6 +1004,72 @@ fin:    MOV    r0, r3          <span class="cm">@ retour 64 bits dans R1:R0</spa
     window.open('https://claude.ai/new?q=' + encodeURIComponent(short), '_blank', 'noopener');
     toast('Claude s\'ouvre dans un nouvel onglet. Le texte complet est aussi copié : si la boîte est vide, colle avec Ctrl+V puis Entrée.');
   }
+
+
+  /* ---------- exporter mes réponses ---------- */
+  function cleanTxt(el) { var c = el.cloneNode(true); c.querySelectorAll('.sigle').forEach(function (x) { x.remove(); }); return c.textContent.replace(/\s+/g, ' ').trim(); }
+  function exportAll() {
+    var nOk = 0, nBad = 0, nVide = 0, nCode = 0, body = [];
+    function tag(v, ok) { if (!v) { nVide++; return '[VIDE]'; } if (ok) { nOk++; return '[JUSTE]'; } nBad++; return '[FAUX]'; }
+    questions.forEach(function (q) {
+      body.push('== ' + q.querySelector('h3').innerText.replace(/\s+/g, ' ').trim() + ' ==');
+      q.querySelectorAll('ul.mc').forEach(function (ul) {
+        var ans = ul.dataset.ans.split(',').map(Number), mine = [], good = [], ok = true;
+        ul.querySelectorAll('li').forEach(function (li, i) {
+          var c = li.querySelector('input').checked, s = ans.indexOf(i) >= 0;
+          var lt = li.querySelector('.lt'), lab = (lt ? lt.textContent + ' : ' : '') + cleanTxt(li).replace(/^[A-F](?=\S)/, ''); if (c) mine.push(lab); if (s) good.push(lab); if (c !== s) ok = false;
+        });
+        body.push((ul.dataset.label ? ul.dataset.label + ' ' : '') + tag(mine.length, ok) + ' ma réponse = ' + (mine.length ? mine.join(' ; ') : '(aucune)') + (ok ? '' : '  |  bonne réponse = ' + good.join(' ; ')));
+      });
+      q.querySelectorAll('input.f[data-ans]').forEach(function (inp) {
+        var v = inp.value.trim(), ok = numOk(inp);
+        body.push((inp.dataset.label || 'case') + ' ' + tag(v, ok) + ' ma réponse = ' + (v || '(vide)') + (ok ? '' : '  |  attendu = ' + inp.dataset.ans));
+      });
+      q.querySelectorAll('input.t[data-text]').forEach(function (inp) {
+        var v = inp.value.trim(), ok = inp.value.replace(/\s+/g, '') === inp.dataset.text;
+        body.push((inp.dataset.label || 'case') + ' ' + tag(v, ok) + ' ma réponse = ' + (v || '(vide)') + (ok ? '' : '  |  attendu = ' + inp.dataset.text));
+      });
+      var pwm = q.querySelectorAll('input[data-group="pwm"]');
+      if (pwm.length) {
+        var p = parseNum(pwm[0].value), a = parseNum(pwm[1].value), c = parseNum(pwm[2].value);
+        var okF = Number.isInteger(p) && Number.isInteger(a) && p >= 0 && a >= 0 && p <= 65535 && a <= 65535 && (p + 1) * (a + 1) === 84000;
+        var okC = okF && Math.abs(c - 0.3 * (a + 1)) < 1e-6;
+        var v = pwm[0].value.trim() || pwm[1].value.trim();
+        body.push('a) PSC, ARR, CCR ' + tag(v, okF && okC) + ' ma réponse = PSC ' + (pwm[0].value || '?') + ', ARR ' + (pwm[1].value || '?') + ', CCR ' + (pwm[2].value || '?') + ((okF && okC) ? '' : '  |  attendu : (PSC+1)(ARR+1) = 84000 et CCR = 0,3(ARR+1), ex. 83 / 999 / 300'));
+      }
+      q.querySelectorAll('textarea').forEach(function (ta) {
+        var v = ta.value.trim(); if (v) nCode++;
+        body.push((ta.dataset.label || 'réponse') + ' ' + (v ? '[À CORRIGER PAR CLAUDE]' : '[VIDE]') + ' :' + (v ? '\n' + v : ' (vide)'));
+      });
+      body.push('');
+    });
+    var head = ['EXAMEN PRATIQUE ' + KEY.match(/examen(\d+)/)[1] + ' ELE3312 : mes réponses (' + new Date().toLocaleString('fr-CA') + ')',
+      'Bilan automatique : ' + nOk + ' justes, ' + nBad + ' fausses, ' + nVide + ' vides, ' + nCode + ' réponses de code ou de texte à corriger.',
+      'Consigne pour Claude : analyse mes erreurs, regroupe-les par concept, ajoute la formule ou la méthode qui me manquait dans ma feuille de notes, et fais un document de révision pour les gros concepts ratés.', ''];
+    var all = head.concat(body).join('\n');
+    var ov = document.getElementById('exportov');
+    ov.querySelector('textarea').value = all;
+    ov.style.display = 'flex';
+    copyExport();
+  }
+  function copyExport() {
+    var ta = document.querySelector('#exportov textarea');
+    ta.focus(); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(function () { ok = true; }).catch(function () {});
+    document.getElementById('exportmsg').textContent = 'Texte copié. Colle-le (Ctrl+V) dans la conversation avec Claude. Si rien ne se colle, le texte est déjà sélectionné : fais Ctrl+C.';
+  }
+  (function () {
+    var ov = document.createElement('div'); ov.id = 'exportov';
+    ov.innerHTML = '<div class="exbox"><h3>Mes réponses exportées</h3><p id="exportmsg" class="note"></p><textarea readonly></textarea><div class="bar"><button class="chk" id="excopy">Copier de nouveau</button><button id="exclose">Fermer</button></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('excopy').onclick = copyExport;
+    document.getElementById('exclose').onclick = function () { ov.style.display = 'none'; };
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.style.display = 'none'; });
+    document.getElementById('exportbtn').onclick = exportAll;
+    var fin = document.getElementById('bilan');
+    if (fin) { var b = document.createElement('button'); b.className = 'chk'; b.textContent = 'Exporter mes réponses pour Claude'; b.onclick = exportAll; fin.parentNode.appendChild(b); }
+  })();
 
   /* ---------- chrono ---------- */
   var left = parseInt(store.get(KEY + 'clock') || '9000', 10), running = false, h = null;
