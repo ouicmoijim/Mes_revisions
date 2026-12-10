@@ -126,12 +126,29 @@
   .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
   table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
   table.lexique.voc td:first-child { color: #bfe8e6; }
+  /* Ma note (outils/ajouter_note_examen.py) */
+  .mynote { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px; padding: 2px 10px; border: 1px solid #3d3352; border-left: 3px solid #8f74c4; border-radius: 6px; background: #1c1826; color: #ddd6ec; font-size: .88rem; }
+  .mynote b { color: #e6dcfa; }
+  .mynote input.mn { font: inherit; font-family: ui-monospace, Consolas, monospace; width: 56px; background: var(--codebg); color: var(--ink); border: 1px solid #5a4a80; border-radius: 5px; padding: 1px 6px; }
+  .mynote input.mn.ok { background: #241d38; border-color: #8f74c4; }
+  .mynote input.mn.miss { border-style: dashed; border-color: var(--bad); }
+  #score { display: none; }
+  #notetop { margin-left: auto; font-size: .9rem; color: #cfc4ec; padding: 2px 12px; border: 1px solid #5a4a80; border-radius: 14px; background: #1f1a2c; white-space: nowrap; }
+  #notetop b { font-family: ui-monospace, Consolas, monospace; color: var(--good); font-size: 1.05rem; }
+  #notetop.bump { animation: notebump .5s ease; }
+  @keyframes notebump { 0% { transform: scale(1); } 35% { transform: scale(1.2); box-shadow: 0 0 14px rgba(126,231,135,.45); } 100% { transform: scale(1); } }
+  .toolbar #clock { margin-left: 4px; }
+  .flypts { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; font-weight: 700; font-family: ui-monospace, Consolas, monospace; padding: 2px 10px; border-radius: 12px; background: #13261a; border: 1px solid #2f6b3f; color: #7ee787; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .flypts.neg { background: #2a1616; border-color: #7a3a36; color: #ff8b80; }
+  #notefinale { margin-top: 8px; font-size: 1.05rem; color: #e6dcfa; }
+  #notefinale b { font-size: 1.25rem; color: var(--good); }
 </style>
 </head>
 <body>
 <div class="toolbar">
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Examen pratique 2 › <span id="cur">Début</span></span>
   <span id="score">Points vérifiés : 0</span>
+  <span id="notetop">Ma note : <b id="notenum">0</b> / 64</span>
   <span id="clock">150:00</span>
   <button id="startbtn">Démarrer le chrono</button>
   <button id="exportbtn">Exporter mes réponses</button>
@@ -417,6 +434,7 @@
   <div class="lbl">c) Ton code C :</div>
   <textarea class="code" data-label="c) code C" placeholder="void set_systick_period_us(uint32_t us)&#10;{&#10;&#10;}"></textarea>
   <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 4)"> / 4</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
     <p><strong>a)</strong> 84 coups par µs → 500 µs = 42 000 coups → LOAD = <strong>41 999</strong>.</p>
     <p><strong>b)</strong> LOAD max = 2<sup>24</sup> − 1 = 16 777 215 → période max = 2<sup>24</sup> / 84 MHz = 16 777 216 / 84 µs ≈ <strong>199 729 µs</strong> (environ 0,2 s).</p>
@@ -454,6 +472,7 @@
   <div class="lbl">d) Ta réponse :</div>
   <textarea class="write" data-label="d) ARPE"></textarea>
   <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 4)"> / 4</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
     <p><strong>a)</strong> f = 84 000 000 / ((0 + 1)(65535 + 1)) = 84 000 000 / 65 536 ≈ <strong>1281,7 Hz</strong> (assez rapide pour que l'œil ne voie pas le clignotement).</p>
     <p><strong>b)</strong> Mode 1 : rapport = CCR / (ARR + 1) → CCR = 0,25 × 65 536 = <strong>16 384</strong>.</p>
@@ -485,6 +504,7 @@
   <div class="lbl">d) Ton code C :</div>
   <textarea class="code" data-label="d) code C" placeholder="int16_t mul_q14(int16_t a, int16_t b)&#10;{&#10;&#10;}"></textarea>
   <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
     <p><strong>a)</strong> × 2<sup>14</sup> = × 16 384. a : 1,5 × 16 384 = 24 576 = <strong><code>0x6000</code></strong>. b : −0,75 × 16 384 = −12 288 → 65 536 − 12 288 = 53 248 = <strong><code>0xD000</code></strong>.</p>
     <p><strong>b)</strong> 24 576 × (−12 288) = −301 989 888. Comme 301 989 888 = <code>0x12000000</code>, en <span class="vt voc" tabindex="0" data-t="complément à 2">complément à 2<span class="vtip">codage des entiers signés : le bit de poids fort vaut −2<sup>N−1</sup> ; pour changer le signe : inverser tous les bits puis ajouter 1</span></span> sur 32 bits : <code>0x100000000 − 0x12000000</code> = <strong><code>0xEE000000</code></strong>. Format : Q1.14 × Q1.14 → <strong>Q3.28</strong>. Valeur : −301 989 888 / 2<sup>28</sup> = <strong>−1,125</strong> (= 1,5 × −0,75, ça se vérifie).</p>
@@ -569,6 +589,7 @@ bool Compteur::avancer(int n) {
   <div class="lbl">c) Ton code assembleur :</div>
   <textarea class="code" data-label="c) code assembleur" placeholder="_ZN...:&#10;    @ R0 = this, R1 = n&#10;"></textarea>
   <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 7)"> / 7</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
     <p><strong>a)</strong> <code>pas</code> (2 octets) à 0 ; <code>actif</code> (1 octet) à 2 ; 1 octet de <span class="vt voc" tabindex="0" data-t="padding">padding<span class="vtip">octets vides ajoutés par le compilateur pour que chaque attribut commence à une adresse alignée</span></span> (3) ; <code>valeur</code> à 4 (multiple de 4) ; <code>limite</code> à 8 ; fin à 12, déjà multiple de 4 : sizeof = <strong>12</strong>.</p>
     <p><strong>b)</strong> <code>8Compteur</code> (8 lettres), <code>7avancer</code> (7 lettres), paramètre <code>int</code> = <code>i</code> : <strong><code>_ZN8Compteur7avancerEi</code></strong>.</p>
@@ -623,6 +644,7 @@ fin:    MOV    r0, r3
   <div class="lbl">b) Ta réponse :</div>
   <textarea class="write" data-label="b) int8_t et post-incrément"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 4)"> / 4</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
     <p><strong>a)</strong> R0 = pointeur sur des octets non signés (LDRB), R1 = compteur décrémenté jusqu'à 0, R2 = seuil, R3 = résultat. <code>HI</code> = « plus grand, non signé ».</p>
 <pre><code>uint32_t f(const uint8_t *t, uint32_t n, uint8_t seuil)
@@ -779,6 +801,7 @@ fin:    MOV    r0, r3
   </div>
   <textarea class="write" data-label="b) lien callback C vers objet C++"></textarea>
   <div class="bar"><button class="chk">Vérifier</button><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 3)"> / 3</div>
   <details class="sol"><summary>Corrigé détaillé (réponse type)</summary><div class="solbody">
     <p><strong>a) C.</strong> Au reset, le processeur lit le <span class="vt" tabindex="0" data-t="SP">SP<span class="vtip"><i>Stack Pointer</i> : pointeur de pile (registre R13)</span></span> initial à l'adresse 0 et saute à <code>Reset_Handler</code> (adresse 4), qui initialise la <span class="vt" tabindex="0" data-t="RAM">RAM<span class="vtip"><i>Random Access Memory</i> : mémoire vive, où sont les variables</span></span> puis appelle <code>main()</code>. <code>main.c</code> configure l'horloge et les périphériques (code généré), puis appelle <code>cpp_main()</code>, qui crée l'objet <code>Game</code> et lance la boucle infinie <code>Game::run()</code>.</p>
     <p><strong>b)</strong> La HAL appelle des fonctions C au nom fixe ; on définit donc ces callbacks dans le code C++ avec <code>extern "C"</code>, ce qui supprime le <span class="vt voc" tabindex="0" data-t="nom décoré (name mangling)">name mangling<span class="vtip">nom que le compilateur C++ donne à une fonction pour coder sa classe et les types de ses paramètres (ex. <code>_ZN5Point4moveEii</code>)</span></span> pour que le <span class="vt voc" tabindex="0" data-t="linker">linker<span class="vtip">éditeur de liens : assemble les fichiers compilés et remplace chaque nom de fonction par son adresse</span></span> les trouve. Le constructeur de la classe pilote enregistre son adresse dans un pointeur statique (<code>activeX = <span class="vt voc" tabindex="0" data-t="this">this<span class="vtip">pointeur caché vers l'objet sur lequel la méthode est appelée ; passé dans R0</span></span></code>). Le callback se contente alors d'appeler la méthode de l'objet à travers ce pointeur (par exemple <code>activeUart-&gt;onReceive()</code>), ce qui fait entrer l'interruption dans le monde C++.</p>
@@ -791,6 +814,8 @@ fin:    MOV    r0, r3
 <div class="box exam"><strong>Bilan</strong>
 <p>Pour chaque question ratée, clique sur son lien <em>Pour revoir cette matière</em>, relis seulement cette section, puis refais la question avec <em>Recommencer</em>. Reporte l'erreur dans la case « Mes erreurs à moi » de ta feuille de notes.</p>
 <p id="bilan" class="note"></p>
+<p><button class="chk" id="finalbtn">Calculer ma note finale</button></p>
+<div id="notefinale"></div>
 </div>
 
 
@@ -1031,7 +1056,7 @@ fin:    MOV    r0, r3
       res.className = 'res' + (good === total ? ' good' : '');
       res.textContent = good + ' / ' + total + ' éléments corrects' + (hasManual ? ' (le code ou le texte se corrige avec le corrigé ou avec Claude)' : ' : ' + autoPts + ' / ' + pts + ' points');
     }
-    if (!hasManual) { earned[q.id] = autoPts; updateScore(); }
+    if (!hasManual) { earned[q.id] = autoPts; updateScore(); document.dispatchEvent(new CustomEvent('note:auto', { detail: { q: q, pts: autoPts } })); }
   }
   function updateScore() {
     var s = 0, max = 0;
@@ -1059,7 +1084,7 @@ fin:    MOV    r0, r3
       q.querySelectorAll('li').forEach(function (li) { li.classList.remove('ok', 'miss'); });
       q.querySelectorAll('details').forEach(function (d) { d.open = false; });
       var r = q.querySelector('.res'); if (r) { r.textContent = ''; r.className = 'res'; }
-      delete earned[q.id]; updateScore();
+      delete earned[q.id]; updateScore(); document.dispatchEvent(new CustomEvent('note:auto', { detail: { q: q, pts: null } }));
     };
     var chk = q.querySelector('button.chk');
     if (chk) chk.onclick = function () { check(q); };
@@ -1149,6 +1174,7 @@ fin:    MOV    r0, r3
         var v = ta.value.trim(); if (v) nCode++;
         body.push((ta.dataset.label || 'réponse') + ' ' + (v ? '[À CORRIGER PAR CLAUDE]' : '[VIDE]') + ' :' + (v ? '\n' + v : ' (vide)'));
       });
+      var mn = q.querySelector('input.mn'); if (mn) body.push('Ma note selon Claude : ' + (mn.value.trim() || '(pas encore notée)') + ' / ' + q.dataset.pts);
       body.push('');
     });
     var head = ['EXAMEN PRATIQUE ' + KEY.match(/examen(\d+)/)[1] + ' ELE3312 : mes réponses (' + new Date().toLocaleString('fr-CA') + ')',
@@ -1222,6 +1248,104 @@ fin:    MOV    r0, r3
   document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
   document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
   window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+<script>
+/* Ma note : compteur animé (outils/ajouter_note_examen.py) */
+(function () {
+  var TOTAL = 64;
+  var num = document.getElementById('notenum'), top = document.getElementById('notetop');
+  var qs = Array.prototype.slice.call(document.querySelectorAll('section.q'));
+  var auto = {}, man = {}, shown = 0, landed = 0, animH = null, queue = 0;
+  function fmt(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function total() { var s = 0, k; for (k in auto) s += auto[k]; for (k in man) s += man[k]; return Math.round(s * 10) / 10; }
+  function countTo(target) {
+    var from = shown, t0 = performance.now(), dur = Math.min(1500, 400 + Math.abs(target - from) * 140);
+    cancelAnimationFrame(animH);
+    (function step(t) {
+      var k = Math.min(1, Math.max(0, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
+      shown = from + (target - from) * e; num.textContent = fmt(shown);
+      if (k < 1) animH = requestAnimationFrame(step); else { shown = target; num.textContent = fmt(target); }
+    })(t0);
+    clearTimeout(countTo.safe);
+    countTo.safe = setTimeout(function () { cancelAnimationFrame(animH); shown = target; num.textContent = fmt(target); }, dur + 80);
+    top.classList.remove('bump'); void top.offsetWidth; top.classList.add('bump');
+  }
+  function fly(fromEl, delta) {
+    delta = Math.round(delta * 10) / 10;
+    if (!delta) return;
+    var r = fromEl.getBoundingClientRect(), d = num.getBoundingClientRect();
+    var onScreen = r.bottom > 0 && r.top < innerHeight && r.width > 0;
+    var chip = document.createElement('div');
+    chip.className = 'flypts' + (delta < 0 ? ' neg' : '');
+    chip.textContent = (delta > 0 ? '+' : '−') + fmt(Math.abs(delta));
+    document.body.appendChild(chip);
+    var w = chip.offsetWidth, h = chip.offsetHeight;
+    var x0 = (onScreen ? r.left + r.width / 2 : innerWidth / 2) - w / 2, y0 = (onScreen ? r.top : innerHeight - 60) - h;
+    var x1 = d.left + d.width / 2 - w / 2, y1 = d.top + d.height / 2 - h / 2;
+    var mx = (x0 + x1) / 2, my = Math.max(10, Math.min(y0, y1) - 140);
+    var delay = queue * 150; queue++;
+    setTimeout(function () { queue = Math.max(0, queue - 1); }, delay + 150);
+    var a = chip.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(.5)', opacity: 0 },
+      { transform: 'translate(' + x0 + 'px,' + (y0 - 34) + 'px) scale(1.35)', opacity: 1, offset: .2 },
+      { transform: 'translate(' + mx + 'px,' + my + 'px) scale(1.1)', opacity: 1, offset: .6 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.75)', opacity: .95 }
+    ], { duration: 1000, delay: delay, easing: 'ease-in-out', fill: 'both' });
+    var done = false;
+    function land() { if (done) return; done = true; chip.remove(); landed = Math.round((landed + delta) * 10) / 10; countTo(landed); }
+    a.onfinish = land;
+    setTimeout(land, delay + 1100);   /* secours si l'animation ne se joue pas (onglet en arrière-plan) */
+  }
+  function setNow() { landed = total(); shown = landed; num.textContent = fmt(landed); }
+
+  /* points des cases corrigées automatiquement (envoyés par le moteur de l'examen) */
+  document.addEventListener('note:auto', function (e) {
+    var q = e.detail.q, old = auto[q.id] || 0, nv = e.detail.pts;
+    if (nv === null || nv === undefined) delete auto[q.id]; else auto[q.id] = nv;
+    fly(q.querySelector('.res') || q, (auto[q.id] || 0) - old);
+  });
+
+  /* notes écrites dans les petites cases « Ma note » */
+  qs.forEach(function (q) {
+    var i = q.querySelector('input.mn'); if (!i) return;
+    var max = parseFloat(q.dataset.pts), tmr = null;
+    function read() {
+      var raw = i.value.trim().replace(',', '.'); if (!raw) return null;
+      var v = Number(raw); return (isNaN(v) || v < 0 || v > max) ? NaN : v;
+    }
+    function apply(anim) {
+      var v = read(), old = man[q.id] || 0;
+      i.classList.remove('ok', 'miss'); i.title = '';
+      if (v === null) delete man[q.id];
+      else if (isNaN(v)) { delete man[q.id]; i.classList.add('miss'); i.title = 'Entre un nombre entre 0 et ' + max; }
+      else { man[q.id] = v; i.classList.add('ok'); }
+      if (anim) fly(i, (man[q.id] || 0) - old); else setNow();
+    }
+    i.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { apply(true); }, 700); });
+    i.addEventListener('change', function () { clearTimeout(tmr); apply(true); });
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); apply(true); } });
+    q.querySelectorAll('.bar button').forEach(function (b) {
+      if (b.textContent === 'Recommencer') b.addEventListener('click', function () { clearTimeout(tmr); apply(true); });
+    });
+    if (i.value) apply(false);
+  });
+  setNow();
+
+  /* bilan final */
+  var fb = document.getElementById('finalbtn');
+  if (fb) fb.onclick = function () {
+    qs.forEach(function (q) { if (!q.querySelector('textarea')) { var b = q.querySelector('button.chk'); if (b) b.click(); } });
+    var miss = [];
+    qs.forEach(function (q) {
+      var notee = q.querySelector('input.mn') ? man[q.id] !== undefined : auto[q.id] !== undefined;
+      if (!notee) miss.push((q.dataset.title || q.id).split(' ')[0]);
+    });
+    var s = total();
+    document.getElementById('notefinale').innerHTML = '<b>Ma note : ' + fmt(s) + ' / ' + TOTAL + '</b> (' + fmt(s / TOTAL * 100) + ' %)' +
+      (miss.length ? '<br>Pas encore notées (comptées 0) : ' + miss.join(', ') + '. Pour chacune : « Demander à Claude si ma réponse est bonne », puis écris sa note dans la petite case « Ma note ».'
+                   : '<br>Toutes les questions sont notées.');
+  };
 })();
 </script>
 </body>

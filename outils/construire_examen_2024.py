@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Construit 1_mes_documents/examen_final_2024.html : l'examen final d'automne 2024
-(ELE3312_final_2024.pdf, 16 questions, 95 points) réécrit au format des examens
+(ELE3312_final_2024.pdf, 16 questions, 90 points) réécrit au format des examens
 pratiques : cases à remplir, correction automatique, corrigé détaillé, explication
 de la démarche, liens « Pour revoir cette matière ».
 
@@ -750,14 +750,14 @@ PAGE = '''<!DOCTYPE html>
 <main>
 
 <h1>Ancien examen final : automne 2024</h1>
-<div class="byline">ELE3312 – Microcontrôleurs et applications · examen réel de décembre 2024 sur Moodle Examen · durée 150 minutes · 16 questions · 95 points</div>
+<div class="byline">ELE3312 – Microcontrôleurs et applications · examen réel de décembre 2024 sur Moodle Examen · durée 150 minutes · 16 questions · 90 points</div>
 
 <div class="reperes">
   <h2>Repères</h2>
   <div class="map"><span>1 Interruptions</span><span>2 Décimaux</span><span>3 C++ et asm</span><span>4 Timers</span><span>5 Convertisseurs</span><span>6 Communication</span><span>7 Labos et Pac-Man</span></div>
   <p><strong>Ce que c'est :</strong> le vrai examen final de l'automne 2024, recopié question par question (énoncés, codes, cases) et complété par un corrigé détaillé, une explication de la démarche et des liens vers la matière. C'est le meilleur indicateur de ton examen : même professeur, même format.</p>
-  <p><strong>Ce qu'il contient :</strong> beaucoup d'assembleur ⇄ C (Q1 à Q5 : 30 points sur 95), des calculs (Q6 à Q10 : ADC, UART, virgule fixe, flottant, SIMD) et 6 questions rédigées sur les laboratoires et Pac-Man (Q11 à Q16, 30 points). Les labos 2024 ont des numéros différents des tiens, mais la matière (bouton, GPIO, clavier, SysTick, ultrason, DMA) est la même.</p>
-  <p><strong>Comment l'utiliser :</strong> démarre le chrono et fais tout l'examen dans les conditions réelles. <em>Vérifier</em> corrige les cases de calcul et les listes ; pour le code et le texte, ouvre le <em>Corrigé détaillé</em> ou utilise <em>Demander à Claude si ma réponse est bonne</em>. À la fin, <em>Exporter mes réponses</em> et colle le texte dans la conversation.</p>
+  <p><strong>Ce qu'il contient :</strong> beaucoup d'assembleur ⇄ C (Q1 à Q5 : 30 points sur 90), des calculs (Q6 à Q10 : ADC, UART, virgule fixe, flottant, SIMD) et 6 questions rédigées sur les laboratoires et Pac-Man (Q11 à Q16, 30 points). Les labos 2024 ont des numéros différents des tiens, mais la matière (bouton, GPIO, clavier, SysTick, ultrason, DMA) est la même.</p>
+  <p><strong>Comment l'utiliser :</strong> démarre le chrono et fais tout l'examen dans les conditions réelles. <em>Vérifier</em> corrige les cases de calcul et les listes ; pour le code et le texte, utilise <em>Demander à Claude si ma réponse est bonne</em> et écris la note qu'il te donne dans la petite case <em>Ma note</em> (ton total s'affiche en haut, à côté du chrono). En bas de la page, <em>Calculer ma note finale</em> fait le bilan. À la fin, <em>Exporter mes réponses</em> et colle le texte dans la conversation.</p>
   <div class="toc"><div>''' + TOC + '''</div></div>
   <p class="note"><button id="resetall">Tout effacer et recommencer l'examen</button></p>
 </div>

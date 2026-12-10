@@ -375,6 +375,84 @@ def drawing_svg(anim, width=None, height=None, vb=None):
     return '<svg class="draw" viewBox="%s"%s%s>%s</svg>' % (VB_FULL, sz, a, drawing(anim))
 
 
+# ---------------------------------------------------------------- CARTE 12 : les instructions assembleur (tableau)
+# (demandé le 10 déc. 2026 à partir du résumé du jeu d'instructions ; instructions rares ignorées)
+# x = Operand2 : #imm8, Rm, ou Rm décalé (Rm, LSL #n) ; mot = 32 bits
+ASM = [
+    ('Calcul', [
+        ('MOV Rd, x', 'Rd = x'),
+        ('MVN Rd, x', 'Rd = ~x (NON bit à bit)'),
+        ('MOVT Rd, #k16', '16 bits du haut = k, le bas reste'),
+        ('LDR Rd, =k', 'constante / adresse 32 b (pseudo)'),
+        ('ADD · SUB', 'Rd = Rn + x · Rn − x'),
+        ('RSB Rd, Rn, x', 'Rd = x − Rn (#0 → −Rn)'),
+        ('ADC · SBC', '+ / − avec la retenue C (64 b)'),
+        ('MUL Rd, Rn, Rm', '32 bits bas de Rn·Rm'),
+        ('MLA · MLS', 'Ra + Rn·Rm · Ra − Rn·Rm'),
+        ('UMULL · SMULL', 'Lo, Hi = Rn·Rm sur 64 b (u / s)'),
+        ('UDIV · SDIV', 'Rn / Rm entier (÷0 → 0)'),
+        ('suffixe S', 'ADDS… : met à jour NZCV'),
+    ]),
+    ('Bits et tests', [
+        ('AND', 'garder des bits (masque)'),
+        ('ORR', 'mettre des bits à 1'),
+        ('EOR', 'inverser des bits'),
+        ('BIC Rd, Rn, x', 'mettre à 0 les bits de x'),
+        ('LSL #n', '× 2^n'),
+        ('LSR #n', '÷ 2^n non signé (entre des 0)'),
+        ('ASR #n', '÷ 2^n signé (garde le signe)'),
+        ('ROR #n', 'rotation à droite'),
+        ('CMP Rn, x', 'Rn − x → flags seulement'),
+        ('CMN Rn, x', 'Rn + x → flags seulement'),
+        ('TST Rn, x', 'Rn AND x → flags (bit à 1 ? NE)'),
+        ('TEQ Rn, x', 'Rn EOR x → flags (égaux ? EQ)'),
+    ]),
+    ('Mémoire et sauts', [
+        ('LDR · STR', 'lire · écrire un mot (32 b)'),
+        ('LDRH · LDRSH · STRH', '16 b (non signé · signé)'),
+        ('LDRB · LDRSB · STRB', '8 b (non signé · signé)'),
+        ('[Rn, #k]', 'adresse Rn + k, Rn inchangé'),
+        ('[Rn, #k]!', 'Rn += k, puis accès'),
+        ('[Rn], #k', 'accès, puis Rn += k (boucle)'),
+        ('[Rn, Rm, LSL #2]', 'Rn + 4·Rm (tableau d\'int)'),
+        ('PUSH {…}', 'SP −= 4·n ; petit reg → petite adr.'),
+        ('POP {…, PC}', 'restaure + retour'),
+        ('B · Bcc', 'saut · saut si condition'),
+        ('BL f', 'LR = retour, saut à f (appel)'),
+        ('BX LR · BLX Rm', 'retour · appel par pointeur'),
+    ]),
+]
+ASM_COND = ('<b>EQ</b> Z=1 · <b>NE</b> Z=0 &nbsp;|&nbsp; <i>non signé :</i> <b>HS</b> ≥ · <b>LO</b> &lt; · <b>HI</b> &gt; · <b>LS</b> ≤'
+            ' &nbsp;|&nbsp; <i>signé :</i> <b>GE</b> ≥ · <b>LT</b> &lt; · <b>GT</b> &gt; · <b>LE</b> ≤'
+            ' &nbsp;|&nbsp; <b>MI</b> &lt;0 · <b>PL</b> ≥0 · <b>VS</b> débord.')
+
+
+def asm_cell(hl_attr=''):
+    cols = ''
+    for titre, rows in ASM:
+        cols += ('<table class="asm"><tr><th colspan="2">%s</th></tr>' % titre
+                 + ''.join('<tr><td>%s</td><td>%s</td></tr>' % (a, b) for a, b in rows) + '</table>')
+    return ('<div class="mcell t-cpp asmcell"%s><div class="asmh"><b>12 · Instructions assembleur</b>'
+            '<span>x = #imm8 · Rm · Rm, LSL #n</span></div><div class="asmg">%s</div>'
+            '<div class="asmc"><b>Bcc</b> &nbsp;%s</div></div>' % (hl_attr, cols, ASM_COND))
+
+
+# ---------------------------------------------------------------- MES ERREURS (examens pratiques)
+# remplies à partir des exports d'examen (10 déc. 2026, examen pratique 2 : A1 A3 A4 A5 A8 A9 A10)
+ERREURS = {
+    'recto': [
+        '<b>SysTick</b> : coups = f·T = 84 000 → <b>LOAD = 83 999</b> (toujours −1)',
+        '<b>PRIMASK = 1</b> → passent encore : <b>NMI, HardFault</b> (priorité fixe)',
+        '<b>IEEE signe</b> : x &gt; 0 → S = 0 → hex commence par 0-7 (0x41…) ; 0xC1… = négatif',
+        '<b>Qm.n plage</b> : −2^m … <b>2^m − 2^−n</b> · Q7.8 : −128 … 127,996 (jamais 128)',
+    ],
+    'verso': [
+        '<b>Timer</b> : f/(PSC+1) → f_cnt, puis (ARR+1)/f_cnt → T · 84 M/8400 = 10 kHz ; 10 000/10 k = <b>1 s</b>',
+        '<b>Input capture</b> : front sur la broche → <b>CNT copié dans CCR</b> + flag CCxIF (CNT continue) · compare = sortie',
+        '<b>ADC</b> : prendre le <b>Vref de l\'énoncé</b> (pas 3,3 V) → LSB = Vref/(2^N−1) → D = Vin/LSB',
+    ]}
+
+
 # ---------------------------------------------------------------- PAGES DE LA FEUILLE
 def sheet(face, pid, hl=False):
     if face == 'recto':
@@ -388,9 +466,13 @@ def sheet(face, pid, hl=False):
     for k, i in enumerate(ids):
         svg, _ = mindmap(B[i])
         body += '<div class="mcell %s"%s>%s</div>' % (B[i]['cls'], ' data-hl="%d"' % (first + k) if hl else '', svg)
+    if face == 'verso':
+        body += asm_cell(' data-hl="%d"' % (first + len(ids)) if hl else '')
+        first += 1
     body += ('<div class="mcell mine%s"%s><b>Mes erreurs à moi</b> <i>(à remplir pendant les examens pratiques)</i>'
              % (' half' if face == 'recto' else '', ' data-hl="%d"' % (first + len(ids)) if hl else '')
-             + '<div class="lnv"></div>' * 12 + '</div>')
+             + ''.join('<div class="lnv err">%s</div>' % e for e in ERREURS[face])
+             + '<div class="lnv"></div>' * ((12 if face == 'recto' else 6) - len(ERREURS[face])) + '</div>')
     body += '</div>'
     return '<div class="sheet" id="%s">%s</div>' % (pid, body)
 
@@ -459,7 +541,7 @@ def page_map(x, title, zones, s_):
 rz = [(6, 30, 238, 108, 'v', 'Dessin : la puce'), (6, 142, 117, 78, 'v', '1 Interruptions'), (127, 142, 117, 78, 'v', '2 Pile'),
       (6, 224, 117, 78, 'r', '3 Virgule fixe'), (127, 224, 117, 78, 'r', '4 Flottant'), (6, 306, 117, 36, 'q', '11 Généraux'), (127, 306, 117, 36, 'q', 'Mes erreurs')]
 vz = [(6, 30, 117, 92, 'b', '5 C++ ⇄ asm'), (127, 30, 117, 92, 'g', '6 Timers'), (6, 126, 117, 92, 'y', '7 DAC ADC'), (127, 126, 117, 92, 'c', '8 Comm.'),
-      (6, 222, 117, 84, 'o', '9 Pac-Man'), (127, 222, 117, 84, 'q', '10 Réflexes'), (6, 310, 238, 32, 'q', 'Mes erreurs')]
+      (6, 222, 117, 84, 'o', '9 Pac-Man'), (127, 222, 117, 84, 'q', '10 Réflexes'), (6, 310, 238, 22, 'b', '12 Instructions asm'), (6, 335, 238, 9, 'q', '')]
 g = page_map(0, 'RECTO : le cœur', rz, 1) + page_map(280, 'VERSO : autour', vz, 2)
 S.append(slide(3, 'Plan de la feuille',
     head('Organisation', 'Le plan : un dessin et dix cartes', 'savoir où chercher en 5 secondes.')
@@ -553,7 +635,7 @@ S = [slide(0, 'Introduction',
          'recopier à la main la feuille permise à l\'examen (lettre, recto-verso).')
     + '<div class="content"><div style="display:grid;grid-template-columns:540px 1fr;gap:28px">'
     '<div><svg viewBox="0 0 540 352" width="540" height="352">' + page_map(0, 'RECTO : le cœur', rz, 0) + page_map(280, 'VERSO : autour', vz, 0) + '</svg></div>'
-    '<div><div class="card y"><div class="ct">Contenu</div><p>1 dessin de la puce<br>11 cartes mentales : mots clés, formules, recettes en flèches (la 11 : besoins généraux, tailles des types)</p></div>'
+    '<div><div class="card y"><div class="ct">Contenu</div><p>1 dessin de la puce<br>11 cartes mentales : mots clés, formules, recettes en flèches (la 11 : besoins généraux, tailles des types)<br>12 : tableau des instructions assembleur</p></div>'
     '<div class="card g"><div class="ct">À faire</div><p>Recopier à la main · une couleur par thème<br>Remplir « Mes erreurs à moi » pendant les examens pratiques</p></div>'
     '<div class="card b"><div class="ct">Navigation</div><p><span class="key">→</span> diapo suivante : recto, puis verso<br><span class="key">Z</span> agrandir la page</p></div></div>'
     '</div></div>')]
@@ -575,6 +657,7 @@ S.append(page_slide('verso', 'pg-verso', [
     'Carte 8 : communication.',
     'Carte 9 : Pac-Man et labos.',
     'Carte 10 : réflexes d\'examen.',
+    'Carte 12 : les instructions assembleur et les conditions Bcc.',
     'La place libre : tes propres erreurs (C++, périphériques).'], 'Verso'))
 
 EXTRA = r'''
@@ -593,13 +676,26 @@ svg .mmg.hl .mmb{stroke:#f2cc60;stroke-width:2.2}
 .drawzone{border-radius:6px;margin-bottom:6px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .mgrid.r{height:670px;grid-template-rows:auto auto 1fr}
-.mgrid.v{height:1012px;grid-template-rows:auto auto auto 1fr}
+.mgrid.v{height:1012px;grid-template-rows:auto auto auto auto 1fr}
+.asmcell{grid-column:span 2;padding:4px 7px;border-color:#3d6a9c;background:#111a26}
+.asmh{display:flex;justify-content:space-between;align-items:baseline;color:#9fc4ea;font-size:9px;margin-bottom:3px}
+.asmh b{color:#6cb6ff;font-size:11px}
+.asmg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+table.asm{border-collapse:collapse;width:100%;font-size:8.6px;line-height:1.25}
+table.asm th{text-align:left;color:#6cb6ff;font-size:9.2px;border-bottom:1px solid #3d6a9c;padding:0 2px 1px}
+table.asm td{padding:1px 2px;border-bottom:1px solid #1f2b3a;color:#cfe3f7;vertical-align:top}
+table.asm td:first-child{font-family:ui-monospace,Consolas,monospace;color:#f6e3a8;white-space:nowrap;padding-right:6px;font-weight:600}
+.asmc{margin-top:4px;padding-top:3px;border-top:1px solid #3d6a9c;color:#cfe3f7;font-size:8.6px}
+.asmc b{color:#f6e3a8;font-family:ui-monospace,Consolas,monospace}
+.asmc i{color:#9fc4ea}
 .mcell{border-radius:6px;border:1px solid #2c323d;background:#151821b0;padding:3px}
 .mcell svg{display:block;width:100%;height:auto}
 .mcell.mine{grid-column:span 2;overflow:hidden;padding:5px 8px;border:1px dashed #6b7280;background:transparent;color:#e3e6eb;font-size:10px}
 .mcell.mine i{color:#8b94a3}
 .mcell.mine.half{grid-column:span 1}
 .lnv{border-bottom:1px dashed #3a4250;height:18px}
+.lnv.err{height:auto;min-height:18px;padding:3px 0 2px 10px;font-size:9.4px;color:#ffd2cc;border-left:2px solid #ff8b80;line-height:1.3}
+.lnv.err b{color:#ffb4ab}
 .t-int{border-color:#6b4f99}.t-num{border-color:#8a3a36}.t-cpp{border-color:#3d6a9c}.t-tim{border-color:#2f6b3f}
 .t-conv{border-color:#8a7430}.t-com{border-color:#2f7c84}.t-lab{border-color:#9a6a30}.t-qcm{border-color:#4a5263}
 /* ---- diapos recto / verso ---- */

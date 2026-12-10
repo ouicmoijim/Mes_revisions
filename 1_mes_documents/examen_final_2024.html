@@ -130,12 +130,29 @@
   .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
   table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
   table.lexique.voc td:first-child { color: #bfe8e6; }
+  /* Ma note (outils/ajouter_note_examen.py) */
+  .mynote { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px; padding: 2px 10px; border: 1px solid #3d3352; border-left: 3px solid #8f74c4; border-radius: 6px; background: #1c1826; color: #ddd6ec; font-size: .88rem; }
+  .mynote b { color: #e6dcfa; }
+  .mynote input.mn { font: inherit; font-family: ui-monospace, Consolas, monospace; width: 56px; background: var(--codebg); color: var(--ink); border: 1px solid #5a4a80; border-radius: 5px; padding: 1px 6px; }
+  .mynote input.mn.ok { background: #241d38; border-color: #8f74c4; }
+  .mynote input.mn.miss { border-style: dashed; border-color: var(--bad); }
+  #score { display: none; }
+  #notetop { margin-left: auto; font-size: .9rem; color: #cfc4ec; padding: 2px 12px; border: 1px solid #5a4a80; border-radius: 14px; background: #1f1a2c; white-space: nowrap; }
+  #notetop b { font-family: ui-monospace, Consolas, monospace; color: var(--good); font-size: 1.05rem; }
+  #notetop.bump { animation: notebump .5s ease; }
+  @keyframes notebump { 0% { transform: scale(1); } 35% { transform: scale(1.2); box-shadow: 0 0 14px rgba(126,231,135,.45); } 100% { transform: scale(1); } }
+  .toolbar #clock { margin-left: 4px; }
+  .flypts { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; font-weight: 700; font-family: ui-monospace, Consolas, monospace; padding: 2px 10px; border-radius: 12px; background: #13261a; border: 1px solid #2f6b3f; color: #7ee787; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .flypts.neg { background: #2a1616; border-color: #7a3a36; color: #ff8b80; }
+  #notefinale { margin-top: 8px; font-size: 1.05rem; color: #e6dcfa; }
+  #notefinale b { font-size: 1.25rem; color: var(--good); }
 </style>
 </head>
 <body>
 <div class="toolbar">
   <span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Ancien examen final 2024 › <span id="cur">Début</span></span>
   <span id="score">Points vérifiés : 0</span>
+  <span id="notetop">Ma note : <b id="notenum">0</b> / 90</span>
   <span id="clock">150:00</span>
   <button id="startbtn">Démarrer le chrono</button>
   <button id="exportbtn">Exporter mes réponses</button>
@@ -143,15 +160,15 @@
 <main>
 
 <h1>Ancien examen final : automne 2024</h1>
-<div class="byline">ELE3312 – Microcontrôleurs et applications · examen réel de décembre 2024 sur Moodle Examen · durée 150 minutes · 16 questions · 95 points</div>
+<div class="byline">ELE3312 – Microcontrôleurs et applications · examen réel de décembre 2024 sur Moodle Examen · durée 150 minutes · 16 questions · 90 points</div>
 <p class="vtnote">Mots surlignés : passe la souris dessus (sans cliquer) pour voir une explication rapide. <span class="vt" tabindex="0" data-t="Violet">violet<span class="vtip">un sigle (abréviation) : son nom anglais complet et ce qu'il veut dire</span></span> = sigle, <span class="vt voc" tabindex="0" data-t="Turquoise">turquoise<span class="vtip">un mot de vocabulaire important du cours</span></span> = vocabulaire. Chaque mot est surligné à sa première apparition dans chaque question. Tout est regroupé dans le <a href="#lexique">lexique</a> à la fin.</p>
 
 <div class="reperes">
   <h2>Repères</h2>
   <div class="map"><span>1 Interruptions</span><span>2 Décimaux</span><span>3 C++ et asm</span><span>4 Timers</span><span>5 Convertisseurs</span><span>6 Communication</span><span>7 Labos et Pac-Man</span></div>
   <p><strong>Ce que c'est :</strong> le vrai examen final de l'automne 2024, recopié question par question (énoncés, codes, cases) et complété par un corrigé détaillé, une explication de la démarche et des liens vers la matière. C'est le meilleur indicateur de ton examen : même professeur, même format.</p>
-  <p><strong>Ce qu'il contient :</strong> beaucoup d'assembleur ⇄ C (Q1 à Q5 : 30 points sur 95), des calculs (Q6 à Q10 : <span class="vt" tabindex="0" data-t="ADC">ADC<span class="vtip"><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</span></span>, <span class="vt" tabindex="0" data-t="UART">UART<span class="vtip"><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</span></span>, virgule fixe, flottant, <span class="vt" tabindex="0" data-t="SIMD">SIMD<span class="vtip"><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</span></span>) et 6 questions rédigées sur les laboratoires et Pac-Man (Q11 à Q16, 30 points). Les labos 2024 ont des numéros différents des tiens, mais la matière (bouton, <span class="vt" tabindex="0" data-t="GPIO">GPIO<span class="vtip"><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</span></span>, clavier, <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span>, ultrason, <span class="vt" tabindex="0" data-t="DMA">DMA<span class="vtip"><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</span></span>) est la même.</p>
-  <p><strong>Comment l'utiliser :</strong> démarre le chrono et fais tout l'examen dans les conditions réelles. <em>Vérifier</em> corrige les cases de calcul et les listes ; pour le code et le texte, ouvre le <em>Corrigé détaillé</em> ou utilise <em>Demander à Claude si ma réponse est bonne</em>. À la fin, <em>Exporter mes réponses</em> et colle le texte dans la conversation.</p>
+  <p><strong>Ce qu'il contient :</strong> beaucoup d'assembleur ⇄ C (Q1 à Q5 : 30 points sur 90), des calculs (Q6 à Q10 : <span class="vt" tabindex="0" data-t="ADC">ADC<span class="vtip"><i>Analog-to-Digital Converter</i> : convertisseur analogique → numérique, mesure une tension et la transforme en nombre</span></span>, <span class="vt" tabindex="0" data-t="UART">UART<span class="vtip"><i>Universal Asynchronous Receiver-Transmitter</i> : liaison série sans horloge partagée (fils TX et RX)</span></span>, virgule fixe, flottant, <span class="vt" tabindex="0" data-t="SIMD">SIMD<span class="vtip"><i>Single Instruction, Multiple Data</i> : une instruction qui traite plusieurs petites valeurs à la fois</span></span>) et 6 questions rédigées sur les laboratoires et Pac-Man (Q11 à Q16, 30 points). Les labos 2024 ont des numéros différents des tiens, mais la matière (bouton, <span class="vt" tabindex="0" data-t="GPIO">GPIO<span class="vtip"><i>General-Purpose Input/Output</i> : les broches d'entrée/sortie numériques (ports A, B, C…)</span></span>, clavier, <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span>, ultrason, <span class="vt" tabindex="0" data-t="DMA">DMA<span class="vtip"><i>Direct Memory Access</i> : accès direct à la mémoire, un circuit qui copie des données sans passer par le CPU</span></span>) est la même.</p>
+  <p><strong>Comment l'utiliser :</strong> démarre le chrono et fais tout l'examen dans les conditions réelles. <em>Vérifier</em> corrige les cases de calcul et les listes ; pour le code et le texte, utilise <em>Demander à Claude si ma réponse est bonne</em> et écris la note qu'il te donne dans la petite case <em>Ma note</em> (ton total s'affiche en haut, à côté du chrono). En bas de la page, <em>Calculer ma note finale</em> fait le bilan. À la fin, <em>Exporter mes réponses</em> et colle le texte dans la conversation.</p>
   <div class="toc"><div><a href="#q1">Q1</a> commenter l'assembleur (8) · <a href="#q2">Q2</a> retrouver le C (8) · <a href="#q3">Q3</a> appel de Final (2) · <a href="#q4">Q4</a> variables et registres (6) · <a href="#q5">Q5</a> instructions et C (6) · <a href="#q6">Q6</a> ADC SAR (6) · <a href="#q7">Q7</a> baud rate (6) · <a href="#q8">Q8</a> virgule fixe (6) · <a href="#q9">Q9</a> flottant 16 bits (7) · <a href="#q10">Q10</a> SIMD 8 bits (5) · <a href="#q11">Q11</a> labo : bouton (5) · <a href="#q12">Q12</a> labo : asm (5) · <a href="#q13">Q13</a> labo : clavier (5) · <a href="#q14">Q14</a> labo : SysTick (5) · <a href="#q15">Q15</a> ultrason (5) · <a href="#q16">Q16</a> polling / IT / DMA (5)</div></div>
   <p class="note"><button id="resetall">Tout effacer et recommencer l'examen</button></p>
 </div>
@@ -252,6 +269,7 @@
 0x08000424 4638      MOV     r0,r7             ; 
 0x08000426 E8BD8FF0  POP     {r4-r11,pc}</textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 8)"> / 8</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
 <pre><code>PUSH  {r4-r11,lr}        ; sp(r13) = sp − 36 : sauvegarde r4-r11 et lr (9 registres × 4 octets)
@@ -360,6 +378,7 @@ int Final(int Tab[], int width, int height) {
     return ...;
 }</textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 8)"> / 8</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
 <pre><code>int Match(int a, int b, int c) {
@@ -802,6 +821,7 @@ while (1) {    //EXP1
   <div class="lbl">c) pourquoi ça ne marche pas</div><textarea class="write" data-label="c) pourquoi ça ne marche pas"></textarea>
   <div class="lbl">d) amélioration</div><textarea class="write" data-label="d) amélioration"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> Un compteur binaire de 0 à 15 affiché sur 4 <span class="vt" tabindex="0" data-t="DEL">DEL<span class="vtip">diode électroluminescente (LED en anglais)</span></span> branchées au port C : il avance de 1 à chaque appui sur le bouton INPUT0, puis revient à 0 après 15.</p>
@@ -857,6 +877,7 @@ fct_count   PROC
   <div class="lbl">b) EXP6</div><textarea class="write" data-label="b) EXP6"></textarea>
   <div class="lbl">c) Ton code C pour la boucle du main :</div><textarea class="code" data-label="c) boucle du main" style="min-height:120px"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> Une fonction en assembleur, appelée depuis le C, qui affiche la valeur d'un compteur sur les <span class="vt" tabindex="0" data-t="DEL">DEL<span class="vtip">diode électroluminescente (LED en anglais)</span></span> du port C, incrémente ce compteur, puis attend 1 seconde. Appelée en boucle, elle fait un compteur qui avance d'une unité par seconde.</p>
@@ -915,6 +936,7 @@ while (1) {
   <div class="lbl">b) EXP6</div><textarea class="write" data-label="b) EXP6"></textarea>
   <div class="lbl">c) configuration des 8 GPIO</div><textarea class="write" data-label="c) configuration des 8 GPIO"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> Balayer le clavier matriciel 4 × 4 : la fonction renvoie le numéro (0 à 15) de la touche enfoncée, ou −1 si aucune touche n'est enfoncée, et attend que la touche soit relâchée.</p>
@@ -967,6 +989,7 @@ void HAL_SYSTICK_Callback(void) {
   <div class="lbl">c) quand et par qui</div><textarea class="write" data-label="c) quand et par qui"></textarea>
   <div class="lbl">d) Ton code C (commenté) :</div><textarea class="code" data-label="d) boucle du main" style="min-height:200px"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> Une machine à états cadencée par le <span class="vt voc" tabindex="0" data-t="SysTick">SysTick<span class="vtip"><i>System Tick timer</i> : décompteur de 24 bits intégré au cœur ARM, qui donne une interruption régulière (toutes les 1 ms dans Pac-Man)</span></span> (1 ms) : on reste 10 s dans l'état x, puis 2 s dans l'état y, puis 5 s dans l'état z, et on recommence (comme un feu de circulation vert, jaune, rouge). À chaque changement d'état, le callback lève un flag pour prévenir le main.</p>
@@ -1008,6 +1031,7 @@ void HAL_SYSTICK_Callback(void) {
   <div class="lbl">d) quand le timer atteint ARR</div><textarea class="write" data-label="d) quand le timer atteint ARR"></textarea>
   <div class="lbl">e) routines d'interruption</div><textarea class="write" data-label="e) routines d&#x27;interruption"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> TRIG : impulsion d'au moins 10 µs envoyée au capteur pour lancer une mesure. ECHO : impulsion renvoyée par le capteur, dont la largeur est le temps d'aller-retour du son. Distance = v<sub>son</sub> × Δt / 2 (dans Pac-Man : 0,034 × Δt(µs) / 2 cm).</p>
@@ -1038,6 +1062,7 @@ void HAL_SYSTICK_Callback(void) {
   <div class="lbl">d) avantage du DMA</div><textarea class="write" data-label="d) avantage du DMA"></textarea>
   <div class="lbl">e) DMA pour envoyer, interruptions pour recevoir</div><textarea class="write" data-label="e) DMA pour envoyer, interruptions pour recevoir"></textarea>
   <div class="bar"><button class="ask">Demander à Claude si ma réponse est bonne</button><span class="res"></span></div>
+  <div class="mynote"><b>Ma note :</b><input class="mn" inputmode="decimal" data-label="ma note" title="Écris la note donnée par Claude (0 à 5)"> / 5</div>
   <details class="sol"><summary>Corrigé détaillé</summary><div class="solbody">
 
     <p><strong>a)</strong> Le <span class="vt" tabindex="0" data-t="CPU">CPU<span class="vtip"><i>Central Processing Unit</i> : le processeur, la partie qui exécute les instructions</span></span> boucle en lisant un flag d'état du périphérique : en lecture, il attend <span class="vt" tabindex="0" data-t="RXNE">RXNE<span class="vtip"><i>Receive data register Not Empty</i> : un octet reçu attend d'être lu</span></span> (une donnée est arrivée) puis lit le registre de données ; en écriture, il attend <span class="vt" tabindex="0" data-t="TXE">TXE<span class="vtip"><i>Transmit data register Empty</i> : on peut écrire l'octet suivant</span></span> (le registre d'envoi est libre) puis écrit l'octet suivant. Pendant l'attente, le CPU ne fait rien d'autre.</p>
@@ -1056,6 +1081,8 @@ void HAL_SYSTICK_Callback(void) {
 <div class="box exam"><strong>Bilan</strong>
 <p>Pour chaque question ratée, clique sur son lien <em>Pour revoir cette matière</em>, relis seulement cette section, puis refais la question avec <em>Recommencer</em>. Reporte l'erreur dans la case « Mes erreurs à moi » de ta feuille de notes.</p>
 <p id="bilan" class="note"></p>
+<p><button class="chk" id="finalbtn">Calculer ma note finale</button></p>
+<div id="notefinale"></div>
 </div>
 
 
@@ -1237,7 +1264,7 @@ void HAL_SYSTICK_Callback(void) {
       res.className = 'res' + (good === total ? ' good' : '');
       res.textContent = good + ' / ' + total + ' éléments corrects' + (hasManual ? ' (le code ou le texte se corrige avec le corrigé ou avec Claude)' : ' : ' + autoPts + ' / ' + pts + ' points');
     }
-    if (!hasManual) { earned[q.id] = autoPts; updateScore(); }
+    if (!hasManual) { earned[q.id] = autoPts; updateScore(); document.dispatchEvent(new CustomEvent('note:auto', { detail: { q: q, pts: autoPts } })); }
   }
   function updateScore() {
     var s = 0, max = 0;
@@ -1265,7 +1292,7 @@ void HAL_SYSTICK_Callback(void) {
       q.querySelectorAll('li').forEach(function (li) { li.classList.remove('ok', 'miss'); });
       q.querySelectorAll('details').forEach(function (d) { d.open = false; });
       var r = q.querySelector('.res'); if (r) { r.textContent = ''; r.className = 'res'; }
-      delete earned[q.id]; updateScore();
+      delete earned[q.id]; updateScore(); document.dispatchEvent(new CustomEvent('note:auto', { detail: { q: q, pts: null } }));
     };
     var chk = q.querySelector('button.chk');
     if (chk) chk.onclick = function () { check(q); };
@@ -1360,6 +1387,7 @@ void HAL_SYSTICK_Callback(void) {
         var v = ta.value.trim(); if (v === ta.defaultValue.trim()) v = ''; if (v) nCode++;
         body.push((ta.dataset.label || 'réponse') + ' ' + (v ? '[À CORRIGER PAR CLAUDE]' : '[VIDE]') + ' :' + (v ? '\n' + v : ' (vide)'));
       });
+      var mn = q.querySelector('input.mn'); if (mn) body.push('Ma note selon Claude : ' + (mn.value.trim() || '(pas encore notée)') + ' / ' + q.dataset.pts);
       body.push('');
     });
     var head = ['ANCIEN EXAMEN FINAL 2024 ELE3312 : mes réponses (' + new Date().toLocaleString('fr-CA') + ')',
@@ -1433,6 +1461,104 @@ void HAL_SYSTICK_Callback(void) {
   document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
   document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
   window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+<script>
+/* Ma note : compteur animé (outils/ajouter_note_examen.py) */
+(function () {
+  var TOTAL = 90;
+  var num = document.getElementById('notenum'), top = document.getElementById('notetop');
+  var qs = Array.prototype.slice.call(document.querySelectorAll('section.q'));
+  var auto = {}, man = {}, shown = 0, landed = 0, animH = null, queue = 0;
+  function fmt(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  function total() { var s = 0, k; for (k in auto) s += auto[k]; for (k in man) s += man[k]; return Math.round(s * 10) / 10; }
+  function countTo(target) {
+    var from = shown, t0 = performance.now(), dur = Math.min(1500, 400 + Math.abs(target - from) * 140);
+    cancelAnimationFrame(animH);
+    (function step(t) {
+      var k = Math.min(1, Math.max(0, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3);
+      shown = from + (target - from) * e; num.textContent = fmt(shown);
+      if (k < 1) animH = requestAnimationFrame(step); else { shown = target; num.textContent = fmt(target); }
+    })(t0);
+    clearTimeout(countTo.safe);
+    countTo.safe = setTimeout(function () { cancelAnimationFrame(animH); shown = target; num.textContent = fmt(target); }, dur + 80);
+    top.classList.remove('bump'); void top.offsetWidth; top.classList.add('bump');
+  }
+  function fly(fromEl, delta) {
+    delta = Math.round(delta * 10) / 10;
+    if (!delta) return;
+    var r = fromEl.getBoundingClientRect(), d = num.getBoundingClientRect();
+    var onScreen = r.bottom > 0 && r.top < innerHeight && r.width > 0;
+    var chip = document.createElement('div');
+    chip.className = 'flypts' + (delta < 0 ? ' neg' : '');
+    chip.textContent = (delta > 0 ? '+' : '−') + fmt(Math.abs(delta));
+    document.body.appendChild(chip);
+    var w = chip.offsetWidth, h = chip.offsetHeight;
+    var x0 = (onScreen ? r.left + r.width / 2 : innerWidth / 2) - w / 2, y0 = (onScreen ? r.top : innerHeight - 60) - h;
+    var x1 = d.left + d.width / 2 - w / 2, y1 = d.top + d.height / 2 - h / 2;
+    var mx = (x0 + x1) / 2, my = Math.max(10, Math.min(y0, y1) - 140);
+    var delay = queue * 150; queue++;
+    setTimeout(function () { queue = Math.max(0, queue - 1); }, delay + 150);
+    var a = chip.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(.5)', opacity: 0 },
+      { transform: 'translate(' + x0 + 'px,' + (y0 - 34) + 'px) scale(1.35)', opacity: 1, offset: .2 },
+      { transform: 'translate(' + mx + 'px,' + my + 'px) scale(1.1)', opacity: 1, offset: .6 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(.75)', opacity: .95 }
+    ], { duration: 1000, delay: delay, easing: 'ease-in-out', fill: 'both' });
+    var done = false;
+    function land() { if (done) return; done = true; chip.remove(); landed = Math.round((landed + delta) * 10) / 10; countTo(landed); }
+    a.onfinish = land;
+    setTimeout(land, delay + 1100);   /* secours si l'animation ne se joue pas (onglet en arrière-plan) */
+  }
+  function setNow() { landed = total(); shown = landed; num.textContent = fmt(landed); }
+
+  /* points des cases corrigées automatiquement (envoyés par le moteur de l'examen) */
+  document.addEventListener('note:auto', function (e) {
+    var q = e.detail.q, old = auto[q.id] || 0, nv = e.detail.pts;
+    if (nv === null || nv === undefined) delete auto[q.id]; else auto[q.id] = nv;
+    fly(q.querySelector('.res') || q, (auto[q.id] || 0) - old);
+  });
+
+  /* notes écrites dans les petites cases « Ma note » */
+  qs.forEach(function (q) {
+    var i = q.querySelector('input.mn'); if (!i) return;
+    var max = parseFloat(q.dataset.pts), tmr = null;
+    function read() {
+      var raw = i.value.trim().replace(',', '.'); if (!raw) return null;
+      var v = Number(raw); return (isNaN(v) || v < 0 || v > max) ? NaN : v;
+    }
+    function apply(anim) {
+      var v = read(), old = man[q.id] || 0;
+      i.classList.remove('ok', 'miss'); i.title = '';
+      if (v === null) delete man[q.id];
+      else if (isNaN(v)) { delete man[q.id]; i.classList.add('miss'); i.title = 'Entre un nombre entre 0 et ' + max; }
+      else { man[q.id] = v; i.classList.add('ok'); }
+      if (anim) fly(i, (man[q.id] || 0) - old); else setNow();
+    }
+    i.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { apply(true); }, 700); });
+    i.addEventListener('change', function () { clearTimeout(tmr); apply(true); });
+    i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(tmr); apply(true); } });
+    q.querySelectorAll('.bar button').forEach(function (b) {
+      if (b.textContent === 'Recommencer') b.addEventListener('click', function () { clearTimeout(tmr); apply(true); });
+    });
+    if (i.value) apply(false);
+  });
+  setNow();
+
+  /* bilan final */
+  var fb = document.getElementById('finalbtn');
+  if (fb) fb.onclick = function () {
+    qs.forEach(function (q) { if (!q.querySelector('textarea')) { var b = q.querySelector('button.chk'); if (b) b.click(); } });
+    var miss = [];
+    qs.forEach(function (q) {
+      var notee = q.querySelector('input.mn') ? man[q.id] !== undefined : auto[q.id] !== undefined;
+      if (!notee) miss.push((q.dataset.title || q.id).split(' ')[0]);
+    });
+    var s = total();
+    document.getElementById('notefinale').innerHTML = '<b>Ma note : ' + fmt(s) + ' / ' + TOTAL + '</b> (' + fmt(s / TOTAL * 100) + ' %)' +
+      (miss.length ? '<br>Pas encore notées (comptées 0) : ' + miss.join(', ') + '. Pour chacune : « Demander à Claude si ma réponse est bonne », puis écris sa note dans la petite case « Ma note ».'
+                   : '<br>Toutes les questions sont notées.');
+  };
 })();
 </script>
 </body>
