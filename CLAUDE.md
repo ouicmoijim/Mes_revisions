@@ -22,7 +22,7 @@
 | `exercices/` | `exercices_ch6/7/8_*.html`, `examen_formatif_final_corrige.html` |
 | `outils/` | `diapo_commun.py` (diaporamas), `doc_commun.py` (documents : CSS + moteur du gabarit, tolérance numérique data-tol), `construire_diaporama_*.py`, `construire_exercices.py`, `construire_examen_formatif.py` |
 
-**Git** : dépôt public `github.com/ouicmoijim/Mes_revisions`. Commit et push seulement sur demande. Ne jamais publier les documents du prof. `examen_formatif_final_corrige.html` recopie l'énoncé du prof : demander avant de le pousser sur le dépôt public.
+**Git** : branche `ELE3400-electrotechnique` du dépôt public `github.com/ouicmoijim/Mes_revisions`. À chaque nouvelle branche de cours, adapter les README (ligne du cours dans le tableau du README de `main` + `README.md` propre au cours sur sa branche). Commit et push seulement sur demande. Ne jamais publier les documents du prof. `examen_formatif_final_corrige.html` recopie l'énoncé du prof : demander avant de le pousser sur le dépôt public.
 
 ## Notation du cours
 
