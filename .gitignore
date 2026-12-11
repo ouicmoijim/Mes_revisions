@@ -1,0 +1,9 @@
+# Contenu du cours (professeur) : gardé en local seulement, le dépôt est public
+notes du prof/
+
+# Fichiers locaux
+.claude/settings.local.json
+__pycache__/
+*.log
+.DS_Store
+*~

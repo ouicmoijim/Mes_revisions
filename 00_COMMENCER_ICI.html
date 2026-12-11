@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3400 – Commencer ici</title>
+<style>
+:root{--bg:#0f1115;--fg:#e3e6eb;--mu:#9aa4b2;--b:#6cb6ff;--g:#7ee787;--y:#f2cc60;--v:#d2a8ff;--r:#ff8b80;--o:#ffa657}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans","Segoe UI",system-ui,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:36px 26px 60px}
+.kick{color:var(--b);font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+h1{margin:4px 0 6px;font-size:32px}
+h2{margin:34px 0 12px;font-size:21px;color:#cfe3f7}
+p.lead{color:var(--mu);margin:0 0 20px}
+.card{border:1px solid #2c323d;border-left:4px solid var(--b);background:#13202f;border-radius:10px;padding:14px 18px;margin:12px 0}
+.card.g{border-left-color:var(--g);background:#122117}.card.y{border-left-color:var(--y);background:#221d0f}
+.card.r{border-left-color:var(--r);background:#2a1715}.card.v{border-left-color:var(--v);background:#1e1829}
+.card h3{margin:0 0 6px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+a.deck{display:block;text-decoration:none;color:var(--fg);border:1px solid #2c323d;border-radius:12px;padding:16px 18px;background:#161a21;transition:border-color .2s,transform .2s}
+a.deck:hover{border-color:var(--b);transform:translateY(-2px)}
+a.deck .n{font-size:13px;color:var(--mu)}
+a.deck .t{font-size:18px;font-weight:600;margin:2px 0 6px}
+a.deck .d{font-size:14px;color:#c4cad3}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:20px;margin-top:8px;border:1px solid}
+.tag.ex{color:var(--g);border-color:#2f6b3a;background:#122117}
+.tag.no{color:var(--r);border-color:#7a3a35;background:#2a1715}
+kbd{border:1px solid #4a5263;border-radius:5px;padding:0 6px;background:#1a1d24;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+code{font-family:ui-monospace,Consolas,monospace;color:var(--y)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:1px solid #2c323d;padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#1a1d24;color:#cfe3f7}
+</style>
+</head>
+<body>
+<main>
+<div class="kick">ELE3400 · Électrotechnique · Polytechnique Montréal · automne 2026</div>
+<h1>Commencer ici</h1>
+<p class="lead">Diaporamas, exercices et examen formatif corrigé pour l'examen final du <b>samedi 19 décembre 2026</b>. Chaque fichier s'ouvre dans le navigateur, hors ligne.</p>
+
+<div class="card y"><h3>Matière de l'examen final (selon l'aide-mémoire)</h3>
+<p>Chapitre 3 section 5 (transformateur monophasé), chapitres 4, 5, 7 et 8. <b>Le chapitre 6 (machine à courant continu) n'est pas couvert par l'aide-mémoire</b> : son diaporama reste utile pour comprendre le ch. 7, mais passe-le en dernier si le temps manque.</p></div>
+
+<h2>Ordre d'étude conseillé</h2>
+<div class="grid">
+<a class="deck" href="résumés%20Diaporama/diaporama_ch1-5_revision.html"><div class="n">Diaporama 1 · 14 diapos</div><div class="t">Révision des chapitres 1 à 5</div><div class="d">Phaseurs et puissances, méthodes d'analyse, magnétisme et transformateur monophasé (Kapp, essais, régulation, rendement), triphasé équilibré et déséquilibré, composantes symétriques.</div><span class="tag ex">ch. 3 (sect. 5), 4, 5 à l'examen</span></a>
+<a class="deck" href="résumés%20Diaporama/diaporama_ch7_machine_asynchrone.html"><div class="n">Diaporama 7 · 15 diapos</div><div class="t">Machine asynchrone</div><div class="d">Champ tournant, glissement, couple-vitesse, bilan de puissance, schéma équivalent, essais, démarrage, V/f, machine synchrone en bref.</div><span class="tag ex">à l'examen</span></a>
+<a class="deck" href="résumés%20Diaporama/diaporama_ch8_transformateurs_triphases.html"><div class="n">Diaporama 8 · 15 diapos</div><div class="t">Transformateurs triphasés</div><div class="d">Banc et noyau à trois colonnes, couplages, m et m<sub>g</sub>, indice horaire (méthode en quatre étapes), installation et Boucherot, pertes.</div><span class="tag ex">à l'examen</span></a>
+<a class="deck" href="résumés%20Diaporama/diaporama_ch6_machine_cc.html"><div class="n">Diaporama 6 · 18 diapos</div><div class="t">Machine à courant continu</div><div class="d">Rails de Laplace, collecteur, E = kΦω, modes d'excitation, bilan, moteurs shunt et série, réglage, démarrage, freinage, génératrice shunt.</div><span class="tag no">pas à l'examen final</span></a>
+</div>
+
+<h2>Exercices et examen</h2>
+<div class="grid">
+<a class="deck" href="exercices/exercices_ch7_machine_asynchrone.html"><div class="n">Exercices 7 · compréhension, 3 problèmes courts, 1 problème d'examen</div><div class="t">Machine asynchrone</div><div class="d">Relier, QCM, ordre du bilan, classement des pertes, vrai ou faux ; plaque, glissement et couple, démarrages ; problème complet avec le schéma en L (35 min).</div><span class="tag ex">à l'examen</span></a>
+<a class="deck" href="exercices/exercices_ch8_transformateurs_triphases.html"><div class="n">Exercices 8 · compréhension, 3 problèmes courts, 1 problème d'examen</div><div class="t">Transformateurs triphasés</div><div class="d">Désignation, m et m<sub>g</sub>, parité et calcul de l'indice horaire ; Yd, angle de la BT, banc et rendement ; installation complète Dyn1 (35 min).</div><span class="tag ex">à l'examen</span></a>
+<a class="deck" href="exercices/exercices_ch6_machine_cc.html"><div class="n">Exercices 6 · compréhension, 3 problèmes courts, 1 problème d'examen</div><div class="t">Machine à courant continu</div><div class="d">Relations E et T, modes, shunt et série ; moteur, génératrice, démarrage ; problème complet de moteur shunt (30 min).</div><span class="tag no">pas à l'examen final</span></a>
+<a class="deck" href="exercices/examen_formatif_final_corrige.html"><div class="n">Examen formatif · 5 problèmes · 100 points · 2 h 30</div><div class="t">Examen formatif final, corrigé intégré</div><div class="d">L'examen du professeur recopié avec ses figures, un chrono par problème, des cases auto-corrigées avec compteur de points, et à chaque numéro le corrigé détaillé, l'explication de la démarche et des liens vers les diapos. À faire en dernier, en conditions réelles.</div><span class="tag ex">format de l'examen</span></a>
+</div>
+
+<h2>Comment utiliser les diaporamas</h2>
+<div class="card"><p><kbd>→</kbd> ou <kbd>Espace</kbd> : étape suivante · <kbd>←</kbd> : revenir · <kbd>R</kbd> : recommencer la diapo · les points en bas permettent de sauter à une diapo. L'adresse <code>#5.3</code> ouvre la diapo 5 à l'étape 3.</p>
+<p>Les schémas se construisent étape par étape : lis la légende bleue à chaque étape. Les QCM et les petits calculs acceptent le point ou la virgule, avec une tolérance d'environ 1 %. Chaque diaporama finit par un problème complet, une feuille de notes à recopier (sans exemple chiffré) et un lexique.</p></div>
+
+<h2>Carte du dossier</h2>
+<table>
+<tr><th>Dossier / fichier</th><th>Contenu</th></tr>
+<tr><td><code>00_COMMENCER_ICI.html</code></td><td>Cette page</td></tr>
+<tr><td><code>résumés Diaporama/</code></td><td>Les quatre diaporamas</td></tr>
+<tr><td><code>notes du prof/</code></td><td>Chapitres, aide-mémoire, examen formatif (documents du professeur, jamais sur GitHub)</td></tr>
+<tr><td><code>outils/</code></td><td>Scripts Python qui génèrent les diaporamas (<code>python3 outils/construire_diaporama_ch7.py</code>, etc.)</td></tr>
+<tr><td><code>exercices/</code></td><td>Documents d'exercices ch. 6, 7, 8 et examen formatif corrigé</td></tr>
+</table>
+</main>
+</body>
+</html>
