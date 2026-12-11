@@ -135,6 +135,7 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 - **Une branche par cours** (`SIGLE-sujet`), `main` = index des cours dans son README, `commun-methode` = ce qui est réutilisable (ce document, les gabarits, les outils).
 - **Le dépôt est public** : ne **jamais** ajouter les documents du professeur ni le code des projets de labo (dans le `.gitignore`).
 - Faire un commit et un push **seulement quand je le demande**.
+- **À chaque nouvelle branche de cours, adapter les README** : ajouter la ligne du cours au tableau du README de `main` (cours, branche, session, dossier local) et écrire un `README.md` propre au cours sur sa branche (contenu des dossiers, ce qui n'est pas publié).
 
 ## 10. Démarrer un nouveau cours (checklist pour Claude)
 
