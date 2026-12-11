@@ -9,6 +9,7 @@ La branche `main` sert seulement d'index. **Chaque cours a sa propre branche**, 
 | Cours | Branche | Session | Dossier local |
 |---|---|---|---|
 | ELE3312 – Microcontrôleurs et applications | [`ELE3312-microcontroleur`](../../tree/ELE3312-microcontroleur) | Automne 2026 | `~/Documents/ELE3312` |
+| ELE3400 – Électrotechnique | [`ELE3400-electrotechnique`](../../tree/ELE3400-electrotechnique) | Automne 2026 | `~/Documents/ELE3400` |
 
 Nom des branches : `SIGLE-sujet` (ex. `ELE3312-microcontroleur`).
 
@@ -30,7 +31,7 @@ git add -A && git commit -m "SIGLE : premiers documents"
 git push -u origin SIGLE-sujet
 ```
 
-Puis ajouter une ligne au tableau ci-dessus (sur la branche `main`).
+Puis ajouter une ligne au tableau ci-dessus (sur la branche `main`) : Claude le fait à chaque nouvelle branche de cours, en adaptant aussi ce README si la procédure change.
 
 ## Retrouver un cours sur un autre ordinateur
 
