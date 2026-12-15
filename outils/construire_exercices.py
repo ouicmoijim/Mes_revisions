@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construit les documents d'exercices des ch. 6, 7 et 8 dans exercices/.
+"""Construit les documents d'exercices des ch. 7 et 8 dans exercices/.
 
 Chaque document : 1. questions de compréhension (relier, choix multiple, ordre, classement, vrai/faux, petits calculs),
 2. trois problèmes courts, 3. un problème de type examen (points, chrono, indice et solution par sous-question),
@@ -11,9 +11,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from doc_commun import *  # noqa
 
 DOSSIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'exercices')
-D6 = '../résumés%20Diaporama/diaporama_ch6_machine_cc.html'
-D7 = '../résumés%20Diaporama/diaporama_ch7_machine_asynchrone.html'
-D8 = '../résumés%20Diaporama/diaporama_ch8_transformateurs_triphases.html'
+N3 = '../notes%20de%20cours/notes_ch3_transformateur_monophase.html'
+N4 = '../notes%20de%20cours/notes_ch4_triphase_equilibre.html'
+N5 = '../notes%20de%20cours/notes_ch5_triphase_desequilibre.html'
+N7 = '../notes%20de%20cours/notes_ch7_machine_asynchrone.html'
+N8 = '../notes%20de%20cours/notes_ch8_transformateurs_triphases.html'
 EXAM = 'examen_formatif_final_corrige.html'
 
 
@@ -76,140 +78,8 @@ INTRO = ('Trois étapes, de la plus facile à la plus proche de l\'examen. <b>1.
          'et entre tes résultats dans les cases (point ou virgule, environ 1 % de tolérance). <b>3. Problème de type examen</b> : lance le chrono et fais-le d\'un bloc, comme le jour J. '
          'Tes réponses ne sont pas sauvegardées : « Recommencer toutes les questions » remet tout à zéro.')
 
-# ============================================================================ CH. 6
-SIG6 = {'MCC': 'machine à courant continu', 'f.é.m.': 'force électromotrice : la tension E induite dans l\'induit qui tourne', 'kΦ': 'constante de f.é.m. et de couple (V·s/rad ou N·m/A)'}
 
 
-def ch6():
-    v = lambda k: vt(k, SIG6[k])
-    B = []
-    B.append(entete('Exercices · Ch. 6 · Machine à courant continu',
-                    'ELE3400 · Électrotechnique · Document autonome : tous les énoncés et schémas sont ici',
-                    INTRO,
-                    '<b>Le chapitre 6 n\'est pas dans l\'aide-mémoire de l\'examen final et ne fait pas partie des 5 problèmes de l\'examen formatif.</b> Ces exercices servent à comprendre la ' + v('MCC') +
-                    ' (utile pour la suite et pour les labos) ; si tu manques de temps, priorise les documents des ch. 7 et 8.',
-                    [('s1', 'Compréhension'), ('s2', 'Problèmes courts'), ('s3', 'Problème de type examen'), ('s4', 'Pour ta feuille de notes'), ('s5', 'Liste de contrôle'), ('lexique', 'Lexique')]))
-
-    B.append(head_sec(1, 's1', 'Compréhension', 'vérifier que tu as les relations de base et les comportements des moteurs avant de calculer.',
-                      'relier chaque relation à son sens, reconnaître le mode de fonctionnement et le comportement d\'un moteur shunt ou série.', 2))
-    B.append(match('Relie chaque relation à ce qu\'elle exprime.', [
-        ('E = kΦ ω', 'la ' + v('f.é.m.') + ' est proportionnelle à la vitesse'),
-        ('T<sub>em</sub> = kΦ I<sub>a</sub>', 'le couple est proportionnel au courant d\'induit'),
-        ('V<sub>a</sub> = E + R<sub>a</sub> I<sub>a</sub>', 'loi des mailles de l\'induit en moteur'),
-        ('V<sub>a</sub> = E − R<sub>a</sub> I<sub>a</sub>', 'loi des mailles de l\'induit en génératrice'),
-        ('P<sub>em</sub> = E I<sub>a</sub> = T<sub>em</sub> ω', 'la puissance qui passe de l\'électrique au mécanique'),
-        ('I<sub>L</sub> = I<sub>a</sub> + I<sub>sh</sub>', 'courant absorbé par un moteur shunt')],
-        'Deux relations suffisent pour tout le chapitre : E = kΦω (côté électrique) et T = kΦI<sub>a</sub> (côté mécanique), avec la <b>même</b> constante ' + v('kΦ') +
-        ' quand on travaille en V·s/rad. La loi des mailles change de signe selon le mode : en moteur la source pousse le courant contre E (V<sub>a</sub> &gt; E).'))
-    B.append(mcq('Une MCC branchée sur un réseau continu de 220 V a une f.é.m. E = 226 V. Dans quel mode fonctionne-t-elle ?',
-                 ['Moteur : le réseau lui fournit de la puissance', 'Génératrice : elle renvoie de la puissance au réseau', 'Ni l\'un ni l\'autre : I<sub>a</sub> = 0', 'On ne peut pas savoir sans R<sub>a</sub>'], 1,
-                 'I<sub>a</sub> = (V<sub>a</sub> − E)/R<sub>a</sub> est négatif : le courant sort de la machine par la borne +. Elle débite dans le réseau, c\'est une génératrice (freinage par récupération si elle entraînait une charge). Règle : V<sub>a</sub> &gt; E moteur, V<sub>a</sub> &lt; E génératrice.', first=True))
-    B.append(mcq('Que se passe-t-il si le circuit d\'excitation d\'un moteur shunt est coupé pendant qu\'il tourne à vide ?',
-                 ['Le moteur s\'arrête doucement', 'Le flux chute, la vitesse monte dangereusement (emballement)', 'Le couple devient nul et la vitesse reste la même', 'Le courant d\'induit devient nul'], 1,
-                 'Avec un flux presque nul (rémanent), il faudrait une vitesse énorme pour que E = kΦω rejoigne V<sub>a</sub> : le moteur s\'emballe, et le courant d\'induit grimpe aussi. Même danger pour un moteur série à vide. On ne coupe <b>jamais</b> l\'excitation en marche.'))
-    B.append(mcq('Pour faire tourner un moteur à excitation séparée <b>au-dessus</b> de sa vitesse de base, on :', ['augmente V<sub>a</sub> au-delà de la tension assignée', 'réduit le courant d\'excitation (défluxage)', 'ajoute une résistance en série avec l\'induit', 'augmente le courant d\'excitation'], 1,
-                 'Sous la vitesse de base, on règle V<sub>a</sub> (couple max constant). V<sub>a</sub> ne peut pas dépasser l\'assigné : au-dessus, on réduit Φ. Comme ω = E/kΦ, la vitesse monte ; à courant assigné, le couple disponible baisse (puissance environ constante).'))
-    B.append(order('Remets dans l\'ordre la démarche d\'un problème « moteur shunt à couple utile donné ».', [
-        'T<sub>em</sub> = T<sub>u</sub> + T<sub>c</sub> (ajouter le couple des pertes constantes)', 'I<sub>a</sub> = T<sub>em</sub>/kΦ', 'E = V<sub>a</sub> − R<sub>a</sub> I<sub>a</sub>',
-        'ω = E/kΦ, puis n = 60ω/2π', 'I<sub>L</sub> = I<sub>a</sub> + I<sub>sh</sub>', 'η = T<sub>u</sub> ω/(V<sub>a</sub> I<sub>L</sub>)'],
-        'On part du côté mécanique (le couple) pour trouver le courant, puis on revient au côté électrique pour trouver la f.é.m., donc la vitesse. Le courant absorbé n\'arrive qu\'à la fin : c\'est I<sub>L</sub>, pas I<sub>a</sub>.',
-        ['ω = V<sub>a</sub>/kΦ (sans chute R<sub>a</sub>I<sub>a</sub>)']))
-    B.append(sort('Classe chaque caractéristique selon le moteur qu\'elle décrit le mieux.', ['Moteur shunt', 'Moteur série'], [
-        ('Vitesse presque constante quand la charge varie', 0), ('Couple environ proportionnel à I<sub>a</sub>²', 1), ('Ne doit jamais tourner à vide', 1),
-        ('Flux indépendant du courant d\'induit', 0), ('Très fort couple au démarrage (traction, démarreur)', 1), ('Inducteur en parallèle avec l\'induit', 0)],
-        'Dans le série, le même courant traverse inducteur et induit : Φ ∝ I<sub>a</sub>, donc T ∝ I<sub>a</sub>². À vide, I<sub>a</sub> et Φ deviennent minuscules et la vitesse s\'envole. Le shunt garde un flux fixé par sa tension : sa vitesse ne baisse que de la petite chute R<sub>a</sub>I<sub>a</sub>.'))
-    B.append(grid('Vrai ou faux ?', ['Vrai', 'Faux'], [
-        ('À courant d\'excitation constant, E est proportionnelle à la vitesse.', 0),
-        ('Sans rhéostat de démarrage, le courant au démarrage vaut V<sub>a</sub>/R<sub>a</sub>, souvent plus de 10 fois le courant assigné.', 0),
-        ('Les pertes constantes P<sub>c</sub> regroupent les pertes Joule de l\'induit et de l\'inducteur.', 1),
-        ('Inverser le sens de rotation d\'un moteur shunt : on inverse l\'induit <b>ou</b> l\'inducteur, pas les deux.', 0),
-        ('Une génératrice shunt s\'amorce quelle que soit la résistance de son circuit d\'excitation.', 1)],
-        'P<sub>c</sub> = pertes fer + mécaniques (elles dépendent de la vitesse et du flux, pas du courant d\'induit). La génératrice shunt ne s\'amorce que si R<sub>f</sub> &lt; R<sub>c</sub> (résistance critique) et s\'il reste un flux rémanent. Inverser les deux connexions laisserait le couple dans le même sens.'))
-    B.append(fillq('Petits calculs de tête (3 chiffres significatifs suffisent).', [
-        ('1 500 tr/min en rad/s', '157.08', 0.005), ('E à 1 800 tr/min si E = 200 V à 1 500 tr/min (même excitation)', '240', 0.005),
-        ('kΦ (V·s/rad) si E = 120 V à 100 rad/s', '1.2', 0.01), ('T<sub>em</sub> (N·m) pour kΦ = 1.2 et I<sub>a</sub> = 25 A', '30', 0.01)],
-        'ω = 2π × 1 500/60 = 157.08 rad/s. À flux constant, E ∝ n : 200 × 1 800/1 500 = 240 V. kΦ = E/ω = 1.2 V·s/rad ; c\'est aussi la constante de couple en N·m/A : T = 1.2 × 25 = 30 N·m.'))
-    B.append(revoir([('Diapo 6.5 : E et T', D6 + '#5'), ('Diapo 6.6 : modes', D6 + '#6'), ('Diapo 6.10 : shunt et série', D6 + '#10'), ('Diapo 6.11 : réglage de vitesse', D6 + '#11')]))
-
-    # ---------------- problèmes courts
-    B.append(head_sec(2, 's2', 'Problèmes courts', 'appliquer une ou deux relations dans un contexte chiffré.', 'résoudre chaque problème en moins de 8 minutes.', 3))
-    B.append(probleme('Problème court 1 · Moteur à excitation séparée (6 min)',
-        '<p>Un moteur à excitation séparée de 48 V a kΦ = 0.25 V·s/rad et R<sub>a</sub> = 0.08 Ω. Sous V<sub>a</sub> = 48 V, il absorbe I<sub>a</sub> = 40 A. Calcule a) la f.é.m. E, b) la vitesse en tr/min, c) le couple électromagnétique, d) la puissance électromagnétique.</p>',
-        'Loi des mailles en moteur, puis E = kΦω et T = kΦI<sub>a</sub>.',
-        '<span class="eq">a) E = V<sub>a</sub> − R<sub>a</sub> I<sub>a</sub> = 48 − 0.08 × 40 = 44.8 V\nb) ω = E/kΦ = 44.8/0.25 = 179.2 rad/s → n = 60 × 179.2/2π = 1 711 tr/min\nc) T<sub>em</sub> = kΦ I<sub>a</sub> = 0.25 × 40 = 10 N·m\nd) P<sub>em</sub> = E I<sub>a</sub> = 44.8 × 40 = 1 792 W   (vérif : T ω = 10 × 179.2 = 1 792 W)</span>',
-        [('a) E (V)', '44.8', 0.005), ('b) n (tr/min)', '1711', 0.005), ('c) T<sub>em</sub> (N·m)', '10', 0.01), ('d) P<sub>em</sub> (W)', '1792', 0.01)],
-        'La chute R<sub>a</sub>I<sub>a</sub> (3.2 V) est petite mais pas négligeable : sans elle on trouverait 1 833 tr/min. La vérification P<sub>em</sub> = E I<sub>a</sub> = T ω est un bon réflexe : elle attrape les erreurs d\'unités de kΦ.', 6))
-    B.append(probleme('Problème court 2 · Génératrice à vitesse réduite (7 min)',
-        '<p>Une génératrice à excitation séparée donne E<sub>0</sub> = 240 V à vide à 1 500 tr/min. On la fait tourner à 1 350 tr/min sans changer l\'excitation, et elle débite I<sub>a</sub> = 25 A. R<sub>a</sub> = 0.4 Ω. Calcule a) la f.é.m. E, b) la tension aux bornes V<sub>a</sub>, c) la puissance électromagnétique, d) le couple résistant qu\'elle oppose à son moteur d\'entraînement, e) la puissance livrée à la charge.</p>',
-        'E ∝ n à excitation constante ; en génératrice, la chute R<sub>a</sub>I<sub>a</sub> se <b>retranche</b> de E.',
-        '<span class="eq">a) E = 240 × 1 350/1 500 = 216 V\nb) V<sub>a</sub> = E − R<sub>a</sub> I<sub>a</sub> = 216 − 0.4 × 25 = 206 V\nc) P<sub>em</sub> = E I<sub>a</sub> = 216 × 25 = 5 400 W\nd) ω = 2π × 1 350/60 = 141.37 rad/s → T<sub>em</sub> = 5 400/141.37 = 38.20 N·m\ne) P = V<sub>a</sub> I<sub>a</sub> = 206 × 25 = 5 150 W   (250 W perdus dans R<sub>a</sub>)</span>',
-        [('a) E (V)', '216', 0.005), ('b) V<sub>a</sub> (V)', '206', 0.005), ('c) P<sub>em</sub> (W)', '5400', 0.01), ('d) T<sub>em</sub> (N·m)', '38.20', 0.01), ('e) P (W)', '5150', 0.01)],
-        'En génératrice, E est la « source » et R<sub>a</sub> une chute interne : V<sub>a</sub> &lt; E. Le couple électromagnétique s\'oppose à la rotation : c\'est ce que le moteur d\'entraînement doit vaincre (plus les pertes constantes).', 7))
-    B.append(probleme('Problème court 3 · Rhéostat de démarrage (5 min)',
-        '<p>Un moteur shunt de 220 V a R<sub>a</sub> = 0.5 Ω et un courant d\'induit assigné de 40 A. a) Quel serait le courant d\'induit au démarrage direct ? b) Combien de fois le courant assigné ? c) Quelle résistance R<sub>dém</sub> mettre en série avec l\'induit pour limiter le courant de démarrage à 2 fois l\'assigné ?</p>',
-        'À l\'arrêt, ω = 0 donc E = 0 : seule la résistance limite le courant.',
-        '<span class="eq">a) I<sub>d</sub> = V<sub>a</sub>/R<sub>a</sub> = 220/0.5 = 440 A\nb) 440/40 = 11 fois l\'assigné\nc) R<sub>a</sub> + R<sub>dém</sub> = 220/80 = 2.75 Ω → R<sub>dém</sub> = 2.75 − 0.5 = 2.25 Ω</span>',
-        [('a) I<sub>d</sub> (A)', '440', 0.01), ('b) I<sub>d</sub>/I<sub>n</sub>', '11', 0.01), ('c) R<sub>dém</sub> (Ω)', '2.25', 0.01)],
-        'La f.é.m. est ce qui limite normalement le courant ; elle n\'existe pas à l\'arrêt. On retire ensuite le rhéostat par crans, à mesure que la vitesse (donc E) monte. Ne pas oublier R<sub>a</sub> dans la résistance totale.', 5))
-    B.append(revoir([('Diapo 6.6 : équation de l\'induit', D6 + '#6'), ('Diapo 6.12 : démarrage', D6 + '#12')]))
-
-    # ---------------- problème type examen
-    f = '<svg viewBox="0 0 560 230" width="560">'
-    f += '<path d="M60,40 H500 M60,190 H500" %s/>' % W + T(40, 120, 'V<tspan baseline-shift="sub" font-size="9">a</tspan> = 240 V', 13, 'middle', '#f2cc60')
-    f += '<circle cx="60" cy="40" r="4" fill="#e3e6eb"/><circle cx="60" cy="190" r="4" fill="#e3e6eb"/>' + T(60, 30, '+', 14) + T(60, 212, '−', 14)
-    f += T(110, 30, 'I<tspan baseline-shift="sub" font-size="9">L</tspan> →', 12, fill='#ff8b80')
-    f += '<path d="M200,40 V80 M200,150 V190" %s/>' % W + coil(200, 80, 5, 7, '#d2a8ff', True) + T(185, 120, 'R<tspan baseline-shift="sub" font-size="9">sh</tspan> = 120 Ω', 12, 'end', '#d2a8ff') + T(215, 70, 'I<tspan baseline-shift="sub" font-size="9">sh</tspan> ↓', 11, 'start', '#ff8b80')
-    f += '<path d="M380,40 V60 M380,110 V125 M380,175 V190" %s/>' % W + res(380, 60, 50, '#ffa657', True) + T(398, 90, 'R<tspan baseline-shift="sub" font-size="9">a</tspan> = 0.25 Ω', 12, 'start', '#ffa657')
-    f += '<circle cx="380" cy="150" r="25" fill="#16263a" stroke="#6cb6ff" stroke-width="2"/>' + T(380, 155, 'E', 15, fill='#6cb6ff', weight='700') + T(412, 155, 'induit', 11, 'start', '#9aa4b2') + T(395, 50, 'I<tspan baseline-shift="sub" font-size="9">a</tspan> ↓', 11, 'start', '#ff8b80')
-    f += '</svg>'
-    B.append(head_sec(3, 's3', 'Problème de type examen', 'faire un problème complet de MCC d\'un bloc, en 30 minutes.', 'enchaîner essai à vide, bilan en charge et réglage de vitesse sans regarder la solution.', 4))
-    B.append('<div class="q"><h4>Question no 1 (25 points, maximum 30 minutes)</h4><div class="timer" data-min="30"></div>'
-             '<p>Un moteur shunt est alimenté sous V<sub>a</sub> = 240 V (Figure 1). Résistance d\'induit (balais compris) R<sub>a</sub> = 0.25 Ω ; résistance du circuit shunt R<sub>sh</sub> = 120 Ω. On néglige la réaction d\'induit : le flux ne dépend que du courant shunt. Les pertes constantes P<sub>c</sub> (fer et mécaniques) sont supposées indépendantes de la charge et de la vitesse.</p>'
-             '<p><b>Essai à vide</b> : le moteur absorbe I<sub>L0</sub> = 6 A et tourne à 1 200 tr/min. <b>En charge</b> : il absorbe I<sub>L</sub> = 42 A.</p>'
-             + fig(f, 'Figure 1 : moteur shunt.') +
-             '<table class="bareme"><tr><td>a) Essai à vide : I<sub>sh</sub>, I<sub>a0</sub>, E<sub>0</sub>, kΦ, P<sub>c</sub></td><td>6 points</td></tr><tr><td>b) En charge : I<sub>a</sub>, E, vitesse</td><td>5 points</td></tr>'
-             '<tr><td>c) Bilan en charge : P<sub>em</sub>, P<sub>u</sub>, η, T<sub>u</sub></td><td>6 points</td></tr><tr><td>d) Réduire la vitesse à 1 000 tr/min au même courant par une résistance d\'induit</td><td>4 points</td></tr><tr><td>e) Défluxage : flux réduit de 10 % au même couple</td><td>4 points</td></tr></table></div>')
-    B.append(partie('a', 6, '<p>À partir de l\'essai à vide, calcule le courant shunt I<sub>sh</sub>, le courant d\'induit I<sub>a0</sub>, la f.é.m. E<sub>0</sub>, la constante kΦ et les pertes constantes P<sub>c</sub>.</p>',
-        'À vide, P<sub>u</sub> = 0 : toute la puissance électromagnétique E<sub>0</sub> I<sub>a0</sub> sert à vaincre les pertes constantes (méthode de Swinburne).',
-        '<span class="eq">I<sub>sh</sub> = 240/120 = 2 A · I<sub>a0</sub> = 6 − 2 = 4 A\nE<sub>0</sub> = 240 − 0.25 × 4 = 239 V\nω<sub>0</sub> = 2π × 1 200/60 = 125.664 rad/s → kΦ = 239/125.664 = 1.902 V·s/rad\nP<sub>c</sub> = E<sub>0</sub> I<sub>a0</sub> = 239 × 4 = 956 W</span>',
-        [('I<sub>sh</sub> (A)', '2', 0.01), ('I<sub>a0</sub> (A)', '4', 0.01), ('E<sub>0</sub> (V)', '239', 0.003), ('kΦ (V·s/rad)', '1.902', 0.005), ('P<sub>c</sub> (W)', '956', 0.01)],
-        'Le courant de ligne se partage entre l\'inducteur (fixé par V<sub>a</sub>/R<sub>sh</sub>) et l\'induit. La puissance E<sub>0</sub> I<sub>a0</sub> est convertie en mécanique, mais à vide elle ne sert qu\'à compenser les frottements et le fer : c\'est donc P<sub>c</sub>.'))
-    B.append(partie('b', 5, '<p>En charge (I<sub>L</sub> = 42 A), calcule I<sub>a</sub>, E et la vitesse n.</p>', 'Même I<sub>sh</sub>, donc même flux, donc même kΦ.',
-        '<span class="eq">I<sub>a</sub> = 42 − 2 = 40 A\nE = 240 − 0.25 × 40 = 230 V\nω = 230/1.902 = 120.93 rad/s → n = 1 154.8 tr/min</span>',
-        [('I<sub>a</sub> (A)', '40', 0.01), ('E (V)', '230', 0.003), ('n (tr/min)', '1154.8', 0.003)],
-        'Le moteur shunt ralentit très peu (de 1 200 à 1 155 tr/min, −3.8 %) : seule la chute R<sub>a</sub>I<sub>a</sub> réduit E. On peut aussi écrire n = n<sub>0</sub> × E/E<sub>0</sub> = 1 200 × 230/239.'))
-    B.append(partie('c', 6, '<p>Calcule la puissance électromagnétique P<sub>em</sub>, le couple électromagnétique T<sub>em</sub>, la puissance utile P<sub>u</sub>, le rendement η et le couple utile T<sub>u</sub>.</p>',
-        'P<sub>u</sub> = P<sub>em</sub> − P<sub>c</sub> ; la puissance absorbée est V<sub>a</sub> I<sub>L</sub> (inducteur compris).',
-        '<span class="eq">P<sub>em</sub> = E I<sub>a</sub> = 230 × 40 = 9 200 W · T<sub>em</sub> = kΦ I<sub>a</sub> = 76.08 N·m\nP<sub>u</sub> = 9 200 − 956 = 8 244 W\nP<sub>abs</sub> = 240 × 42 = 10 080 W → η = 8 244/10 080 = 81.79 %\nT<sub>u</sub> = P<sub>u</sub>/ω = 8 244/120.93 = 68.17 N·m</span>'
-        '<p>Contrôle des pertes : R<sub>a</sub>I<sub>a</sub>² = 400 W ; R<sub>sh</sub>I<sub>sh</sub>² = 480 W ; P<sub>c</sub> = 956 W ; total 1 836 W = 10 080 − 8 244 ✓</p>',
-        [('P<sub>em</sub> (W)', '9200', 0.005), ('T<sub>em</sub> (N·m)', '76.08', 0.005), ('P<sub>u</sub> (W)', '8244', 0.005), ('η (%)', '81.79', 0.003), ('T<sub>u</sub> (N·m)', '68.17', 0.005)],
-        'Le bilan suit la puissance : absorbée → moins le cuivre de l\'inducteur et de l\'induit → puissance électromagnétique → moins les pertes constantes → utile. Le contrôle par la somme des pertes est rapide et rassurant.'))
-    B.append(partie('d', 4, '<p>On veut réduire la vitesse à 1 000 tr/min en gardant le même courant d\'induit (même couple), en insérant une résistance R<sub>ext</sub> en série avec l\'induit. Calcule E, R<sub>ext</sub> et la puissance perdue dans R<sub>ext</sub>.</p>',
-        'Le flux ne change pas : E est proportionnelle à la nouvelle vitesse.',
-        '<span class="eq">E = kΦ ω = 1.902 × (2π × 1 000/60) = 199.17 V\nR<sub>a</sub> + R<sub>ext</sub> = (240 − 199.17)/40 = 1.021 Ω → R<sub>ext</sub> = 0.771 Ω\nperte dans R<sub>ext</sub> = 0.771 × 40² = 1 233 W</span>',
-        [('E (V)', '199.17', 0.003), ('R<sub>ext</sub> (Ω)', '0.771', 0.01), ('perte (W)', '1233', 0.01)],
-        'Même couple ⇒ même I<sub>a</sub> (flux constant). La résistance absorbe la différence de tension entre la source et E : c\'est simple mais coûteux (1.2 kW perdus, le rendement chute à environ 70 %). C\'est pour cela qu\'on préfère faire varier V<sub>a</sub> avec un hacheur.'))
-    B.append(partie('e', 4, '<p>Sans R<sub>ext</sub>, on augmente R<sub>sh</sub> pour réduire le flux de 10 % (kΦ\' = 0.9 kΦ). Au même couple électromagnétique (76.08 N·m), calcule le nouveau courant d\'induit, la nouvelle f.é.m. et la nouvelle vitesse.</p>',
-        'Même couple avec moins de flux ⇒ plus de courant : I<sub>a</sub>\' = T/kΦ\'.',
-        '<span class="eq">kΦ\' = 0.9 × 1.902 = 1.712 V·s/rad\nI<sub>a</sub>\' = 76.08/1.712 = 44.44 A\nE\' = 240 − 0.25 × 44.44 = 228.89 V\nω\' = 228.89/1.712 = 133.72 rad/s → n\' = 1 277 tr/min</span>',
-        [('I<sub>a</sub>\' (A)', '44.44', 0.005), ('E\' (V)', '228.89', 0.003), ('n\' (tr/min)', '1277', 0.005)],
-        'Réduire le flux fait <b>monter</b> la vitesse (ω = E/kΦ), au prix d\'un courant plus élevé pour garder le couple. C\'est le réglage au-dessus de la vitesse de base. Le nouveau R<sub>sh</sub> dépend de la courbe de saturation : on ne peut pas dire simplement 120/0.9.'))
-    B.append(revoir([('Diapo 6.9 : bilan de puissance', D6 + '#9'), ('Diapo 6.16 : problème complet MCC-24', D6 + '#16'), ('Diapo 6.11 : réglage de vitesse', D6 + '#11')]))
-
-    B.append('<h2 id="s4">4. Pour ta feuille de notes</h2><p class="goal"><strong>But :</strong> les relations à recopier (le ch. 6 n\'est pas dans l\'aide-mémoire).</p>'
-             '<pre><code>E = kΦ ω        T_em = kΦ Ia        P_em = E Ia = T_em ω        ω = 2π n/60\nmoteur : Va = E + Ra Ia        génératrice : Va = E − Ra Ia\nshunt moteur : IL = Ia + Ish (Ish = Va/Rsh)\nvide (Swinburne) : Pc = E0 Ia0        Pu = E Ia − Pc        η = Pu/(Va IL)\ndémarrage : Id = Va/(Ra + Rdém)        flux constant : E2/E1 = n2/n1</code></pre>')
-    B.append('<h2 id="s5">5. Liste de contrôle</h2><p class="goal"><strong>But :</strong> coche ce que tu maîtrises ; ce qui reste décoché est à revoir.</p>' + checklist('c6', [
-        'Je reconnais le mode (moteur ou génératrice) en comparant V<sub>a</sub> et E.', 'Je calcule kΦ à partir d\'un essai à vide et je l\'utilise pour E et pour T.',
-        'Je fais le bilan de puissance d\'un moteur shunt sans oublier le courant d\'excitation.', 'Je dimensionne une résistance de démarrage.',
-        'J\'explique pourquoi on ne coupe jamais l\'excitation d\'un moteur en marche.', 'Je sais calculer l\'effet d\'une résistance d\'induit ou d\'un défluxage sur la vitesse.']))
-    B.append(lexique([('MCC', 'machine à courant continu'), ('f.é.m.', 'force électromotrice E'), ('kΦ', 'constante de f.é.m. et de couple'), ('R<sub>a</sub>', 'résistance d\'induit, balais compris'),
-                      ('R<sub>sh</sub>, I<sub>sh</sub>', 'résistance et courant du circuit shunt'), ('P<sub>c</sub>', 'pertes constantes : fer + mécaniques'), ('P<sub>em</sub>', 'puissance électromagnétique E I<sub>a</sub>'), ('T<sub>u</sub>, T<sub>c</sub>', 'couple utile, couple des pertes constantes')],
-                     [('défluxage', 'réduction du flux pour dépasser la vitesse de base'), ('Swinburne', 'méthode qui mesure les pertes constantes par un essai à vide'), ('vitesse de base', 'vitesse atteinte à tension et flux assignés')]))
-    ecrire(os.path.join(DOSSIER, 'exercices_ch6_machine_cc.html'),
-           page('ELE3400 – Exercices ch. 6 : machine à courant continu', 'Exercices ch. 6', '\n'.join(B), 'ele3400-ex6'))
-
-
-# ============================================================================ CH. 7
 def ch7():
     B = []
     FP = vt('FP', 'facteur de puissance P/S')
@@ -250,7 +120,7 @@ def ch7():
     B.append(fillq('Petits calculs (60 Hz).', [
         ('n<sub>s</sub> d\'un moteur à 8 pôles (tr/min)', '900', 0.001), ('glissement si n = 873 tr/min', '0.03', 0.01), ('f<sub>r</sub> (Hz) à ce point', '1.8', 0.01), ('ω<sub>s</sub> (rad/s) de ce moteur', '94.248', 0.003)],
         'n<sub>s</sub> = 120 × 60/8 = 900 tr/min ; s = 27/900 = 0.030 ; f<sub>r</sub> = 0.03 × 60 = 1.8 Hz ; ω<sub>s</sub> = 2π × 900/60 = 94.25 rad/s.'))
-    B.append(revoir([('Diapo 7.3 : glissement', D7 + '#3'), ('Diapo 7.6 : bilan', D7 + '#6'), ('Diapo 7.10 : démarrage', D7 + '#10'), ('Diapo 7.11 : V/f', D7 + '#11')]))
+    B.append(revoir([('Notes 7 · glissement', N7 + '#s2'), ('Notes 7 · bilan', N7 + '#s3'), ('Notes 7 · démarrage', N7 + '#s5'), ('Notes 7 · V/f', N7 + '#s6')]))
 
     B.append(head_sec(2, 's2', 'Problèmes courts', 'faire chaque morceau du problème d\'examen séparément.', 'résoudre chaque problème en moins de 8 minutes.', 3))
     B.append(probleme('Problème court 1 · Lecture de plaque (4 min)',
@@ -271,7 +141,7 @@ def ch7():
         '<span class="eq">a) I<sub>d</sub> = 180/3 = 60 A · T<sub>d</sub> = 1.8/3 = 0.60 T<sub>n</sub>\nb) I<sub>réseau</sub> = 180 × 0.7² = 88.2 A · T<sub>d</sub> = 1.8 × 0.49 = 0.882 T<sub>n</sub>\nc) I<sub>d</sub> = 180 × 0.9 = 162 A · T<sub>d</sub> = 1.8 × 0.81 = 1.458 T<sub>n</sub></span>',
         [('a) I<sub>d</sub> (A)', '60', 0.01), ('a) T<sub>d</sub>/T<sub>n</sub>', '0.6', 0.01), ('b) I<sub>réseau</sub> (A)', '88.2', 0.01), ('b) T<sub>d</sub>/T<sub>n</sub>', '0.882', 0.01), ('c) I<sub>d</sub> (A)', '162', 0.01), ('c) T<sub>d</sub>/T<sub>n</sub>', '1.458', 0.01)],
         'Le couple suit toujours le carré de la tension aux bornes des enroulements. L\'autotransformateur réduit en plus le courant côté réseau par k (rapport de transformation), d\'où k² au total. Avec 0.6 T<sub>n</sub>, l\'étoile-triangle ne convient qu\'à une charge qui démarre à vide ou presque (ventilateur, pompe).', 6))
-    B.append(revoir([('Diapo 7.4 : plaque', D7 + '#4'), ('Diapo 7.6 : bilan', D7 + '#6'), ('Diapo 7.10 : démarrage', D7 + '#10')]))
+    B.append(revoir([('Notes 7 · glissement et plaque', N7 + '#s2'), ('Notes 7 · bilan', N7 + '#s3'), ('Notes 7 · démarrage', N7 + '#s5')]))
 
     f = '<svg viewBox="0 0 640 230" width="640">'
     f += '<path d="M40,50 H300 M360,50 H420 M500,50 H560 V85 M560,155 V190 H40" %s/>' % W
@@ -313,7 +183,7 @@ def ch7():
         '<p><b>Non</b> : T<sub>d</sub> = 98 N·m &lt; 110 N·m demandés par le convoyeur. Le rotor ne décolle pas, le moteur reste bloqué à 157 A et chauffe. Il faudrait un rotor plus résistif (double cage) ou un démarreur électronique qui garde V/f constant.</p>',
         [('|Z<sub>d</sub>| (Ω)', '1.692', 0.005), ('I<sub>d</sub> (A)', '156.97', 0.005), ('I<sub>d</sub>/I<sub>L</sub>', '4.75', 0.01), ('T<sub>d</sub> (N·m)', '98.04', 0.005)],
         'Au démarrage, la petite résistance R<sub>2</sub>\' (au lieu de R<sub>2</sub>\'/s) laisse passer un fort courant, mais ce courant est surtout réactif : il produit peu de couple. Comparer T<sub>d</sub> au couple résistant de la charge à l\'arrêt est la question qui revient à l\'examen.'))
-    B.append(revoir([('Diapo 7.7 : schéma équivalent', D7 + '#7'), ('Diapo 7.9 : calcul complet', D7 + '#9'), ('Diapo 7.10 : démarrage', D7 + '#10'), ('Examen formatif P4', EXAM + '#p4')]))
+    B.append(revoir([('Notes 7 · schéma équivalent', N7 + '#s4'), ('Notes 7 · problème type examen', N7 + '#s8'), ('Notes 7 · démarrage', N7 + '#s5'), ('Examen formatif P4', EXAM + '#p4')]))
 
     B.append('<h2 id="s4">4. Pour ta feuille de notes</h2><p class="goal"><strong>But :</strong> les relations clés (elles sont aussi dans l\'aide-mémoire : vérifie que tu sais où).</p>'
              '<pre><code>ns = 120 f/p (p total)     s = (ns − n)/ns     fr = s f     ωs = 2π ns/60\nPa = √3 VL IL FP     pjs = 1.5 RLL IL²     Ptr = Pa − pjs − pfer\npjr = s Ptr     Pem = (1 − s) Ptr     Pu = Pem − pméc     Tem = Ptr/ωs     Tu = Pu/ω\nschéma en L : I2\' = Vφ/(R1 + R2\'/s + jXéq)   Im = Vφ/jXm   IL = I2\' + Im   Ptr = 3 I2\'² R2\'/s\ndémarrage : T, Id ∝ V² et V     Y-Δ : ÷ 3     autotransfo k : × k²     V/f constant : ns − n constant</code></pre>')
@@ -368,7 +238,7 @@ def ch8():
     B.append(fillq('Indice horaire à partir des angles (V̄<sub>AB</sub> à 0°). Entre h.', [
         ('θ<sub>ab</sub> = −30°', '1', 0.001), ('θ<sub>ab</sub> = +30°', '11', 0.001), ('θ<sub>ab</sub> = −150°', '5', 0.001), ('θ<sub>ab</sub> = 180°', '6', 0.001), ('θ<sub>ab</sub> = −210° (ou +150°)', '7', 0.001)],
         'h = (0 − θ<sub>ab</sub>)/30°, ramené entre 0 et 11 : 30/30 = 1 ; −30/30 = −1 → 11 ; 150/30 = 5 ; −180/30 = −6 → 6 ; 210/30 = 7.'))
-    B.append(revoir([('Diapo 8.3 : désignation', D8 + '#3'), ('Diapo 8.4 : m et m<sub>g</sub>', D8 + '#4'), ('Diapo 8.7 : cadran horaire', D8 + '#7'), ('Diapo 8.8 : méthode', D8 + '#8')]))
+    B.append(revoir([('Notes 8 · désignation', N8 + '#s2'), ('Notes 8 · m et m<sub>g</sub>', N8 + '#s2'), ('Notes 8 · indice horaire', N8 + '#s4'), ('Notes 8 · méthode', N8 + '#s5')]))
 
     # ---- problèmes courts
     B.append(head_sec(2, 's2', 'Problèmes courts', 'calculer rapports, courants et tensions BT avec le bon facteur √3.', 'résoudre chaque problème en moins de 8 minutes.', 3))
@@ -390,7 +260,7 @@ def ch8():
         '<span class="eq">a) V<sub>L2</sub> = √3 × 277 = 479.78 V\nb) m<sub>g</sub> = 8 000/479.78 = 16.674   (m = 28.881)\nc) S<sub>n</sub> = 45 kVA → β = 36/45 = 0.80\nd) I<sub>L2</sub> = 36 000/(√3 × 479.78) = 43.32 A · I<sub>L1</sub> = 43.32/16.674 = 2.598 A\ne) p<sub>t</sub> = 3 × 80 + 0.80² × 3 × 260 = 240 + 499.2 = 739.2 W\n   P = 36 × 0.9 = 32.4 kW → η = 32 400/33 139.2 = 97.77 %</span>',
         [('a) V<sub>L2</sub> (V)', '479.78', 0.002), ('b) m<sub>g</sub>', '16.674', 0.003), ('c) β', '0.8', 0.005), ('d) I<sub>L2</sub> (A)', '43.32', 0.005), ('d) I<sub>L1</sub> (A)', '2.598', 0.005), ('e) η (%)', '97.77', 0.002)],
         'Les données d\'une unité sont des grandeurs d\'enroulement. Le couplage donne les grandeurs de ligne ; la puissance et les pertes du banc sont trois fois celles d\'une unité. Le courant dans un enroulement HT (triangle) vaut 2.598/√3 = 1.5 A.', 8))
-    B.append(revoir([('Diapo 8.5 : exemple Dyn1', D8 + '#5'), ('Diapo 8.6 : banc Yd1', D8 + '#6'), ('Diapo 8.10 : angle de la BT', D8 + '#10'), ('Diapo 8.12 : pertes', D8 + '#12')]))
+    B.append(revoir([('Notes 8 · courants de ligne et d\'enroulement', N8 + '#s3'), ('Notes 8 · banc', N8 + '#s1'), ('Notes 8 · indice horaire', N8 + '#s4'), ('Notes 8 · pertes', N8 + '#s6')]))
 
     # ---- problème type examen
     f = '<svg viewBox="0 0 760 250" width="760">'
@@ -443,7 +313,7 @@ def ch8():
         '<span class="eq">V̄<sub>ab</sub> = 480∠−30° V · V̄<sub>an</sub> = 277.13∠−60° V</span>',
         [('θ<sub>ab</sub> (°)', '-30|330', 0.02), ('θ<sub>an</sub> (°)', '-60|300', 0.01)],
         'L\'indice 1 donne 30° de retard sur les tensions composées ; la tension simple est encore 30° derrière la composée (séquence directe).'))
-    B.append(revoir([('Diapo 8.11 : installation', D8 + '#11'), ('Diapo 8.12 : pertes et piège', D8 + '#12'), ('Diapo 8.13 : problème complet', D8 + '#13'), ('Examen formatif P1', EXAM + '#p1')]))
+    B.append(revoir([('Notes 8 · installation', N8 + '#s6'), ('Notes 8 · pertes et piège', N8 + '#s6'), ('Notes 8 · problème type examen', N8 + '#s7'), ('Examen formatif P1', EXAM + '#p1')]))
 
     B.append('<h2 id="s4">4. Pour ta feuille de notes</h2><p class="goal"><strong>But :</strong> les relations clés (vérifie où elles sont dans l\'aide-mémoire).</p>'
              '<pre><code>m = Venr1/Venr2 (spires)     mg = VL1/VL2     Yy, Dd : mg = m     Yd : mg = √3 m     Dy : mg = m/√3\nétoile : Venr = VL/√3, Ienr = IL     triangle : Venr = VL, Ienr = IL/√3\nS = √3 VL IL (des deux côtés)     IL1 = IL2/mg     par colonne : Ienr2 = m Ienr1\nbanc : Sn = 3 Sunité, P0 et Pcc × 3     pt = P0 + β² Pcc     β = S/Sn\nindice : VAB à 0°, h = (θAB − θab)/30°     θab = −30° h     Yd, Dy : h impair</code></pre>')
@@ -458,6 +328,5 @@ def ch8():
 
 
 if __name__ == '__main__':
-    ch6()
     ch7()
     ch8()

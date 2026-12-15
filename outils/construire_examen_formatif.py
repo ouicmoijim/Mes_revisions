@@ -6,9 +6,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from doc_commun import *  # noqa
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'exercices', 'examen_formatif_final_corrige.html')
-D15 = '../résumés%20Diaporama/diaporama_ch1-5_revision.html'
-D7 = '../résumés%20Diaporama/diaporama_ch7_machine_asynchrone.html'
-D8 = '../résumés%20Diaporama/diaporama_ch8_transformateurs_triphases.html'
+N3 = '../notes%20de%20cours/notes_ch3_transformateur_monophase.html'
+N4 = '../notes%20de%20cours/notes_ch4_triphase_equilibre.html'
+N5 = '../notes%20de%20cours/notes_ch5_triphase_desequilibre.html'
+N7 = '../notes%20de%20cours/notes_ch7_machine_asynchrone.html'
+N8 = '../notes%20de%20cours/notes_ch8_transformateurs_triphases.html'
 
 SIG = {
     'HT': 'haute tension', 'BT': 'basse tension', 'FP': 'facteur de puissance : P/S, entre 0 et 1',
@@ -200,7 +202,7 @@ B.append('''<div class="box key"><strong>Directives particulières (recopiées)<
 <li>Les durées conseillées totalisent 135 minutes : réserve 15 minutes pour lire l'ensemble du questionnaire et vérifier tes résultats.</li>
 </ul></div>''')
 B.append('''<div class="box tip"><strong>Comment utiliser ce document</strong>
-Fais chaque problème avec son chrono, en écrivant ta démarche dans la case prévue, puis entre tes résultats numériques dans les cases (le point ou la virgule sont acceptés, à environ 1 % près ; pour un angle, environ ±0.5°). « Vérifier mes cases » corrige, ajoute tes points au compteur du haut et ouvre le corrigé. Si tu manques de temps, ouvre le corrigé tout de suite : chaque numéro a sa solution détaillée, l'explication de la démarche et des liens vers la bonne diapo. « Exporter mes réponses » produit un bilan à coller dans une conversation avec Claude.</div>''')
+Fais chaque problème avec son chrono, en écrivant ta démarche dans la case prévue, puis entre tes résultats numériques dans les cases (le point ou la virgule sont acceptés, à environ 1 % près ; pour un angle, environ ±0.5°). « Vérifier mes cases » corrige, ajoute tes points au compteur du haut et ouvre le corrigé. Si tu manques de temps, ouvre le corrigé tout de suite : chaque numéro a sa solution détaillée, l'explication de la démarche et des liens vers la bonne section des notes de cours. « Exporter mes réponses » produit un bilan à coller dans une conversation avec Claude.</div>''')
 B.append('''<table class="bareme"><tr><th>Problème</th><th>Thème</th><th>Points</th></tr>
 <tr><td><a href="#p1">P1</a></td><td>Atelier alimenté par une ligne et un banc de transformateurs (ch. 4 et 8) · 35 min</td><td>25</td></tr>
 <tr><td><a href="#p2">P2</a></td><td>Charge déséquilibrée et rupture du neutre (ch. 5) · 25 min</td><td>20</td></tr>
@@ -231,7 +233,7 @@ B.append(sq('p1a', 'P1.a) Tensions, rapports et puissance du banc', 4,
     '<span class="eq">m = V<sub>enr,1</sub>/V<sub>enr,2</sub> = 2 400/347 = 6.916\nm<sub>g</sub> = V<sub>L1</sub>/V<sub>L2</sub> = 2 400/601.022 = 3.993 = m/√3   (Dy)\nS<sub>n</sub> = 3 × 25 = 75 kVA</span>'
     '<div class="res">V<sub>L1</sub> = 2 400 V (enroulement 2 400 V) ; V<sub>L2</sub> = 601.0 V (enroulement 347 V) ; m = 6.916 ; m<sub>g</sub> = 3.993 ; S<sub>n</sub> = 75 kVA.</div>',
     '<p>La plaque d\'une <b>unité</b> donne des grandeurs d\'<b>enroulement</b>. On remonte aux grandeurs de ligne par le couplage : le triangle ne change pas la tension, l\'étoile la multiplie par √3. Le rapport global n\'est égal au rapport des spires que si les deux côtés ont le même couplage ; ici Dy, donc m<sub>g</sub> = m/√3. Enfin, la puissance d\'un banc est la somme des trois unités.</p>',
-    [('Diapo 8.6 : banc Yd1 décrit par ses unités', D8 + '#6'), ('Diapo 8.4 : m et m<sub>g</sub>', D8 + '#4')]))
+    [('Notes 8 · banc et plaque', N8 + '#s1'), ('Notes 8 · m et m<sub>g</sub>', N8 + '#s2')]))
 
 B.append(sq('p1b', 'P1.b) Puissances de chaque charge', 5,
     '<p>Calculer les puissances active et réactive absorbées par chacune des trois charges de l\'atelier, en respectant le signe de la puissance réactive.</p>',
@@ -243,7 +245,7 @@ B.append(sq('p1b', 'P1.b) Puissances de chaque charge', 5,
     '<p><b>Moteur</b> : S = 25 kVA, FP = 0.80 AR, donc sin φ = 0.60 (positif, inductif).</p><span class="eq">P<sub>M</sub> = 25 × 0.80 = 20.000 kW · Q<sub>M</sub> = 25 × 0.60 = 15.000 kvar</span>'
     '<div class="res">Étoile : 14.449 kW, +10.837 kvar · Triangle : 13.004 kW, −17.339 kvar · Moteur : 20.000 kW, +15.000 kvar.</div>',
     '<p>Pour une impédance, P = 3RI² et Q = 3XI² avec I le courant <b>dans l\'impédance</b> : il faut donc savoir quelle tension elle voit. En étoile, c\'est la tension de phase ; en triangle, la tension de ligne. Le signe de Q suit celui de X : la partie −j40 rend la charge en triangle capacitive, elle <b>fournit</b> de la puissance réactive. Pour le moteur, on part de S et du FP : sin φ = √(1 − 0.8²).</p>',
-    [('Diapo 4 (ch. 1-5) : Boucherot', D15 + '#4'), ('Diapo 8 (ch. 1-5) : triphasé équilibré', D15 + '#8')]))
+    [('Notes 4 · Boucherot', N4 + '#s4'), ('Notes 4 · étoile et triangle', N4 + '#s2')]))
 
 B.append(sq('p1c', 'P1.c) Bilan de l\'atelier et taux de charge', 4,
     '<p>Établir le bilan de l\'atelier : P, Q, S et facteur de puissance (préciser AR ou AV). Calculer le taux de charge β du banc. Le banc est-il suffisant ? Justifier.</p>',
@@ -251,7 +253,7 @@ B.append(sq('p1c', 'P1.c) Bilan de l\'atelier et taux de charge', 4,
     '<span class="eq">P = 14.449 + 13.004 + 20.000 = 47.453 kW\nQ = 10.837 − 17.339 + 15.000 = 8.498 kvar\nS = √(47.453² + 8.498²) = 48.208 kVA\nFP = 47.453/48.208 = 0.984 AR   (Q &gt; 0 : globalement inductif)\nβ = S/S<sub>n</sub> = 48.208/75 = 0.643</span>'
     '<div class="res">P = 47.453 kW ; Q = 8.498 kvar ; S = 48.208 kVA ; FP = 0.984 AR ; β = 0.643 : le banc est suffisant (64.3 % de sa puissance, réserve de 36 %).</div>',
     '<p>Boucherot : on additionne les P entre elles et les Q entre elles (avec leur signe), jamais les S. La charge capacitive compense presque toute la réactive du moteur et de l\'étoile, d\'où un FP très bon. Le taux de charge compare la puissance <b>apparente</b> demandée à la puissance assignée : c\'est S qui fixe le courant, donc l\'échauffement.</p>',
-    [('Diapo 4 (ch. 1-5) : Boucherot', D15 + '#4'), ('Diapo 8.11 : installation', D8 + '#11')]))
+    [('Notes 4 · Boucherot', N4 + '#s4'), ('Notes 8 · installation', N8 + '#s6')]))
 
 B.append(sq('p1d', 'P1.d) Courants de ligne et d\'enroulement', 4,
     '<p>Calculer le courant de ligne côté BT I<sub>L2</sub> et le courant de ligne côté HT I<sub>L1</sub>, puis le courant qui parcourt un enroulement HT et un enroulement BT du banc.</p>',
@@ -260,7 +262,7 @@ B.append(sq('p1d', 'P1.d) Courants de ligne et d\'enroulement', 4,
     '<p>Contrôle sur une colonne : m I<sub>1</sub> = 6.916 × 6.696 = 46.31 A = I<sub>2</sub>. Le courant assigné d\'un enroulement BT est 25 000/347 = 72.05 A : on est bien à 64 %.</p>'
     '<div class="res">I<sub>L2</sub> = 46.309 A ; I<sub>L1</sub> = 11.597 A ; I<sub>enr,HT</sub> = 6.696 A ; I<sub>enr,BT</sub> = 46.309 A.</div>',
     '<p>On calcule d\'abord les courants de <b>ligne</b> (par S, ou en traversant par m<sub>g</sub>), puis on descend dans les enroulements selon le couplage : un triangle divise le courant de ligne par √3, une étoile le laisse tel quel. La vérification I<sub>2</sub> = m I<sub>1</sub> attrape la plupart des erreurs de √3.</p>',
-    [('Diapo 8.5 : exemple Dyn1', D8 + '#5')]))
+    [('Notes 8 · courants de ligne et d\'enroulement', N8 + '#s3')]))
 
 B.append(sq('p1e', 'P1.e) Pertes et rendement du banc', 3,
     '<p>Calculer les pertes p<sub>t</sub> du banc et son rendement η dans ces conditions.</p>',
@@ -269,7 +271,7 @@ B.append(sq('p1e', 'P1.e) Pertes et rendement du banc', 3,
     '<span class="eq">p<sub>t</sub> = P<sub>0</sub> + β² P<sub>cc</sub> = 360 + 0.643² × 1 260 = 360 + 520.6 = 880.6 W\nη = P/(P + p<sub>t</sub>) = 47 453/(47 453 + 880.6) = 0.9818 = 98.18 %</span>'
     '<div class="res">p<sub>t</sub> = 880.6 W ; η = 98.18 %.</div>',
     '<p>Les pertes à vide (fer) sont constantes ; les pertes en charge (cuivre) varient comme le carré du courant, donc comme β². Piège : les pertes de la plaque sont <b>par unité</b>, il faut les multiplier par trois pour le banc (ou, ce qui revient au même, faire le calcul par unité avec le même β).</p>',
-    [('Diapo 8.12 : pertes et rendement', D8 + '#12'), ('Diapo 7 (ch. 1-5) : rendement du transformateur', D15 + '#7')]))
+    [('Notes 8 · pertes et rendement', N8 + '#s6'), ('Notes 3 · rendement', N3 + '#s6')]))
 
 B.append(sq('p1f', 'P1.f) Ligne et tension de la source', 5,
     '<p>Calculer les puissances active et réactive absorbées par la ligne, puis la tension de ligne V<sub>Ls</sub> que doit fournir le réseau pour maintenir la tension assignée à la barre de l\'atelier. Le banc est supposé idéal pour ce calcul.</p>',
@@ -278,7 +280,7 @@ B.append(sq('p1f', 'P1.f) Ligne et tension de la source', 5,
     '<span class="eq">P<sub>ℓ</sub> = 3 R<sub>ℓ</sub> I<sub>L1</sub>² = 3 × 4 × 11.597² = 1 613.9 W\nQ<sub>ℓ</sub> = 3 X<sub>ℓ</sub> I<sub>L1</sub>² = 3 × 5 × 11.597² = 2 017.4 var\nP<sub>s</sub> = 47.453 + 1.614 = 49.067 kW · Q<sub>s</sub> = 8.498 + 2.017 = 10.515 kvar\nS<sub>s</sub> = √(49.067² + 10.515²) = 50.181 kVA\nV<sub>Ls</sub> = S<sub>s</sub>/(√3 I<sub>L1</sub>) = 50 181/(√3 × 11.597) = 2 498.2 V</span>'
     '<div class="res">P<sub>ℓ</sub> = 1.614 kW ; Q<sub>ℓ</sub> = 2.017 kvar ; S<sub>s</sub> = 50.181 kVA ; V<sub>Ls</sub> = 2 498 V, soit 4.1 % au-dessus des 2 400 V assignés.</div>',
     '<p>Méthode de Boucherot jusqu\'à la source : on ajoute les puissances de la ligne à celles de l\'atelier (le banc idéal conserve P et Q), puis on divise la puissance apparente à la source par √3 fois le courant qui sort de la source. Le courant est le même dans la ligne et à la source : c\'est I<sub>L1</sub>.</p>',
-    [('Diapo 8.11 : installation, exemple 8.5', D8 + '#11'), ('Diapo 8.12 : piège du courant de ligne', D8 + '#12')]))
+    [('Notes 8 · installation', N8 + '#s6'), ('Notes 4 · ligne et équivalent monophasé', N4 + '#s3')]))
 
 # ------------------------------------------------------------------ P2
 B.append(prob('P2', 'Charge déséquilibrée et rupture du neutre', 'Ch. 5 · circuits triphasés déséquilibrés', 20, 25,
@@ -296,7 +298,7 @@ B.append(sq('p2a', 'P2.a) K fermé : courants de ligne et de neutre', 5,
     '<span class="eq">Z̄<sub>b</sub> = 8 + j6 = 10∠36.870° Ω · Z̄<sub>c</sub> = 6 − j8 = 10∠−53.130° Ω\nĪ<sub>a</sub> = 120∠0°/10 = 12.000∠0° A\nĪ<sub>b</sub> = 120∠−120°/10∠36.870° = 12.000∠−156.870° A = −11.035 − j4.714\nĪ<sub>c</sub> = 120∠120°/10∠−53.130° = 12.000∠173.130° A = −11.914 + j1.435\nĪ<sub>N</sub> = Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub> = −10.949 − j3.278 = 11.430∠−163.33° A</span>'
     '<div class="res">Ī<sub>a</sub> = 12∠0° A ; Ī<sub>b</sub> = 12∠−156.87° A ; Ī<sub>c</sub> = 12∠173.13° A ; Ī<sub>N</sub> = 11.430∠−163.33° A.</div>',
     '<p>Les trois impédances ont le même module (10 Ω), donc les trois courants ont le même module (12 A) ; mais leurs angles ne sont plus décalés de 120°, et leur somme n\'est pas nulle. C\'est cette somme qui revient par le neutre. Pour additionner, on passe en forme rectangulaire.</p>',
-    [('Diapo 10 (ch. 1-5) : neutre et Millman', D15 + '#10')]))
+    [('Notes 5 · neutre et Millman', N5 + '#s2')]))
 
 B.append(sq('p2b', 'P2.b) K fermé : composantes symétriques', 5,
     '<p>K fermé. Calculer les composantes symétriques Ī<sub>0</sub>, Ī<sub>1</sub> et Ī<sub>2</sub> des courants de ligne. Vérifier que Ī<sub>N</sub> = 3 Ī<sub>0</sub>.</p>',
@@ -305,7 +307,7 @@ B.append(sq('p2b', 'P2.b) K fermé : composantes symétriques', 5,
     '<p>Détail de Ī<sub>1</sub> : a Ī<sub>b</sub> = 12∠(−156.87° + 120°) = 12∠−36.87° ; a² Ī<sub>c</sub> = 12∠(173.13° + 240°) = 12∠53.13°. Somme : 12 + (9.600 − j7.200) + (7.200 + j9.600) = 28.800 + j2.400, divisée par 3 : 9.600 + j0.800 = 9.633∠4.76°.</p>'
     '<div class="res">Ī<sub>0</sub> = 3.810∠−163.33° A ; Ī<sub>1</sub> = 9.633∠4.76° A ; Ī<sub>2</sub> = 6.057∠2.77° A ; 3Ī<sub>0</sub> = Ī<sub>N</sub>.</div>',
     '<p>Multiplier par a fait tourner un phaseur de +120°, par a² de +240° (soit −120°). La composante directe regroupe ce qui tourne « dans le bon sens », l\'inverse ce qui tourne à l\'envers, et l\'homopolaire ce qui est commun aux trois phases. Seule l\'homopolaire peut circuler dans le neutre : les deux autres font une somme nulle sur les trois phases, d\'où Ī<sub>N</sub> = 3Ī<sub>0</sub>.</p>',
-    [('Diapo 11 (ch. 1-5) : composantes symétriques', D15 + '#11')]))
+    [('Notes 5 · composantes symétriques', N5 + '#s5')]))
 
 B.append(sq('p2c', 'P2.c) K ouvert : Millman et tensions de la charge', 6,
     '<p>Le conducteur de neutre se rompt (K ouvert). Calculer la tension V̄<sub>nN</sub> du point neutre de la charge par le théorème de Millman, puis les tensions V̄<sub>an</sub>, V̄<sub>bn</sub> et V̄<sub>cn</sub> aux bornes des trois phases de la charge.</p>',
@@ -314,7 +316,7 @@ B.append(sq('p2c', 'P2.c) K ouvert : Millman et tensions de la charge', 6,
     '<p>Contrôle : les nouveaux courants (16.673∠3.37°, 9.510∠−135.07°, 11.452∠149.93° A) font bien une somme nulle, puisqu\'il n\'y a plus de neutre.</p>'
     '<div class="res">V̄<sub>nN</sub> = 47.458∠−168.09° V ; V̄<sub>an</sub> = 166.725∠3.37° V ; V̄<sub>bn</sub> = 95.105∠−98.20° V ; V̄<sub>cn</sub> = 114.519∠96.80° V.</div>',
     '<p>Sans neutre, la somme des courants est forcée à zéro : le point n de la charge se déplace jusqu\'à ce que ce soit vrai. Millman donne ce déplacement : la moyenne des tensions de source pondérée par les admittances. Remarque utile : le numérateur ΣV̄Ȳ est exactement le courant de neutre du cas K fermé. Chaque phase voit ensuite la tension de source moins le déplacement du neutre.</p>',
-    [('Diapo 10 (ch. 1-5) : Millman', D15 + '#10')]))
+    [('Notes 5 · Millman', N5 + '#s2')]))
 
 B.append(sq('p2d', 'P2.d) Puissances et phase la plus exposée', 4,
     '<p>Calculer les puissances active P et réactive Q absorbées par la charge, K fermé puis K ouvert. Quelle phase est la plus exposée lorsque le neutre est rompu ? Justifier.</p>',
@@ -324,7 +326,7 @@ B.append(sq('p2d', 'P2.d) Puissances et phase la plus exposée', 4,
     '<p><b>Phase la plus exposée : la phase a.</b> Sa tension passe de 120 V à 166.7 V (+39 %) et sa puissance de 1 440 W à 2 780 W (presque le double) : surchauffe et claquage possibles des appareils qu\'elle alimente. Les phases b et c sont au contraire en sous-tension (95 et 115 V).</p>'
     '<div class="res">K fermé : P = 3 456 W, Q = −288 var (AV) · K ouvert : P = 4 290 W, Q = −506 var (AV) · phase a la plus exposée (166.7 V au lieu de 120 V).</div>',
     '<p>P = ΣRI² et Q = ΣXI² phase par phase, avec le courant réel de chaque phase. La phase la plus exposée est celle dont la tension monte le plus : le neutre s\'est déplacé à l\'opposé de V̄<sub>a</sub> (angle −168°), ce qui allonge V̄<sub>an</sub>. C\'est pour cela qu\'on ne met jamais de fusible ni d\'interrupteur sur le neutre d\'une installation à charges déséquilibrées.</p>',
-    [('Diapo 10 (ch. 1-5) : neutre et Millman', D15 + '#10')], claude=True))
+    [('Notes 5 · neutre et Millman', N5 + '#s2')], claude=True))
 
 # ------------------------------------------------------------------ P3
 B.append(prob('P3', 'Transformateur monophasé d\'un poste de distribution', 'Ch. 3 · transformateur monophasé', 20, 25,
@@ -342,7 +344,7 @@ B.append(sq('p3a', 'P3.a) Rapport et courants nominaux', 3,
     '<p>I<sub>cc</sub> = 6.944 A = I<sub>1n</sub> : <b>oui</b>, l\'essai est fait au courant nominal, donc P<sub>cc</sub> = 720 W sont directement les pertes cuivre nominales.</p>'
     '<div class="res">m = 30 ; I<sub>1n</sub> = 6.944 A ; I<sub>2n</sub> = 208.333 A ; essai au courant nominal.</div>',
     '<p>Le courant nominal découle de la puissance apparente et de la tension de chaque côté. Vérifier que l\'essai en court-circuit est fait à I<sub>n</sub> est important : sinon il faudrait ramener P<sub>cc</sub> au courant nominal par le rapport des carrés des courants.</p>',
-    [('Diapo 6 (ch. 1-5) : Kapp et essais', D15 + '#6')]))
+    [('Notes 3 · essais', N3 + '#s4')]))
 
 B.append(sq('p3b', 'P3.b) Essai à vide', 5,
     '<p>À partir de l\'essai à vide, calculer le facteur de puissance à vide, les courants I<sub>fe</sub> et I<sub>m</sub>, puis R<sub>fe</sub> et X<sub>m</sub> vus du côté BT. Ramener ces deux paramètres au primaire.</p>',
@@ -351,7 +353,7 @@ B.append(sq('p3b', 'P3.b) Essai à vide', 5,
     '<span class="eq">FP<sub>0</sub> = P<sub>0</sub>/(V<sub>0</sub> I<sub>0</sub>) = 310/(240 × 4.1) = 0.315  (φ<sub>0</sub> = 71.64°)\nI<sub>fe</sub> = P<sub>0</sub>/V<sub>0</sub> = 310/240 = 1.292 A\nI<sub>m</sub> = √(I<sub>0</sub>² − I<sub>fe</sub>²) = √(4.1² − 1.292²) = 3.891 A\nR<sub>fe</sub> = V<sub>0</sub>/I<sub>fe</sub> = 240/1.292 = 185.806 Ω · X<sub>m</sub> = V<sub>0</sub>/I<sub>m</sub> = 240/3.891 = 61.677 Ω   (côté BT)\nau primaire (× m² = 900) : R<sub>fe</sub>\' = 167.226 kΩ · X<sub>m</sub>\' = 55.510 kΩ</span>'
     '<div class="res">FP<sub>0</sub> = 0.315 ; I<sub>fe</sub> = 1.292 A ; I<sub>m</sub> = 3.891 A ; R<sub>fe</sub> = 185.806 Ω et X<sub>m</sub> = 61.677 Ω (BT) ; 167.226 kΩ et 55.510 kΩ ramenés au primaire.</div>',
     '<p>À vide, le courant ne traverse que la branche magnétisante : sa partie en phase avec la tension (I<sub>fe</sub>) porte les pertes fer, sa partie en quadrature (I<sub>m</sub>) crée le flux. L\'essai est fait côté BT, donc les valeurs trouvées sont vues du côté BT ; une impédance se ramène d\'un côté à l\'autre par le <b>carré</b> du rapport.</p>',
-    [('Diapo 6 (ch. 1-5) : Kapp et essais', D15 + '#6')]))
+    [('Notes 3 · essais', N3 + '#s4')]))
 
 B.append(sq('p3c', 'P3.c) Essai en court-circuit', 4,
     '<p>À partir de l\'essai en court-circuit, calculer Z<sub>éq</sub>, R<sub>éq</sub> et X<sub>éq</sub> ramenés au primaire, ainsi que la tension de court-circuit relative u<sub>cc</sub> en %.</p>',
@@ -359,7 +361,7 @@ B.append(sq('p3c', 'P3.c) Essai en court-circuit', 4,
     '<span class="eq">Z<sub>éq</sub> = V<sub>cc</sub>/I<sub>cc</sub> = 252/6.944 = 36.290 Ω\nR<sub>éq</sub> = P<sub>cc</sub>/I<sub>cc</sub>² = 720/6.944² = 14.932 Ω\nX<sub>éq</sub> = √(Z<sub>éq</sub>² − R<sub>éq</sub>²) = 33.076 Ω\nu<sub>cc</sub> = V<sub>cc</sub>/V<sub>1n</sub> = 252/7 200 = 3.5 %</span>'
     '<div class="res">Z<sub>éq</sub> = 36.290 Ω ; R<sub>éq</sub> = 14.932 Ω ; X<sub>éq</sub> = 33.076 Ω (au primaire) ; u<sub>cc</sub> = 3.5 %.</div>',
     '<p>En court-circuit, la tension appliquée est très faible (3.5 %) : le flux, donc le courant magnétisant et les pertes fer, sont négligeables. Toute la puissance mesurée est dissipée dans R<sub>éq</sub>, et toute la tension sert à pousser le courant dans Z<sub>éq</sub>. L\'essai étant fait côté HT, les valeurs sont directement ramenées au primaire.</p>',
-    [('Diapo 6 (ch. 1-5) : Kapp et essais', D15 + '#6')]))
+    [('Notes 3 · essais', N3 + '#s4')]))
 
 B.append(sq('p3d', 'P3.d) Tension primaire et régulation', 4,
     '<p>Le transformateur alimente la charge du bâtiment (40 kVA, FP = 0.80 AR, V<sub>2</sub> = 240 V). À l\'aide du schéma de la Figure P3, calculer le courant Ī<sub>2</sub>\' ramené au primaire, la tension V̄<sub>1</sub> à appliquer au primaire (module et angle) et la régulation ε en %. Comparer avec la formule approchée.</p>',
@@ -367,7 +369,7 @@ B.append(sq('p3d', 'P3.d) Tension primaire et régulation', 4,
     '<span class="eq">V̄<sub>2</sub>\' = m V̄<sub>2</sub> = 7 200∠0° V\nĪ<sub>2</sub>\' = 40 000/7 200 = 5.556 A ∠−36.870° (AR) = 4.444 − j3.333\nV̄<sub>1</sub> = V̄<sub>2</sub>\' + (R<sub>éq</sub> + jX<sub>éq</sub>) Ī<sub>2</sub>\'\n    = 7 200 + (14.932 + j33.076)(4.444 − j3.333) = 7 376.6 + j97.2 = 7 377.3∠0.76° V\nε = (V<sub>1</sub>/m − V<sub>2</sub>)/V<sub>2</sub> = (7 377.3 − 7 200)/7 200 = 2.462 %\napprochée : ε ≈ (R<sub>éq</sub> cos φ + X<sub>éq</sub> sin φ) I<sub>2</sub>\'/V<sub>1n</sub> = (14.932 × 0.8 + 33.076 × 0.6) × 5.556/7 200 = 2.453 %</span>'
     '<div class="res">Ī<sub>2</sub>\' = 5.556∠−36.87° A ; V̄<sub>1</sub> = 7 377.3∠0.76° V ; ε = 2.462 % (formule approchée : 2.453 %, écart négligeable).</div>',
     '<p>On part de ce qu\'on connaît au secondaire (tension et charge), on ramène au primaire, puis on remonte le schéma : la tension primaire est la tension secondaire ramenée plus la chute dans Z<sub>éq</sub> (diagramme de Kapp). La régulation compare la tension à vide (V<sub>1</sub>/m, car à vide il n\'y a pas de chute) à la tension en charge. La formule approchée ne garde que la projection de la chute sur V̄<sub>2</sub>\' : excellente tant que u<sub>cc</sub> est petit.</p>',
-    [('Diapo 7 (ch. 1-5) : régulation et rendement', D15 + '#7')]))
+    [('Notes 3 · régulation', N3 + '#s5'), ('Notes 3 · rendement', N3 + '#s6')]))
 
 B.append(sq('p3e', 'P3.e) Rendement et rendement maximal', 4,
     '<p>Calculer le rendement à cette charge. Déterminer ensuite le taux de charge x<sub>opt</sub> qui donne le rendement maximal, la puissance apparente correspondante et la valeur de ce rendement maximal pour le même facteur de puissance.</p>',
@@ -375,7 +377,7 @@ B.append(sq('p3e', 'P3.e) Rendement et rendement maximal', 4,
     '<span class="eq">x = 40/50 = 0.8 · P = 40 × 0.8 = 32 kW\np<sub>fer</sub> = 310 W · p<sub>cu</sub> = x² P<sub>cc</sub> = 0.64 × 720 = 460.8 W\nη = 32 000/(32 000 + 310 + 460.8) = 97.65 %\nx<sub>opt</sub> = √(p<sub>fer</sub>/P<sub>cc</sub>) = √(310/720) = 0.656 → S<sub>opt</sub> = 0.656 × 50 = 32.808 kVA\nP<sub>opt</sub> = 32.808 × 0.8 = 26.247 kW ; pertes = 2 × 310 = 620 W\nη<sub>max</sub> = 26 247/(26 247 + 620) = 97.69 %</span>'
     '<div class="res">η = 97.65 % ; x<sub>opt</sub> = 0.656 ; S<sub>opt</sub> = 32.808 kVA ; η<sub>max</sub> = 97.69 %.</div>',
     '<p>Le rendement est maximal quand les pertes variables (cuivre, ∝ x²) égalent les pertes constantes (fer). On prend les pertes fer de l\'essai à vide et les pertes cuivre nominales de l\'essai en court-circuit (fait au courant nominal). À 80 % de charge on est déjà très près du maximum : la courbe du rendement est très plate.</p>',
-    [('Diapo 7 (ch. 1-5) : régulation et rendement', D15 + '#7')]))
+    [('Notes 3 · régulation', N3 + '#s5'), ('Notes 3 · rendement', N3 + '#s6')]))
 
 # ------------------------------------------------------------------ P4
 B.append(prob('P4', 'Moteur asynchrone d\'une pompe', 'Ch. 7 · machine asynchrone', 25, 35,
@@ -392,7 +394,7 @@ B.append(sq('p4a', 'P4.a) Vitesse de synchronisme, glissement, fréquence rotori
     [fld('n<sub>s</sub> (tr/min)', '1200'), fld('s', '0.02'), fld('f<sub>r</sub> (Hz)', '1.2')],
     '<span class="eq">n<sub>s</sub> = 120 f/p = 120 × 60/6 = 1 200 tr/min\ns = (n<sub>s</sub> − n)/n<sub>s</sub> = (1 200 − 1 176)/1 200 = 0.020 (2 %)\nf<sub>r</sub> = s f = 0.020 × 60 = 1.2 Hz</span><div class="res">n<sub>s</sub> = 1 200 tr/min ; s = 0.020 ; f<sub>r</sub> = 1.2 Hz.</div>',
     '<p>p est ici le nombre <b>total</b> de pôles (6), d\'où 120 f/p. Le rotor glisse de 24 tr/min derrière le champ : ses barres voient le champ défiler lentement, d\'où des courants rotoriques de très basse fréquence.</p>',
-    [('Diapo 7.3 : glissement', D7 + '#3')]))
+    [('Notes 7 · glissement', N7 + '#s2')]))
 
 B.append(sq('p4b', 'P4.b) Puissance absorbée, pertes Joule stator, puissance transmise', 5,
     '<p>Calculer la puissance absorbée P<sub>a</sub>, les pertes Joule au stator p<sub>js</sub> et la puissance transmise au rotor P<sub>tr</sub> au point nominal.</p>',
@@ -400,7 +402,7 @@ B.append(sq('p4b', 'P4.b) Puissance absorbée, pertes Joule stator, puissance tr
     '<span class="eq">P<sub>a</sub> = √3 V<sub>L</sub> I<sub>L</sub> FP = √3 × 600 × 28 × 0.85 = 24 733.7 W\np<sub>js</sub> = 1.5 R<sub>LL</sub> I<sub>L</sub>² = 1.5 × 0.50 × 28² = 588.0 W   (= 3 R<sub>1</sub> I<sub>L</sub>² avec R<sub>1</sub> = R<sub>LL</sub>/2)\nP<sub>tr</sub> = P<sub>a</sub> − p<sub>js</sub> − p<sub>fer</sub> = 24 733.7 − 588.0 − 420 = 23 725.7 W</span>'
     '<div class="res">P<sub>a</sub> = 24.734 kW ; p<sub>js</sub> = 588 W ; P<sub>tr</sub> = 23.726 kW.</div>',
     '<p>On suit le chemin de la puissance : ce qui entre au stator, moins le cuivre du stator, moins le fer du stator, traverse l\'entrefer. R<sub>LL</sub> est mesurée entre deux bornes : en étoile, elle vaut deux résistances de phase, d\'où le facteur 1.5 (valable aussi en triangle).</p>',
-    [('Diapo 7.6 : bilan de puissance', D7 + '#6')]))
+    [('Notes 7 · bilan de puissance', N7 + '#s3')]))
 
 B.append(sq('p4c', 'P4.c) Fin du bilan nominal', 6,
     '<p>Poursuivre le bilan nominal : pertes Joule au rotor p<sub>jr</sub>, puissance électromagnétique P<sub>em</sub>, puissance utile P<sub>u</sub>, rendement η et couple utile T<sub>u</sub>.</p>',
@@ -408,7 +410,7 @@ B.append(sq('p4c', 'P4.c) Fin du bilan nominal', 6,
     '<span class="eq">p<sub>jr</sub> = s P<sub>tr</sub> = 0.020 × 23 725.7 = 474.5 W\nP<sub>em</sub> = (1 − s) P<sub>tr</sub> = 23 251.2 W\nP<sub>u</sub> = P<sub>em</sub> − p<sub>méc</sub> = 23 251.2 − 300 = 22 951.2 W\nη = P<sub>u</sub>/P<sub>a</sub> = 22 951.2/24 733.7 = 92.79 %\nω = 2π × 1 176/60 = 123.150 rad/s → T<sub>u</sub> = P<sub>u</sub>/ω = 186.37 N·m</span>'
     '<div class="res">p<sub>jr</sub> = 474.5 W ; P<sub>em</sub> = 23.251 kW ; P<sub>u</sub> = 22.951 kW ; η = 92.79 % ; T<sub>u</sub> = 186.37 N·m.</div>',
     '<p>Le glissement partage la puissance transmise : la fraction s part en pertes Joule dans le rotor, le reste devient mécanique. Le couple utile se calcule avec la vitesse <b>réelle</b> du rotor (P<sub>u</sub>/ω), alors que le couple électromagnétique peut se calculer comme P<sub>tr</sub>/ω<sub>s</sub>.</p>',
-    [('Diapo 7.6 : bilan de puissance', D7 + '#6')]))
+    [('Notes 7 · bilan de puissance', N7 + '#s3')]))
 
 B.append(sq('p4d', 'P4.d) Démarrage direct', 6,
     '<p>Démarrage direct sous 600 V (s = 1). Comparer l\'impédance de la branche de magnétisation à celle de la branche série au démarrage. En déduire un schéma équivalent simplifié pour le démarrage et justifier la simplification : quelles grandeurs change-t-elle, et de combien ? Avec ce schéma, calculer le courant de démarrage, son rapport au courant nominal et le couple de démarrage T<sub>d</sub>. Le moteur pourrait-il démarrer s\'il devait fournir dès l\'arrêt son couple utile nominal ? Justifier.</p>',
@@ -419,7 +421,7 @@ B.append(sq('p4d', 'P4.d) Démarrage direct', 6,
     '<p><b>Démarrage à couple nominal ?</b> Non : T<sub>d</sub> = 132.8 N·m &lt; T<sub>u,n</sub> = 186.4 N·m. Le moteur ne décollerait pas. Il démarre ici parce qu\'une pompe centrifuge demande un couple presque nul à l\'arrêt (couple ∝ n²).</p>'
     '<div class="res">|Z<sub>série</sub>| = 2.458 Ω ≪ X<sub>m</sub> = 40 Ω ; I<sub>d</sub> = 140.94 A (5.03 I<sub>n</sub>) ; T<sub>d</sub> = 132.79 N·m &lt; 186.37 N·m : pas de démarrage à couple nominal.</div>',
     '<p>À s = 1, R<sub>2</sub>\'/s vaut seulement 0.28 Ω : la branche série devient petite et le courant énorme. La branche magnétisante, en parallèle, ne prend alors qu\'une petite fraction du courant, d\'où la simplification. Le couple vient de la puissance transmise, P<sub>tr</sub> = 3 I<sub>2</sub>\'² R<sub>2</sub>\'/s, divisée par la vitesse synchrone. Pour démarrer, il faut T<sub>d</sub> supérieur au couple de la charge à l\'arrêt.</p>',
-    [('Diapo 7.7 : schéma équivalent', D7 + '#7'), ('Diapo 7.10 : démarrage', D7 + '#10')], claude=True))
+    [('Notes 7 · schéma équivalent', N7 + '#s4'), ('Notes 7 · démarrage', N7 + '#s5')], claude=True))
 
 B.append(sq('p4e', 'P4.e) Variateur à V/f constant', 5,
     '<p>Le moteur est alimenté par un variateur à V/f constant pour réduire le débit. À 45 Hz et au même couple (même vitesse de glissement), calculer la tension de ligne appliquée, la nouvelle vitesse de synchronisme et la vitesse du moteur.</p>',
@@ -427,7 +429,7 @@ B.append(sq('p4e', 'P4.e) Variateur à V/f constant', 5,
     '<span class="eq">V<sub>L</sub> = 600 × 45/60 = 450 V   (10 V/Hz)\nn<sub>s</sub> = 120 × 45/6 = 900 tr/min\nvitesse de glissement inchangée : n<sub>s</sub> − n = 1 200 − 1 176 = 24 tr/min → n = 900 − 24 = 876 tr/min</span>'
     '<div class="res">V<sub>L</sub> = 450 V ; n<sub>s</sub> = 900 tr/min ; n = 876 tr/min.</div>',
     '<p>Garder V/f constant garde le flux constant : la courbe couple-vitesse se translate sans changer de forme. À couple égal, l\'écart n<sub>s</sub> − n (la vitesse de glissement) reste le même, alors que le glissement relatif augmente (24/900 = 2.7 %).</p>',
-    [('Diapo 7.11 : V/f constant', D7 + '#11')]))
+    [('Notes 7 · V/f', N7 + '#s6')]))
 
 # ------------------------------------------------------------------ P5
 B.append(prob('P5', 'Couplage et indice horaire de deux transformateurs triphasés', 'Ch. 8 · transformateurs triphasés', 10, 15,
@@ -448,7 +450,7 @@ B.append(sq('p5a', 'P5.a) 1er cas', 5,
     '<p>Contrôle sur la colonne 2 : HT V̄<sub>BN</sub> à −150° ; BT de a vers b : V̄<sub>ab</sub> à −150°. Même résultat.</p>'
     '<div class="res">1er cas : <b>Yd5</b> (HT étoile sans neutre sorti, BT triangle, BT en retard de 150° sur la HT).</div>',
     '<p>On reconnaît d\'abord le couplage de chaque côté : une borne commune à trois enroulements = étoile ; enroulements raccordés bout à bout entre lignes = triangle. Puis on suit une seule colonne : la tension de l\'enroulement HT, comptée depuis la borne marquée, donne l\'angle de l\'enroulement BT de la même colonne. Pour passer d\'une tension de ligne BT à V̄<sub>ab</sub>, on tourne de ±120°. Ramener h entre 0 et 11 et vérifier la parité.</p>',
-    [('Diapo 8.8 : méthode en 4 étapes', D8 + '#8'), ('Diapo 8.9 : schémas d\'enroulements et règles', D8 + '#9')], claude=True))
+    [('Notes 8 · méthode en 4 étapes', N8 + '#s5'), ('Notes 8 · indice horaire et règles', N8 + '#s4')], claude=True))
 
 B.append(sq('p5b', 'P5.b) 2e cas', 5,
     '<p>Même question pour le transformateur du 2e cas.</p>',
@@ -461,7 +463,7 @@ B.append(sq('p5b', 'P5.b) 2e cas', 5,
     '<p>Contrôle colonne 2 : HT de B vers A, V̄<sub>BA</sub> à 180° ; BT de n vers a, V̄<sub>na</sub> à 180°, donc V̄<sub>an</sub> à 0°. Même résultat.</p>'
     '<div class="res">2e cas : <b>Dy11</b> (HT triangle, BT étoile sans neutre sorti, BT en avance de 30° sur la HT).</div>',
     '<p>Le piège de ce cas : la borne marquée de chaque enroulement BT est du côté du <b>neutre</b>. La tension en phase avec l\'enroulement HT est donc V̄<sub>nc</sub>, pas V̄<sub>cn</sub> : il faut inverser (+180°). Sans neutre sorti, on écrit « y » sans « n ».</p>',
-    [('Diapo 8.8 : méthode en 4 étapes', D8 + '#8'), ('Diapo 8.7 : cadran horaire', D8 + '#7')], claude=True))
+    [('Notes 8 · méthode en 4 étapes', N8 + '#s5'), ('Notes 8 · indice horaire', N8 + '#s4')], claude=True))
 
 B.append('''<h2 id="bilan">Bilan</h2>
 <div class="box key"><strong>Après l'examen</strong>

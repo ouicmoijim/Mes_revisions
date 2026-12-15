@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3400 – Diaporama ch. 5 : triphasé déséquilibré</title>
+<style>
+:root{--bg:#0f1115;--surface:#171a21;--surface2:#1e222b;--ink:#e3e6eb;--quiet:#9aa4b2;--line:#2c323d;--accent:#6cb6ff;--good:#7ee787;--warn:#f2cc60;--bad:#ff8b80;--violet:#d2a8ff}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+html,body{margin:0;height:100%;background:#090b0e;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+a{color:var(--accent)}
+code,.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:780px;transform-origin:center center;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#crumb{position:absolute;top:0;left:0;right:0;height:34px;padding:7px 40px;font-size:14px;color:var(--quiet);border-bottom:1px solid var(--line);background:#12151b}
+#crumb a{text-decoration:none}#crumb b{color:var(--ink);font-weight:600}
+.slide{position:absolute;inset:34px 0 50px 0;display:none}
+.slide.cur{display:block}
+.slide header{position:absolute;top:10px;left:40px;right:40px}
+.kicker{color:var(--accent);font-size:13px;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.slide h2{margin:2px 0 3px;font-size:28px;line-height:1.2}
+.but{font-size:15px;color:var(--quiet)}.but b{color:var(--accent)}
+.content{position:absolute;top:96px;left:40px;right:40px;height:466px}
+.caps{position:absolute;top:568px;left:40px;right:40px;height:66px}
+.cap{position:absolute;inset:0;display:flex;align-items:center;gap:12px;background:#13202f;border:1px solid #3d6a9c;border-left:5px solid var(--accent);border-radius:8px;padding:6px 16px;font-size:17px;line-height:1.35;color:#d8e6f5}
+.cap .n{font-weight:700;color:var(--warn);white-space:nowrap;min-width:64px}
+.sig{position:absolute;top:640px;left:40px;right:40px;font-size:12.5px;line-height:1.35;color:var(--quiet)}
+.sig b{color:#d6cbf3;font-weight:600}.sig code{font-size:12px}
+#nav{position:absolute;left:0;right:0;bottom:0;height:50px;border-top:1px solid var(--line);background:#12151b;display:flex;align-items:center;gap:12px;padding:0 40px}
+#nav button{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer}
+#nav button:hover{border-color:var(--accent)}
+#nav #next{background:#13202f;border-color:#3d6a9c}
+#where{font-size:14px;color:var(--quiet);min-width:190px}
+#dots{display:flex;gap:6px;margin-left:auto}
+#dots button{width:26px;height:26px;padding:0;font-size:12px;border-radius:50%}
+#dots button.on{background:#2a2412;border-color:var(--warn);color:#f6e3a8}
+#prog{position:absolute;left:0;bottom:50px;height:3px;background:var(--accent);transition:width .3s}
+[data-s]{transition:opacity .45s ease}
+[data-pos]{transition:transform .7s ease}
+.off{opacity:0!important;pointer-events:none!important}
+svg{display:block;overflow:visible}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+svg text:not([fill]){fill:var(--ink)}
+svg text:not([font-size]){font-size:16px}
+svg text.mono{font-family:ui-monospace,Consolas,monospace}
+svg .q{fill:var(--quiet)}
+svg .bx{fill:#171a21;stroke:#3a4250;stroke-width:1.5;transition:fill .35s,stroke .35s}
+svg .bx.b{fill:#13202f;stroke:#3d6a9c}
+svg .bx.g{fill:#13261a;stroke:#2f6b3f}
+svg .bx.v{fill:#211a2e;stroke:#6b4f99}
+svg .bx.y{fill:#2a2412;stroke:#8a7430}
+svg .bx.gap{fill:none;stroke:#2c323d;stroke-dasharray:4 4}
+svg .hl .bx,svg .bx.hl{fill:#2a2412;stroke:#f2cc60;stroke-width:2.5}
+svg .lamp{fill:#222833;stroke:#3a4250;stroke-width:2}
+svg .lampon{fill:#f2cc60;filter:drop-shadow(0 0 6px #f2cc60)}
+svg .wire{stroke:#3a4250;stroke-width:3;fill:none;transition:stroke .3s}
+svg .wire.hl{stroke:#f2cc60;stroke-dasharray:10 8;animation:flow .7s linear infinite}
+svg .flow{stroke:#f2cc60;stroke-width:3.5;fill:none;stroke-dasharray:10 8;animation:flow .7s linear infinite}
+svg .flowg{stroke:#7ee787;stroke-width:2.5;fill:none;stroke-dasharray:8 6;animation:flow .7s linear infinite}
+svg .mk line{stroke:#4a5263}svg .mk text{fill:var(--quiet)}
+svg .mk.hl line{stroke:#f2cc60}svg .mk.hl text{fill:#f6e3a8;font-weight:700}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid #4a5263;border-radius:8px;padding:9px 14px;margin-bottom:10px;font-size:15.5px;line-height:1.4}
+.card p{margin:4px 0}.card .ct{font-weight:700;margin-bottom:3px}
+.card.b{background:#13202f;border-color:#3d6a9c;border-left-color:var(--accent)}.card.b .ct{color:#cfe3f7}
+.card.g{background:#13261a;border-color:#2f6b3f;border-left-color:var(--good)}.card.g .ct{color:#d4f5dc}
+.card.y{background:#211d10;border-color:#8a7430;border-left-color:var(--warn)}.card.y .ct{color:#f6e3a8}
+.card.v{background:#1d1729;border-color:#6b4f99;border-left-color:var(--violet)}.card.v .ct{color:#e4dafa}
+.card.r{background:#2a1517;border-color:#8a3a36;border-left-color:var(--bad)}.card.r .ct{color:#ffd2cc}
+.small{font-size:13.5px}
+.pt{font-size:13px;color:var(--quiet);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.key{display:inline-block;border:1px solid #4a5263;border-bottom-width:3px;border-radius:5px;padding:0 7px;font-size:14px;background:var(--surface2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13.5px;color:var(--quiet);background:var(--surface)}
+.chip.now{background:#2a2412;border-color:var(--warn);color:#f6e3a8;font-weight:700}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols2.low{margin-top:22px}
+.plan{margin:0;padding:0;list-style:none;columns:1}
+.plan li{margin:1px 0}.plan a{text-decoration:none;color:var(--ink);font-size:15px;display:block;padding:2px 4px;border-radius:4px}
+.plan a:hover{background:var(--surface2)}
+.pn{display:inline-block;width:26px;color:var(--accent);font-weight:700}
+.row34{display:grid;grid-template-columns:760px 1fr;gap:20px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px 8px 66px;height:106px;transition:all .35s}
+.tile .lamp{position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:50%;background:#222833;border:2px solid #3a4250;transition:all .35s}
+.tile.hl{border-color:#8a7430;background:#211d10}
+.tile.hl .lamp{background:#f2cc60;border-color:#f2cc60;box-shadow:0 0 18px #f2cc60aa}
+.tile.pri .lamp{background:#1d1729;border-color:#6b4f99}
+.tn{font-size:20px;font-weight:700}
+.tv{position:absolute;right:16px;top:6px;font:700 36px ui-monospace,Consolas,monospace;color:#f6e3a8}
+.tq{font-size:14.5px;color:#c7ced8;margin-top:6px;line-height:1.35}
+.bottom{position:relative;margin-top:10px;height:200px}
+.bottom>*{position:absolute;left:0;right:0;top:0}
+.mcq,.fill{background:#1d1729;border:1px solid #6b4f99;border-radius:8px;padding:8px 14px;font-size:15px}
+.qq{font-weight:700;margin-bottom:6px;color:#e4dafa}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opt{text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:14px;cursor:pointer}
+.opt.sel{border-color:#3d6a9c;background:#16263a}
+.opt.ok{border-color:#2f6b3f;background:#13261a;color:#d4f5dc}
+.opt.miss{border:1px dashed #6b7280;color:var(--quiet)}
+.act{margin-top:6px;display:flex;gap:8px}
+.mcq button.chk,.mcq button.rst,.fill button{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 12px;font-size:14px;cursor:pointer}
+.mcq button.chk,.fill button.chk{background:#13202f;border-color:#3d6a9c}
+.why{display:none;margin-top:6px;padding:6px 10px;background:#211a2e;border:1px solid #6b4f99;border-radius:6px;font-size:14px;color:#e4dafa}
+.done .why{display:block}
+.fill input{background:#0b0d11;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:15px ui-monospace,Consolas,monospace;width:210px;margin-right:6px}
+.fill input.ok{border-color:#2f6b3f;background:#13261a;color:#d4f5dc}
+.fill .sol{display:none;margin-left:10px;color:var(--quiet);border:1px dashed #6b7280;border-radius:6px;padding:3px 8px;font-family:ui-monospace,Consolas,monospace}
+.fill.wrong .sol{display:inline-block}
+.three{display:grid;grid-template-columns:420px 290px 1fr;gap:16px;margin-top:4px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;height:368px}
+.code{position:relative;font:14px/26px ui-monospace,Consolas,monospace;padding-left:48px}
+.cl{height:26px;white-space:pre}.cl .ad{color:#6b7684;display:inline-block;width:110px}
+.cl.isr{color:#e4dafa}
+.pc{position:absolute;left:0;top:78px;color:#f2cc60;font-weight:700}
+.stk{display:flex;flex-direction:column;gap:3px;font:13.5px ui-monospace,Consolas,monospace}
+.sc{background:#13261a;border:1px solid #2f6b3f;border-radius:4px;padding:3px 8px;color:#d4f5dc;margin-bottom:3px}
+.sc.old{background:#1e222b;border-color:#2c323d;color:var(--quiet);font-family:system-ui,sans-serif}
+.note{font-family:system-ui,sans-serif;font-size:14px;color:#c7ced8;margin-top:8px}
+table.st{border-collapse:collapse;width:100%;font-size:15px}
+table.st td{border-bottom:1px solid var(--line);padding:7px 6px;transition:background .3s}
+table.st tr.hl td{background:#2a2412;color:#f6e3a8}
+table.st td:first-child{color:var(--quiet);width:120px}
+.split{display:grid;grid-template-columns:700px 1fr;gap:10px}
+.split .right{position:relative}
+.formula{background:#2a2412;border:1px solid #8a7430;border-radius:8px;padding:10px 14px;font:700 19px ui-monospace,Consolas,monospace;color:#f6e3a8;text-align:center;margin-bottom:10px}
+.calc{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:8px 14px;margin-bottom:10px;font:15.5px/1.5 ui-monospace,Consolas,monospace}
+.calc b{color:#f6e3a8}
+.split .right>.card[data-s="0"],.split .right>.card[data-s="1"]{position:absolute;left:0;right:0;top:62px}
+.flash{position:absolute;left:0;right:0;top:228px;background:#1d1729;border:1px solid #6b4f99;border-radius:8px;padding:10px 14px;font-size:14.5px}
+.flash .mono{color:#e4dafa;line-height:1.5}.flash p{margin:6px 0 0}
+.split2{display:grid;grid-template-columns:430px 1fr;gap:24px}
+.split2 .right{position:relative}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rg{border:1px solid var(--line);background:var(--surface);border-radius:6px;height:54px;display:flex;align-items:center;justify-content:center;font:600 15px ui-monospace,Consolas,monospace;transition:all .35s}
+.rg.wide{grid-column:span 4}
+.rg.ga.hl{background:#13261a;border-color:var(--good);color:#d4f5dc}
+.rg.gb.hl{background:#13202f;border-color:var(--accent);color:#cfe3f7}
+.rg.gc{color:var(--quiet);border-style:dashed}
+.legend{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:13.5px}
+.lg::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.lg.ga::before{background:#13261a;border:1px solid var(--good)}.lg.gb::before{background:#13202f;border:1px solid var(--accent)}.lg.gc::before{border:1px dashed var(--quiet)}
+.split2 .right .mcq{position:absolute;left:0;right:0;top:0}
+.split3{display:grid;grid-template-columns:560px 1fr;gap:28px}
+table.ex{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0 10px}
+table.ex th,table.ex td{border:1px solid var(--line);padding:4px 8px;text-align:left;transition:background .3s}
+table.ex th{background:var(--surface2);font-weight:600}
+table.ex tr.hl td{background:#2a2412;color:#f6e3a8}
+.split4{display:grid;grid-template-columns:470px 1fr;gap:22px}
+.enonce{font-size:15px}.enonce ol{margin:4px 0;padding-left:22px}.enonce li{margin:2px 0}
+.answers{display:flex;flex-direction:column;gap:8px}
+.ans{display:flex;gap:12px;align-items:flex-start;background:#13261a;border:1px solid #2f6b3f;border-radius:8px;padding:8px 12px;font-size:15.5px;line-height:1.4;color:#e3f5e7}
+.an{flex:none;width:26px;height:26px;border-radius:50%;background:#1f3a27;border:1px solid var(--good);display:flex;align-items:center;justify-content:center;font-weight:700;color:#d4f5dc}
+.split5{display:grid;grid-template-columns:600px 1fr;gap:20px}
+.split6{display:grid;grid-template-columns:640px 1fr;gap:16px}
+.answers.tight{gap:5px}.answers.tight .ans{padding:3px 10px;font-size:14px;line-height:1.3}.answers.tight .an{width:22px;height:22px;font-size:13px}
+.split6 .enonce{font-size:13.5px;margin-bottom:6px;padding:6px 12px}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sumgrid .card{margin:0;min-height:128px}
+.lexgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;font-size:14px}
+.lx{display:flex;gap:10px;border-bottom:1px solid var(--line);padding:3px 0}
+.lx .mono{flex:none;width:120px;color:#d6cbf3}
+
+svg .bx.r{fill:#2a1717;stroke:#c0605a}
+.stack{position:relative}.stack>*{position:absolute;top:0;left:0;right:0;margin:0}
+.mcq .opts{flex-direction:row;gap:10px}.mcq .opts .opt{flex:1;text-align:center}
+.code2{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.cline{font-size:14.5px;padding:2px 6px;border-radius:4px;display:flex;gap:16px;transition:background .3s;white-space:pre}
+.cline .cm{color:#8b949e;font-size:13px}.cline.hl{background:#2a2412;color:#f6e3a8}
+
+svg [data-rot]{transition:transform .8s ease;transform-box:view-box}
+.spin{animation:spin 6s linear infinite;transform-box:view-box}
+@keyframes spin{to{transform:rotate(-360deg)}}
+svg .ax{stroke:#5a6273;stroke-width:1.6;fill:none}
+svg .grid{stroke:#20252e;stroke-width:1}
+svg .cv{fill:none;stroke-width:3;stroke-linejoin:round}
+svg .cvt{fill:none;stroke-width:2;stroke-dasharray:6 5}
+svg .bx.o{fill:#2a1d10;stroke:#a8642a}
+svg .bx.r{fill:#2a1717;stroke:#c0605a}
+svg .dot{stroke:#0f1115;stroke-width:2}
+.mcq .opts.col{flex-direction:column}
+.mcq .opts.col .opt{text-align:left}
+.formula.sm{font-size:16px;padding:6px 10px;margin-bottom:8px}
+.calc.sm{font-size:14px;padding:6px 12px;margin-bottom:8px;line-height:1.45}
+.fs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fs .card{margin:0;font-size:13.5px;line-height:1.45;padding:7px 12px}
+.fs .card .ct{font-size:14.5px}
+.fs code,.fs .mono{font-size:13px;color:#f6e3a8}
+.chain{font:14px ui-monospace,Consolas,monospace;color:#cfe3f7;margin:2px 0}
+.qs{display:flex;flex-direction:column;gap:8px}
+.qs .mcq{padding:6px 12px}.qs .qq{margin-bottom:4px}
+.qs .opt{padding:3px 10px;font-size:13.5px}
+.tag{display:inline-block;font-size:12px;border:1px solid #8a7430;background:#211d10;color:#f6e3a8;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.tag.r{border-color:#8a3a36;background:#2a1517;color:#ffd2cc}
+.tag.g{border-color:#2f6b3f;background:#13261a;color:#d4f5dc}
+table.ex td.n{font-family:ui-monospace,Consolas,monospace;text-align:right}
+#nav button{white-space:nowrap}
+#dots{gap:4px}
+#dots button{width:23px;height:23px;font-size:11px}
+
+.small b{color:#f6e3a8}
+.card .formula{margin:6px 0}
+.exam{font-size:13.5px;line-height:1.4}
+.exam li{margin:1px 0}
+.next a{color:#7ee787}
+svg .lit{stroke:#f2cc60!important}
+svg text.big{font-size:22px;font-weight:700}
+.card.o{background:#2a1d10;border-color:#a8642a;border-left-color:#ffa657}.card.o .ct{color:#ffd8b0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3a4250"/></marker><marker id="ahy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f2cc60"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7ee787"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8b80"/></marker><marker id="ahv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d2a8ff"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3e6eb"/></marker><marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffa657"/></marker></defs></svg><div id="stage"><div id="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Chapitre 5 · Triphasé déséquilibré › Diaporama <span id="num"></span> : <b id="cur"></b></div>
+<section class="slide" data-steps="0" data-title="Accueil du diaporama"><header><div class="kicker">Chapitre 5 · Triphasé déséquilibré</div><h2>Quand les trois phases ne sont plus identiques</h2><div class="but"><b>But :</b> voir ce qui change quand les charges diffèrent d'une phase à l'autre : courant de neutre, déplacement du neutre, composantes symétriques.</div></header><div class="content"><div class="chips"><span class="chip">3. Transfo monophasé</span><span class="chip">4. Triphasé équilibré</span><span class="chip now">5. Triphasé déséquilibré</span><span class="chip">7. Machine asynchrone</span><span class="chip">8. Transfos triphasés</span></div><div class="cols2"><div><div class="card b"><div class="ct">Comment avancer</div><p><span class="key">→</span> ou <span class="key">Espace</span> : étape suivante. <span class="key">←</span> : revenir. <span class="key">R</span> : recommencer la diapo. Les schémas se construisent étape par étape : lis la légende bleue à chaque étape.</p></div><div class="card y"><div class="ct">Ce que l'examen demande (problème P2)</div><ul class="exam" style="margin:2px 0;padding-left:18px"><li>étoile 4 fils : Ī = V̄/Z phase par phase, puis Ī<sub>N</sub> = Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub></li><li>composantes symétriques des courants (Ī₀, Ī₁, Ī₂) et Ī<sub>N</sub> = 3Ī₀</li><li>neutre ouvert : tension V̄<sub>nN</sub> par Millman, nouvelles tensions de phase</li><li>puissances P, Q, S phase par phase (méthode de Boucherot)</li></ul></div><div class="card g"><div class="ct">Ensuite</div><p class="small next">Ce diaporama est une introduction visuelle. La matière détaillée, les exercices et les simulateurs sont dans les <a href="../notes%20de%20cours/notes_ch5_triphase_desequilibre.html">notes de cours</a> : simulateur du neutre coupé, calculateur de composantes symétriques, exercices type examen.</p></div></div><div class="card"><div class="ct">Plan (clique pour y aller)</div><ol class="plan"><li><a href="#" data-go="2"><span class="pn">2</span>Neutre présent : trois circuits indépendants</a></li><li><a href="#" data-go="3"><span class="pn">3</span>Neutre coupé : le point neutre se déplace</a></li><li><a href="#" data-go="4"><span class="pn">4</span>Charge en triangle et puissances</a></li><li><a href="#" data-go="5"><span class="pn">5</span>Composantes symétriques</a></li><li><a href="#" data-go="6"><span class="pn">6</span>Lexique</a></li></ol></div></div></div><div class="sig"><b>Sigles introduits ici :</b> <b>Ī<sub>N</sub></b> = courant dans le neutre · <b>V̄<sub>nN</sub></b> = tension entre le neutre de la charge et celui de la source</div></section>
+<section class="slide" data-steps="4" data-title="Neutre présent"><header><div class="kicker">Chapitre 5 · Triphasé déséquilibré</div><h2>Neutre présent : trois circuits indépendants</h2><div class="but"><b>But :</b> calculer chaque courant de phase séparément et trouver le courant de neutre.</div></header><div class="content"><div style="display:grid;grid-template-columns:700px 1fr;gap:20px"><div><svg viewBox="0 0 680 460" width="680" height="460"><rect x="20" y="30" width="80" height="170" rx="6" class="bx b"/><text x="60" y="110" font-size="13" text-anchor="middle" fill="#cfe3f7">Source</text><text x="60" y="128" font-size="12" text-anchor="middle" fill="#cfe3f7">120/208 V</text><line x1="100.0" y1="50.0" x2="620.0" y2="50.0" stroke="#ff8b80" stroke-width="2.5"/><text x="110" y="44" font-size="13" text-anchor="start" fill="#ff8b80">A</text><line x1="100.0" y1="90.0" x2="620.0" y2="90.0" stroke="#f2cc60" stroke-width="2.5"/><text x="110" y="84" font-size="13" text-anchor="start" fill="#f2cc60">B</text><line x1="100.0" y1="130.0" x2="620.0" y2="130.0" stroke="#6cb6ff" stroke-width="2.5"/><text x="110" y="124" font-size="13" text-anchor="start" fill="#6cb6ff">C</text><line x1="100.0" y1="190.0" x2="620.0" y2="190.0" stroke="#e3e6eb" stroke-width="2.5"/><text x="110" y="184" font-size="13" text-anchor="start" class="q">N</text><line x1="380.0" y1="50.0" x2="380.0" y2="190.0" stroke="#ff8b80" stroke-width="2"/><circle cx="380.0" cy="50.0" r="4" fill="#ff8b80"/><circle cx="380.0" cy="190.0" r="4" fill="#e3e6eb"/><rect x="368.0" y="144.0" width="24" height="36" rx="4" fill="#171a21" stroke="#ff8b80" stroke-width="2"/><text x="398.0" y="167" font-size="13" text-anchor="start" fill="#ff8b80"></text><text x="396" y="158" font-size="13" text-anchor="start" fill="#ff8b80">Z<tspan baseline-shift="sub" font-size="11">a</tspan></text><text x="396" y="175" font-size="11.5" text-anchor="start" class="q">8∠20° Ω</text><line x1="480.0" y1="90.0" x2="480.0" y2="190.0" stroke="#f2cc60" stroke-width="2"/><circle cx="480.0" cy="90.0" r="4" fill="#f2cc60"/><circle cx="480.0" cy="190.0" r="4" fill="#e3e6eb"/><rect x="468.0" y="144.0" width="24" height="36" rx="4" fill="#171a21" stroke="#f2cc60" stroke-width="2"/><text x="498.0" y="167" font-size="13" text-anchor="start" fill="#f2cc60"></text><text x="496" y="158" font-size="13" text-anchor="start" fill="#f2cc60">Z<tspan baseline-shift="sub" font-size="11">b</tspan></text><text x="496" y="175" font-size="11.5" text-anchor="start" class="q">6∠10° Ω</text><line x1="580.0" y1="130.0" x2="580.0" y2="190.0" stroke="#6cb6ff" stroke-width="2"/><circle cx="580.0" cy="130.0" r="4" fill="#6cb6ff"/><circle cx="580.0" cy="190.0" r="4" fill="#e3e6eb"/><rect x="568.0" y="144.0" width="24" height="36" rx="4" fill="#171a21" stroke="#6cb6ff" stroke-width="2"/><text x="598.0" y="167" font-size="13" text-anchor="start" fill="#6cb6ff"></text><text x="596" y="158" font-size="13" text-anchor="start" fill="#6cb6ff">Z<tspan baseline-shift="sub" font-size="11">c</tspan></text><text x="596" y="175" font-size="11.5" text-anchor="start" class="q">12∠30° Ω</text><g data-s="3"><line x1="300.0" y1="205.0" x2="220.0" y2="205.0" stroke="#7ee787" stroke-width="3" marker-end="url(#ahg)"/><text x="260" y="225" font-size="14" text-anchor="middle" fill="#d4f5dc">Ī<tspan baseline-shift="sub" font-size="11">N</tspan> ≠ 0</text></g><g data-s="1"><text x="160" y="262" font-size="13" text-anchor="middle" fill="#cfe3f7">Courants (120 V par phase)</text><circle cx="200.0" cy="360.0" r="4" fill="#e3e6eb"/><line x1="200.0" y1="360.0" x2="277.5" y2="388.2" stroke="#ff8b80" stroke-width="3" marker-end="url(#ahr)"/><text x="285.52464121483746" y="404.2166618243677" font-size="12" text-anchor="start" fill="#ff8b80">Īa = 15∠−20°</text><line x1="200.0" y1="360.0" x2="129.3" y2="444.3" stroke="#f2cc60" stroke-width="3" marker-end="url(#ahy)"/><text x="121.29336293448068" y="460.26488874308757" font-size="12" text-anchor="end" fill="#f2cc60">Īb = 20∠−130°</text><line x1="200.0" y1="360.0" x2="200.0" y2="305.0" stroke="#6cb6ff" stroke-width="3" marker-end="url(#ahb)"/><text x="208.0" y="299.0" font-size="12" text-anchor="start" fill="#6cb6ff">Īc = 10∠90°</text></g><g data-s="2"><text x="500" y="262" font-size="13" text-anchor="middle" fill="#d4f5dc">Bout à bout</text><line x1="420.0" y1="280.0" x2="497.5" y2="308.2" stroke="#ff8b80" stroke-width="2.5" marker-end="url(#ahr)"/><line x1="497.5" y1="308.2" x2="426.8" y2="392.5" stroke="#f2cc60" stroke-width="2.5" marker-end="url(#ahy)"/><line x1="426.8" y1="392.5" x2="426.8" y2="337.5" stroke="#6cb6ff" stroke-width="2.5" marker-end="url(#ahb)"/><line x1="420.0" y1="280.0" x2="426.8" y2="337.5" stroke="#7ee787" stroke-width="4" marker-end="url(#ahg)"/><text x="410" y="322" font-size="13" text-anchor="end" fill="#d4f5dc">Ī<tspan baseline-shift="sub" font-size="11">N</tspan> = 10.52∠−83.2° A</text></g></svg></div><div><div class="stack" style="height:460px"><div class="card b" data-s="0" data-e="1"><div class="ct">Étoile à 4 fils</div><p class="small">Le neutre impose V̄<sub>nN</sub> = 0 : chaque impédance reste sous sa tension de phase. Les trois phases sont <b>trois circuits monophasés indépendants</b>.</p><div class="formula sm">Ī<sub>a</sub> = V̄<sub>AN</sub>/Z<sub>a</sub> …</div></div><div class="card g" data-s="2" data-e="3"><div class="ct">Le neutre ramène la différence</div><div class="formula sm">Ī<sub>N</sub> = Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub></div><p class="small">Les trois courants n'ont plus le même module ni des écarts de 120° : leur somme ne se referme pas. L'équivalent monophasé n'existe plus.</p></div><div class="fill" data-s="4"><div class="qq">Réseau 120 V par phase, neutre présent : Z<sub>a</sub> = Z<sub>b</sub> = 10 Ω et Z<sub>c</sub> = 20 Ω (résistances). Module de Ī<sub>N</sub> (A) ?</div><input data-ans="6" data-tol="0.01" placeholder=""><button class="chk">Vérifier</button><button class="rst">Recommencer</button><span class="sol">|Ī<sub>N</sub>| = 6 A</span><div class="why">Ī<sub>a</sub> = 12∠0°, Ī<sub>b</sub> = 12∠−120°, Ī<sub>c</sub> = 6∠120°. Trois courants de 12 A s'annuleraient : il reste (6 − 12)∠120° = 6∠−60° A.</div></div></div></div></div></div><div class="caps"><div class="cap" data-s="0" data-e="0"><span class="n">Départ</span><span>Trois charges différentes en étoile, avec le fil de neutre (exemple 5.1 du cours, 120 V par phase).</span></div><div class="cap" data-s="1" data-e="1"><span class="n">Étape 1</span><span>Chaque courant vient de sa propre tension : Ī = V̄/Z. Modules et angles diffèrent.</span></div><div class="cap" data-s="2" data-e="2"><span class="n">Étape 2</span><span>On les met bout à bout : la figure ne se referme pas, l'écart est le courant de neutre.</span></div><div class="cap" data-s="3" data-e="3"><span class="n">Étape 3</span><span>Ce courant circule dans le fil de neutre vers la source.</span></div><div class="cap" data-s="4" data-e="4"><span class="n">Étape 4</span><span>À toi.</span></div></div><div class="sig"><b>Sigles introduits ici :</b> <b>Z<sub>a</sub>, Z<sub>b</sub>, Z<sub>c</sub></b> = impédances des trois phases de la charge</div></section>
+<section class="slide" data-steps="5" data-title="Neutre coupé"><header><div class="kicker">Chapitre 5 · Triphasé déséquilibré</div><h2>Neutre coupé : le point neutre de la charge se déplace</h2><div class="but"><b>But :</b> comprendre la méthode de Millman et ses conséquences sur les tensions des charges.</div></header><div class="content"><div style="display:grid;grid-template-columns:700px 1fr;gap:20px"><div><svg viewBox="0 0 680 460" width="680" height="460"><polyline fill="none" points="416.0,240.0 137.0,401.1 137.0,78.9 416.0,240.0" stroke="#3a4250" stroke-width="1.5"/><circle cx="416.0" cy="240.0" r="5" fill="#ff8b80"/><text x="430.0" y="245.0" font-size="15" text-anchor="middle" fill="#ff8b80">A</text><circle cx="137.0" cy="401.1" r="5" fill="#f2cc60"/><text x="127.00000000000006" y="421.0807251039056" font-size="15" text-anchor="middle" fill="#f2cc60">B</text><circle cx="137.0" cy="78.9" r="5" fill="#6cb6ff"/><text x="127.00000000000006" y="68.91927489609441" font-size="15" text-anchor="middle" fill="#6cb6ff">C</text><g data-s="0" data-e="1"><line x1="230.0" y1="240.0" x2="416.0" y2="240.0" stroke="#ff8b80" stroke-width="2.5"/><line x1="230.0" y1="240.0" x2="137.0" y2="401.1" stroke="#f2cc60" stroke-width="2.5"/><line x1="230.0" y1="240.0" x2="137.0" y2="78.9" stroke="#6cb6ff" stroke-width="2.5"/></g><circle cx="230.0" cy="240.0" r="5" fill="#e3e6eb"/><text x="216" y="244" font-size="14" text-anchor="end">N</text><g data-s="2"><line x1="230.0" y1="240.0" x2="248.2" y2="279.9" stroke="#7ee787" stroke-width="3" marker-end="url(#ahg)"/><circle cx="248.2" cy="279.9" r="5" fill="#7ee787"/><text x="258.23072166427045" y="293.9482242390059" font-size="15" text-anchor="start" fill="#7ee787">n</text><text x="290" y="300" font-size="13" text-anchor="start" fill="#d4f5dc">V̄<tspan baseline-shift="sub" font-size="11">nN</tspan> = 28.3∠−65.5° V</text></g><g data-s="3"><line x1="248.2" y1="279.9" x2="416.0" y2="240.0" stroke="#ff8b80" stroke-width="3" stroke-dasharray="7 4"/><line x1="248.2" y1="279.9" x2="137.0" y2="401.1" stroke="#f2cc60" stroke-width="3" stroke-dasharray="7 4"/><line x1="248.2" y1="279.9" x2="137.0" y2="78.9" stroke="#6cb6ff" stroke-width="3" stroke-dasharray="7 4"/></g><g data-s="4"><text x="346.0" y="212.0" font-size="14" text-anchor="middle" class="mono" fill="#ff8b80">V<tspan baseline-shift="sub" font-size="11">an</tspan> = 111 V</text><text x="227.00000000000006" y="371.0807251039056" font-size="14" text-anchor="middle" class="mono" fill="#f2cc60">V<tspan baseline-shift="sub" font-size="11">bn</tspan> = 106 V</text><text x="232.00000000000006" y="138.9192748960944" font-size="14" text-anchor="middle" class="mono" fill="#6cb6ff">V<tspan baseline-shift="sub" font-size="11">cn</tspan> = 148 V</text></g><text x="560" y="60" font-size="13" text-anchor="middle" class="q">Même charge qu'avant,</text><text x="560" y="78" font-size="13" text-anchor="middle" class="q">neutre coupé</text></svg></div><div><div class="stack" style="height:460px"><div class="card b" data-s="0" data-e="1"><div class="ct">Avant la coupure</div><p class="small">Avec le neutre, n est collé à N : chaque charge voit 120 V.</p></div><div class="card g" data-s="2" data-e="2"><div class="ct">Méthode de Millman</div><div class="formula sm">V̄<sub>nN</sub> = (Y<sub>a</sub>V̄<sub>AN</sub> + Y<sub>b</sub>V̄<sub>BN</sub> + Y<sub>c</sub>V̄<sub>CN</sub>) / (Y<sub>a</sub> + Y<sub>b</sub> + Y<sub>c</sub>)</div><p class="small">Y = 1/Z. Sans fil de neutre, le point n se déplace vers la phase la plus chargée (la plus faible impédance).</p></div><div class="card y" data-s="3" data-e="4"><div class="ct">Nouvelles tensions</div><div class="formula sm">V̄<sub>an</sub> = V̄<sub>AN</sub> − V̄<sub>nN</sub></div><p class="small">Une phase se retrouve en surtension, une autre en sous-tension : c'est pourquoi on ne protège jamais le neutre par fusible.</p></div><div class="mcq" data-s="5"><div class="qq">Le neutre vient de se rompre (figure). Quelle charge subit la plus forte tension ?</div><div class="opts col"><button class="opt">celle de la phase A, car V̄<sub>AN</sub> est la référence</button><button class="opt" data-ok>celle de la phase C, la plus éloignée du nouveau point n</button><button class="opt">les trois restent à 120 V</button><button class="opt">celle de la phase B, la plus proche de n</button></div><div class="act"><button class="chk">Vérifier</button><button class="rst">Recommencer</button></div><div class="why">La tension d'une charge est la distance entre n et le sommet de sa phase. n s'est rapproché de B : C, à l'opposé, monte à 148 V.</div></div></div></div></div></div><div class="caps"><div class="cap" data-s="0" data-e="0"><span class="n">Départ</span><span>Les trois sommets sont les tensions de la source ; N est son neutre.</span></div><div class="cap" data-s="1" data-e="1"><span class="n">Étape 1</span><span>Avec le fil de neutre, la charge est branchée entre N et chaque sommet : trois tensions de 120 V.</span></div><div class="cap" data-s="2" data-e="2"><span class="n">Étape 2</span><span>On coupe le neutre : le point commun n de la charge se déplace. Sa position est donnée par Millman (exemple 5.2 du cours).</span></div><div class="cap" data-s="3" data-e="3"><span class="n">Étape 3</span><span>Chaque charge est maintenant branchée entre n et son sommet.</span></div><div class="cap" data-s="4" data-e="4"><span class="n">Étape 4</span><span>Les longueurs ont changé : 111 V, 106 V et 148 V.</span></div><div class="cap" data-s="5" data-e="5"><span class="n">Étape 5</span><span>À toi.</span></div></div><div class="sig"><b>Sigles introduits ici :</b> <b>Y</b> = admittance 1/Z (en siemens, S) · <b>n, N</b> = neutre de la charge, de la source</div></section>
+<section class="slide" data-steps="4" data-title="Triangle déséquilibré"><header><div class="kicker">Chapitre 5 · Triphasé déséquilibré</div><h2>Charge en triangle déséquilibrée et puissances</h2><div class="but"><b>But :</b> calculer courants de branche, courants de ligne et puissances sans équivalent monophasé.</div></header><div class="content"><div style="display:grid;grid-template-columns:700px 1fr;gap:20px"><div><svg viewBox="0 0 680 460" width="680" height="460"><line x1="130.0" y1="40.0" x2="240.0" y2="210.0" stroke="#ff8b80" stroke-width="4"/><text x="196" y="116" font-size="12.5" text-anchor="start" fill="#ff8b80">Z<tspan baseline-shift="sub" font-size="11">AB</tspan> = 20 Ω</text><line x1="240.0" y1="210.0" x2="20.0" y2="210.0" stroke="#f2cc60" stroke-width="4"/><text x="130" y="238" font-size="12.5" text-anchor="middle" fill="#f2cc60">Z<tspan baseline-shift="sub" font-size="11">BC</tspan> = 15∠−40° Ω</text><line x1="20.0" y1="210.0" x2="130.0" y2="40.0" stroke="#6cb6ff" stroke-width="4"/><text x="64" y="116" font-size="12.5" text-anchor="end" fill="#6cb6ff">Z<tspan baseline-shift="sub" font-size="11">CA</tspan> = 12∠30° Ω</text><circle cx="130.0" cy="40.0" r="5" fill="#e3e6eb"/><text x="130" y="28" font-size="14" text-anchor="middle">A</text><circle cx="240.0" cy="210.0" r="5" fill="#e3e6eb"/><text x="240" y="232" font-size="14" text-anchor="middle">B</text><circle cx="20.0" cy="210.0" r="5" fill="#e3e6eb"/><text x="20" y="232" font-size="14" text-anchor="middle">C</text><text x="130" y="270" font-size="13" text-anchor="middle" class="q">V<tspan baseline-shift="sub" font-size="11">L</tspan> = 240 V</text><g data-s="1"><circle cx="430.0" cy="170.0" r="4" fill="#e3e6eb"/><line x1="430.0" y1="170.0" x2="502.0" y2="170.0" stroke="#ff8b80" stroke-width="3" marker-end="url(#ahr)"/><text x="482.0" y="158.0" font-size="12.5" text-anchor="middle" fill="#ff8b80">Ī<tspan baseline-shift="sub" font-size="11">AB</tspan> = 12∠0°</text><text x="560" y="40" font-size="13" text-anchor="middle" class="mono" fill="#ffd6d1">Ī<tspan baseline-shift="sub" font-size="11">AB</tspan> = V̄<tspan baseline-shift="sub" font-size="11">AB</tspan>/Z<tspan baseline-shift="sub" font-size="11">AB</tspan></text></g><g data-s="2"><line x1="430.0" y1="170.0" x2="430.0" y2="50.0" stroke="#6cb6ff" stroke-width="3" marker-end="url(#ahb)"/><text x="422.0" y="54.0" font-size="12.5" text-anchor="end" fill="#6cb6ff">Ī<tspan baseline-shift="sub" font-size="11">CA</tspan> = 20∠90°</text><line x1="502.0" y1="170.0" x2="502.0" y2="290.0" stroke="#6cb6ff" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ahb)"/><text x="512.0" y="230.0" font-size="12.5" text-anchor="start" fill="#6cb6ff">−Ī<tspan baseline-shift="sub" font-size="11">CA</tspan></text><line x1="430.0" y1="170.0" x2="502.0" y2="290.0" stroke="#7ee787" stroke-width="4" marker-end="url(#ahg)"/><text x="454.0" y="240.0" font-size="15" text-anchor="end" fill="#7ee787">Ī<tspan baseline-shift="sub" font-size="11">A</tspan></text><text x="560" y="400" font-size="13" text-anchor="middle" class="mono" fill="#d4f5dc">Ī<tspan baseline-shift="sub" font-size="11">A</tspan> = Ī<tspan baseline-shift="sub" font-size="11">AB</tspan> − Ī<tspan baseline-shift="sub" font-size="11">CA</tspan> = 23.3∠−59°</text><text x="560" y="422" font-size="12" text-anchor="middle" class="q">plus de √3 ni de 30° fixes</text></g><g data-s="3"><text x="130" y="320" font-size="13" text-anchor="middle" fill="#f6e3a8">Puissance de chaque branche</text><text x="130" y="345" font-size="12.5" text-anchor="middle" class="mono" fill="#ff8b80">P<tspan baseline-shift="sub" font-size="11">AB</tspan> = R<tspan baseline-shift="sub" font-size="11">AB</tspan> I<tspan baseline-shift="sub" font-size="11">AB</tspan>² = 2880 W</text><text x="130" y="368" font-size="12.5" text-anchor="middle" class="mono" fill="#6cb6ff">P<tspan baseline-shift="sub" font-size="11">CA</tspan> = 10.39 × 20² = 4157 W</text><text x="130" y="391" font-size="12.5" text-anchor="middle" class="mono" fill="#6cb6ff">Q<tspan baseline-shift="sub" font-size="11">CA</tspan> = 6 × 20² = +2400 var</text><text x="130" y="420" font-size="12" text-anchor="middle" class="q">puis on additionne (Boucherot)</text></g></svg></div><div><div class="stack" style="height:460px"><div class="card b" data-s="0" data-e="2"><div class="ct">Branche par branche</div><p class="small">En triangle, chaque impédance est sous une tension de ligne connue : on calcule les trois courants de branche indépendamment, puis les courants de ligne par différence.</p></div><div class="card g" data-s="3" data-e="3"><div class="ct">Puissances : phase par phase</div><div class="calc sm">P = Σ R I² &nbsp; Q = Σ X I²<br>S̄ = Σ V̄ Ī*</div><p class="small">P et Q s'additionnent toujours ; S total = √(P² + Q²). Le FP global n'est plus celui d'une phase.</p></div><div class="mcq" data-s="4"><div class="qq">Une charge déséquilibrée est mesurée par deux wattmètres (montage d'Aron, 3 fils). Qu'est-ce qui reste valable ?</div><div class="opts col"><button class="opt" data-ok>P = P₁ + P₂ seulement</button><button class="opt">Q = √3(P₁ − P₂) seulement</button><button class="opt">aucune des deux formules</button><button class="opt">P = P₁ + P₂ et Q = √3(P₁ − P₂)</button></div><div class="act"><button class="chk">Vérifier</button><button class="rst">Recommencer</button></div><div class="why">La somme vient seulement de Ī<sub>A</sub> + Ī<sub>B</sub> + Ī<sub>C</sub> = 0 (3 fils) : elle reste vraie. La formule de Q suppose des tensions et courants équilibrés.</div></div></div></div></div></div><div class="caps"><div class="cap" data-s="0" data-e="0"><span class="n">Départ</span><span>Trois impédances différentes en triangle sur un réseau 240 V.</span></div><div class="cap" data-s="1" data-e="1"><span class="n">Étape 1</span><span>Chaque branche suit la loi d'Ohm avec sa tension de ligne (V̄AB pris comme référence).</span></div><div class="cap" data-s="2" data-e="2"><span class="n">Étape 2</span><span>Le courant de ligne est une différence de deux courants de branche : on la construit graphiquement.</span></div><div class="cap" data-s="3" data-e="3"><span class="n">Étape 3</span><span>Les puissances se calculent branche par branche, puis s'additionnent.</span></div><div class="cap" data-s="4" data-e="4"><span class="n">Étape 4</span><span>À toi.</span></div></div><div class="sig"><b>Sigles introduits ici :</b> <b>S̄</b> = puissance complexe P + jQ · <b>Ī*</b> = conjugué du courant</div></section>
+<section class="slide" data-steps="4" data-title="Composantes symétriques"><header><div class="kicker">Chapitre 5 · Triphasé déséquilibré</div><h2>Les composantes symétriques</h2><div class="but"><b>But :</b> voir un système déséquilibré comme la somme de trois systèmes équilibrés.</div></header><div class="content"><div style="display:grid;grid-template-columns:700px 1fr;gap:20px"><div><svg viewBox="0 0 680 460" width="680" height="460"><g data-s="0"><text x="95" y="22" font-size="13.5" text-anchor="middle" fill="#d4f5dc">Directe (A-B-C)</text><circle cx="95.0" cy="115.0" r="4" fill="#e3e6eb"/><line x1="95.0" y1="115.0" x2="170.0" y2="115.0" stroke="#ff8b80" stroke-width="3" marker-end="url(#ahr)"/><line x1="95.0" y1="115.0" x2="57.5" y2="180.0" stroke="#f2cc60" stroke-width="3" marker-end="url(#ahy)"/><line x1="95.0" y1="115.0" x2="57.5" y2="50.0" stroke="#6cb6ff" stroke-width="3" marker-end="url(#ahb)"/></g><g data-s="1"><text x="275" y="22" font-size="13.5" text-anchor="middle" fill="#e4dafa">Inverse (A-C-B)</text><circle cx="275.0" cy="115.0" r="4" fill="#e3e6eb"/><line x1="275.0" y1="115.0" x2="290.0" y2="141.0" stroke="#ff8b80" stroke-width="3" marker-end="url(#ahr)"/><line x1="275.0" y1="115.0" x2="290.0" y2="89.0" stroke="#f2cc60" stroke-width="3" marker-end="url(#ahy)"/><line x1="275.0" y1="115.0" x2="245.0" y2="115.0" stroke="#6cb6ff" stroke-width="3" marker-end="url(#ahb)"/></g><g data-s="2"><text x="455" y="22" font-size="13.5" text-anchor="middle" fill="#ffd8b0">Homopolaire</text><circle cx="455.0" cy="115.0" r="4" fill="#e3e6eb"/><line x1="449.0" y1="109.0" x2="465.2" y2="99.6" stroke="#ff8b80" stroke-width="3" marker-end="url(#ahr)"/><line x1="455.0" y1="115.0" x2="471.2" y2="105.6" stroke="#f2cc60" stroke-width="3" marker-end="url(#ahy)"/><line x1="461.0" y1="121.0" x2="477.2" y2="111.6" stroke="#6cb6ff" stroke-width="3" marker-end="url(#ahb)"/></g><g data-s="0"><text x="95" y="208" font-size="12.5" text-anchor="middle" class="mono" fill="#d4f5dc">V̄₁ = 100∠0°</text></g><g data-s="1"><text x="275" y="208" font-size="12.5" text-anchor="middle" class="mono" fill="#e4dafa">V̄₂ = 40∠−60°</text></g><g data-s="2"><text x="455" y="208" font-size="12.5" text-anchor="middle" class="mono" fill="#ffd8b0">V̄₀ = 25∠30°</text></g><g data-s="1"><text x="185" y="120" font-size="22" text-anchor="middle" fill="#e3e6eb">+</text></g><g data-s="2"><text x="365" y="120" font-size="22" text-anchor="middle" fill="#e3e6eb">+</text></g><g data-s="3"><text x="300" y="236" font-size="13.5" text-anchor="middle" fill="#cfe3f7">Somme phase par phase : un système déséquilibré</text><circle cx="300.0" cy="350.0" r="4" fill="#e3e6eb"/><line x1="300.0" y1="350.0" x2="318.4" y2="339.4" stroke="#ffa657" stroke-width="1.8" marker-end="url(#aho)"/><line x1="318.4" y1="339.4" x2="403.4" y2="339.4" stroke="#7ee787" stroke-width="1.8" marker-end="url(#ahg)"/><line x1="403.4" y1="339.4" x2="420.4" y2="368.8" stroke="#d2a8ff" stroke-width="1.8" marker-end="url(#ahv)"/><line x1="300.0" y1="350.0" x2="420.4" y2="368.8" stroke="#ff8b80" stroke-width="4" marker-end="url(#ahr)"/><text x="430.40303983041935" y="384.8198637286709" font-size="13" text-anchor="start" class="mono" fill="#ff8b80">V̄<tspan baseline-shift="sub" font-size="11">a</tspan> = 143 V</text><line x1="300.0" y1="350.0" x2="318.4" y2="339.4" stroke="#ffa657" stroke-width="1.8" marker-end="url(#aho)"/><line x1="318.4" y1="339.4" x2="275.9" y2="413.0" stroke="#7ee787" stroke-width="1.8" marker-end="url(#ahg)"/><line x1="275.9" y1="413.0" x2="292.9" y2="383.5" stroke="#d2a8ff" stroke-width="1.8" marker-end="url(#ahv)"/><line x1="300.0" y1="350.0" x2="292.9" y2="383.5" stroke="#f2cc60" stroke-width="4" marker-end="url(#ahy)"/><text x="282.9030398304193" y="399.5422955930063" font-size="13" text-anchor="end" class="mono" fill="#f2cc60">V̄<tspan baseline-shift="sub" font-size="11">b</tspan> = 40 V</text><line x1="300.0" y1="350.0" x2="318.4" y2="339.4" stroke="#ffa657" stroke-width="1.8" marker-end="url(#aho)"/><line x1="318.4" y1="339.4" x2="275.9" y2="265.8" stroke="#7ee787" stroke-width="1.8" marker-end="url(#ahg)"/><line x1="275.9" y1="265.8" x2="241.9" y2="265.8" stroke="#d2a8ff" stroke-width="1.8" marker-end="url(#ahv)"/><line x1="300.0" y1="350.0" x2="241.9" y2="265.8" stroke="#6cb6ff" stroke-width="4" marker-end="url(#ahb)"/><text x="231.90303983041935" y="259.7628406783227" font-size="13" text-anchor="end" class="mono" fill="#6cb6ff">V̄<tspan baseline-shift="sub" font-size="11">c</tspan> = 120 V</text></g></svg></div><div><div class="stack" style="height:460px"><div class="card b" data-s="0" data-e="2"><div class="ct">Théorème de Fortescue</div><p class="small">Tout système triphasé déséquilibré est la somme de trois systèmes <b>équilibrés</b> : direct, inverse (séquence inversée) et homopolaire (trois phaseurs identiques).</p></div><div class="card g" data-s="3" data-e="3"><div class="ct">Calcul (a = 1∠120°)</div><div class="calc sm">V̄₀ = (V̄<sub>a</sub> + V̄<sub>b</sub> + V̄<sub>c</sub>)/3<br>V̄₁ = (V̄<sub>a</sub> + aV̄<sub>b</sub> + a²V̄<sub>c</sub>)/3<br>V̄₂ = (V̄<sub>a</sub> + a²V̄<sub>b</sub> + aV̄<sub>c</sub>)/3</div><p class="small">Mêmes formules pour les courants : Ī<sub>N</sub> = 3Ī₀. Taux de déséquilibre k₂ = V₂/V₁ (inverse), k₀ = V₀/V₁.</p></div><div class="mcq" data-s="4"><div class="qq">Une charge en étoile <b>sans fil de neutre</b> est déséquilibrée. Que vaut la composante homopolaire Ī₀ des courants de ligne ?</div><div class="opts col"><button class="opt">le tiers du courant de la phase la plus chargée</button><button class="opt">on ne peut rien dire</button><button class="opt" data-ok>zéro, car Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub> = 0</button><button class="opt">la même valeur que Ī₁</button></div><div class="act"><button class="chk">Vérifier</button><button class="rst">Recommencer</button></div><div class="why">Ī₀ = (Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub>)/3 et, sans neutre, la loi des nœuds impose une somme nulle. Seul un fil de neutre (ou la terre) laisse passer du courant homopolaire : Ī<sub>N</sub> = 3Ī₀.</div></div></div></div></div></div><div class="caps"><div class="cap" data-s="0" data-e="0"><span class="n">Départ</span><span>Un système direct : trois phaseurs égaux, séquence A-B-C (celle de la source).</span></div><div class="cap" data-s="1" data-e="1"><span class="n">Étape 1</span><span>Un système inverse : trois phaseurs égaux, séquence A-C-B. Il crée un champ qui tourne à l'envers dans les moteurs (échauffement).</span></div><div class="cap" data-s="2" data-e="2"><span class="n">Étape 2</span><span>Un système homopolaire : trois phaseurs identiques, en phase. Il ne peut circuler que par le neutre.</span></div><div class="cap" data-s="3" data-e="3"><span class="n">Étape 3</span><span>Pour chaque phase, on additionne ses trois composantes (orange, vert, violet) : on obtient trois tensions inégales, sans 120° entre elles.</span></div><div class="cap" data-s="4" data-e="4"><span class="n">Étape 4</span><span>À toi.</span></div></div><div class="sig"><b>Sigles introduits ici :</b> <b>V̄₀, V̄₁, V̄₂</b> = composantes homopolaire, directe, inverse · <b>k₂</b> = taux de déséquilibre inverse</div></section>
+<section class="slide" data-steps="0" data-title="Lexique"><header><div class="kicker">Lexique</div><h2>Lexique des sigles du diaporama</h2><div class="but"><b>But :</b> retrouver vite le sens d'un sigle.</div></header><div class="content"><div class="lexgrid"><div class="lx"><span class="mono">a</span><span>opérateur de rotation 1∠120°</span></div><div class="lx"><span class="mono">Ī<sub>N</sub></span><span>courant dans le fil de neutre (= 3Ī₀)</span></div><div class="lx"><span class="mono">k₂, k₀</span><span>taux de déséquilibre inverse V₂/V₁ et homopolaire V₀/V₁</span></div><div class="lx"><span class="mono">n, N</span><span>neutre de la charge, de la source</span></div><div class="lx"><span class="mono">S̄</span><span>puissance complexe P + jQ = V̄Ī*</span></div><div class="lx"><span class="mono">V̄<sub>nN</sub></span><span>tension de déplacement du neutre (Millman)</span></div><div class="lx"><span class="mono">V̄₀, V̄₁, V̄₂</span><span>composantes homopolaire, directe, inverse</span></div><div class="lx"><span class="mono">Y</span><span>admittance 1/Z (S)</span></div><div class="lx"><span class="mono">Z<sub>a</sub>, Z<sub>b</sub>, Z<sub>c</sub></span><span>impédances de phase d'une charge en étoile</span></div><div class="lx"><span class="mono">Z<sub>AB</sub>, Z<sub>BC</sub>, Z<sub>CA</sub></span><span>impédances de branche d'une charge en triangle</span></div></div></div></section>
+<div id="prog"></div><div id="nav"><button id="prev">Précédent</button><button id="next">Étape suivante</button><button id="restart">Recommencer la diapo</button><span id="where"></span><div id="dots"></div></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let si=0, st=0;
+const N=s=>+s.dataset.steps||0;
+function inRange(spec,c){return spec.split(',').some(p=>{const [a,b]=p.split('-');if(b===undefined)return c==+a;if(b==='')return c>=+a;return c>=+a&&c<=+b;});}
+function latest(spec,c){let v=null;spec.split('|').forEach(p=>{const k=p.indexOf('=');if(+p.slice(0,k)<=c)v=p.slice(k+1);});return v;}
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=s.dataset.title;b.onclick=()=>go(i,0);dots.appendChild(b);});
+function apply(){
+  slides.forEach((x,i)=>x.classList.toggle('cur',i===si));
+  const s=slides[si];
+  s.querySelectorAll('[data-s]').forEach(el=>{const a=+el.dataset.s,e=el.dataset.e;el.classList.toggle('off',!(st>=a&&(e===undefined||st<=+e)));});
+  s.querySelectorAll('[data-hl]').forEach(el=>el.classList.toggle('hl',inRange(el.dataset.hl,st)));
+  s.querySelectorAll('[data-txt]').forEach(el=>{const v=latest(el.dataset.txt,st);if(v!==null)el.textContent=v;});
+  s.querySelectorAll('[data-rot]').forEach(el=>{const v=latest(el.dataset.rot,st)||'0';el.style.transformOrigin=el.dataset.org||'0px 0px';el.style.transform='rotate('+v+'deg)';});
+  s.querySelectorAll('[data-pos]').forEach(el=>{const v=latest(el.dataset.pos,st)||'0,0';const [x,y]=v.split(',');el.style.transform='translate('+x+'px,'+y+'px)';});
+  const n=N(s);
+  document.getElementById('where').textContent='Diapo '+(si+1)+'/'+slides.length+(n?' · Étape '+st+'/'+n:'');
+  document.getElementById('cur').textContent=s.dataset.title;
+  document.getElementById('num').textContent=(si+1)+'/'+slides.length;
+  [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===si));
+  document.getElementById('prog').style.width=(100*(si+(n?st/n:1))/slides.length)+'%';
+  document.getElementById('next').textContent=(st<n)?'Étape suivante':(si<slides.length-1?'Diapo suivante':'Fin');
+  history.replaceState(null,'','#'+(si+1));
+}
+function go(i,s){si=Math.max(0,Math.min(slides.length-1,i));st=s==='end'?N(slides[si]):s;apply();}
+function next(){if(st<N(slides[si])){st++;apply();}else if(si<slides.length-1)go(si+1,0);}
+function prev(){if(st>0){st--;apply();}else if(si>0)go(si-1,'end');}
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+document.getElementById('restart').onclick=()=>{st=0;apply();};
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.go-1,0);});
+document.addEventListener('keydown',e=>{
+  const t=e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA')return;
+  if(t==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0,0);else if(e.key==='End')go(slides.length-1,0);
+  else if(e.key==='r'||e.key==='R'){st=0;apply();}
+});
+document.querySelectorAll('.mcq').forEach(q=>{
+  const opts=[...q.querySelectorAll('.opt')];
+  opts.forEach(o=>o.onclick=()=>{if(q.classList.contains('done'))return;opts.forEach(x=>x.classList.remove('sel'));o.classList.add('sel');});
+  q.querySelector('.chk').onclick=()=>{const sel=q.querySelector('.opt.sel');if(!sel)return;q.classList.add('done');
+    opts.forEach(o=>{if(o.hasAttribute('data-ok'))o.classList.add('ok');else if(o===sel)o.classList.add('miss');o.classList.remove('sel');});};
+  q.querySelector('.rst').onclick=()=>{q.classList.remove('done');opts.forEach(o=>o.classList.remove('sel','ok','miss'));};
+});
+function num(v){v=String(v).trim().toLowerCase().replace(/\s|_|%/g,'').replace(',','.');if(!v)return NaN;if(v.startsWith('0x'))return parseInt(v.slice(2),16);return /^[-+]?[0-9]*\.?[0-9]+(e[-+]?[0-9]+)?$/.test(v)?parseFloat(v):NaN;}
+function same(a,b,tol){return String(b).split('|').some(bb=>{const x=num(a),y=num(bb);if(!isNaN(y)){if(isNaN(x))return false;if(y===0)return Math.abs(x)<=(tol||0.01);return Math.abs(x-y)<=Math.abs(y)*(tol||0.01);}return a.replace(/\s/g,'').toLowerCase()===bb.replace(/\s/g,'').toLowerCase();});}
+document.querySelectorAll('.fill').forEach(f=>{
+  const inp=f.querySelector('input');
+  const check=()=>{const ok=same(inp.value,inp.dataset.ans,+inp.dataset.tol||0.01);f.classList.add('done');inp.classList.toggle('ok',ok);f.classList.toggle('wrong',!ok);};
+  f.querySelector('.chk').onclick=check;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+  f.querySelector('.rst').onclick=()=>{inp.value='';f.classList.remove('done','wrong');inp.classList.remove('ok');};
+});
+const stage=document.getElementById('stage');
+function fit(){const k=Math.min(innerWidth/1290,innerHeight/790);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
+addEventListener('resize',fit);fit();
+const hp=location.hash.slice(1).split('.');const h=parseInt(hp[0]);go(isNaN(h)?0:h-1,+hp[1]||0);
+</script>
+</body>
+</html>
