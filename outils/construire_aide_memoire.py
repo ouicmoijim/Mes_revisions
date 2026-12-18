@@ -732,16 +732,28 @@ table.tr6 th:last-child, table.tr6 td:last-child { text-align: center; }
 .v { cursor: pointer; border-radius: 3px; padding: 0 .03em; transition: background .15s; }
 .v:hover, .v:focus { background: #e3edfb; outline: none; }
 .v.on { background: #fde3e7; box-shadow: 0 0 0 1px #e8a1ad; }
-#pop { position: absolute; z-index: 50; width: 370px; background: #fff; border: 1px solid #d5dce6; border-left: 4px solid var(--red); border-radius: 6px;
-       box-shadow: 0 8px 26px rgba(0,0,0,.22); padding: 10px 13px 12px; font: 10pt/1.45 Carlito, Calibri, sans-serif; color: #1f2937;
-       opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s; pointer-events: none; }
+#pop { position: absolute; z-index: 50; width: 340px; background: #fff; border: 1px solid #d5dce6; border-top: 3px solid var(--red); border-radius: 7px;
+       box-shadow: 0 6px 22px rgba(15,23,42,.18), 0 1px 3px rgba(15,23,42,.08); padding: 7px 11px 9px; font: 9.5pt/1.38 Carlito, Calibri, sans-serif; color: #1f2937;
+       opacity: 0; transform: translateY(3px); transition: opacity .15s, transform .15s; pointer-events: none; }
 #pop.show { opacity: 1; transform: none; pointer-events: auto; }
-#pop .sy { font: 15pt 'Cambria Math', Caladea, serif; margin-bottom: 4px; }
+#pop::before { content: ''; position: absolute; left: var(--ax, 50%); top: -9px; width: 10px; height: 10px; margin-left: -6px; background: var(--red);
+       transform: rotate(45deg); border-radius: 2px 0 0 0; }
+#pop.up { border-top: 1px solid #d5dce6; border-bottom: 3px solid var(--red); }
+#pop.up::before { top: auto; bottom: -9px; border-radius: 0 0 2px 0; }
+#pop .hd { display: flex; align-items: baseline; gap: 9px; padding-right: 16px; }
+#pop .sy { font: 14pt 'Cambria Math', Caladea, serif; line-height: 1.15; white-space: nowrap; }
 #pop .sy .v { cursor: default; background: none; box-shadow: none; }
-#pop .row { margin: 4px 0; }
-#pop .row b { display: block; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .04em; color: var(--red); }
-#pop .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); opacity: .55; border-radius: 0 0 0 6px; }
-#pop .x { position: absolute; top: 5px; right: 8px; cursor: pointer; color: #9ca3af; font-size: 15px; line-height: 1; }
+#pop .un { margin-left: auto; font-size: 8.5pt; line-height: 1.25; color: #7f1d2d; background: #fdf0f2; border: 1px solid #f3c6ce; border-radius: 6px;
+       padding: 1px 7px; max-width: 66%; }
+#pop .un i { font-style: normal; color: #9f5b67; }
+#pop .cx { font-size: 8.3pt; color: #6b7280; margin: 2px 0 5px; padding-bottom: 5px; border-bottom: 1px solid #eef0f3; }
+#pop .df { margin: 0; }
+#pop .rp { margin: 5px 0 0; padding-left: 8px; border-left: 2px solid #f3c6ce; color: #374151; }
+#pop .rp b { color: var(--red); font-weight: 700; }
+#pop .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--red); opacity: .4; border-radius: 0 0 0 7px; }
+#pop.up .bar { bottom: auto; top: 0; }
+#pop .x { position: absolute; top: 4px; right: 7px; cursor: pointer; color: #9ca3af; font-size: 15px; line-height: 1; }
+#pop .x:hover { color: #374151; }
 @media print {
   html, body { background: #fff; padding: 0; }
   .hint, #pop { display: none !important; }
@@ -759,13 +771,13 @@ JS = r'''
   let timer = null, cur = null, t0 = 0, reste = DUREE;
   function contexte(el) {
     const s = el.closest('[data-sub]');
-    let c = s ? s.dataset.sec : '';
+    let c = s ? s.dataset.sec.replace(/\s*\((chapitre|ch\.)[^)]*\)/i, '') : '';
     if (s && s.dataset.sub && s.dataset.sub !== s.dataset.sec.replace(/^\d+\.\s*/, '')) c += ' › ' + s.dataset.sub;
     const e = el.closest('.eq');
-    if (e) c += ', relation ' + e.querySelector('.en').textContent;
-    else if (el.closest('table')) c += ', tableau';
-    else if (el.closest('.note')) c += ', encadré';
-    else c += ', texte';
+    if (e) c += ' · éq. ' + e.querySelector('.en').textContent.replace(/[()]/g, '');
+    else if (el.closest('table')) c += ' · tableau';
+    else if (el.closest('.note')) c += ' · encadré';
+    else c += ' · texte';
     return c;
   }
   function cacher() {
@@ -787,20 +799,23 @@ JS = r'''
     if (!d) return;
     if (cur) cur.classList.remove('on');
     cur = el; el.classList.add('on');
-    pop.innerHTML = '<span class="x" title="Fermer">×</span><div class="sy">' + el.innerHTML + '</div>'
-      + '<div class="row"><b>Contexte</b>' + contexte(el) + '</div>'
-      + '<div class="row"><b>Définition dans ce contexte</b>' + d.d + '</div>'
-      + '<div class="row"><b>Ce qu’elle représente</b>' + d.r + '</div>'
-      + '<div class="row"><b>Unités</b>' + d.u + '</div><div class="bar"></div>';
+    pop.innerHTML = '<span class="x" title="Fermer">×</span>'
+      + '<div class="hd"><span class="sy">' + el.innerHTML + '</span><span class="un">' + d.u.replace(/\.$/, '').replace(/ (\(.*\))$/, ' <i>$1</i>') + '</span></div>'
+      + '<div class="cx">' + contexte(el) + '</div>'
+      + '<p class="df">' + d.d + '</p>'
+      + '<p class="rp"><b>Représente :</b> ' + d.r + '</p><div class="bar"></div>';
+    pop.classList.remove('up');
     const r = el.getBoundingClientRect();
-    const w = pop.offsetWidth || 370;
-    let x = r.left + window.scrollX + r.width / 2 - w / 2;
+    const w = pop.offsetWidth || 340;
+    const cx = r.left + window.scrollX + r.width / 2;
+    let x = cx - w / 2;
     x = Math.max(window.scrollX + 8, Math.min(x, window.scrollX + document.documentElement.clientWidth - w - 8));
     pop.style.left = x + 'px';
-    pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+    pop.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - x)) + 'px');
+    pop.style.top = (r.bottom + window.scrollY + 9) + 'px';
     pop.classList.add('show');
     const pr = pop.getBoundingClientRect();
-    if (pr.bottom > window.innerHeight - 6) pop.style.top = (r.top + window.scrollY - pr.height - 8) + 'px';
+    if (pr.bottom > window.innerHeight - 6) { pop.classList.add('up'); pop.style.top = (r.top + window.scrollY - pr.height - 9) + 'px'; }
     lancer(DUREE);
   }
   document.addEventListener('click', function (e) {
