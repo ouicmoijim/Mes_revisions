@@ -114,7 +114,19 @@ Chaque interaction a **« Recommencer »** et une **« Explication de la démarc
 - Au bas de chaque question, un encadré bleu **« Pour revoir cette matière »** avec des liens (nouvel onglet) vers la **section exacte** des documents de révision.
 - Bouton **« Exporter mes réponses »** : texte avec [JUSTE] / [FAUX] / [VIDE] / [À CORRIGER PAR CLAUDE] pour chaque case ; quand je le colle, analyser mes erreurs par concept et compléter ma feuille de notes.
 - **Ma note** : petite case « Ma note : __ / N » sous chaque question corrigée par Claude, compteur de ma note en haut à côté du chrono, avec une animation (les points gagnés sautent jusqu'au compteur, qui monte graduellement), et bouton « Calculer ma note finale » (script `outils/ajouter_note_examen.py`).
-- Un **ancien examen** du prof est réécrit dans ce même format (énoncé recopié, corrigé, explications, liens).
+
+### Anciens examens et examens formatifs du prof : fidélité d'abord (18 déc. 2026)
+
+Ces règles **remplacent** celles ci-dessus quand le document vient du prof :
+
+- **Le plus fidèle possible à l'original** : même mise en page, mêmes énoncés mot pour mot, figures d'origine, barèmes, zones de réponse et numérotation. Ça doit ressembler à un vrai examen.
+- **Pas de page de présentation** : commencer directement au premier problème.
+- **Rien d'ajouté dans l'examen** : pas de contexte, d'infobulles, de lexique, d'indices ni de liens « Pour revoir cette matière ».
+- Ce que j'aime garder : le **dark mode**, les **animations** et le **chrono** (durée réelle de l'examen, avec pause).
+- **Points en direct** : total et sous-totaux toujours visibles en haut ; chaque réponse finale est vérifiée quand je l'entre, et le total monte avec une petite animation. Sous chaque question, je peux écrire moi-même mes points, **décimales acceptées** (ma note remplace alors le calcul automatique).
+- **Corrigé du prof** recopié fidèlement, caché au départ, à afficher ou masquer par étape, par question ou au complet. Des **commentaires** (pièges, vérifications, quoi écrire sur la copie) s'y ajoutent, visuellement distincts et masquables séparément.
+- Windows a les animations désactivées sur mon ordinateur : ne pas faire dépendre les animations que je demande de `prefers-reduced-motion`.
+- Exemple complet : `outils/construire_examen_cahier.py`, `contenu_examen_cahier.py` et `gabarit_examen_cahier.html` (branche `ELE3400-electrotechnique`).
 
 ## 8. Organisation des fichiers d'un cours
 
