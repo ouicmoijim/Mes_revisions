@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3400 – Devoir récapitulatif : guide et corrigé</title>
+<style>
+  :root {
+    --bg:#0f1115; --surface:#171a21; --surface2:#1e222b; --ink:#e3e6eb; --quiet:#9aa4b2;
+    --line:#2c323d; --accent:#6cb6ff; --good:#7ee787; --warn:#f2cc60; --bad:#ff8b80; --violet:#d2a8ff;
+    --codebg:#0b0d11;
+    --okbg:#13261a; --okline:#2f6b3f; --okink:#d4f5dc;
+    --selbg:#16263a; --selline:#3d6a9c;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; margin: 0; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .byline { color: var(--quiet); margin-bottom: 24px; }
+  h2 { font-size: 1.4rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 28px 0 8px; color: #f0f3f6; }
+  a { color: var(--accent); }
+  p, li { max-width: 78ch; }
+  nav { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; }
+  nav ol { margin: 4px 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  nav a { text-decoration: none; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.93rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--surface2); }
+  td.mono, th.mono, .mono { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+  code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.45; }
+  pre code { background: none; padding: 0; }
+  .cm { color: #8b949e; } .kw { color: var(--bad); } .fn { color: var(--violet); } .nb { color: var(--accent); }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 14px 0; border-left: 4px solid; background: var(--surface); }
+  .box.key { border-color: var(--accent); }
+  .box.trap { border-color: var(--bad); }
+  .box.tip { border-color: var(--good); }
+  .box.exam { border-color: var(--warn); }
+  .box > strong:first-child { display: block; margin-bottom: 2px; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+  details.hint summary { color: var(--warn); }
+  .task { background: #13261a; border: 1px solid #2f6b3f; border-left: 4px solid var(--good); border-radius: 6px; padding: 6px 12px; margin: -6px 0 8px; color: #d4f5dc; }
+  .task strong { color: var(--good); }
+  .diff { display: inline-block; background: #2d1414; border: 1px solid #8b2f2f; color: #ffb3ad; border-radius: 6px; padding: 2px 10px; margin: 0 0 14px; font-size: .88rem; font-weight: 600; }
+  details.why { background: #1c1826; border: 1px solid #3d3352; border-left: 4px solid #8f74c4; border-radius: 6px; padding: 6px 12px; margin: 6px 0 12px; }
+  details.why summary { color: #b9a3e3; font-weight: 600; }
+  details.why[open] summary { margin-bottom: 6px; }
+  details.why .whybody { color: #ddd6ec; }
+  details[open] summary { margin-bottom: 8px; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 18px 12px; margin: 18px 0; }
+  .q h4 { margin: 10px 0 6px; font-size: 1rem; }
+  .q ol.choices { list-style: upper-alpha; }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 1px 8px; border-radius: 10px; background: var(--surface2); color: var(--quiet); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  /* schémas */
+  .diagram { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 16px 0; }
+  .blk { border: 1px solid var(--line); background: var(--surface2); border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 90px; }
+  .blk.hl { border-color: var(--accent); }
+  .arrow { color: var(--quiet); font-size: 1.4rem; }
+  .stack td { font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .stack td.cell { background: var(--surface2); font-weight: 600; }
+  .stack td.hlc { background: #1c2b40; color: var(--accent); }
+  .stack td.sp { color: var(--good); text-align: left; font-family: system-ui, sans-serif; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin: 8px 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--accent); color: var(--accent); text-align: center; font-weight: 700; line-height: 25px; font-size: 0.85rem; }
+  ul.check { list-style: none; padding-left: 0; }
+  ul.check li { margin: 6px 0; display: flex; gap: 10px; align-items: flex-start; }
+  ul.check input { margin-top: 5px; width: 17px; height: 17px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+  ul.check li.done label { color: var(--quiet); text-decoration: line-through; }
+  .sheet { border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 18px; background: #1b1a14; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } nav ol { columns: 1; } }
+  .toolbar { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 0.85rem; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  @media print { .toolbar, nav { display: none; } }
+  svg { max-width: 100%; height: auto; display: block; margin: 12px auto; }
+  svg text { fill: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .codewalk td:first-child { white-space: nowrap; font-family: ui-monospace, Consolas, monospace; color: var(--accent); }
+  .pill { display:inline-block; padding:0 8px; border-radius:10px; font-size:0.8rem; border:1px solid var(--line); background: var(--surface2); }
+
+  .crumb { margin-left:auto; color: var(--quiet); font-size: 0.85rem; align-self:center; }
+  .crumb a { text-decoration:none; }
+  .crumb #cur { color: var(--ink); font-weight:600; }
+  .goal { background: #14202e; border: 1px solid #23405e; border-radius: 6px; padding: 6px 12px; margin: 4px 0 14px; color: #cfe3f7; max-width: none; }
+  .reperes { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 18px 12px; margin: 18px 0; background: var(--surface); }
+  .reperes h2 { margin: 8px 0 8px; border: none; font-size: 1.2rem; padding: 0; }
+  .map { display:flex; flex-wrap:wrap; gap:6px; margin: 8px 0 4px; }
+  .map a, .map span { font-size: 0.82rem; padding: 3px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--quiet); text-decoration:none; }
+  .map .now { border-color: var(--warn); color: #1b1a14; background: var(--warn); font-weight:700; }
+  .big { display:grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap:8px; align-items:center; margin: 10px 0; font-size:0.88rem; }
+  .big div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; background: var(--surface2); text-align:center; }
+  .big div.now { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
+  .big span { color: var(--quiet); }
+  @media (max-width: 760px) { .big { grid-template-columns: 1fr; } .crumb { margin-left:0; } }
+  /* ---------- interactions ---------- */
+  .ix { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid #3d6a9c; border-radius: 8px; padding: 10px 16px 12px; margin: 20px 0; }
+  .ix.first { border-left-color: #b08a3a; }
+  .ix-head { display: flex; gap: 10px; align-items: baseline; font-size: .8rem; color: var(--quiet); margin-bottom: 2px; }
+  .ix-head .k { color: #8fb8e8; font-weight: 700; letter-spacing: .02em; }
+  .ix.first .ix-head .k { color: #d9b866; }
+  .ix-q { font-weight: 600; margin: 4px 0 10px; max-width: none; }
+  .ix-bar { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  .ix-bar .chk { background: var(--selbg); border-color: #2b4c72; color: #cfe3f7; font-weight: 600; }
+  .ix-res { font-size: .9rem; color: var(--quiet); }
+  .ix-res.good { color: var(--good); font-weight: 600; }
+  .ix .fb { display: none; }
+  .opt { display: flex; gap: 10px; width: 100%; text-align: left; margin: 6px 0; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: .95rem; line-height: 1.45; }
+  .opt .lt { color: var(--quiet); font-weight: 700; min-width: 1.3em; }
+  .opt.sel { border-color: var(--selline); background: var(--selbg); }
+  .opt.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .opt.ok .lt { color: var(--good); }
+  .done .opt:not(.ok) { opacity: .6; }
+  .done .opt { cursor: default; }
+  .lines .opt { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; padding: 4px 12px; margin: 3px 0; white-space: pre; }
+  .lines .opt .lt { display: none; }
+  /* blocs à déplacer */
+  .pool { min-height: 50px; border: 1px dashed #3a4556; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin: 6px 0 10px; }
+  .pool-lbl { font-size: .8rem; color: var(--quiet); }
+  .chip { display: inline-block; padding: 6px 12px; background: #1f2835; border: 1px solid #34465e; border-radius: 7px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; font-size: .92rem; line-height: 1.35; }
+  .chip.mono { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; }
+  .chip.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .95; box-shadow: 0 8px 24px rgba(0,0,0,.5); margin: 0; }
+  .slots { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; align-items: center; }
+  .slots .sl { font-size: .85rem; color: var(--quiet); font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .dz { min-height: 42px; border: 1px dashed #3a4556; border-radius: 8px; padding: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; transition: background .15s, border-color .15s; }
+  .dz.over { border-color: var(--accent); background: var(--selbg); }
+  .dz.ok { border: 1px solid var(--okline); background: var(--okbg); }
+  .dz.ok .chip { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .bucket .bh { font-weight: 700; font-size: .9rem; margin-bottom: 4px; color: #cfe3f7; }
+  .bucket .dz { min-height: 120px; align-content: flex-start; }
+  .done .chip { cursor: default; }
+  /* relier */
+  .mt { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 90px; row-gap: 10px; align-items: center; }
+  .mt svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .mi { position: relative; padding: 8px 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .92rem; line-height: 1.4; }
+  .mi.L::after, .mi.R::before { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #3a4556; border: 2px solid var(--surface); }
+  .mi.L::after { right: -7px; } .mi.R::before { left: -7px; }
+  .mi.sel { border-color: var(--accent); background: var(--selbg); }
+  .mi.linked::after, .mi.linked::before { background: #6c8fb8; }
+  .mi.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .mi.ok::after, .mi.ok::before { background: var(--good); }
+  .mt path { fill: none; stroke: #6c8fb8; stroke-width: 2; }
+  .mt path.ok { stroke: var(--good); }
+  .mt path.fix { stroke: #7d8899; stroke-dasharray: 5 4; }
+  .mi.fix { border-color: #4a5260; border-style: dashed; color: #b8c0cc; }
+  .mi.fix::after, .mi.fix::before { background: #7d8899; }
+  .dz.fixd { border: 1px dashed #5a6372; background: #1a1d24; }
+  .dz.fixd .chip { color: #b8c0cc; border-style: dashed; }
+  .chip.okc { border-color: var(--okline); color: var(--okink); background: #18301f; }
+  .chip.fixc { border-style: dashed; border-color: #5a6372; color: #b8c0cc; }
+  @media (max-width: 640px) { .mt { column-gap: 44px; } }
+  /* calculs à compléter */
+  input.blank { width: 10em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+  input.blank:focus { outline: none; border-color: var(--accent); }
+  input.blank.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  input.blank.no { opacity: .6; }
+  .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 6px; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: max-content auto; gap: 8px 14px; align-items: center; }
+  .fields > span { color: #cdd3db; }
+  /* tableau de cas */
+  .gr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gr:last-child { border-bottom: none; }
+  .gr .t { flex: 1 1 300px; }
+  .gr .os { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gr .o { padding: 3px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .gr .o.sel { border-color: var(--selline); background: var(--selbg); }
+  .gr .o.ok { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .done .gr .o:not(.ok) { opacity: .55; }
+  /* simulateurs */
+  .lab { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  .lab label { display: flex; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: none; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: none; }
+  .seg button.on { background: var(--selbg); color: #cfe3f7; font-weight: 600; }
+  .out { background: var(--codebg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-family: ui-monospace, Consolas, monospace; font-size: .92rem; line-height: 1.7; }
+  .out b { color: var(--accent); }
+  .out .g { color: var(--good); }
+  .out .w { color: var(--warn); }
+  input[type=range] { width: 260px; accent-color: var(--accent); }
+  input.num { width: 8em; background: var(--codebg); border: 1px solid #3a4556; color: var(--ink); border-radius: 6px; padding: 3px 8px; font-family: ui-monospace, Consolas, monospace; }
+  /* pas à pas */
+  .stp-nav { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .stp-count { color: var(--quiet); font-size: .85rem; }
+  .step h4 { margin: 4px 0 6px; color: #cfe3f7; }
+  /* rédaction */
+  textarea.wr { width: 100%; min-height: 90px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4556; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .93rem; }
+  /* chrono */
+  .timer { display: flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
+  .timer .tv { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; min-width: 4.5em; color: #cfe3f7; }
+  .timer .tv.end { color: var(--warn); font-weight: 700; }
+  .bitrow { display: inline-flex; gap: 3px; align-items: center; }
+  .bit { width: 30px; padding: 4px 0; font-family: ui-monospace, Consolas, monospace; text-align: center; }
+  .bit.fr { background: #1c2430; }
+  .bit.sg { border-color: #8a6d2f; color: #e9cf8f; }
+  .pt { font-weight: 700; color: var(--warn); padding: 0 2px; }
+  .frame { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 10px; font-family: ui-monospace, Consolas, monospace; }
+  .fc, .rc { display: inline-flex; flex-direction: column; align-items: center; min-width: 46px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface2); }
+  .fc small, .rc small { color: var(--quiet); font-size: .72rem; }
+  .fc.d { border-color: #34465e; background: #1f2835; }
+  .rc.on { border-color: var(--okline); background: var(--okbg); color: var(--okink); }
+  .wave { margin-top: 8px; }
+  select.num { width: auto; }
+  .sigle { color:#bfb0e6; font-size:0.86em; font-weight:normal; font-style:normal; }
+  .sigle i { color:#d6cbf3; }
+  .sigle code { font-size:0.95em; }
+  table.lexique td:first-child { font-family: ui-monospace, Consolas, monospace; white-space:nowrap; color:#d6cbf3; }
+  /* Infobulles de vocabulaire (outils/ajouter_infobulles.py) */
+  .vt { cursor: help; border-bottom: 1px dashed #8f7bc8; background: rgba(140,110,210,.10); border-radius: 3px; padding: 0 1px; }
+  .vt.voc { border-bottom-color: #4fa3a0; background: rgba(70,160,155,.10); }
+  .vt:hover, .vt:focus { background: rgba(140,110,210,.24); outline: none; }
+  .vt.voc:hover, .vt.voc:focus { background: rgba(70,160,155,.24); }
+  .vtip { display: none; }
+  #vtbox { position: fixed; z-index: 50; max-width: 340px; padding: 7px 11px; border-radius: 7px; font-size: .86rem; line-height: 1.45;
+           background: #1d1830; border: 1px solid #6b58a3; color: #ddd3f5; box-shadow: 0 6px 20px rgba(0,0,0,.55); pointer-events: none;
+           opacity: 0; transition: opacity .12s; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: normal; font-style: normal; }
+  #vtbox.voc { background: #13252a; border-color: #3d8582; color: #cdeceb; }
+  #vtbox.on { opacity: 1; }
+  #vtbox b.vth { display: block; color: #f0eaff; margin-bottom: 2px; font-size: .92rem; }
+  #vtbox.voc b.vth { color: #e6fbfa; }
+  #vtbox i { color: #c9bbf0; } #vtbox.voc i { color: #a9dedb; }
+  #vtbox code { font-size: .9em; }
+  #vtbox::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+  #vtbox.up::after { bottom: -6px; border-right: 1px solid; border-bottom: 1px solid; border-color: inherit; }
+  #vtbox.down::after { top: -6px; border-left: 1px solid; border-top: 1px solid; border-color: inherit; }
+  .vtnote { font-size: .9rem; color: var(--quiet); margin: 4px 0 14px; }
+  table.lexique td:first-child { white-space: nowrap; color: #d6cbf3; font-weight: 600; }
+  table.lexique.voc td:first-child { color: #bfe8e6; }
+
+  /* --- ajouts ELE3400 --- */
+  .toolbar .crumb a { color: var(--accent); }
+  .prob { border: 1px solid #3d6a9c; border-radius: 10px; background: #111a26; padding: 14px 18px; margin: 36px 0 14px; }
+  .prob h2 { margin: 0; border: 0; padding: 0; font-size: 1.3rem; }
+  .prob .meta { color: var(--quiet); font-size: .92rem; margin-top: 2px; }
+  .prob .meta b { color: #cfe3f7; }
+  .data { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: #1d1a10; border-radius: 8px; padding: 10px 16px; margin: 12px 0; }
+  .data p { margin: 3px 0; }
+  .bareme td:last-child { text-align: right; white-space: nowrap; }
+  .fig { text-align: center; margin: 14px 0; }
+  .fig svg { max-width: 100%; height: auto; background: #12151b; border: 1px solid var(--line); border-radius: 8px; }
+  .fig .cap { color: var(--quiet); font-size: .88rem; margin-top: 4px; }
+  .sq { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 12px 16px; margin: 16px 0; }
+  .sq > h4 { margin: 0 0 6px; color: #f0f3f6; font-size: 1.04rem; }
+  .sq > h4 .pts { color: var(--warn); font-weight: 600; margin-left: 6px; }
+  .sq .fields { display: grid; grid-template-columns: max-content max-content; gap: 6px 14px; align-items: center; margin: 10px 0; }
+  .sq input.ans { font: inherit; font-family: ui-monospace, Consolas, monospace; width: 140px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4250; border-radius: 6px; padding: 3px 8px; }
+  .sq input.ans.ok { background: var(--okbg); border-color: var(--okline); color: var(--okink); }
+  .sq input.ans.no { border-style: dashed; border-color: #59606c; color: var(--quiet); }
+  .sq .corr { color: var(--good); font-family: ui-monospace, Consolas, monospace; margin-left: 8px; font-size: .92rem; }
+  .sq textarea.work { width: 100%; min-height: 70px; background: var(--codebg); color: var(--ink); border: 1px solid #3a4250; border-radius: 6px; padding: 8px; font: inherit; font-size: .93rem; }
+  .sq .sqbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 4px; }
+  .sq .sqres { color: var(--quiet); font-size: .92rem; }
+  .sq .sqres.good { color: var(--good); }
+  details.sol { border: 1px solid var(--okline); background: #10201a; border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
+  details.sol > summary { cursor: pointer; color: var(--good); font-weight: 600; }
+  details.wh { border: 1px solid #3d6a9c; background: #111b28; border-radius: 8px; padding: 6px 12px; margin: 8px 0; }
+  details.wh > summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .revoir { border: 1px solid #2d4d72; background: #0f1824; border-radius: 8px; padding: 6px 12px; margin: 8px 0 2px; font-size: .9rem; }
+  .revoir b { color: #cfe3f7; }
+  .res { border-left: 4px solid var(--good); background: #10201a; padding: 6px 12px; border-radius: 6px; margin: 8px 0; }
+  #examtop { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  #ptsbox { font-size: .9rem; color: #cfc4ec; padding: 2px 12px; border: 1px solid #5a4a80; border-radius: 14px; background: #1f1a2c; white-space: nowrap; }
+  #ptsbox b { font-family: ui-monospace, Consolas, monospace; color: var(--good); }
+  #exportbox { width: 100%; min-height: 180px; display: none; margin: 10px 0; background: var(--codebg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  .cover { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px 18px; }
+  .cover table td:first-child { color: var(--quiet); width: 34%; }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .eq { font-family: ui-monospace, Consolas, monospace; background: var(--codebg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; margin: 6px 0; display: block; white-space: pre-wrap; }
+</style>
+<style>
+  .qhead { border: 1px solid #3d6a9c; border-radius: 10px; background: #111a26; padding: 14px 18px; margin: 46px 0 14px; }
+  .qhead h2 { margin: 0; border: 0; padding: 0; font-size: 1.35rem; }
+  .qhead .meta { color: var(--quiet); font-size: .92rem; margin-top: 3px; }
+  .qhead .meta b { color: #cfe3f7; }
+  h3.etape { color: #cfe3f7; border-bottom: 1px solid var(--line); padding-bottom: 3px; margin-top: 26px; }
+  .ctx { border: 1px solid #2f5a4a; border-left: 4px solid #56d4a0; background: #0f1f19; border-radius: 8px; padding: 10px 16px; margin: 10px 0; color: #d4ece2; }
+  .ctx b { color: #a8f0cf; }
+  table.parts td:first-child { width: 2.4em; font-weight: 700; color: var(--warn); }
+  table.ftab td:first-child { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; color: #e6edf3; }
+  table.ftab td:last-child { color: var(--quiet); font-size: .93rem; }
+  details.f1 { border: 1px solid #3d6a9c; background: #111b28; border-radius: 8px; }
+  details.f1 > summary { color: var(--accent); }
+  details.sol h4 { margin: 14px 0 4px; color: #f0f3f6; }
+  .rep { display: inline-block; border: 2px solid var(--okline); background: var(--okbg); color: var(--okink); padding: 3px 14px; border-radius: 7px; font-weight: 700; margin: 4px 0 6px; font-family: ui-monospace, Consolas, monospace; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0; }
+  .flow .bx { border: 1px solid #3d6a9c; background: #13202f; color: #cfe3f7; border-radius: 6px; padding: 4px 10px; font-family: ui-monospace, Consolas, monospace; }
+  .flow .ls { color: #ffb38a; font-size: .85rem; }
+  .map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; }
+  .map a { display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 8px 10px; text-decoration: none; color: var(--ink); font-size: .9rem; }
+  .map a b { color: #cfe3f7; display: block; }
+  .map a span { color: var(--quiet); display: block; border: 0; background: none; padding: 0; border-radius: 0; font-size: .88rem; }
+  .lienliste li { margin: 3px 0; }
+</style>
+</head>
+<body data-checks="ele3400-devoir-checks" data-store="ele3400-devoir">
+<main>
+<div class="toolbar"><button onclick="resetAll()">Recommencer toutes les questions</button><button onclick="toggleAll(true)">Ouvrir les solutions</button><button onclick="toggleAll(false)">Les fermer</button><span class="crumb"><a href="../00_COMMENCER_ICI.html">Accueil</a> › Devoir récapitulatif <span id="cur"></span></span></div>
+<h1>Devoir récapitulatif : guide et corrigé détaillé</h1>
+<div class="byline">ELE3400 · Électrotechnique · 8 questions · ch. 3, 4, 5, 7 et 8</div>
+<p class="vtnote">Mots surlignés : passe la souris dessus (sans cliquer) pour voir une explication rapide. <span class="vt" tabindex="0" data-t="Violet">violet<span class="vtip">un sigle (abréviation) : son nom complet et ce qu'il veut dire</span></span> = sigle, <span class="vt voc" tabindex="0" data-t="Turquoise">turquoise<span class="vtip">un mot de vocabulaire technique du cours</span></span> = vocabulaire. Tout est regroupé dans le <a href="#lexique">lexique</a> à la fin.</p>
+<div class="box key"><strong>Comment utiliser ce document (≈ 3 h si tu pars de zéro)</strong><p>Chaque question suit le même chemin, en trois étapes :</p><p><b>1. La question et son contexte</b> : l'énoncé recopié, un schéma, à quoi ça sert dans la vraie vie, et une question « Devine d'abord ».<br><b>2. Où est la matière</b> : des liens (nouvel onglet) vers la section exacte des notes de cours, le diaporama et un problème semblable de l'examen formatif. Si tu n'as pas encore vu la matière, lis la section des notes avant d'aller plus loin.<br><b>3. Corrigé détaillé</b> : remplis d'abord les cases (elles se corrigent toutes seules), puis ouvre, seulement au besoin, <b>Étape 1</b> (les formules et leurs variables), <b>Étape 2</b> (un indice), <b>Étape 3</b> (la démarche complète, réponses encadrées).</p><p>Résolution conseillée : essaie chaque volet avec les formules seules avant d'ouvrir l'indice. Si tu ouvres la démarche, referme-la et refais le calcul sans regarder.</p></div>
+<div class="box tip"><strong>Pour l'examen du 19 décembre</strong>Ces huit questions couvrent les cinq chapitres de l'aide-mémoire. Les numéros de relations cités dans l'énoncé (3.23), (4.24)… sont ceux de l'aide-mémoire du prof ; les formules sont toutes recopiées dans l'étape 1 de chaque question.</div>
+<h2 id="reperes">Repères : quelle question va avec quel chapitre</h2>
+<div class="map"><a href="#q1"><b>Ch. 3 · Transfo monophasé</b><span>Q1 essais · Q2 en charge</span></a><a href="#q3"><b>Ch. 4 · Triphasé équilibré</b><span>Q3 Boucherot · Q4 ligne</span></a><a href="#q5"><b>Ch. 5 · Déséquilibré</b><span>Q5 neutre rompu</span></a><a href="#q6"><b>Ch. 7 · Machine asynchrone</b><span>Q6 bilan · Q7 schéma</span></a><a href="#q8"><b>Ch. 8 · Transfos triphasés</b><span>Q8 banc Dd (et Q4)</span></a></div>
+<p>Ordre conseillé : Q1 → Q2 (le transformateur sert de base à tout), Q3 → Q4 (le triphasé), Q8 (réutilise Q2 et Q3), Q5, puis Q6 → Q7.</p>
+<nav><strong>Sommaire</strong><ol><li><a href="#q1">Question 1 · Transformateur monophasé : essais</a></li><li><a href="#q2">Question 2 · Transformateur monophasé en charge</a></li><li><a href="#q3">Question 3 · Bilan triphasé et compensation</a></li><li><a href="#q4">Question 4 · Ligne et tension de la source</a></li><li><a href="#q5">Question 5 · Étoile déséquilibrée et neutre rompu</a></li><li><a href="#q6">Question 6 · Machine asynchrone : bilan de puissance</a></li><li><a href="#q7">Question 7 · Machine asynchrone : schéma équivalent</a></li><li><a href="#q8">Question 8 · Banc de transformateurs triphasé</a></li><li><a href="#recap">Toutes les réponses finales</a></li><li><a href="#lexique">Lexique</a></li></ol></nav>
+<div class="qhead"><h2 id="q1">Question 1 · Transformateur monophasé : essais</h2><div class="meta">Chapitre 3, section 4 · <b>Difficulté 3/5</b> · moyenne</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> On ne peut pas ouvrir un transformateur pour mesurer ses résistances et ses réactances internes. On fait donc deux mesures simples. <b>À vide</b> (rien au secondaire), le courant est minuscule : il sert seulement à magnétiser le fer, et la puissance absorbée, ce sont les pertes fer. On fait cet essai du côté <span class="vt" tabindex="0" data-t="BT">BT<span class="vtip">basse tension : le côté qui a le moins de spires</span></span>, parce que 600 V est plus facile à produire que 7200 V. <b>En court-circuit</b> (secondaire court-circuité), il faut une très petite tension pour faire passer le courant nominal : le fer n'est presque pas magnétisé, et la puissance absorbée, ce sont les pertes cuivre. On le fait du côté <span class="vt" tabindex="0" data-t="HT">HT<span class="vtip">haute tension : le côté du transformateur qui a le plus de spires et la tension la plus élevée</span></span>, où le courant nominal est petit (5.2 A plutôt que 62.5 A). Ces deux essais donnent les quatre paramètres du schéma équivalent, qui serviront ensuite à tout calculer (question 2).</div>
+<div class="fig"><svg viewBox="0 0 780 235" width="780"><text x="170" y="22" font-size="13" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Essai à vide (côté BT, 600 V)</text><circle cx="50" cy="130" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="50" y="136" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="28" y="135" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">0</tspan></text><path d="M50,114 V60 H300 M50,146 V200 H300" stroke="#c9d1d9" stroke-width="2" fill="none"/><path d="M180,60 V95 M180,165 V200 M260,60 V95 M260,165 V200" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="168" y="95" width="24" height="70" rx="4" fill="#1a1d24" stroke="#ffa657" stroke-width="2"/><text x="160" y="135.0" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R<tspan baseline-shift="sub" font-size="9">fe</tspan></text><rect x="248" y="95" width="24" height="70" rx="4" fill="#1a1d24" stroke="#6cb6ff" stroke-width="2"/><text x="280" y="135.0" font-size="12" text-anchor="start" fill="#e3e6eb" style="font-family:system-ui,sans-serif">jX<tspan baseline-shift="sub" font-size="9">m</tspan></text><text x="120" y="52" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">I<tspan baseline-shift="sub" font-size="9">0</tspan> →</text><text x="196" y="82" font-size="11" text-anchor="start" fill="#ffa657" style="font-family:system-ui,sans-serif">I<tspan baseline-shift="sub" font-size="9">fe</tspan> ↓</text><text x="276" y="82" font-size="11" text-anchor="start" fill="#6cb6ff" style="font-family:system-ui,sans-serif">I<tspan baseline-shift="sub" font-size="9">m</tspan> ↓</text><text x="170" y="222" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">P<tspan baseline-shift="sub" font-size="9">0</tspan> = pertes fer, toutes dans R<tspan baseline-shift="sub" font-size="9">fe</tspan></text><line x1="360" y1="20" x2="360" y2="230" stroke="#30363d" stroke-dasharray="4 4"/><text x="560" y="22" font-size="13" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Essai en court-circuit (côté HT, I<tspan baseline-shift="sub" font-size="9">1n</tspan>)</text><circle cx="420" cy="130" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="420" y="136" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="398" y="135" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">cc</tspan></text><path d="M420,114 V80 H470 M550,80 H580 M660,80 H700 V180 H420 V146" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="470" y="68" width="80" height="24" rx="4" fill="#1a1d24" stroke="#ffa657" stroke-width="2"/><text x="510.0" y="85" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R<tspan baseline-shift="sub" font-size="9">éq</tspan></text><rect x="580" y="68" width="80" height="24" rx="4" fill="#1a1d24" stroke="#6cb6ff" stroke-width="2"/><text x="620.0" y="85" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">jX<tspan baseline-shift="sub" font-size="9">éq</tspan></text><text x="712" y="135" font-size="11" text-anchor="start" fill="#ff8b80" style="font-family:system-ui,sans-serif">court-</text><text x="712" y="149" font-size="11" text-anchor="start" fill="#ff8b80" style="font-family:system-ui,sans-serif">circuit</text><text x="560" y="222" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">P<tspan baseline-shift="sub" font-size="9">cc</tspan> = pertes cuivre, toutes dans R<tspan baseline-shift="sub" font-size="9">éq</tspan></text></svg><div class="cap">À vide, seule la branche magnétisante est vue (R<sub>fe</sub> et X<sub>m</sub> en parallèle). En court-circuit, seule l'impédance série est vue (R<sub>éq</sub> et X<sub>éq</sub> en série).</div></div><div class="data"><p>Un transformateur monophasé de 37.5 kVA, 7200/600 V, 60 Hz, est soumis aux deux essais suivants.</p><p>Essai à vide, côté BT, sous 600 V : P<sub>0</sub> = 187 W, I<sub>0</sub> = 1.41 A.</p><p>Essai en court-circuit, côté HT, au courant nominal I<sub>1n</sub> = 5.208 A : V<sub>cc</sub> = 209.6 V, P<sub>cc</sub> = 537 W.</p></div>
+<table class="parts"><tr><td>a)</td><td>R<sub>fe</sub> vue du côté BT (Ω)</td></tr><tr><td>b)</td><td>X<sub>m</sub> vue du côté BT (Ω)</td></tr><tr><td>c)</td><td>R<sub>éq</sub> vue du côté HT (Ω)</td></tr><tr><td>d)</td><td>X<sub>éq</sub> vue du côté HT (Ω)</td></tr><tr><td>e)</td><td>Tension de court-circuit u<sub>cc</sub> (%)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : pourquoi X<sub>m</sub> = V<sub>0</sub>/I<sub>0</sub> est-il faux ?</p>
+<div class="opts"><button class="opt">Parce que X<sub>m</sub> est en série avec R<sub>fe</sub></button><button class="opt">Ce n'est pas faux, c'est la bonne formule</button><button class="opt">Parce qu'il faut utiliser la tension HT</button><button class="opt" data-ok>Parce que I<sub>0</sub> contient aussi la partie active I<sub>fe</sub>, qui passe dans R<sub>fe</sub>, pas dans X<sub>m</sub></button></div>
+<div class="fb">R<sub>fe</sub> et X<sub>m</sub> sont en parallèle : I<sub>0</sub> se partage en I<sub>fe</sub> (en phase avec V) et I<sub>m</sub> (90° en retard). X<sub>m</sub> ne voit que I<sub>m</sub>. V<sub>0</sub>/I<sub>0</sub> donne l'impédance des deux branches ensemble.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch3_transformateur_monophase.html#s3" target="_blank">Notes 3, section 3 · Schéma équivalent</a> : ce que représentent R<sub>fe</sub>, X<sub>m</sub>, R<sub>éq</sub>, X<sub>éq</sub>, et l'idée de « ramener » d'un côté</li><li><a href="../notes%20de%20cours/notes_ch3_transformateur_monophase.html#s4" target="_blank">Notes 3, section 4 · Les essais à vide et en court-circuit</a> : exactement cette question : les relations (3.23) à (3.26), avec un simulateur</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch3_transformateur_monophase.html" target="_blank">Diaporama 3 (10 min)</a> : la diapo « Les deux essais » montre les deux montages pas à pas</li><li><a href="../exercices/examen_formatif_final_corrige.html#p3" target="_blank">Examen formatif, problème P3</a> : un problème complet du même type, corrigé</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q1 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>R<sub>fe</sub> (Ω)</span><span><input class="blank" data-ans="1925.1" data-tol="0.01"></span><span>X<sub>m</sub> (Ω)</span><span><input class="blank" data-ans="436.3" data-tol="0.01"></span><span>R<sub>éq</sub> (Ω)</span><span><input class="blank" data-ans="19.80" data-tol="0.01"></span><span>X<sub>éq</sub> (Ω)</span><span><input class="blank" data-ans="35.04" data-tol="0.01"></span><span>u<sub>cc</sub> (%)</span><span><input class="blank" data-ans="2.911" data-tol="0.01"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>R<sub>fe</sub> = V<sub>0</sub>² / P<sub>0</sub></td><td>V<sub>0</sub> : tension de l'essai à vide (V) ; P<sub>0</sub> : puissance à vide = pertes fer (W)</td></tr><tr><td>I<sub>fe</sub> = P<sub>0</sub> / V<sub>0</sub></td><td>partie active du courant à vide (A), celle qui chauffe le fer</td></tr><tr><td>I<sub>m</sub> = √(I<sub>0</sub>² − I<sub>fe</sub>²)</td><td>I<sub>0</sub> : courant à vide mesuré ; I<sub>m</sub> : courant magnétisant (réactif)</td></tr><tr><td>X<sub>m</sub> = V<sub>0</sub> / I<sub>m</sub></td><td>réactance magnétisante (Ω) ; équivalent : X<sub>m</sub> = V<sub>0</sub>²/Q<sub>0</sub> avec Q<sub>0</sub> = √((V<sub>0</sub>I<sub>0</sub>)² − P<sub>0</sub>²)</td></tr><tr><td>R<sub>éq</sub> = P<sub>cc</sub> / I<sub>cc</sub>²</td><td>P<sub>cc</sub> : puissance en court-circuit = pertes cuivre (W) ; I<sub>cc</sub> : courant de l'essai (A)</td></tr><tr><td>Z<sub>éq</sub> = V<sub>cc</sub> / I<sub>cc</sub></td><td>impédance série totale vue du côté de l'essai (Ω)</td></tr><tr><td>X<sub>éq</sub> = √(Z<sub>éq</sub>² − R<sub>éq</sub>²)</td><td>réactance de fuite totale (Ω)</td></tr><tr><td>u<sub>cc</sub> = V<sub>cc</sub> / V<sub>n</sub> × 100 %</td><td>V<sub>n</sub> : tension nominale du côté où l'essai est fait (ici 7200 V)</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Chaque essai « voit » une seule partie du schéma. À vide, pense à un circuit <b>parallèle</b> R<sub>fe</sub> ∥ X<sub>m</sub> sous 600 V : la puissance active ne peut aller que dans R<sub>fe</sub>. Sépare donc d'abord I<sub>0</sub> en I<sub>fe</sub> et I<sub>m</sub> (triangle rectangle). En court-circuit, pense à un circuit <b>série</b> R<sub>éq</sub> + jX<sub>éq</sub> : la puissance active ne peut aller que dans R<sub>éq</sub>, et V<sub>cc</sub>/I<sub>cc</sub> donne l'hypoténuse Z<sub>éq</sub>.</p><p>Les résultats restent du côté où l'essai a été fait : on ne multiplie par m² que si on demande l'autre côté (ce n'est pas le cas ici).</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>a) R<sub>fe</sub> (côté BT)</h4><span class="eq">R<sub>fe</sub> = V<sub>0</sub>²/P<sub>0</sub> = 600²/187 = 360 000/187 = 1925.1 Ω</span><div><span class="rep">R<sub>fe</sub> ≈ 1925 Ω</span></div><p>Toute la puissance active à vide passe dans R<sub>fe</sub>, qui est soumise à toute la tension V<sub>0</sub> : P = V²/R.</p><h4>b) X<sub>m</sub> (côté BT)</h4><span class="eq">I<sub>fe</sub> = P<sub>0</sub>/V<sub>0</sub> = 187/600 = 0.3117 A
+I<sub>m</sub> = √(1.41² − 0.3117²) = √(1.9881 − 0.0971) = 1.3751 A
+X<sub>m</sub> = V<sub>0</sub>/I<sub>m</sub> = 600/1.3751 = 436.3 Ω</span><div><span class="rep">X<sub>m</sub> ≈ 436.3 Ω</span></div><p>Vérification par les puissances : S<sub>0</sub> = 600 × 1.41 = 846 VA, Q<sub>0</sub> = √(846² − 187²) = 825.1 var, X<sub>m</sub> = 600²/825.1 = 436.3 Ω. L'erreur classique 600/1.41 = 425.5 Ω est à 2.5 % de la bonne réponse : assez pour perdre les points.</p><h4>c) R<sub>éq</sub> (côté HT)</h4><span class="eq">R<sub>éq</sub> = P<sub>cc</sub>/I<sub>cc</sub>² = 537/5.208² = 537/27.123 = 19.80 Ω</span><div><span class="rep">R<sub>éq</sub> ≈ 19.80 Ω</span></div><h4>d) X<sub>éq</sub> (côté HT)</h4><span class="eq">Z<sub>éq</sub> = V<sub>cc</sub>/I<sub>cc</sub> = 209.6/5.208 = 40.246 Ω
+X<sub>éq</sub> = √(40.246² − 19.80²) = √(1619.7 − 392.0) = 35.04 Ω</span><div><span class="rep">X<sub>éq</sub> ≈ 35.04 Ω</span></div><h4>e) u<sub>cc</sub></h4><span class="eq">u<sub>cc</sub> = V<sub>cc</sub>/V<sub>1n</sub> = 209.6/7200 = 0.02911</span><div><span class="rep">u<sub>cc</sub> ≈ 2.91 %</span></div><p>Il suffit de 2.9 % de la tension nominale pour faire passer le courant nominal en court-circuit : c'est pour cela que le fer n'est presque pas magnétisé pendant cet essai, et qu'on peut négliger les pertes fer dans P<sub>cc</sub>.</p></details>
+
+<div class="qhead"><h2 id="q2">Question 2 · Transformateur monophasé en charge</h2><div class="meta">Chapitre 3, sections 3, 5 et 6 · <b>Difficulté 4/5</b> · difficile</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Le transformateur alimente maintenant une vraie charge. Le courant de charge traverse les résistances et réactances internes, ce qui fait une <b>chute de tension</b> : pour garder 600 V au secondaire, il faut un peu plus que 7200 V au primaire. La <b>régulation</b> ε mesure cette variation en %. Le courant fait aussi chauffer le cuivre : avec les pertes fer (toujours là), on obtient le <b>rendement</b>. Enfin, comme les pertes cuivre grandissent avec la charge et les pertes fer non, il existe une charge où le rendement est le meilleur (x<sub>opt</sub>). Pour faire tous ces calculs dans un seul circuit, on « ramène » le secondaire au primaire (on multiplie les tensions par m et on divise les courants par m) : c'est le <span class="vt voc" tabindex="0" data-t="schéma de Kapp">schéma de Kapp<span class="vtip">schéma simplifié du transformateur : la branche magnétisante est négligée ou placée aux bornes, il ne reste que R<sub>éq</sub> + jX<sub>éq</sub> en série</span></span>.</div>
+<div class="fig"><svg viewBox="0 0 720 185" width="720"><circle cx="60" cy="110" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="60" y="116" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="38" y="115" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄<tspan baseline-shift="sub" font-size="9">1</tspan></text><path d="M60,94 V60 H140 M240,60 H280 M380,60 H660 V75 M660,145 V160 H60 V126" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="140" y="48" width="100" height="24" rx="4" fill="#1a1d24" stroke="#ffa657" stroke-width="2"/><text x="190.0" y="65" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R<tspan baseline-shift="sub" font-size="9">éq</tspan> = 15.014 Ω</text><rect x="280" y="48" width="100" height="24" rx="4" fill="#1a1d24" stroke="#6cb6ff" stroke-width="2"/><text x="330.0" y="65" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">jX<tspan baseline-shift="sub" font-size="9">éq</tspan> = j36.42 Ω</text><circle cx="520" cy="60" r="3.5" fill="#e3e6eb"/><circle cx="520" cy="160" r="3.5" fill="#e3e6eb"/><text x="510" y="105" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄₂′ = m V̄₂</text><text x="510" y="122" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">= 7200∠0° V</text><path d="M520,66 V154" stroke="#9aa4b2" stroke-width="1" stroke-dasharray="3 3"/><text x="450" y="48" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī₂′ →</text><rect x="620" y="75" width="80" height="70" rx="6" fill="#16263a" stroke="#7ee787" stroke-width="2"/><text x="660" y="102" font-size="12" text-anchor="middle" fill="#7ee787" style="font-family:system-ui,sans-serif">charge</text><text x="660" y="118" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">25 kVA</text><text x="660" y="132" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">FP 0.85 AR</text></svg><div class="cap">Schéma de Kapp ramené au primaire : tout est « vu du côté HT ». La branche magnétisante est négligée pour la tension.</div></div><div class="data"><p>Un transformateur monophasé de 50 kVA, 7200/600 V, a pour paramètres ramenés au primaire R<sub>éq</sub> = 15.014 Ω et X<sub>éq</sub> = 36.420 Ω. Ses pertes fer valent p<sub>fer</sub> = 297 W et ses pertes cuivre au courant nominal P<sub>cc</sub> = 724 W. Il alimente une charge de 25.00 kVA, <span class="vt" tabindex="0" data-t="FP">FP<span class="vtip">facteur de puissance : FP = cos φ = P/S, entre 0 et 1</span></span> = 0.85 <span class="vt" tabindex="0" data-t="arrière">arrière<span class="vtip">FP arrière : le courant est en retard sur la tension (charge inductive, Q &gt; 0)</span></span>, sous V<sub>2</sub> = 600 V. On néglige la branche magnétisante dans le calcul de la tension.</p></div>
+<table class="parts"><tr><td>a)</td><td>Courant secondaire ramené au primaire I<sub>2</sub>′ (A)</td></tr><tr><td>b)</td><td>Tension primaire |V<sub>1</sub>| (somme en <span class="vt voc" tabindex="0" data-t="phaseur">phaseurs<span class="vtip">nombre complexe qui représente une tension ou un courant sinusoïdal : module = valeur efficace, angle = déphasage</span></span>) (V)</td></tr><tr><td>c)</td><td>Régulation ε (la formule approchée (3.28) est acceptée) (%)</td></tr><tr><td>d)</td><td>Rendement η à cette charge (%)</td></tr><tr><td>e)</td><td>Taux de charge x<sub>opt</sub> du rendement maximal</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : la charge consomme 25 kVA sur 50 kVA. Les pertes cuivre valent alors…</p>
+<div class="opts"><button class="opt">297 W</button><button class="opt" data-ok>181 W (le quart de 724 W)</button><button class="opt">724 W (elles ne changent pas)</button><button class="opt">362 W (la moitié de 724 W)</button></div>
+<div class="fb">Les pertes cuivre valent R I² : à demi-courant, elles sont divisées par 2² = 4. 724 × 0.5² = 181 W. Ce sont les pertes fer qui ne changent pas.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch3_transformateur_monophase.html#s3" target="_blank">Notes 3, section 3 · Schéma équivalent</a> : ramener un courant et une tension au primaire avec m</li><li><a href="../notes%20de%20cours/notes_ch3_transformateur_monophase.html#s5" target="_blank">Notes 3, section 5 · La régulation de tension</a> : V̄<sub>1</sub> = V̄<sub>2</sub>′ + Z̄<sub>éq</sub> Ī<sub>2</sub>′ et la formule approchée (3.28), avec un simulateur</li><li><a href="../notes%20de%20cours/notes_ch3_transformateur_monophase.html#s6" target="_blank">Notes 3, section 6 · Pertes et rendement</a> : rendement en charge, x<sub>opt</sub> et η<sub>max</sub> (3.29), (3.30)</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch3_transformateur_monophase.html" target="_blank">Diaporama 3 (10 min)</a> : diapos « Schéma en T et Kapp » et « Régulation et rendement »</li><li><a href="../exercices/examen_formatif_final_corrige.html#p3" target="_blank">Examen formatif, problème P3</a> : transformateur monophasé complet, même démarche</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q2 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>I<sub>2</sub>′ (A)</span><span><input class="blank" data-ans="3.472" data-tol="0.01"></span><span>|V<sub>1</sub>| (V)</span><span><input class="blank" data-ans="7311.4" data-tol="0.002"></span><span>ε (%)</span><span><input class="blank" data-ans="1.547|1.541" data-tol="0.01"></span><span>η (%)</span><span><input class="blank" data-ans="97.80" data-tol="0.002"></span><span>x<sub>opt</sub></span><span><input class="blank" data-ans="0.6405" data-tol="0.01"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>m = V<sub>1n</sub> / V<sub>2n</sub></td><td>rapport de transformation (ici 7200/600 = 12)</td></tr><tr><td>I<sub>2</sub> = S / V<sub>2</sub></td><td>S : puissance apparente de la charge (VA) ; V<sub>2</sub> : tension aux bornes de la charge (V)</td></tr><tr><td>I<sub>2</sub>′ = I<sub>2</sub> / m</td><td>courant secondaire vu du primaire (A)</td></tr><tr><td>V̄<sub>2</sub>′ = m V<sub>2</sub>∠0°</td><td>tension secondaire ramenée, prise comme référence d'angle</td></tr><tr><td>Ī<sub>2</sub>′ = I<sub>2</sub>′∠−φ</td><td>φ = arccos(FP) ; signe moins car FP arrière (courant en retard)</td></tr><tr><td>V̄<sub>1</sub> = V̄<sub>2</sub>′ + (R<sub>éq</sub> + jX<sub>éq</sub>) Ī<sub>2</sub>′</td><td>loi des mailles dans le schéma de Kapp</td></tr><tr><td>ε = (V<sub>2,vide</sub> − V<sub>2</sub>)/V<sub>2</sub>, V<sub>2,vide</sub> = V<sub>1</sub>/m</td><td>régulation (3.27) : à vide, il n'y a plus de chute, donc V<sub>2</sub> = V<sub>1</sub>/m</td></tr><tr><td>ε ≈ (R<sub>éq</sub> cos φ + X<sub>éq</sub> sin φ) I<sub>2</sub>′ / V<sub>1n</sub></td><td>formule approchée (3.28)</td></tr><tr><td>x = S / S<sub>n</sub>,  p<sub>cu</sub> = x² P<sub>cc</sub></td><td>x : taux de charge ; les pertes cuivre varient comme x²</td></tr><tr><td>η = P / (P + p<sub>fer</sub> + x² P<sub>cc</sub>), P = S cos φ</td><td>rendement : puissance utile sur puissance absorbée</td></tr><tr><td>x<sub>opt</sub> = √(p<sub>fer</sub> / P<sub>cc</sub>)</td><td>rendement maximal quand pertes cuivre = pertes fer</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Mets-toi entièrement du côté primaire : V<sub>2</sub>′ = 12 × 600 = 7200 V à 0°, et I<sub>2</sub>′ = I<sub>2</sub>/12. Écris Ī<sub>2</sub>′ en forme cartésienne (a − jb, car arrière), multiplie par Z̄<sub>éq</sub>, ajoute 7200 : le module donne V<sub>1</sub>. Pour le rendement, la charge est à x = 25/50 = 0.5 de la puissance nominale.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>a) I<sub>2</sub>′</h4><span class="eq">I<sub>2</sub> = 25 000/600 = 41.667 A
+m = 7200/600 = 12
+I<sub>2</sub>′ = 41.667/12 = 3.472 A</span><div><span class="rep">I<sub>2</sub>′ ≈ 3.472 A</span></div><p>On peut aussi faire 25 000/7200 = 3.472 A directement : la puissance est la même des deux côtés.</p><h4>b) |V<sub>1</sub>|</h4><span class="eq">φ = arccos 0.85 = 31.79°, sin φ = 0.5268
+Ī<sub>2</sub>′ = 3.472∠−31.79° = 2.9514 − j1.8291 A
+Z̄<sub>éq</sub> Ī<sub>2</sub>′ = (15.014 + j36.42)(2.9514 − j1.8291)
+      = (15.014 × 2.9514 + 36.42 × 1.8291) + j(36.42 × 2.9514 − 15.014 × 1.8291)
+      = 110.93 + j80.03 V
+V̄<sub>1</sub> = 7200 + 110.93 + j80.03 = 7310.93 + j80.03 V
+|V<sub>1</sub>| = √(7310.93² + 80.03²) = 7311.4 V   (angle 0.63°)</span><div><span class="rep">|V<sub>1</sub>| ≈ 7311 V</span></div><p>La chute est d'environ 111 V : le primaire doit recevoir 1.5 % de plus que la tension nominale pour garder 600 V à la charge.</p><h4>c) Régulation ε</h4><span class="eq">V<sub>2,vide</sub> = V<sub>1</sub>/m = 7311.4/12 = 609.28 V
+ε = (609.28 − 600)/600 = 1.547 %
+Approchée (3.28) : ε ≈ (15.014 × 0.85 + 36.42 × 0.5268) × 3.472/7200 = 110.93/7200 = 1.541 %</span><div><span class="rep">ε ≈ 1.55 % (approchée : 1.54 %)</span></div><p>La formule approchée revient à ne garder que la partie réelle de la chute (110.93 V) : la partie imaginaire (80 V) ne change presque pas le module.</p><h4>d) Rendement η</h4><span class="eq">x = 25/50 = 0.5
+P = 25 000 × 0.85 = 21 250 W
+p<sub>cu</sub> = 0.5² × 724 = 181 W
+η = 21 250/(21 250 + 297 + 181) = 21 250/21 728 = 0.9780</span><div><span class="rep">η ≈ 97.80 %</span></div><h4>e) x<sub>opt</sub></h4><span class="eq">x<sub>opt</sub> = √(297/724) = √0.4102 = 0.6405</span><div><span class="rep">x<sub>opt</sub> ≈ 0.640 (soit 32.0 kVA)</span></div><p>Au maximum de rendement, x² P<sub>cc</sub> = p<sub>fer</sub> : 0.6405² × 724 = 297 W. À 25 kVA (x = 0.5), on est un peu en dessous de l'optimum : les pertes fer dominent encore.</p></details>
+
+<div class="qhead"><h2 id="q3">Question 3 · Bilan triphasé et compensation</h2><div class="meta">Chapitre 4, sections 2, 4 et 5 · <b>Difficulté 3/5</b> · moyenne</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Un atelier a plusieurs appareils triphasés branchés sur le même réseau. Pour savoir ce que le réseau doit fournir, on additionne les puissances avec la méthode de <span class="vt voc" tabindex="0" data-t="Boucherot">Boucherot<span class="vtip">méthode de Boucherot : on additionne séparément les P et les Q de toutes les charges (jamais les S)</span></span> : les P ensemble et les Q ensemble (les S ne s'additionnent pas, car les angles diffèrent). Un mauvais <span class="vt" tabindex="0" data-t="FP">FP<span class="vtip">facteur de puissance : FP = cos φ = P/S, entre 0 et 1</span></span> (beaucoup de Q) fait circuler plus de courant pour la même puissance utile, et Hydro facture cette pénalité. On installe donc des <b>condensateurs</b>, qui produisent du réactif et réduisent le Q total. Le piège : la charge en triangle n'est pas donnée en kW, mais par son impédance ; il faut d'abord trouver la tension aux bornes de chaque impédance.</div>
+<div class="fig"><svg viewBox="0 0 740 205" width="740"><line x1="40" y1="60" x2="700" y2="60" stroke="#e3e6eb" stroke-width="5"/><text x="90" y="45" font-size="12" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Barre 600 V, 60 Hz</text><path d="M220,60 V110" stroke="#c9d1d9" stroke-width="2" fill="none"/><circle cx="220" cy="132" r="22" fill="#16263a" stroke="#6cb6ff" stroke-width="2"/><text x="220" y="138" font-size="15" text-anchor="middle" fill="#6cb6ff" font-weight="700" style="font-family:system-ui,sans-serif">M</text><text x="220" y="178" font-size="11" text-anchor="middle" fill="#6cb6ff" style="font-family:system-ui,sans-serif">Moteur</text><text x="220" y="193" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">20 kW, FP 0.78 AR</text><path d="M420,60 V110" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="398" y="110" width="44" height="44" fill="#1a1d24" stroke="#f2cc60" stroke-width="2"/><text x="420" y="138" font-size="15" text-anchor="middle" fill="#f2cc60" font-weight="700" style="font-family:system-ui,sans-serif">Δ</text><text x="420" y="178" font-size="11" text-anchor="middle" fill="#f2cc60" style="font-family:system-ui,sans-serif">Trois Z en triangle</text><text x="420" y="193" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">Z̄ = 12 + j12 Ω</text><path d="M620,60 V110" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="598" y="110" width="44" height="44" fill="#1a1d24" stroke="#7ee787" stroke-width="2" stroke-dasharray="5 3"/><text x="620" y="138" font-size="15" text-anchor="middle" fill="#7ee787" font-weight="700" style="font-family:system-ui,sans-serif">C</text><text x="620" y="178" font-size="11" text-anchor="middle" fill="#7ee787" style="font-family:system-ui,sans-serif">Banc de condensateurs</text><text x="620" y="193" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">en triangle (volet e)</text><text x="130" y="85" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">I<tspan baseline-shift="sub" font-size="9">L</tspan> →</text></svg><div class="cap">Toutes les charges sont en parallèle sur la même barre : on additionne leurs P et leurs Q.</div></div><div class="data"><p>Un atelier triphasé 600 V, 60 Hz, alimente : un moteur absorbant 20.0 kW avec FP = 0.78 <span class="vt" tabindex="0" data-t="arrière">arrière<span class="vtip">FP arrière : le courant est en retard sur la tension (charge inductive, Q &gt; 0)</span></span>, et une charge de trois impédances Z̄ = 12.0 + j12.0 Ω montées en triangle.</p></div>
+<table class="parts"><tr><td>a)</td><td>Puissance active totale P (kW)</td></tr><tr><td>b)</td><td>Puissance réactive totale Q (kvar)</td></tr><tr><td>c)</td><td>Facteur de puissance de l'atelier (arrière)</td></tr><tr><td>d)</td><td>Courant de ligne I<sub>L</sub> (A)</td></tr><tr><td>e)</td><td>Capacité par phase C<sub>Δ</sub> d'un banc en triangle pour obtenir FP = 0.95 arrière (µF)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : chaque impédance du triangle est branchée entre deux lignes. Quelle tension voit-elle ?</p>
+<div class="opts"><button class="opt">200 V (600/3)</button><button class="opt" data-ok>600 V (la tension de ligne)</button><button class="opt">1039 V (600 × √3)</button><button class="opt">346.4 V (600/√3)</button></div>
+<div class="fb">En triangle, chaque branche relie deux lignes : elle voit la tension entre lignes, 600 V. C'est en étoile que chaque branche voit V<sub>L</sub>/√3.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch4_triphase_equilibre.html#s2" target="_blank">Notes 4, section 2 · Étoile et triangle</a> : quelle tension et quel courant voit chaque impédance selon le couplage</li><li><a href="../notes%20de%20cours/notes_ch4_triphase_equilibre.html#s4" target="_blank">Notes 4, section 4 · Puissances et méthode de Boucherot</a> : additionner P et Q, puis S, FP et I<sub>L</sub> (4.12) à (4.15)</li><li><a href="../notes%20de%20cours/notes_ch4_triphase_equilibre.html#s5" target="_blank">Notes 4, section 5 · Corriger le facteur de puissance</a> : le calcul de Q<sub>c</sub> et de C en triangle (4.24) à (4.28)</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch4_triphase_equilibre.html" target="_blank">Diaporama 4 (10 min)</a> : Boucherot et le triangle des puissances en animation</li><li><a href="../exercices/examen_formatif_final_corrige.html#p1" target="_blank">Examen formatif, problème P1</a> : atelier avec plusieurs charges, même méthode</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q3 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>P (kW)</span><span><input class="blank" data-ans="65.0" data-tol="0.005"></span><span>Q (kvar)</span><span><input class="blank" data-ans="61.05" data-tol="0.01"></span><span>FP</span><span><input class="blank" data-ans="0.729" data-tol="0.005"></span><span>I<sub>L</sub> (A)</span><span><input class="blank" data-ans="85.81" data-tol="0.01"></span><span>C<sub>Δ</sub> (µF)</span><span><input class="blank" data-ans="97.46" data-tol="0.01"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>Q = P tan φ,  φ = arccos(FP)</td><td>puissance réactive d'une charge donnée par P et FP (var) ; Q &gt; 0 si arrière</td></tr><tr><td>I<sub>ph</sub> = V<sub>ph</sub> / |Z|</td><td>courant dans une impédance ; en triangle V<sub>ph</sub> = V<sub>L</sub></td></tr><tr><td>P = 3 R I<sub>ph</sub>²,  Q = 3 X I<sub>ph</sub>²</td><td>puissances d'une charge de 3 impédances R + jX</td></tr><tr><td>P<sub>tot</sub> = ΣP,  Q<sub>tot</sub> = ΣQ</td><td>méthode de Boucherot</td></tr><tr><td>S = √(P² + Q²),  FP = P/S</td><td>puissance apparente totale et facteur de puissance</td></tr><tr><td>I<sub>L</sub> = S / (√3 V<sub>L</sub>)</td><td>courant de ligne d'un système triphasé équilibré</td></tr><tr><td>Q<sub>c</sub> = P (tan φ<sub>1</sub> − tan φ<sub>2</sub>)</td><td>réactif à fournir par les condensateurs (P ne change pas)</td></tr><tr><td>C<sub>Δ</sub> = (Q<sub>c</sub>/3) / (ω V<sub>L</sub>²),  ω = 2πf</td><td>capacité de chaque condensateur en triangle (chacun voit V<sub>L</sub>)</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Commence par la charge en triangle : I = 600/|Z̄|, puis P = 3RI² et Q = 3XI². Comme R = X, son P et son Q sont égaux. Ensuite, tableau de Boucherot : une ligne par charge, une colonne P, une colonne Q. Pour la compensation, garde le même P total et calcule le Q qu'il faudrait pour un FP de 0.95 : la différence, c'est le Q des condensateurs.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>Préparation : les deux charges</h4><span class="eq">Moteur : φ = arccos 0.78 = 38.74°, tan φ = 0.8023
+         P = 20.0 kW, Q = 20.0 × 0.8023 = 16.046 kvar
+Triangle : |Z̄| = √(12² + 12²) = 16.971 Ω, chaque Z̄ voit 600 V
+         I<sub>ph</sub> = 600/16.971 = 35.355 A
+         P = 3 × 12 × 35.355² = 45 000 W, Q = 3 × 12 × 35.355² = 45 000 var</span><h4>a) P totale</h4><span class="eq">P = 20.0 + 45.0 = 65.0 kW</span><div><span class="rep">P = 65.0 kW</span></div><h4>b) Q totale</h4><span class="eq">Q = 16.046 + 45.0 = 61.05 kvar</span><div><span class="rep">Q ≈ 61.05 kvar</span></div><h4>c) FP de l'atelier</h4><span class="eq">S = √(65.0² + 61.05²) = 89.17 kVA
+FP = 65.0/89.17 = 0.729</span><div><span class="rep">FP ≈ 0.729 arrière</span></div><h4>d) I<sub>L</sub></h4><span class="eq">I<sub>L</sub> = 89 172/(√3 × 600) = 89 172/1039.2 = 85.81 A</span><div><span class="rep">I<sub>L</sub> ≈ 85.8 A</span></div><h4>e) C<sub>Δ</sub> pour FP = 0.95</h4><span class="eq">tan(arccos 0.95) = 0.3287
+Q visé = 65.0 × 0.3287 = 21.36 kvar
+Q<sub>c</sub> = 61.05 − 21.36 = 39.68 kvar (total), soit 13.23 kvar par condensateur
+ω = 2π × 60 = 377.0 rad/s
+C<sub>Δ</sub> = 13 227/(377.0 × 600²) = 13 227/1.357 × 10⁸ = 97.5 × 10⁻⁶ F</span><div><span class="rep">C<sub>Δ</sub> ≈ 97.5 µF</span></div><p>Un condensateur fournit Q = V²/X<sub>C</sub> = ωCV². En triangle, il voit 600 V ; en étoile, il ne verrait que 346 V et il faudrait 3 fois plus de µF (292 µF) pour le même Q. Après compensation, S = √(65² + 21.36²) = 68.4 kVA et I<sub>L</sub> = 65.8 A : 20 A de moins dans les câbles.</p></details>
+
+<div class="qhead"><h2 id="q4">Question 4 · Ligne et tension de la source</h2><div class="meta">Chapitre 4, sections 3 et 4 · chapitre 8, section 6 · <b>Difficulté 3/5</b> · moyenne</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Entre la centrale (ou le poste) et l'usine, il y a des kilomètres de câbles. Chaque conducteur a une petite résistance et une petite réactance : le courant y fait des pertes (chaleur) et consomme du réactif. La source doit donc fournir <b>plus</b> que ce que la charge reçoit, et sa tension doit être un peu plus haute. Astuce du cours : au lieu d'additionner des tensions en <span class="vt voc" tabindex="0" data-t="phaseur">phaseurs<span class="vtip">nombre complexe qui représente une tension ou un courant sinusoïdal : module = valeur efficace, angle = déphasage</span></span>, on traite la ligne comme une « charge » de plus dans le bilan de <span class="vt voc" tabindex="0" data-t="Boucherot">Boucherot<span class="vtip">méthode de Boucherot : on additionne séparément les P et les Q de toutes les charges (jamais les S)</span></span>, puis on retrouve la tension de la source par S = √3 V I.</div>
+<div class="fig"><svg viewBox="0 0 690 160" width="690"><rect x="20" y="60" width="110" height="60" rx="8" fill="#13202f" stroke="#6cb6ff"/><text x="75" y="86" font-size="13" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Source</text><text x="75" y="106" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">Ls</tspan> = ?</text><path d="M130,90 H220 M380,90 H520" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="220" y="78" width="160" height="24" rx="4" fill="#1a1d24" stroke="#ffa657" stroke-width="2"/><text x="300.0" y="95" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R<tspan baseline-shift="sub" font-size="9">ℓ</tspan> + jX<tspan baseline-shift="sub" font-size="9">ℓ</tspan> = 0.182 + j0.324 Ω</text><text x="300.0" y="72" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">par conducteur (× 3)</text><text x="450" y="78" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">I<tspan baseline-shift="sub" font-size="9">L</tspan> →</text><rect x="520" y="55" width="150" height="70" rx="8" fill="#16263a" stroke="#7ee787" stroke-width="2"/><text x="595" y="82" font-size="13" text-anchor="middle" fill="#7ee787" font-weight="600" style="font-family:system-ui,sans-serif">Charge</text><text x="595" y="100" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">400 kVA, FP 0.90 AR</text><text x="595" y="115" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">L</tspan> = 2400 V</text><text x="345" y="150" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">Le même I<tspan baseline-shift="sub" font-size="9">L</tspan> traverse la ligne et la charge</text></svg><div class="cap">Schéma unifilaire : un seul conducteur est dessiné, mais il y en a trois identiques.</div></div><div class="data"><p>Une charge triphasée équilibrée absorbe 400 kVA avec <span class="vt" tabindex="0" data-t="FP">FP<span class="vtip">facteur de puissance : FP = cos φ = P/S, entre 0 et 1</span></span> = 0.90 <span class="vt" tabindex="0" data-t="arrière">arrière<span class="vtip">FP arrière : le courant est en retard sur la tension (charge inductive, Q &gt; 0)</span></span> sous une tension de ligne de 2400 V. Elle est alimentée par une ligne dont chaque conducteur a une impédance R<sub>ℓ</sub> + jX<sub>ℓ</sub> = 0.182 + j0.324 Ω.</p></div>
+<table class="parts"><tr><td>a)</td><td>Courant de ligne I<sub>L</sub> (A)</td></tr><tr><td>b)</td><td>Pertes actives de la ligne P<sub>ℓ</sub> (W)</td></tr><tr><td>c)</td><td>Puissance réactive absorbée par la ligne Q<sub>ℓ</sub> (var)</td></tr><tr><td>d)</td><td>Puissance apparente fournie par la source S<sub>s</sub> (kVA)</td></tr><tr><td>e)</td><td>Tension de ligne à la source V<sub>Ls</sub> (V)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : les pertes de la ligne valent…</p>
+<div class="opts"><button class="opt">V<sub>L</sub>²/R<sub>ℓ</sub></button><button class="opt" data-ok>3 R<sub>ℓ</sub> I<sub>L</sub>² (trois conducteurs parcourus par I<sub>L</sub>)</button><button class="opt">√3 R<sub>ℓ</sub> I<sub>L</sub>²</button><button class="opt">R<sub>ℓ</sub> I<sub>L</sub>²</button></div>
+<div class="fb">Chaque conducteur est une résistance R<sub>ℓ</sub> traversée par I<sub>L</sub> : R<sub>ℓ</sub>I<sub>L</sub>² par conducteur, et il y en a trois. V<sub>L</sub>²/R<sub>ℓ</sub> serait faux : R<sub>ℓ</sub> ne voit pas la tension de ligne, seulement la petite chute.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch4_triphase_equilibre.html#s3" target="_blank">Notes 4, section 3 · L'équivalent monophasé</a> : pourquoi on peut raisonner sur un seul conducteur</li><li><a href="../notes%20de%20cours/notes_ch4_triphase_equilibre.html#s4" target="_blank">Notes 4, section 4 · Puissances et méthode de Boucherot</a> : S = √3 V<sub>L</sub> I<sub>L</sub> (4.24) et le bilan P, Q</li><li><a href="../notes%20de%20cours/notes_ch8_transformateurs_triphases.html#s6" target="_blank">Notes 8, section 6 · Installation complète, pertes et rendement</a> : la ligne dans le bilan, relations (8.8) et (8.9), et le calcul de V<sub>Ls</sub></li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch4_triphase_equilibre.html" target="_blank">Diaporama 4 (10 min)</a> : l'équivalent monophasé en animation</li><li><a href="../exercices/examen_formatif_final_corrige.html#p1" target="_blank">Examen formatif, problème P1</a> : même calcul de ligne et de tension de la source (volet sur la ligne)</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q4 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>I<sub>L</sub> (A)</span><span><input class="blank" data-ans="96.23" data-tol="0.005"></span><span>P<sub>ℓ</sub> (W)</span><span><input class="blank" data-ans="5056" data-tol="0.01"></span><span>Q<sub>ℓ</sub> (var)</span><span><input class="blank" data-ans="9000" data-tol="0.01"></span><span>S<sub>s</sub> (kVA)</span><span><input class="blank" data-ans="408.5" data-tol="0.005"></span><span>V<sub>Ls</sub> (V)</span><span><input class="blank" data-ans="2451" data-tol="0.002"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>I<sub>L</sub> = S / (√3 V<sub>L</sub>)</td><td>S : puissance apparente de la charge (VA) ; V<sub>L</sub> : tension de ligne à la charge (V)</td></tr><tr><td>P = S cos φ,  Q = S sin φ</td><td>puissances de la charge ; Q &gt; 0 en arrière</td></tr><tr><td>P<sub>ℓ</sub> = 3 R<sub>ℓ</sub> I<sub>L</sub>²</td><td>pertes actives des trois conducteurs (W) (8.8)</td></tr><tr><td>Q<sub>ℓ</sub> = 3 X<sub>ℓ</sub> I<sub>L</sub>²</td><td>réactif absorbé par les trois conducteurs (var) (8.8)</td></tr><tr><td>P<sub>s</sub> = P + P<sub>ℓ</sub>,  Q<sub>s</sub> = Q + Q<sub>ℓ</sub></td><td>Boucherot à la source</td></tr><tr><td>S<sub>s</sub> = √(P<sub>s</sub>² + Q<sub>s</sub>²)</td><td>puissance apparente de la source</td></tr><tr><td>V<sub>Ls</sub> = S<sub>s</sub> / (√3 I<sub>L</sub>)</td><td>tension de ligne à la source (8.9) : même courant, plus de puissance</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Le courant I<sub>L</sub> est le même dans la ligne et dans la charge (circuit série). Calcule-le avec les données de la charge, puis les pertes de la ligne. Fais le tableau P, Q avec deux lignes : « charge » et « ligne ». Pour V<sub>Ls</sub>, n'additionne pas 2400 V et une chute en module : utilise S<sub>s</sub> et le même I<sub>L</sub>.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>a) I<sub>L</sub></h4><span class="eq">I<sub>L</sub> = 400 000/(√3 × 2400) = 400 000/4156.9 = 96.23 A</span><div><span class="rep">I<sub>L</sub> ≈ 96.23 A</span></div><h4>b) P<sub>ℓ</sub></h4><span class="eq">I<sub>L</sub>² = 9259.3 A²
+P<sub>ℓ</sub> = 3 × 0.182 × 9259.3 = 5056 W</span><div><span class="rep">P<sub>ℓ</sub> ≈ 5056 W</span></div><h4>c) Q<sub>ℓ</sub></h4><span class="eq">Q<sub>ℓ</sub> = 3 × 0.324 × 9259.3 = 9000 var</span><div><span class="rep">Q<sub>ℓ</sub> ≈ 9000 var</span></div><h4>d) S<sub>s</sub></h4><span class="eq">Charge : P = 400 × 0.90 = 360.0 kW, Q = 400 × sin(arccos 0.90) = 400 × 0.4359 = 174.36 kvar
+Source : P<sub>s</sub> = 360.0 + 5.056 = 365.06 kW
+         Q<sub>s</sub> = 174.36 + 9.000 = 183.36 kvar
+S<sub>s</sub> = √(365.06² + 183.36²) = 408.5 kVA</span><div><span class="rep">S<sub>s</sub> ≈ 408.5 kVA</span></div><h4>e) V<sub>Ls</sub></h4><span class="eq">V<sub>Ls</sub> = 408 516/(√3 × 96.23) = 408 516/166.67 = 2451 V</span><div><span class="rep">V<sub>Ls</sub> ≈ 2451 V</span></div><p>La source doit fournir 51 V de plus (2.1 %) pour compenser la chute dans la ligne. Vérification : FP à la source = 365.06/408.5 = 0.894, un peu moins bon qu'à la charge, car la ligne ajoute surtout du réactif (X<sub>ℓ</sub> &gt; R<sub>ℓ</sub>).</p></details>
+
+<div class="qhead"><h2 id="q5">Question 5 · Étoile déséquilibrée et neutre rompu</h2><div class="meta">Chapitre 5, sections 1, 2 et 4 · <b>Difficulté 4/5</b> · difficile</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Dans un immeuble, chaque phase alimente des appareils différents : les trois impédances ne sont pas pareilles, la charge est <b>déséquilibrée</b>. Avec le fil de neutre, chaque appareil reçoit quand même ses 347 V, et le neutre ramène la différence des courants (I<sub>N</sub>). Si le neutre se coupe (mauvaise connexion, accident), le point commun n de la charge n'est plus tenu à 0 V : il se déplace, et certaines charges reçoivent beaucoup plus que 347 V (elles peuvent brûler). On trouve la tension de ce point avec le théorème de <span class="vt voc" tabindex="0" data-t="Millman">Millman<span class="vtip">théorème de Millman : la tension du point commun d'une étoile sans neutre est la moyenne des tensions pondérée par les admittances</span></span>. Ici, tout se calcule en nombres complexes, car les courants ne sont plus décalés de 120° les uns des autres.</div>
+<div class="fig"><svg viewBox="0 0 640 285" width="640"><text x="90" y="26" font-size="13" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Source 347/600 V</text><text x="510" y="26" font-size="13" text-anchor="middle" fill="#cfe3f7" font-weight="600" style="font-family:system-ui,sans-serif">Charge en étoile</text><circle cx="100" cy="70" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="100" y="76" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="78" y="75" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄<tspan baseline-shift="sub" font-size="9">a</tspan></text><path d="M116,70 H430 M530,70 H570" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="430" y="58" width="100" height="24" rx="4" fill="#1a1d24" stroke="#f2cc60" stroke-width="2"/><text x="480.0" y="75" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">Z̄<tspan baseline-shift="sub" font-size="9">a</tspan> = 25</text><text x="300" y="63" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī<tspan baseline-shift="sub" font-size="9">a</tspan> →</text><circle cx="100" cy="140" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="100" y="146" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="78" y="145" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄<tspan baseline-shift="sub" font-size="9">b</tspan></text><path d="M116,140 H430 M530,140 H570" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="430" y="128" width="100" height="24" rx="4" fill="#1a1d24" stroke="#f2cc60" stroke-width="2"/><text x="480.0" y="145" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">Z̄<tspan baseline-shift="sub" font-size="9">b</tspan> = 15 + j10</text><text x="300" y="133" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī<tspan baseline-shift="sub" font-size="9">b</tspan> →</text><circle cx="100" cy="210" r="16" fill="none" stroke="#6cb6ff" stroke-width="2"/><text x="100" y="216" font-size="17" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">~</text><text x="78" y="215" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄<tspan baseline-shift="sub" font-size="9">c</tspan></text><path d="M116,210 H430 M530,210 H570" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="430" y="198" width="100" height="24" rx="4" fill="#1a1d24" stroke="#f2cc60" stroke-width="2"/><text x="480.0" y="215" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">Z̄<tspan baseline-shift="sub" font-size="9">c</tspan> = 40 − j12.5</text><text x="300" y="203" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī<tspan baseline-shift="sub" font-size="9">c</tspan> →</text><path d="M570,70 V250 M60,70 V250 M60,70 H84 M60,140 H84 M60,210 H84" stroke="#c9d1d9" stroke-width="2" fill="none"/><circle cx="60" cy="250" r="3.5" fill="#e3e6eb"/><text x="48" y="255" font-size="13" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">N</text><circle cx="570" cy="250" r="3.5" fill="#e3e6eb"/><text x="582" y="255" font-size="13" text-anchor="start" fill="#e3e6eb" style="font-family:system-ui,sans-serif">n</text><path d="M60,250 H290 M330,250 H570" stroke="#c9d1d9" stroke-width="2" fill="none"/><line x1="290" y1="250" x2="326" y2="235" stroke="#ff8b80" stroke-width="2.5"/><text x="190" y="274" font-size="11" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">neutre : fermé en a), b), e) ; ouvert en c), d)</text><text x="470" y="270" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī<tspan baseline-shift="sub" font-size="9">N</tspan> ←</text></svg><div class="cap">Neutre fermé : chaque phase est un circuit indépendant. Neutre ouvert : le point n n'est plus au potentiel de N, il « flotte ».</div></div><div class="data"><p>Un réseau 347/600 V, séquence directe, V̄<sub>a</sub> = 347∠0° V, alimente en étoile Z̄<sub>a</sub> = 25.0 Ω, Z̄<sub>b</sub> = 15.0 + j10.0 Ω et Z̄<sub>c</sub> = 40.0 − j12.5 Ω. Volets a), b) et e) : neutre raccordé. Volets c) et d) : neutre rompu.</p></div>
+<table class="parts"><tr><td>a)</td><td>Module du courant |I<sub>b</sub>| (A)</td></tr><tr><td>b)</td><td>Module du courant de neutre |I<sub>N</sub>| (A)</td></tr><tr><td>c)</td><td>Neutre rompu : |V<sub>nN</sub>| (V)</td></tr><tr><td>d)</td><td>Neutre rompu : tension la plus élevée aux bornes d'une charge (phase a) (V)</td></tr><tr><td>e)</td><td>Neutre raccordé : puissance active totale P (W)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : avec le neutre, I<sub>a</sub> = 13.88 A, |I<sub>b</sub>| = 19.25 A, |I<sub>c</sub>| = 8.28 A. Le courant de neutre vaut…</p>
+<div class="opts"><button class="opt" data-ok>Il faut additionner les trois en phaseurs : on ne peut pas le savoir avec les modules seuls</button><button class="opt">0 A, comme en équilibré</button><button class="opt">13.80 A (la moyenne)</button><button class="opt">41.41 A (la somme des modules)</button></div>
+<div class="fb">Ī<sub>N</sub> = Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub> en complexes : les courants sont décalés, ils se compensent en partie. Ici, on trouvera 9.9 A, bien moins que 41 A.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch5_triphase_desequilibre.html#s1" target="_blank">Notes 5, section 1 · Étoile à quatre fils : phase par phase</a> : volets a), b) : chaque phase seule, puis Ī<sub>N</sub> (5.3), (5.4)</li><li><a href="../notes%20de%20cours/notes_ch5_triphase_desequilibre.html#s2" target="_blank">Notes 5, section 2 · Neutre coupé : la méthode de Millman</a> : volets c), d) : V̄<sub>nN</sub> avec les admittances (5.6), (5.7), avec un simulateur</li><li><a href="../notes%20de%20cours/notes_ch5_triphase_desequilibre.html#s4" target="_blank">Notes 5, section 4 · Puissances en déséquilibré</a> : volet e) : additionner les P des trois phases</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch5_triphase_desequilibre.html" target="_blank">Diaporama 5 (10 min)</a> : le déplacement du point n en animation</li><li><a href="../exercices/examen_formatif_final_corrige.html#p2" target="_blank">Examen formatif, problème P2</a> : charge déséquilibrée et rupture du neutre, même structure</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q5 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>|I<sub>b</sub>| (A)</span><span><input class="blank" data-ans="19.25" data-tol="0.005"></span><span>|I<sub>N</sub>| (A)</span><span><input class="blank" data-ans="9.905" data-tol="0.01"></span><span>|V<sub>nN</sub>| (V)</span><span><input class="blank" data-ans="88.86" data-tol="0.01"></span><span>|V<sub>an</sub>| (V)</span><span><input class="blank" data-ans="426.6" data-tol="0.005"></span><span>P (W)</span><span><input class="blank" data-ans="13116" data-tol="0.005"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>V̄<sub>a</sub> = 347∠0°, V̄<sub>b</sub> = 347∠−120°, V̄<sub>c</sub> = 347∠+120°</td><td>tensions simples de la source, séquence directe (en V)</td></tr><tr><td>Ī<sub>k</sub> = V̄<sub>k</sub> / Z̄<sub>k</sub>  (k = a, b, c)</td><td>courant de chaque phase avec neutre (5.3)</td></tr><tr><td>Ī<sub>N</sub> = Ī<sub>a</sub> + Ī<sub>b</sub> + Ī<sub>c</sub></td><td>courant de neutre, somme en complexes (5.4)</td></tr><tr><td>Ȳ<sub>k</sub> = 1 / Z̄<sub>k</sub></td><td><span class="vt voc" tabindex="0" data-t="admittance">admittance<span class="vtip">Ȳ = 1/Z̄, en siemens (S) : plus elle est grande, plus la branche laisse passer de courant</span></span> de chaque phase (S)</td></tr><tr><td>V̄<sub>nN</sub> = (V̄<sub>a</sub>Ȳ<sub>a</sub> + V̄<sub>b</sub>Ȳ<sub>b</sub> + V̄<sub>c</sub>Ȳ<sub>c</sub>) / (Ȳ<sub>a</sub> + Ȳ<sub>b</sub> + Ȳ<sub>c</sub>)</td><td>Millman (5.6) : tension du point n par rapport à N</td></tr><tr><td>V̄<sub>kn</sub> = V̄<sub>k</sub> − V̄<sub>nN</sub></td><td>tension aux bornes de chaque charge sans neutre (5.7)</td></tr><tr><td>P = Σ R<sub>k</sub> |I<sub>k</sub>|²</td><td>puissance active totale (seules les parties réelles R chauffent)</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Écris tout en forme cartésienne (a + jb) : V̄<sub>b</sub> = −173.5 − j300.5 et V̄<sub>c</sub> = −173.5 + j300.5. Remarque utile : le numérateur de Millman, ΣV̄<sub>k</sub>Ȳ<sub>k</sub>, est exactement la somme des courants avec neutre, donc Ī<sub>N</sub> du volet b). Il suffit de le diviser par ΣȲ<sub>k</sub>.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>Préparation : les trois courants avec neutre</h4><span class="eq">V̄<sub>b</sub> = 347∠−120° = −173.50 − j300.51 V      V̄<sub>c</sub> = 347∠120° = −173.50 + j300.51 V
+Ī<sub>a</sub> = 347/25 = 13.880∠0° = 13.880 A
+Z̄<sub>b</sub> = 15 + j10 = 18.028∠33.69°  →  Ī<sub>b</sub> = 347∠−120°/18.028∠33.69° = 19.248∠−153.69° = −17.254 − j8.531 A
+Z̄<sub>c</sub> = 40 − j12.5 = 41.908∠−17.35°  →  Ī<sub>c</sub> = 347∠120°/41.908∠−17.35° = 8.280∠137.35° = −6.090 + j5.609 A</span><p>Pour diviser deux complexes, on divise les modules et on soustrait les angles.</p><h4>a) |I<sub>b</sub>|</h4><span class="eq">|I<sub>b</sub>| = 347/18.028 = 19.25 A</span><div><span class="rep">|I<sub>b</sub>| ≈ 19.25 A</span></div><h4>b) |I<sub>N</sub>|</h4><span class="eq">Ī<sub>N</sub> = (13.880 − 17.254 − 6.090) + j(0 − 8.531 + 5.609)
+    = −9.465 − j2.922 A
+|I<sub>N</sub>| = √(9.465² + 2.922²) = 9.905 A   (angle −162.8°)</span><div><span class="rep">|I<sub>N</sub>| ≈ 9.91 A</span></div><h4>c) Neutre rompu : |V<sub>nN</sub>|</h4><span class="eq">Ȳ<sub>a</sub> = 1/25 = 0.04000 S
+Ȳ<sub>b</sub> = 1/(15 + j10) = (15 − j10)/325 = 0.046154 − j0.030769 S
+Ȳ<sub>c</sub> = 1/(40 − j12.5) = (40 + j12.5)/1756.25 = 0.022776 + j0.007117 S
+ΣȲ = 0.108930 − j0.023652 = 0.11147∠−12.25° S
+ΣV̄Ȳ = Ī<sub>N</sub> (avec neutre) = −9.465 − j2.922 = 9.905∠−162.84° A
+V̄<sub>nN</sub> = 9.905∠−162.84°/0.11147∠−12.25° = 88.86∠−150.59° V</span><div><span class="rep">|V<sub>nN</sub>| ≈ 88.9 V</span></div><h4>d) Tension aux bornes de Z̄<sub>a</sub></h4><span class="eq">V̄<sub>nN</sub> = 88.86∠−150.59° = −77.41 − j43.63 V
+V̄<sub>an</sub> = V̄<sub>a</sub> − V̄<sub>nN</sub> = 347 + 77.41 + j43.63 = 424.41 + j43.63 V
+|V<sub>an</sub>| = 426.6 V
+(pour comparer : |V<sub>bn</sub>| = 274.3 V, |V<sub>cn</sub>| = 357.3 V)</span><div><span class="rep">|V<sub>an</sub>| ≈ 427 V</span></div><p>Le point n a glissé vers l'angle −150°, à l'opposé de V̄<sub>a</sub> (0°) : la charge a se retrouve « tirée » des deux côtés et reçoit 427 V au lieu de 347 V (+23 %). La charge b, la plus forte admittance, attire le point n vers elle et voit sa tension baisser (274 V).</p><h4>e) Neutre raccordé : P totale</h4><span class="eq">P<sub>a</sub> = 25 × 13.880² = 4816 W
+P<sub>b</sub> = 15 × 19.248² = 5557 W
+P<sub>c</sub> = 40 × 8.280² = 2742 W
+P = 4816 + 5557 + 2742 = 13 116 W</span><div><span class="rep">P ≈ 13 116 W</span></div><p>Seule la partie réelle de chaque impédance consomme de la puissance active : on prend R<sub>k</sub>, pas |Z<sub>k</sub>|.</p></details>
+
+<div class="qhead"><h2 id="q6">Question 6 · Machine asynchrone : bilan de puissance</h2><div class="meta">Chapitre 7, sections 2 et 3 · <b>Difficulté 3/5</b> · moyenne</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Le moteur asynchrone (<span class="vt" tabindex="0" data-t="MAS">MAS<span class="vtip"><i>machine asynchrone</i> : moteur à induction, le rotor tourne un peu moins vite que le champ</span></span>) est le moteur le plus répandu en industrie (pompes, ventilateurs, convoyeurs). Le stator crée un champ qui tourne à la vitesse de synchronisme n<sub>s</sub>, et le rotor tourne un peu moins vite : ce retard relatif, c'est le <span class="vt voc" tabindex="0" data-t="glissement">glissement<span class="vtip">s = (n<sub>s</sub> − n)/n<sub>s</sub> : de combien le rotor est en retard sur le champ tournant, en fraction</span></span> s. On suit la puissance électrique qui entre et on retire les pertes une à une : cuivre et fer au stator, puis cuivre au rotor (exactement s fois ce qui traverse l'entrefer), puis frottements. Ce qui reste fait tourner la charge. Avec la vitesse, on passe ensuite de la puissance au couple.</div>
+<div class="flow"><span class="bx">P<sub>a</sub></span><span class="ls">− p<sub>js</sub> − p<sub>fer</sub> →</span><span class="bx">P<sub>tr</sub></span><span class="ls">− p<sub>jr</sub> = s P<sub>tr</sub> →</span><span class="bx">P<sub>em</sub> = (1 − s) P<sub>tr</sub></span><span class="ls">− p<sub>méc</sub> →</span><span class="bx">P<sub>u</sub></span></div><p class="cap" style="color:var(--quiet);font-size:.88rem">Le bilan de puissance du moteur asynchrone : de la prise (stator) vers l'arbre. Chaque flèche retire des pertes.</p><div class="data"><p>Un moteur asynchrone triphasé de 4 pôles (p = 4), 575 V, 60 Hz, absorbe 25 A avec <span class="vt" tabindex="0" data-t="FP">FP<span class="vtip">facteur de puissance : FP = cos φ = P/S, entre 0 et 1</span></span> = 0.84 et tourne à 1737 tr/min. La résistance mesurée entre deux bornes du stator vaut R<sub>LL</sub> = 0.40 Ω ; p<sub>fer</sub> = 350 W et p<sub>méc</sub> = 300 W.</p></div>
+<table class="parts"><tr><td>a)</td><td>Glissement s (%)</td></tr><tr><td>b)</td><td>Puissance transmise au rotor P<sub>tr</sub> (W)</td></tr><tr><td>c)</td><td>Pertes Joule au rotor p<sub>jr</sub> (W)</td></tr><tr><td>d)</td><td>Rendement η (%)</td></tr><tr><td>e)</td><td>Couple utile T<sub>u</sub> (N·m)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : un moteur à 4 pôles alimenté à 60 Hz. Le champ tourne à…</p>
+<div class="opts"><button class="opt">900 tr/min</button><button class="opt">1737 tr/min</button><button class="opt">3600 tr/min</button><button class="opt" data-ok>1800 tr/min</button></div>
+<div class="fb">n<sub>s</sub> = 120 f/p = 120 × 60/4 = 1800 tr/min (p = nombre total de pôles). 1737 tr/min, c'est la vitesse du rotor, un peu plus lente.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch7_machine_asynchrone.html#s2" target="_blank">Notes 7, section 2 · Le glissement</a> : n<sub>s</sub> = 120f/p et s (7.1), (7.2)</li><li><a href="../notes%20de%20cours/notes_ch7_machine_asynchrone.html#s3" target="_blank">Notes 7, section 3 · Le bilan de puissance</a> : exactement cette question, (7.5) à (7.8), avec un simulateur du bilan</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch7_machine_asynchrone.html" target="_blank">Diaporama 7 (10 min)</a> : le champ tournant et le bilan de puissance en animation</li><li><a href="../exercices/exercices_ch7_machine_asynchrone.html#s2" target="_blank">Exercices 7, problèmes courts</a> : plaque, glissement et couple : même genre de calcul</li><li><a href="../exercices/examen_formatif_final_corrige.html#p4" target="_blank">Examen formatif, problème P4</a> : moteur asynchrone d'une pompe, volets bilan et couple</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q6 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>s (%)</span><span><input class="blank" data-ans="3.50" data-tol="0.005"></span><span>P<sub>tr</sub> (W)</span><span><input class="blank" data-ans="20189.5" data-tol="0.003"></span><span>p<sub>jr</sub> (W)</span><span><input class="blank" data-ans="706.6" data-tol="0.01"></span><span>η (%)</span><span><input class="blank" data-ans="91.72" data-tol="0.003"></span><span>T<sub>u</sub> (N·m)</span><span><input class="blank" data-ans="105.46" data-tol="0.01"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>n<sub>s</sub> = 120 f / p</td><td>vitesse du champ (tr/min) ; f : fréquence (Hz) ; p : nombre <b>total</b> de pôles</td></tr><tr><td>s = (n<sub>s</sub> − n) / n<sub>s</sub></td><td>glissement ; n : vitesse réelle du rotor (tr/min)</td></tr><tr><td>P<sub>a</sub> = √3 V<sub>L</sub> I<sub>L</sub> cos φ</td><td>puissance absorbée (W)</td></tr><tr><td>p<sub>js</sub> = 1.5 R<sub>LL</sub> I<sub>L</sub>²</td><td>pertes Joule stator ; R<sub>LL</sub> mesurée entre deux bornes, valable quel que soit le couplage</td></tr><tr><td>P<sub>tr</sub> = P<sub>a</sub> − p<sub>js</sub> − p<sub>fer</sub></td><td>puissance transmise au rotor à travers l'entrefer</td></tr><tr><td>p<sub>jr</sub> = s P<sub>tr</sub></td><td>pertes Joule rotor</td></tr><tr><td>P<sub>em</sub> = (1 − s) P<sub>tr</sub></td><td>puissance électromécanique (convertie en mécanique)</td></tr><tr><td>P<sub>u</sub> = P<sub>em</sub> − p<sub>méc</sub></td><td>puissance utile sur l'arbre</td></tr><tr><td>η = P<sub>u</sub> / P<sub>a</sub></td><td>rendement</td></tr><tr><td>T<sub>u</sub> = P<sub>u</sub> / ω,  ω = 2π n / 60</td><td>couple utile (N·m) ; ω : vitesse réelle en rad/s</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Suis la chaîne P<sub>a</sub> → P<sub>tr</sub> → P<sub>em</sub> → P<sub>u</sub> dans l'ordre, sans sauter d'étape. Pourquoi 1.5 R<sub>LL</sub> ? Dans l'étoile équivalente, chaque phase a R<sub>1</sub> = R<sub>LL</sub>/2, et p<sub>js</sub> = 3 R<sub>1</sub> I² = 1.5 R<sub>LL</sub> I². Pour le couple utile, utilise la vitesse réelle 1737 tr/min, pas 1800.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>a) Glissement</h4><span class="eq">n<sub>s</sub> = 120 × 60/4 = 1800 tr/min
+s = (1800 − 1737)/1800 = 63/1800 = 0.0350</span><div><span class="rep">s = 3.50 %</span></div><h4>b) P<sub>tr</sub></h4><span class="eq">P<sub>a</sub> = √3 × 575 × 25 × 0.84 = 20 914.5 W
+p<sub>js</sub> = 1.5 × 0.40 × 25² = 375.0 W
+P<sub>tr</sub> = 20 914.5 − 375.0 − 350 = 20 189.5 W</span><div><span class="rep">P<sub>tr</sub> ≈ 20 190 W</span></div><h4>c) p<sub>jr</sub></h4><span class="eq">p<sub>jr</sub> = 0.0350 × 20 189.5 = 706.6 W</span><div><span class="rep">p<sub>jr</sub> ≈ 706.6 W</span></div><h4>d) Rendement</h4><span class="eq">P<sub>em</sub> = 20 189.5 − 706.6 = 19 482.9 W
+P<sub>u</sub> = 19 482.9 − 300 = 19 182.9 W
+η = 19 182.9/20 914.5 = 0.9172</span><div><span class="rep">η ≈ 91.7 %</span></div><h4>e) Couple utile</h4><span class="eq">ω = 2π × 1737/60 = 181.90 rad/s
+T<sub>u</sub> = 19 182.9/181.90 = 105.46 N·m</span><div><span class="rep">T<sub>u</sub> ≈ 105.5 N·m</span></div><p>Le couple électromagnétique, lui, se calcule avec la vitesse du champ : T<sub>em</sub> = P<sub>tr</sub>/ω<sub>s</sub> = 20 189.5/188.50 = 107.1 N·m. La différence (1.6 N·m) correspond aux frottements.</p></details>
+
+<div class="qhead"><h2 id="q7">Question 7 · Machine asynchrone : schéma équivalent</h2><div class="meta">Chapitre 7, sections 4, 5 et 6 · <b>Difficulté 4/5</b> · difficile</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Au lieu de partir de mesures (question 6), on part ici du <b>schéma équivalent</b> du moteur, comme pour un transformateur : le rotor est vu comme un secondaire, dont la résistance R<sub>2</sub>′/s change avec la vitesse. Plus le moteur ralentit, plus s grandit, plus R<sub>2</sub>′/s diminue et plus le courant augmente. Au <b>démarrage</b> (rotor immobile, s = 1), le courant est énorme : c'est pourquoi on utilise des démarreurs. Enfin, un variateur qui baisse la fréquence en gardant <span class="vt" tabindex="0" data-t="V/f">V/f<span class="vtip">commande à V/f constant : un variateur change la fréquence et la tension dans la même proportion, ce qui garde le flux constant</span></span> constant fait tourner le moteur moins vite sans changer son comportement : on garde la même vitesse de glissement n<sub>s</sub> − n.</div>
+<div class="fig"><svg viewBox="0 0 630 240" width="630"><g transform="translate(70,0)"><circle cx="60" cy="60" r="3.5" fill="#e3e6eb"/><circle cx="60" cy="200" r="3.5" fill="#e3e6eb"/><text x="48" y="135" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V̄ = V<tspan baseline-shift="sub" font-size="9">L</tspan>/√3</text><path d="M60,60 H180 M260,60 H290 M370,60 H400 M480,60 H520 V200 H60 M140,60 V95 M140,165 V200" stroke="#c9d1d9" stroke-width="2" fill="none"/><rect x="128" y="95" width="24" height="70" rx="4" fill="#1a1d24" stroke="#6cb6ff" stroke-width="2"/><text x="120" y="135.0" font-size="12" text-anchor="end" fill="#e3e6eb" style="font-family:system-ui,sans-serif">jX<tspan baseline-shift="sub" font-size="9">m</tspan> = j25</text><rect x="180" y="48" width="80" height="24" rx="4" fill="#1a1d24" stroke="#ffa657" stroke-width="2"/><text x="220.0" y="65" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R<tspan baseline-shift="sub" font-size="9">1</tspan> = 0.5</text><rect x="290" y="48" width="80" height="24" rx="4" fill="#1a1d24" stroke="#6cb6ff" stroke-width="2"/><text x="330.0" y="65" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">jX<tspan baseline-shift="sub" font-size="9">éq</tspan> = j1.2</text><rect x="400" y="48" width="80" height="24" rx="4" fill="#1a1d24" stroke="#7ee787" stroke-width="2"/><text x="440.0" y="65" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">R₂′/s</text><text x="345" y="100" font-size="12" text-anchor="middle" fill="#ff8b80" style="font-family:system-ui,sans-serif">Ī₂′ →</text><text x="440" y="30" font-size="11" text-anchor="middle" fill="#7ee787" style="font-family:system-ui,sans-serif">0.30/s : varie avec la vitesse</text><text x="300" y="228" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">branche magnétisante aux bornes : elle ne change pas Ī₂′</text></g></svg><div class="cap">Schéma équivalent en L, par phase de l'étoile équivalente. R₂′/s représente à la fois les pertes rotor et la puissance mécanique.</div></div><div class="data"><p>Un moteur asynchrone de 4 pôles (p = 4), 575 V, 60 Hz, couplé en étoile, a pour paramètres par phase R<sub>1</sub> = 0.50 Ω, R<sub>2</sub>′ = 0.30 Ω, X<sub>éq</sub> = 1.20 Ω et X<sub>m</sub> = 25 Ω (branche magnétisante aux bornes). Il tourne à 1728 tr/min. On néglige les pertes mécaniques.</p></div>
+<table class="parts"><tr><td>a)</td><td>Courant rotorique ramené I<sub>2</sub>′ (A)</td></tr><tr><td>b)</td><td>Couple électromagnétique T<sub>em</sub> (N·m)</td></tr><tr><td>c)</td><td>Démarrage direct (s = 1) : courant I<sub>2</sub>′ au démarrage (A)</td></tr><tr><td>d)</td><td>Démarrage direct : couple de démarrage T<sub>d</sub> (N·m)</td></tr><tr><td>e)</td><td>Variateur à V/f constant réglé à 45 Hz, même couple : vitesse n′ (tr/min)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : quelle tension mettre aux bornes du schéma par phase ?</p>
+<div class="opts"><button class="opt">575 × √3 = 996 V</button><button class="opt">575 V</button><button class="opt">575/3 = 191.7 V</button><button class="opt" data-ok>575/√3 = 332.0 V (tension simple de l'étoile)</button></div>
+<div class="fb">Le schéma est celui d'une phase de l'étoile : elle voit la tension entre une ligne et le neutre, V<sub>L</sub>/√3.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch7_machine_asynchrone.html#s4" target="_blank">Notes 7, section 4 · Le schéma équivalent et les essais</a> : le schéma en L, I<sub>2</sub>′ et P<sub>tr</sub> = 3I<sub>2</sub>′²R<sub>2</sub>′/s</li><li><a href="../notes%20de%20cours/notes_ch7_machine_asynchrone.html#s5" target="_blank">Notes 7, section 5 · Le démarrage</a> : volets c), d) : s = 1, courant et couple de démarrage</li><li><a href="../notes%20de%20cours/notes_ch7_machine_asynchrone.html#s6" target="_blank">Notes 7, section 6 · Couple-vitesse et commande V/f</a> : volet e) : la vitesse de glissement conservée, (7.10), (7.11)</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch7_machine_asynchrone.html" target="_blank">Diaporama 7 (10 min)</a> : la courbe couple-vitesse qui glisse avec la fréquence</li><li><a href="../exercices/examen_formatif_final_corrige.html#p4" target="_blank">Examen formatif, problème P4</a> : volets schéma équivalent et V/f</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q7 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>I<sub>2</sub>′ (A)</span><span><input class="blank" data-ans="41.04" data-tol="0.01"></span><span>T<sub>em</sub> (N·m)</span><span><input class="blank" data-ans="201.0" data-tol="0.01"></span><span>I<sub>d</sub> (A)</span><span><input class="blank" data-ans="230.2" data-tol="0.01"></span><span>T<sub>d</sub> (N·m)</span><span><input class="blank" data-ans="253.0" data-tol="0.01"></span><span>n′ (tr/min)</span><span><input class="blank" data-ans="1278" data-tol="0.002"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>V = V<sub>L</sub> / √3</td><td>tension par phase de l'étoile (V)</td></tr><tr><td>ω<sub>s</sub> = 2π n<sub>s</sub> / 60</td><td>vitesse du champ en rad/s</td></tr><tr><td>I<sub>2</sub>′ = V / √((R<sub>1</sub> + R<sub>2</sub>′/s)² + X<sub>éq</sub>²)</td><td>courant de la branche série (A) ; X<sub>m</sub> aux bornes ne le change pas</td></tr><tr><td>P<sub>tr</sub> = 3 I<sub>2</sub>′² R<sub>2</sub>′/s</td><td>puissance transmise au rotor (W)</td></tr><tr><td>T<sub>em</sub> = P<sub>tr</sub> / ω<sub>s</sub></td><td>couple électromagnétique (N·m)</td></tr><tr><td>Démarrage : s = 1,  T<sub>d</sub> = 3 I<sub>d</sub>² R<sub>2</sub>′ / ω<sub>s</sub></td><td>même formule avec R<sub>2</sub>′/1</td></tr><tr><td>V/f constant : n<sub>s</sub>′ = 120 f′/p,  n′ = n<sub>s</sub>′ − (n<sub>s</sub> − n)</td><td>à couple égal, la vitesse de glissement n<sub>s</sub> − n ne change pas</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Calcule d'abord s, puis R<sub>2</sub>′/s : c'est la seule résistance qui dépend de la vitesse. L'impédance de la branche série est R<sub>1</sub> + R<sub>2</sub>′/s + jX<sub>éq</sub>. Pour le démarrage, refais exactement le même calcul avec s = 1. Pour le volet e), ne refais aucun calcul de circuit : seule la vitesse de glissement compte.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>Préparation</h4><span class="eq">V = 575/√3 = 331.98 V
+n<sub>s</sub> = 120 × 60/4 = 1800 tr/min, ω<sub>s</sub> = 2π × 1800/60 = 188.50 rad/s
+s = (1800 − 1728)/1800 = 0.040, R<sub>2</sub>′/s = 0.30/0.040 = 7.50 Ω</span><h4>a) I<sub>2</sub>′</h4><span class="eq">Z = (0.50 + 7.50) + j1.20 = 8.00 + j1.20 Ω, |Z| = √(64 + 1.44) = 8.0895 Ω
+I<sub>2</sub>′ = 331.98/8.0895 = 41.04 A</span><div><span class="rep">I<sub>2</sub>′ ≈ 41.04 A</span></div><h4>b) T<sub>em</sub></h4><span class="eq">P<sub>tr</sub> = 3 × 41.04² × 7.50 = 3 × 1684.1 × 7.50 = 37 893 W
+T<sub>em</sub> = 37 893/188.50 = 201.0 N·m</span><div><span class="rep">T<sub>em</sub> ≈ 201.0 N·m</span></div><h4>c) I<sub>2</sub>′ au démarrage</h4><span class="eq">s = 1 : Z = (0.50 + 0.30) + j1.20 = 0.80 + j1.20 Ω, |Z| = 1.4422 Ω
+I<sub>d</sub> = 331.98/1.4422 = 230.2 A</span><div><span class="rep">I<sub>d</sub> ≈ 230.2 A</span></div><p>Au démarrage, le courant est 5.6 fois plus grand qu'en marche : R<sub>2</sub>′/s passe de 7.5 Ω à 0.3 Ω.</p><h4>d) T<sub>d</sub></h4><span class="eq">P<sub>tr</sub> = 3 × 230.18² × 0.30 = 3 × 52 985 × 0.30 = 47 686 W
+T<sub>d</sub> = 47 686/188.50 = 253.0 N·m</span><div><span class="rep">T<sub>d</sub> ≈ 253.0 N·m</span></div><p>Le courant est 5.6 fois plus grand, mais le couple n'est que 1.26 fois plus grand : au démarrage, la puissance va surtout en chaleur dans le rotor (p<sub>jr</sub> = s P<sub>tr</sub> = P<sub>tr</sub>).</p><h4>e) V/f à 45 Hz</h4><span class="eq">vitesse de glissement à 60 Hz : 1800 − 1728 = 72 tr/min (conservée)
+n<sub>s</sub>′ = 120 × 45/4 = 1350 tr/min
+n′ = 1350 − 72 = 1278 tr/min</span><div><span class="rep">n′ = 1278 tr/min</span></div><p>Piège : garder le même glissement s = 4 % donnerait 1296 tr/min. À V/f constant, c'est la vitesse de glissement (en tr/min) qui reste la même, pas le glissement en %.</p></details>
+
+<div class="qhead"><h2 id="q8">Question 8 · Banc de transformateurs triphasé</h2><div class="meta">Chapitre 8, sections 2, 3 et 6 · <b>Difficulté 2/5</b> · facile</div></div>
+<h3 class="etape">1. La question et son contexte</h3>
+<div class="ctx"><b>Le contexte :</b> Pour transformer du triphasé, on peut prendre trois transformateurs monophasés identiques et les brancher ensemble : c'est un <b>banc</b>. La plaque de chaque unité donne la tension d'<b>un enroulement</b> (2400/600 V), pas forcément la tension de ligne : tout dépend du couplage (étoile ou triangle). Ici, les deux côtés sont en triangle (Dd) : chaque enroulement est branché entre deux lignes, donc la tension d'enroulement est la tension de ligne, mais le courant de ligne se partage entre deux enroulements (facteur √3). Les pertes du banc sont celles des trois unités ensemble.</div>
+<div class="fig"><svg viewBox="0 0 600 210" width="600"><polygon points="130,50 60,170 200,170" fill="none" stroke="#d2a8ff" stroke-width="2.5"/><text x="130" y="30" font-size="13" text-anchor="middle" fill="#d2a8ff" font-weight="600" style="font-family:system-ui,sans-serif">HT en triangle (D)</text><text x="130" y="195" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">L1</tspan> = 2400 V</text><text x="78" y="110" font-size="11" text-anchor="end" fill="#9aa4b2" style="font-family:system-ui,sans-serif">enr.</text><polygon points="470,50 400,170 540,170" fill="none" stroke="#7ee787" stroke-width="2.5"/><text x="470" y="30" font-size="13" text-anchor="middle" fill="#7ee787" font-weight="600" style="font-family:system-ui,sans-serif">BT en triangle (d)</text><text x="470" y="195" font-size="12" text-anchor="middle" fill="#e3e6eb" style="font-family:system-ui,sans-serif">V<tspan baseline-shift="sub" font-size="9">L2</tspan> = 600 V</text><text x="418" y="110" font-size="11" text-anchor="end" fill="#9aa4b2" style="font-family:system-ui,sans-serif">enr.</text><path d="M220,110 H380" stroke="#e3e6eb" stroke-width="2" marker-end="url(#fl8)"/><defs><marker id="fl8" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e3e6eb"/></marker></defs><text x="300" y="100" font-size="12" text-anchor="middle" fill="#cfe3f7" style="font-family:system-ui,sans-serif">3 × 100 kVA</text><text x="300" y="128" font-size="11" text-anchor="middle" fill="#9aa4b2" style="font-family:system-ui,sans-serif">2400/600 V chacun</text></svg><div class="cap">En triangle, chaque enroulement est branché entre deux lignes : il voit la tension de ligne, et le courant de ligne se partage entre deux enroulements.</div></div><div class="data"><p>Un banc de trois transformateurs monophasés de 100 kVA, 2400/600 V chacun, est couplé en Dd (<span class="vt" tabindex="0" data-t="HT">HT<span class="vtip">haute tension : le côté du transformateur qui a le plus de spires et la tension la plus élevée</span></span> en triangle, <span class="vt" tabindex="0" data-t="BT">BT<span class="vtip">basse tension : le côté qui a le moins de spires</span></span> en triangle). Il alimente sous sa tension BT assignée une charge de 225.0 kVA, <span class="vt" tabindex="0" data-t="FP">FP<span class="vtip">facteur de puissance : FP = cos φ = P/S, entre 0 et 1</span></span> = 0.92 <span class="vt" tabindex="0" data-t="arrière">arrière<span class="vtip">FP arrière : le courant est en retard sur la tension (charge inductive, Q &gt; 0)</span></span>. Pour le banc complet : P<sub>0</sub> = 1410 W et P<sub>cc</sub> = 3080 W (au courant assigné). On néglige la chute de tension interne.</p></div>
+<table class="parts"><tr><td>a)</td><td>Tension de ligne côté BT V<sub>L2</sub> (V)</td></tr><tr><td>b)</td><td>Rapport global m<sub>g</sub> = V<sub>L1</sub>/V<sub>L2</sub></td></tr><tr><td>c)</td><td>Courant de ligne côté HT I<sub>L1</sub> (A)</td></tr><tr><td>d)</td><td>Courant dans un enroulement HT (A)</td></tr><tr><td>e)</td><td>Rendement η du banc (%)</td></tr></table>
+<div class="ix mcq first">
+<p class="ix-q">Devine d'abord : la puissance nominale du banc complet vaut…</p>
+<div class="opts"><button class="opt">225 kVA</button><button class="opt">173.2 kVA (√3 × 100)</button><button class="opt">100 kVA</button><button class="opt" data-ok>300 kVA (3 × 100 kVA)</button></div>
+<div class="fb">Chaque unité porte un tiers de la puissance : le banc vaut 3 × 100 = 300 kVA. La charge de 225 kVA le fait donc travailler à β = 0.75.</div>
+</div>
+<h3 class="etape">2. Où est la matière</h3>
+<div class="revoir"><b>Pour apprendre cette matière (nouvel onglet) :</b><ul class="lienliste"><li><a href="../notes%20de%20cours/notes_ch8_transformateurs_triphases.html#s1" target="_blank">Notes 8, section 1 · Banc ou transformateur à trois colonnes</a> : ce qu'est un banc et ce que donne la plaque d'une unité</li><li><a href="../notes%20de%20cours/notes_ch8_transformateurs_triphases.html#s2" target="_blank">Notes 8, section 2 · Couplages et rapport global</a> : m et m<sub>g</sub> selon le couplage (8.1) à (8.3)</li><li><a href="../notes%20de%20cours/notes_ch8_transformateurs_triphases.html#s3" target="_blank">Notes 8, section 3 · Courants de ligne et d'enroulement</a> : I<sub>enr</sub> = I<sub>L</sub>/√3 en triangle (8.6), (8.7)</li><li><a href="../notes%20de%20cours/notes_ch8_transformateurs_triphases.html#s6" target="_blank">Notes 8, section 6 · Installation complète, pertes et rendement</a> : rendement du banc avec β</li><li><a href="../r%C3%A9sum%C3%A9s%20Diaporama/diaporama_ch8_transformateurs_triphases.html" target="_blank">Diaporama 8 (10 min)</a> : les couplages et les courants en animation</li><li><a href="../exercices/exercices_ch8_transformateurs_triphases.html#s2" target="_blank">Exercices 8, problèmes courts</a> : un banc et son rendement, même méthode</li></ul></div>
+<h3 class="etape">3. Corrigé détaillé</h3>
+<p>Essaie d'abord avec les cases ci-dessous, puis ouvre les étapes une à une, seulement si tu bloques.</p>
+<div class="ix fill" data-label="Q8 · tes réponses">
+<p class="ix-q">Tes réponses (point ou virgule ; environ 1 % de tolérance) :</p>
+<div class="fields"><span>V<sub>L2</sub> (V)</span><span><input class="blank" data-ans="600" data-tol="0.002"></span><span>m<sub>g</sub></span><span><input class="blank" data-ans="4" data-tol="0.005"></span><span>I<sub>L1</sub> (A)</span><span><input class="blank" data-ans="54.13" data-tol="0.005"></span><span>I<sub>enr1</sub> (A)</span><span><input class="blank" data-ans="31.25" data-tol="0.005"></span><span>η (%)</span><span><input class="blank" data-ans="98.50" data-tol="0.002"></span></div>
+<div class="fb">Compare avec l'étape 3 : chaque réponse y est encadrée, avec le calcul qui y mène.</div>
+</div>
+<details class="f1"><summary>Étape 1 · Les formules et leurs variables</summary><table class="ftab"><tr><th>Formule</th><th>Variables</th></tr><tr><td>m = V<sub>enr1</sub> / V<sub>enr2</sub></td><td>rapport d'une unité (plaque) : 2400/600 = 4</td></tr><tr><td>Triangle : V<sub>enr</sub> = V<sub>L</sub>,  I<sub>enr</sub> = I<sub>L</sub>/√3</td><td>un enroulement entre deux lignes</td></tr><tr><td>Étoile : V<sub>enr</sub> = V<sub>L</sub>/√3,  I<sub>enr</sub> = I<sub>L</sub></td><td>pour comparaison (pas utilisé ici)</td></tr><tr><td>m<sub>g</sub> = V<sub>L1</sub>/V<sub>L2</sub> ; Dd ou Yy : m<sub>g</sub> = m</td><td>rapport global entre tensions de ligne (Yd : √3 m ; Dy : m/√3)</td></tr><tr><td>I<sub>L1</sub> = S / (√3 V<sub>L1</sub>)</td><td>courant de ligne HT (A) ; S : puissance de la charge</td></tr><tr><td>S<sub>n</sub> = 3 S<sub>unité</sub>,  β = S/S<sub>n</sub></td><td>puissance du banc et taux de charge</td></tr><tr><td>η = P / (P + P<sub>0</sub> + β² P<sub>cc</sub>),  P = S cos φ</td><td>rendement ; P<sub>0</sub> et P<sub>cc</sub> sont déjà pour le banc complet</td></tr></table></details>
+<details class="hint"><summary>Étape 2 · Indice</summary><p>Lis le couplage en premier. En Dd, chaque enroulement voit la tension de ligne : V<sub>L2</sub> = tension d'enroulement BT, et m<sub>g</sub> = m. Pour le courant d'enroulement, deux chemins donnent la même réponse : I<sub>L1</sub>/√3, ou (puissance d'une unité utilisée)/(tension d'enroulement) = 75 kVA/2400 V.</p></details>
+<details class="sol"><summary>Étape 3 · Démarche complète</summary><h4>a) V<sub>L2</sub></h4><span class="eq">BT en triangle : V<sub>L2</sub> = V<sub>enr2</sub> = 600 V</span><div><span class="rep">V<sub>L2</sub> = 600 V</span></div><h4>b) m<sub>g</sub></h4><span class="eq">V<sub>L1</sub> = V<sub>enr1</sub> = 2400 V (HT en triangle)
+m<sub>g</sub> = 2400/600 = 4 (= m, car Dd)</span><div><span class="rep">m<sub>g</sub> = 4</span></div><h4>c) I<sub>L1</sub></h4><span class="eq">I<sub>L1</sub> = 225 000/(√3 × 2400) = 225 000/4156.9 = 54.13 A</span><div><span class="rep">I<sub>L1</sub> ≈ 54.13 A</span></div><h4>d) Courant dans un enroulement HT</h4><span class="eq">I<sub>enr1</sub> = I<sub>L1</sub>/√3 = 54.13/1.732 = 31.25 A
+Vérification : 225/3 = 75 kVA par unité, 75 000/2400 = 31.25 A</span><div><span class="rep">I<sub>enr1</sub> = 31.25 A</span></div><h4>e) Rendement du banc</h4><span class="eq">S<sub>n</sub> = 3 × 100 = 300 kVA, β = 225/300 = 0.75
+P = 225 000 × 0.92 = 207 000 W
+p<sub>cu</sub> = 0.75² × 3080 = 1732.5 W
+η = 207 000/(207 000 + 1410 + 1732.5) = 207 000/210 142.5 = 0.9850</span><div><span class="rep">η ≈ 98.50 %</span></div><p>Les pertes cuivre suivent β² : à 75 % de charge, elles ne valent que 56 % de P<sub>cc</sub>. Les pertes fer, elles, restent 1410 W tant que la tension est la même.</p></details>
+
+<h2 id="recap">Toutes les réponses finales</h2><p class="goal"><strong>But :</strong> vérifier d'un coup d'œil tes réponses une fois le devoir fini.</p>
+<details><summary>Afficher le tableau des réponses</summary><table><tr><th></th><th>a)</th><th>b)</th><th>c)</th><th>d)</th><th>e)</th></tr><tr><td><b>Q1</b></td><td>1925 Ω</td><td>436.3 Ω</td><td>19.80 Ω</td><td>35.04 Ω</td><td>2.91 %</td></tr><tr><td><b>Q2</b></td><td>3.472 A</td><td>7311 V</td><td>1.55 %</td><td>97.80 %</td><td>0.640</td></tr><tr><td><b>Q3</b></td><td>65.0 kW</td><td>61.05 kvar</td><td>0.729</td><td>85.8 A</td><td>97.5 µF</td></tr><tr><td><b>Q4</b></td><td>96.23 A</td><td>5056 W</td><td>9000 var</td><td>408.5 kVA</td><td>2451 V</td></tr><tr><td><b>Q5</b></td><td>19.25 A</td><td>9.91 A</td><td>88.9 V</td><td>427 V</td><td>13 116 W</td></tr><tr><td><b>Q6</b></td><td>3.50 %</td><td>20 190 W</td><td>706.6 W</td><td>91.7 %</td><td>105.5 N·m</td></tr><tr><td><b>Q7</b></td><td>41.04 A</td><td>201.0 N·m</td><td>230.2 A</td><td>253.0 N·m</td><td>1278 tr/min</td></tr><tr><td><b>Q8</b></td><td>600 V</td><td>4</td><td>54.13 A</td><td>31.25 A</td><td>98.50 %</td></tr></table></details>
+<h2 id="lexique">Lexique des sigles et du vocabulaire</h2>
+<h3>Sigles et symboles</h3>
+<table class="lexique"><tr><th>Sigle</th><th>Signification</th></tr><tr><td>AR (arrière)</td><td>courant en retard sur la tension, charge inductive, Q &gt; 0</td></tr><tr><td>Dd</td><td>couplage triangle côté HT et triangle côté BT</td></tr><tr><td>FP</td><td>facteur de puissance, cos φ = P/S</td></tr><tr><td>HT, BT</td><td>haute tension, basse tension</td></tr><tr><td>m, m<sub>g</sub></td><td>rapport d'une unité (spires), rapport global des tensions de ligne</td></tr><tr><td>MAS</td><td>machine asynchrone (moteur à induction)</td></tr><tr><td>n<sub>s</sub>, ω<sub>s</sub></td><td>vitesse du champ tournant en tr/min, en rad/s</td></tr><tr><td>P<sub>a</sub>, P<sub>tr</sub>, P<sub>em</sub>, P<sub>u</sub></td><td>puissances absorbée, transmise au rotor, électromécanique, utile</td></tr><tr><td>p<sub>js</sub>, p<sub>jr</sub>, p<sub>fer</sub>, p<sub>méc</sub></td><td>pertes Joule stator, Joule rotor, fer, mécaniques</td></tr><tr><td>R<sub>fe</sub>, X<sub>m</sub></td><td>résistance des pertes fer et réactance magnétisante (branche parallèle)</td></tr><tr><td>R<sub>LL</sub></td><td>résistance mesurée entre deux bornes du stator</td></tr><tr><td>R<sub>éq</sub>, X<sub>éq</sub></td><td>résistance et réactance série équivalentes (cuivre et fuites)</td></tr><tr><td>s</td><td>glissement</td></tr><tr><td>T<sub>em</sub>, T<sub>u</sub>, T<sub>d</sub></td><td>couples électromagnétique, utile, de démarrage</td></tr><tr><td>u<sub>cc</sub></td><td>tension de court-circuit en % de la tension nominale</td></tr><tr><td>V/f</td><td>commande à rapport tension/fréquence constant</td></tr><tr><td>V<sub>nN</sub></td><td>tension entre le point commun n de la charge et le neutre N de la source</td></tr><tr><td>x, β</td><td>taux de charge S/S<sub>n</sub></td></tr><tr><td>ε</td><td>régulation de tension</td></tr><tr><td>η</td><td>rendement</td></tr></table>
+<h3>Vocabulaire</h3>
+<table class="lexique voc"><tr><th>Mot</th><th>Signification</th></tr><tr><td>admittance</td><td>Ȳ = 1/Z̄, en siemens (S) : plus elle est grande, plus la branche laisse passer de courant</td></tr><tr><td>Boucherot</td><td>méthode de Boucherot : on additionne séparément les P et les Q de toutes les charges (jamais les S)</td></tr><tr><td>glissement</td><td>s = (n<sub>s</sub> − n)/n<sub>s</sub> : de combien le rotor est en retard sur le champ tournant, en fraction</td></tr><tr><td>Millman</td><td>théorème de Millman : la tension du point commun d'une étoile sans neutre est la moyenne des tensions pondérée par les admittances</td></tr><tr><td>phaseur</td><td>nombre complexe qui représente une tension ou un courant sinusoïdal : module = valeur efficace, angle = déphasage</td></tr><tr><td>schéma de Kapp</td><td>schéma simplifié du transformateur : la branche magnétisante est négligée ou placée aux bornes, il ne reste que R<sub>éq</sub> + jX<sub>éq</sub> en série</td></tr></table>
+
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const LBL = { mcq: 'Question', order: "Remets dans l'ordre", sort: 'Classe', match: 'Relie', fill: 'Calcule',
+                grid: 'Pour chaque cas', explorer: 'Manipule', stepper: 'Pas à pas', write: 'Explique' };
+  const kindOf = el => Object.keys(LBL).find(k => el.classList.contains(k));
+  function h(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffledIdx(n) { let a, t = 0; do { a = shuffle([...Array(n).keys()]); t++; } while (n > 1 && t < 30 && a.every((v, i) => v === i)); return a; }
+  const hex = (n, w) => '0x' + n.toString(16).toUpperCase().padStart(w || 1, '0');
+
+  /* ---------- numérotation : 4.2 = 2e interaction de la section 4 ---------- */
+  function numberAll() {
+    let sec = '', n = 0;
+    $$('main h2[id], main .ix').forEach(e => {
+      if (e.tagName === 'H2') { const m = e.id.match(/^s(\d+)$/); if (m) { sec = m[1]; n = 0; } }
+      else if (sec) { n++; e.dataset.num = sec + '.' + n; }
+    });
+  }
+
+  /* ---------- mise en place commune ---------- */
+  function setup(el) {
+    if (el._orig == null) el._orig = el.innerHTML;
+    const k = kindOf(el);
+    const head = h('div', 'ix-head');
+    const lab = el.dataset.label || (el.classList.contains('first') ? "Devine d'abord" : LBL[k]);
+    let extra = '';
+    if (k === 'mcq') extra = el.hasAttribute('data-multi') ? 'plusieurs réponses possibles' : 'une seule réponse';
+    const showNum = el.dataset.num && !el.closest('.q') && !/^[AC]\d+$/.test(el.dataset.label || '');
+    head.innerHTML = '<span class="k">' + (showNum ? el.dataset.num + ' · ' : '') + lab + '</span>' + (extra ? '<span>' + extra + '</span>' : '');
+    el.prepend(head);
+
+    const fb = el.querySelector(':scope > .fb');
+    let why = null;
+    if (fb) {
+      why = h('details', 'why', '<summary>Explication de la démarche</summary><div class="whybody"></div>');
+      why.querySelector('.whybody').innerHTML = fb.innerHTML;
+      fb.replaceWith(why);
+      why.style.display = 'none';
+    }
+    const bar = h('div', 'ix-bar');
+    const chk = h('button', 'chk', 'Vérifier');
+    const rst = h('button', 'rst', 'Recommencer');
+    const res = h('span', 'ix-res');
+    const api = {
+      el, why, chk, rst, res, bar, noCheck: false,
+      put(...nodes) { nodes.forEach(n => why ? el.insertBefore(n, why) : el.append(n)); },
+      finish(perfect, msg) {
+        el.classList.add('done');
+        chk.disabled = true;
+        res.textContent = msg;
+        res.className = 'ix-res' + (perfect === true ? ' good' : '');
+        if (why) { why.style.display = ''; why.open = perfect !== true; }
+      }
+    };
+    rst.onclick = () => reset(el);
+    BUILD[k](el, api);
+    if (!api.noCheck) bar.append(chk);
+    bar.append(rst, res);
+    api.put(bar);
+    if (why) el.append(why);
+  }
+  function reset(el) {
+    el.classList.remove('done');
+    el.innerHTML = el._orig;
+    setup(el);
+  }
+  window.SAME = same;
+  window.resetAll = () => {
+    $$('.ix').forEach(el => { if (el._orig != null && !el.parentElement.closest('.ix')) reset(el); });
+    $$('.timer').forEach(t => t._reset && t._reset());
+  };
+  window.toggleAll = open => $$('details:not(.why)').forEach(d => d.open = open);
+
+  /* ---------- glisser-déposer (souris et doigt) ---------- */
+  function flip(chips, mutate) {
+    const first = new Map(chips.map(c => [c, c.getBoundingClientRect()]));
+    mutate();
+    const moving = [];
+    chips.forEach(c => {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      c.style.transition = 'none';
+      c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      c.style.position = 'relative'; c.style.zIndex = 3;
+      moving.push(c);
+    });
+    void document.body.offsetWidth;
+    let d = 0;
+    moving.forEach(c => {
+      c.style.transition = 'transform .75s cubic-bezier(.2,.8,.2,1) ' + d + 'ms';
+      c.style.transform = '';
+      d += 110;
+    });
+    const total = d + 780;
+    setTimeout(() => moving.forEach(c => { c.style.transition = ''; c.style.zIndex = ''; c.style.position = ''; }), total);
+    return total;
+  }
+
+  function enableDnD(el) {
+    let selected = null;
+    const unselect = () => { if (selected) selected.classList.remove('sel'); selected = null; };
+    function place(chip, zone) {
+      const from = chip.parentElement;
+      if (zone === from) return;
+      if (zone.dataset.cap === '1') {
+        const other = [...zone.children].find(c => c.classList.contains('chip') && c !== chip);
+        if (other) from.appendChild(other);
+      }
+      zone.appendChild(chip);
+    }
+    $$('.chip', el).forEach(chip => {
+      chip.addEventListener('pointerdown', e => {
+        if (el.classList.contains('done') || e.button > 0) return;
+        e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, r = chip.getBoundingClientRect();
+        const ox = sx - r.left, oy = sy - r.top;
+        let ghost = null, over = null;
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        const move = ev => {
+          if (!ghost) {
+            if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+            unselect();
+            ghost = chip.cloneNode(true);
+            ghost.classList.add('ghost');
+            ghost.style.width = r.width + 'px';
+            document.body.appendChild(ghost);
+            chip.classList.add('dragging');
+          }
+          ghost.style.left = (ev.clientX - ox) + 'px';
+          ghost.style.top = (ev.clientY - oy) + 'px';
+          const t = document.elementFromPoint(ev.clientX, ev.clientY);
+          let z = t && t.closest('.zone');
+          if (z && !el.contains(z)) z = null;
+          if (z !== over) { if (over) over.classList.remove('over'); over = z; if (over) over.classList.add('over'); }
+          if (ev.clientY < 70) window.scrollBy(0, -14); else if (ev.clientY > innerHeight - 50) window.scrollBy(0, 14);
+        };
+        const up = () => {
+          chip.removeEventListener('pointermove', move);
+          chip.removeEventListener('pointerup', up);
+          chip.removeEventListener('pointercancel', up);
+          if (ghost) {
+            ghost.remove(); chip.classList.remove('dragging');
+            if (over) { over.classList.remove('over'); place(chip, over); }
+            return;
+          }
+          // simple clic : sélectionner, ou échanger avec une case occupée
+          if (selected && selected !== chip && chip.parentElement.dataset.cap === '1') {
+            const s = selected; unselect(); place(s, chip.parentElement); return;
+          }
+          if (selected === chip) unselect();
+          else { unselect(); selected = chip; chip.classList.add('sel'); }
+        };
+        chip.addEventListener('pointermove', move);
+        chip.addEventListener('pointerup', up);
+        chip.addEventListener('pointercancel', up);
+      });
+    });
+    $$('.zone', el).forEach(z => z.addEventListener('click', e => {
+      if (el.classList.contains('done') || !selected || e.target.closest('.chip')) return;
+      const s = selected; unselect(); place(s, z);
+    }));
+  }
+
+  /* ---------- les types d'interactions ---------- */
+  const BUILD = {
+    mcq(el, api) {
+      const multi = el.hasAttribute('data-multi');
+      const opts = $$('.opt', el);
+      opts.forEach((o, i) => {
+        o.innerHTML = '<span class="lt">' + String.fromCharCode(65 + i) + '.</span><span class="ot">' + o.innerHTML + '</span>';
+        o.onclick = () => {
+          if (el.classList.contains('done')) return;
+          if (!multi) opts.forEach(x => { if (x !== o) x.classList.remove('sel'); });
+          o.classList.toggle('sel');
+          api.chk.disabled = !opts.some(x => x.classList.contains('sel'));
+        };
+      });
+      api.chk.disabled = true;
+      api.chk.onclick = () => {
+        const good = opts.map(o => o.hasAttribute('data-ok'));
+        const sel = opts.map(o => o.classList.contains('sel'));
+        const perfect = good.every((v, i) => v === sel[i]);
+        opts.forEach((o, i) => { if (good[i]) o.classList.add('ok'); });
+        const nOk = good.filter(Boolean).length;
+        api.finish(perfect, perfect ? 'Exact.' :
+          (nOk > 1 ? 'Pas tout à fait. Les bonnes réponses sont en vert.' : 'Pas tout à fait. La bonne réponse est en vert.'));
+      };
+    },
+
+    order(el, api) {
+      const items = $$(':scope > ul.src > li', el).map(li => li.innerHTML);
+      const extras = $$(':scope > ul.extra > li', el).map(li => li.innerHTML);
+      $$(':scope > ul.src, :scope > ul.extra', el).forEach(u => u.remove());
+      const labels = el.dataset.slots ? el.dataset.slots.split('|') : items.map((_, i) => String(i + 1));
+      const mono = el.hasAttribute('data-mono');
+      const pool = h('div', 'pool zone');
+      const all = items.map((t, i) => ({ t, i })).concat(extras.map(t => ({ t, i: -1 })));
+      const chips = shuffledIdx(all.length).map(k => {
+        const c = h('span', 'chip' + (mono ? ' mono' : ''), all[k].t);
+        c.dataset.i = all[k].i; pool.append(c); return c;
+      });
+      const slots = h('div', 'slots');
+      const dzs = labels.map(l => { slots.append(h('div', 'sl', l)); const z = h('div', 'dz zone'); z.dataset.cap = '1'; slots.append(z); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à placer (glisse-les, ou clique un bloc puis une case) :'), pool, slots);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = dzs.filter((z, i) => { const c = z.querySelector('.chip'); return c && +c.dataset.i === i; }).length;
+        if (good === dzs.length) { dzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien placé.'); return; }
+        el.classList.add('done');
+        const wasOk = dzs.map((z, i) => { const c = z.querySelector('.chip'); return !!c && +c.dataset.i === i; });
+        const t = flip(chips, () => chips.forEach(c => { const i = +c.dataset.i; (i >= 0 ? dzs[i] : pool).appendChild(c); }));
+        setTimeout(() => dzs.forEach((z, i) => z.classList.add(wasOk[i] ? 'ok' : 'fixd')), t);
+        api.finish(false, good + '/' + dzs.length + ' bien placés (en vert). Regarde les autres blocs se replacer : leurs cases restent grises.');
+      };
+    },
+
+    sort(el, api) {
+      const names = el.dataset.buckets.split('|');
+      const items = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, b: +li.dataset.b }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const pool = h('div', 'pool zone');
+      const chips = shuffledIdx(items.length).map(k => { const c = h('span', 'chip', items[k].t); c.dataset.b = items[k].b; pool.append(c); return c; });
+      const wrap = h('div', 'buckets');
+      const bzs = names.map(n => { const b = h('div', 'bucket'); b.append(h('div', 'bh', n)); const z = h('div', 'dz zone'); b.append(z); wrap.append(b); return z; });
+      api.put(h('div', 'pool-lbl', 'Blocs à classer (glisse-les, ou clique un bloc puis une colonne) :'), pool, wrap);
+      enableDnD(el);
+      api.chk.onclick = () => {
+        const good = chips.filter(c => c.parentElement === bzs[+c.dataset.b]).length;
+        if (good === chips.length) { bzs.forEach(z => z.classList.add('ok')); api.finish(true, 'Parfait, tout est bien classé.'); return; }
+        el.classList.add('done');
+        const wasOk = chips.map(c => c.parentElement === bzs[+c.dataset.b]);
+        const t = flip(chips, () => chips.forEach(c => bzs[+c.dataset.b].appendChild(c)));
+        setTimeout(() => chips.forEach((c, k) => c.classList.add(wasOk[k] ? 'okc' : 'fixc')), t);
+        api.finish(false, good + '/' + chips.length + ' bien classés (en vert). Les blocs déplacés pour toi restent gris.');
+      };
+    },
+
+    match(el, api) {
+      const pairs = $$(':scope > ul.src > li', el).map(li => [li.children[0].innerHTML, li.children[1].innerHTML]);
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const n = pairs.length, rOrder = shuffledIdx(n);
+      const wrap = h('div', 'mt');
+      const svg = document.createElementNS(NS, 'svg'); wrap.append(svg);
+      const L = [], R = [];
+      for (let row = 0; row < n; row++) {
+        const l = h('div', 'mi L', pairs[row][0]); l.dataset.i = row; l.style.gridColumn = 1; l.style.gridRow = row + 1;
+        const r = h('div', 'mi R', pairs[rOrder[row]][1]); r.dataset.i = rOrder[row]; r.style.gridColumn = 2; r.style.gridRow = row + 1;
+        wrap.append(l, r); L.push(l); R.push(r);
+      }
+      api.put(h('div', 'pool-lbl', 'Clique un élément à gauche, puis celui qui lui correspond à droite. Clique à nouveau pour changer.'), wrap);
+      let links = new Map(), selL = null, selR = null;
+      const done = () => el.classList.contains('done');
+      function pathFor(l, r) {
+        const w = wrap.getBoundingClientRect(), a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+        const x1 = a.right - w.left + 2, y1 = a.top + a.height / 2 - w.top, x2 = b.left - w.left - 2, y2 = b.top + b.height / 2 - w.top, mx = (x1 + x2) / 2;
+        return 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + x2 + ',' + y2;
+      }
+      function addPath(l, r, cls, animate, delay) {
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', pathFor(l, r)); if (cls) p.setAttribute('class', cls);
+        svg.append(p);
+        if (animate) {
+          const len = p.getTotalLength();
+          p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+          p.getBoundingClientRect();
+          p.style.transition = 'stroke-dashoffset .7s ease ' + (delay || 0) + 'ms';
+          p.style.strokeDashoffset = 0;
+        }
+      }
+      function redraw() { svg.innerHTML = ''; links.forEach((r, i) => addPath(L[i], r, done() ? (el._wasOk && el._wasOk.has(i) ? 'ok' : 'fix') : '')); }
+      el._redraw = redraw;
+      function marks() {
+        const used = [...links.values()];
+        L.forEach((l, i) => l.classList.toggle('linked', links.has(i)));
+        R.forEach(r => r.classList.toggle('linked', used.includes(r)));
+      }
+      function link(i, r) { for (const [k, v] of links) if (v === r) links.delete(k); links.set(i, r); marks(); redraw(); }
+      L.forEach((l, i) => l.onclick = () => {
+        if (done()) return;
+        if (selR) { const r = selR; selR.classList.remove('sel'); selR = null; link(i, r); return; }
+        if (selL === l) { l.classList.remove('sel'); selL = null; return; }
+        if (selL) selL.classList.remove('sel'); selL = l; l.classList.add('sel');
+      });
+      R.forEach(r => r.onclick = () => {
+        if (done()) return;
+        if (selL) { const i = +selL.dataset.i; selL.classList.remove('sel'); selL = null; link(i, r); return; }
+        if (selR === r) { r.classList.remove('sel'); selR = null; return; }
+        if (selR) selR.classList.remove('sel'); selR = r; r.classList.add('sel');
+      });
+      api.chk.onclick = () => {
+        let good = 0; const wasOk = new Set();
+        links.forEach((r, i) => { if (+r.dataset.i === i) { good++; wasOk.add(i); } });
+        el.classList.add('done');
+        if (selL) selL.classList.remove('sel'); if (selR) selR.classList.remove('sel');
+        links = new Map(L.map((l, i) => [i, R.find(r => +r.dataset.i === i)]));
+        svg.innerHTML = '';
+        let d = 0;
+        links.forEach((r, i) => {
+          if (wasOk.has(i)) { addPath(L[i], r, 'ok'); L[i].classList.add('ok'); r.classList.add('ok'); }
+          else { addPath(L[i], r, 'fix', true, d); d += 150; L[i].classList.add('fix'); r.classList.add('fix'); }
+        });
+        el._wasOk = wasOk;
+        api.finish(good === n, good === n ? 'Parfait, toutes les liaisons sont justes.' :
+          good + '/' + n + ' liaisons justes (en vert). Les liaisons corrigées sont en gris.');
+      };
+    },
+
+    fill(el, api) {
+      const ins = $$('input.blank', el);
+      ins.forEach(i => {
+        i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+        i.addEventListener('keydown', e => { if (e.key === 'Enter' && !api.chk.disabled) api.chk.click(); });
+      });
+      api.chk.onclick = () => {
+        let good = 0;
+        ins.forEach(i => {
+          const answers = i.dataset.ans.split('|');
+          const tol = +(i.dataset.tol || el.dataset.tol || 0.01);
+          if (answers.some(a => same(i.value, a, tol))) { i.classList.add('ok'); good++; }
+          else { i.classList.add('no'); i.after(h('span', 'corr', '→ ' + answers[0])); }
+          i.readOnly = true;
+        });
+        api.finish(good === ins.length, good === ins.length ? 'Tout est juste.' : good + '/' + ins.length + ' juste. Les bonnes valeurs sont en vert.');
+      };
+    },
+
+    grid(el, api) {
+      const opts = el.dataset.opts.split('|');
+      const rows = $$(':scope > ul.src > li', el).map(li => ({ t: li.innerHTML, a: +li.dataset.a }));
+      $$(':scope > ul.src', el).forEach(u => u.remove());
+      const box = h('div', 'grid-rows');
+      rows.forEach(r => {
+        const row = h('div', 'gr'); row.append(h('div', 't', r.t));
+        const os = h('div', 'os');
+        opts.forEach(o => {
+          const b = h('button', 'o', o);
+          b.onclick = () => { if (el.classList.contains('done')) return; $$('.o', os).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); };
+          os.append(b);
+        });
+        row.append(os); r.os = os; box.append(row);
+      });
+      api.put(box);
+      api.chk.onclick = () => {
+        const good = rows.filter(r => $$('.o', r.os).findIndex(b => b.classList.contains('sel')) === r.a).length;
+        rows.forEach(r => $$('.o', r.os)[r.a].classList.add('ok'));
+        api.finish(good === rows.length, good === rows.length ? 'Tout est juste.' : good + '/' + rows.length + ' juste. Les bonnes réponses sont en vert.');
+      };
+    },
+
+    write(el, api) {
+      const ta = h('textarea', 'wr'); ta.placeholder = 'Écris ta réponse en 2 ou 3 phrases, puis compare.';
+      api.put(ta);
+      api.chk.textContent = 'Comparer avec la réponse type';
+      api.chk.onclick = () => { api.finish(null, 'Compare : as-tu le « quoi » et le « pourquoi » ?'); if (api.why) { api.why.querySelector('summary').textContent = 'Réponse type'; api.why.open = true; } };
+    },
+
+    stepper(el, api) {
+      api.noCheck = true;
+      const steps = $$('.step', el);
+      let k = 0;
+      const prev = h('button', '', 'Précédent'), next = h('button', 'chk', 'Suivant'), cnt = h('span', 'stp-count');
+      function show() {
+        steps.forEach((s, i) => s.style.display = i === k ? '' : 'none');
+        cnt.textContent = 'Étape ' + (k + 1) + ' / ' + steps.length;
+        prev.disabled = k === 0; next.disabled = k === steps.length - 1;
+      }
+      prev.onclick = () => { if (k > 0) { k--; show(); } };
+      next.onclick = () => { if (k < steps.length - 1) { k++; show(); } };
+      api.bar.append(prev, next, cnt);
+      show();
+    },
+
+    explorer(el, api) {
+      api.noCheck = true;
+      const lab = $('.lab', el);
+      const w = lab && lab.dataset.w;
+      if (w && EXPL[w]) EXPL[w](el);
+    }
+  };
+
+  /* ---------- simulateurs ---------- */
+  const NAMES = { '-1': 'SysTick', '-2': 'PendSV', '-3': 'réservé', '-4': 'DebugMon', '-5': 'SVC', '-6': 'réservé', '-7': 'réservé', '-8': 'réservé', '-9': 'réservé',
+    '-10': 'UsageFault', '-11': 'BusFault', '-12': 'MemManage', '-13': 'HardFault', '-14': 'NMI', '0': 'WWDG (1er périphérique)', '6': 'EXTI0', '7': 'EXTI1',
+    '18': 'ADC', '28': 'TIM2', '29': 'TIM3', '30': 'TIM4', '38': 'USART2', '40': 'EXTI15_10', '53': 'UART5', '54': 'TIM6_DAC', '55': 'TIM7' };
+  const EXPL = {
+    vec(el) {
+      const r = $('.r', el), v = $('.v', el), out = $('.vec-out', el);
+      const upd = () => {
+        const n = +r.value, e = 16 + n, a = 4 * e;
+        v.textContent = n;
+        out.innerHTML = 'IRQn = ' + n + (NAMES[n] ? ' <span class="w">(' + NAMES[n] + ')</span>' : '') +
+          '<br>Numéro d\'exception (case) = 16 + (' + n + ') = <b>' + e + '</b>' +
+          '<br>Adresse du vecteur = 4 × ' + e + ' = ' + a + ' = <b>' + hex(a, 2) + '</b>' +
+          '<br>IPSR pendant l\'ISR = ' + e + ' = <b>' + hex(e, 2) + '</b>' +
+          (n < 0 ? '<br><span class="g">IRQn négatif : exception du cœur ARM (cases 1 à 15).</span>' : '<br><span class="g">IRQn ≥ 0 : périphérique de ST (à partir de la case 16, adresse 0x40).</span>');
+      };
+      r.oninput = upd; upd();
+    },
+    exc(el) {
+      const st = { mode: 'T', sp: 'M', fpu: '0' }, out = $('.exc-out', el);
+      const segs = $$('.seg', el);
+      const upd = () => {
+        const pspBtn = $('.seg[data-k="sp"] button[data-v="P"]', el);
+        if (st.mode === 'H') { st.sp = 'M'; pspBtn.disabled = true; } else pspBtn.disabled = false;
+        segs.forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        const b4 = st.fpu === '1' ? 0 : 1, b3 = st.mode === 'T' ? 1 : 0, b2 = st.sp === 'P' ? 1 : 0;
+        const byte = 0xE0 | (b4 << 4) | (b3 << 3) | (b2 << 2) | 1;
+        const hx = byte.toString(16).toUpperCase();
+        out.innerHTML = 'LR = <b>0xFFFFFF' + hx + '</b>' +
+          '<br>Dernier octet en binaire : 111<b>' + b4 + '</b> <b>' + b3 + '</b><b>' + b2 + '</b>01' +
+          '<br>bit 4 = ' + b4 + ' : ' + (b4 ? 'trame sans FPU (F)' : '<span class="w">trame avec FPU (E)</span>') +
+          '<br>bit 3 = ' + b3 + ' : retour en ' + (b3 ? 'Thread' : 'Handler') +
+          '<br>bit 2 = ' + b2 + ' : dépiler depuis le ' + (b2 ? 'PSP' : 'MSP') +
+          (st.mode === 'H' ? '<br><span class="g">En Handler, c\'est toujours le MSP : le choix PSP est désactivé.</span>' : '');
+      };
+      segs.forEach(s => $$('button', s).forEach(b => b.onclick = () => { if (!b.disabled) { st[s.dataset.k] = b.dataset.v; upd(); } }));
+      upd();
+    },
+    systick(el) {
+      const f = $('.f', el), p = $('.p', el), out = $('.systick-out', el);
+      const upd = () => {
+        const fm = +f.value, pu = +p.value;
+        if (!(fm > 0) || !(pu > 0)) { out.innerHTML = 'Entre deux nombres positifs.'; return; }
+        const n = fm * pu, rl = n - 1, max = 0xFFFFFF;
+        out.innerHTML = 'Coups d\'horloge par période = ' + pu + ' µs × ' + fm + ' MHz = ' + n.toLocaleString('fr-CA') +
+          '<br>RELOAD = ' + n.toLocaleString('fr-CA') + ' − 1 = <b>' + rl.toLocaleString('fr-CA') + '</b>' + (Number.isInteger(rl) && rl >= 0 ? ' = ' + hex(rl) : '') +
+          (rl > max ? '<br><span class="w">Trop grand : RELOAD doit tenir sur 24 bits (maximum 16 777 215). Période maximale à ' + fm + ' MHz ≈ ' + (16777216 / fm / 1000).toFixed(1) + ' ms.</span>'
+                    : '<br><span class="g">Tient sur 24 bits (maximum 16 777 215).</span>') +
+          (Number.isInteger(n) ? '' : '<br><span class="w">Pas un nombre entier de coups : la période ne sera pas exacte.</span>');
+      };
+      f.oninput = upd; p.oninput = upd; upd();
+    },
+    /* ---- thème 2 : bits d'un nombre en virgule fixe ---- */
+    fix(el) {
+      const lab = $('.lab', el), out = $('.fix-out', el);
+      const st = { bits: [1, 0, 1, 0, 1, 1, 0, 1], n: 3, s: '0' };
+      lab.innerHTML = '<span class="bitrow"></span>' +
+        '<label>bits de fraction n <input type="range" min="0" max="7" class="r"> <span class="v mono"></span></label>' +
+        '<span class="seg" data-k="s"><button data-v="0">non signé (UQ)</button><button data-v="1">signé (Q)</button></span>';
+      const row = $('.bitrow', lab), r = $('.r', lab), v = $('.v', lab);
+      r.value = st.n;
+      const upd = () => {
+        row.innerHTML = '';
+        st.bits.forEach((b, i) => {
+          const w = 7 - i;
+          const btn = h('button', 'bit' + (w < st.n ? ' fr' : '') + (st.s === '1' && i === 0 ? ' sg' : ''), String(b));
+          btn.onclick = () => { st.bits[i] ^= 1; upd(); };
+          row.append(btn);
+          if (w === st.n && st.n > 0) row.append(h('span', 'pt', '.'));
+        });
+        v.textContent = st.n;
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.s));
+        const u = st.bits.reduce((a, b) => a * 2 + b, 0);
+        const signed = st.s === '1';
+        const iv = signed && st.bits[0] ? u - 256 : u;
+        const m = 8 - st.n - (signed ? 1 : 0);
+        const name = (signed ? 'Q' : 'UQ') + m + '.' + st.n;
+        const res = Math.pow(2, -st.n);
+        const lo = signed ? -128 * res : 0, hi = (signed ? 127 : 255) * res;
+        out.innerHTML = 'Format : <b>' + name + '</b> (8 bits' + (signed ? ', dont 1 bit de signe qui pèse −2<sup>' + m + '</sup>' : '') + ')' +
+          '<br>Entier lu = ' + u + ' (' + hex(u, 2) + ')' + (signed && st.bits[0] ? ' → en complément à 2 : ' + u + ' − 256 = ' + iv : '') +
+          '<br>Valeur = ' + iv + ' / 2<sup>' + st.n + '</sup> = ' + iv + ' / ' + Math.pow(2, st.n) + ' = <b>' + (iv * res) + '</b>' +
+          '<br><span class="g">Résolution = 2<sup>−' + st.n + '</sup> = ' + res + ' ; plage = [' + lo + ' ; ' + hi + ']</span>';
+      };
+      r.oninput = () => { st.n = +r.value; upd(); };
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.s = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 2 : décodeur IEEE 754 simple précision ---- */
+    ieee(el) {
+      const lab = $('.lab', el), out = $('.ieee-out', el);
+      lab.innerHTML = '<label>Nombre décimal <input class="num x" value="14.5" style="width:9em"></label>' +
+        '<label>ou hexadécimal <input class="num hx" placeholder="0x41680000" style="width:9em"></label>';
+      const x = $('.x', lab), hx = $('.hx', lab), dv = new DataView(new ArrayBuffer(4));
+      const show = bits => {
+        bits = bits >>> 0;
+        const s = bits >>> 31, e = (bits >>> 23) & 255, f = bits & 0x7FFFFF;
+        dv.setUint32(0, bits);
+        const val = dv.getFloat32(0);
+        const fb = f.toString(2).padStart(23, '0');
+        let kind;
+        if (e === 0) kind = f === 0 ? 'zéro (E = 0 et F = 0)' : 'sous-normal : valeur = (−1)<sup>S</sup> × 0,F × 2<sup>−126</sup>';
+        else if (e === 255) kind = f === 0 ? 'infini (E = 255 et F = 0)' : 'NaN (E = 255 et F ≠ 0)';
+        else kind = 'normal : valeur = (−1)<sup>S</sup> × 1,F × 2<sup>E − 127</sup> = ' + (s ? '−' : '+') + '1,F × 2<sup>' + (e - 127) + '</sup>';
+        out.innerHTML = 'Hexadécimal = <b>' + hex(bits, 8) + '</b>' +
+          '<br>Bits : <span class="w">' + s + '</span> | <b>' + e.toString(2).padStart(8, '0') + '</b> | ' + fb.replace(/(\d{4})/g, '$1 ') +
+          '<br>S = ' + s + ' (' + (s ? 'négatif' : 'positif') + ')' +
+          '<br>E = ' + e + (e > 0 && e < 255 ? ' → exposant réel E − 127 = ' + (e - 127) : '') +
+          '<br>F = 0,' + fb.replace(/0+$/, '') + ' (binaire)' +
+          '<br><span class="g">Type : ' + kind + '</span>' +
+          '<br>Valeur = <b>' + (Number.isFinite(val) ? +val.toPrecision(9) : val) + '</b>';
+      };
+      x.oninput = () => {
+        const v = parseFloat(x.value.replace(',', '.').replace('−', '-'));
+        if (isNaN(v)) { out.textContent = 'Entre un nombre.'; return; }
+        dv.setFloat32(0, v); hx.value = ''; show(dv.getUint32(0));
+      };
+      hx.oninput = () => {
+        const t = hx.value.trim().toLowerCase().replace(/^0x/, '').replace(/\s/g, '');
+        if (!/^[0-9a-f]{1,8}$/.test(t)) { out.textContent = 'Entre jusqu\'à 8 chiffres hexadécimaux.'; return; }
+        x.value = ''; show(parseInt(t, 16));
+      };
+      x.oninput();
+    },
+    /* ---- thème 3 : nom décoré (name mangling) ---- */
+    mangle(el) {
+      const lab = $('.lab', el), out = $('.mangle-out', el);
+      const T = [['(aucun)', ''], ['int', 'i'], ['unsigned int', 'j'], ['long', 'l'], ['unsigned long', 'm'], ['short', 's'], ['unsigned short', 't'],
+                 ['char', 'c'], ['unsigned char', 'h'], ['bool', 'b'], ['float', 'f'], ['double', 'd'], ['int *', 'Pi'], ['long *', 'Pl'], ['char *', 'Pc'], ['short *', 'Ps']];
+      const sel = () => '<select class="num p">' + T.map((t, i) => '<option value="' + i + '">' + t[0] + '</option>').join('') + '</select>';
+      lab.innerHTML = '<label>Classe <input class="num c" value="Counter" style="width:8em"></label>' +
+        '<label>Méthode <input class="num m" value="update" style="width:8em"></label>' +
+        '<span>Paramètres ' + sel() + ' ' + sel() + ' ' + sel() + '</span>';
+      const ps = $$('.p', lab);
+      ps[0].value = 2; ps[1].value = 1;
+      const upd = () => {
+        const c = $('.c', lab).value.trim() || 'X', m = $('.m', lab).value.trim() || 'f';
+        const codes = ps.map(p => T[+p.value]).filter(t => t[1]);
+        const args = codes.length ? codes.map(t => t[1]).join('') : 'v';
+        out.innerHTML = 'Nom décoré : <b>_ZN' + c.length + c + m.length + m + 'E' + args + '</b>' +
+          '<br>_Z = début d\'un nom C++ · N … E = nom imbriqué (classe puis méthode, chacun précédé de sa longueur)' +
+          '<br>' + c.length + c + ' = classe « ' + c + ' » (' + c.length + ' lettres) · ' + m.length + m + ' = méthode « ' + m + ' » (' + m.length + ' lettres)' +
+          '<br>Après E, les types des paramètres : ' + (codes.length ? codes.map(t => t[1] + ' = ' + t[0]).join(', ') : 'v = void (aucun paramètre)') +
+          '<br><span class="g">this n\'apparaît pas : il est implicite. Le type de retour non plus.</span>';
+      };
+      lab.oninput = upd; lab.onchange = upd; upd();
+    },
+    /* ---- thème 4 : PWM ---- */
+    pwm(el) {
+      const lab = $('.lab', el), out = $('.pwm-out', el);
+      const st = { m: '1' };
+      lab.innerHTML = '<label>PSC <input class="num psc" type="number" value="83" min="0"></label>' +
+        '<label>ARR <input class="num arr" type="number" value="999" min="1"></label>' +
+        '<label>CCR <input class="num ccr" type="number" value="250" min="0"></label>' +
+        '<span class="seg" data-k="m"><button data-v="1">PWM mode 1</button><button data-v="2">PWM mode 2</button></span>';
+      const svgBox = h('div', 'wave');
+      el.querySelector('.pwm-out').before(svgBox);
+      const upd = () => {
+        const psc = Math.max(0, +$('.psc', lab).value | 0), arr = Math.max(1, +$('.arr', lab).value | 0), ccr = Math.max(0, +$('.ccr', lab).value | 0);
+        $$('.seg button', lab).forEach(b => b.classList.toggle('on', b.dataset.v === st.m));
+        const fcnt = 84e6 / (psc + 1), fp = fcnt / (arr + 1);
+        const r1 = Math.min(ccr, arr + 1) / (arr + 1), duty = st.m === '1' ? r1 : 1 - r1;
+        let pts = '', W = 200, y1 = 10, y0 = 60;
+        for (let k = 0; k < 3; k++) {
+          const x = k * W + 10;
+          if (st.m === '1') pts += (x) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + W) + ',' + y0 + ' ' + (x + W) + ',' + y1 + ' ';
+          else pts += (x) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y0 + ' ' + (x + r1 * W) + ',' + y1 + ' ' + (x + W) + ',' + y1 + ' ' + (x + W) + ',' + y0 + ' ';
+        }
+        svgBox.innerHTML = '<svg viewBox="0 0 620 75" style="width:100%;max-width:620px"><polyline fill="none" stroke="#6cb6ff" stroke-width="2" points="' + pts + '"/></svg>';
+        const f = v => v >= 1e6 ? (v / 1e6).toPrecision(4) + ' MHz' : v >= 1e3 ? (v / 1e3).toPrecision(4) + ' kHz' : v.toPrecision(4) + ' Hz';
+        out.innerHTML = 'f<sub>CNT</sub> = 84 MHz / (PSC + 1) = ' + f(fcnt) +
+          '<br>f<sub>PWM</sub> = f<sub>CNT</sub> / (ARR + 1) = <b>' + f(fp) + '</b> (période ' + (1e3 / fp).toPrecision(4) + ' ms)' +
+          '<br>Rapport cyclique = ' + (st.m === '1' ? 'CCR / (ARR + 1)' : '1 − CCR / (ARR + 1)') + ' = <b>' + (duty * 100).toFixed(1) + ' %</b>' +
+          '<br><span class="g">' + (st.m === '1' ? 'Mode 1 : sortie active tant que CNT &lt; CCR.' : 'Mode 2 : sortie active quand CNT ≥ CCR.') + '</span>' +
+          (ccr > arr ? '<br><span class="w">CCR &gt; ARR : CNT n\'atteint jamais CCR.</span>' : '');
+      };
+      lab.oninput = upd;
+      $$('.seg button', lab).forEach(b => b.onclick = () => { st.m = b.dataset.v; upd(); });
+      upd();
+    },
+    /* ---- thème 5 : ADC à approximations successives ---- */
+    sar(el) {
+      const lab = $('.lab', el), out = $('.sar-out', el);
+      lab.innerHTML = '<label>V<sub>in</sub> (V) <input class="num vin" value="2.7"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="4"></label>' +
+        '<label>N bits <input class="num nb" type="number" value="5" min="1" max="12"></label>';
+      const upd = () => {
+        const vin = parseFloat($('.vin', lab).value.replace(',', '.')), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const n = Math.min(12, Math.max(1, +$('.nb', lab).value | 0));
+        if (!(vref > 0) || isNaN(vin)) { out.textContent = 'Entre des tensions valides.'; return; }
+        const lsb = vref / Math.pow(2, n);
+        let code = 0, rows = '';
+        for (let b = n - 1; b >= 0; b--) {
+          const trial = code | (1 << b), vt = trial * lsb, keep = vin >= vt;
+          rows += '<tr><td>' + (n - b) + '</td><td>bit ' + b + '</td><td>' + trial.toString(2).padStart(n, '0') + '</td><td>' + vt.toFixed(4) + ' V</td><td>' +
+            (keep ? '<span class="g">V<sub>in</sub> ≥ → on garde le 1</span>' : 'V<sub>in</sub> &lt; → on remet 0') + '</td></tr>';
+          if (keep) code = trial;
+        }
+        out.innerHTML = '1 LSB = V<sub>ref</sub> / 2<sup>N</sup> = ' + lsb.toFixed(4) + ' V (convention de la Q6 : 2<sup>N</sup> plages)' +
+          '<table style="margin:8px 0"><tr><th>Étape</th><th>Bit testé</th><th>Code essayé</th><th>Tension du DAC interne</th><th>Comparateur</th></tr>' + rows + '</table>' +
+          'Résultat : <b>' + code.toString(2).padStart(n, '0') + '</b> = ' + code + ' (' + n + ' étapes pour ' + n + ' bits)';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 5 : DAC ---- */
+    dac(el) {
+      const lab = $('.lab', el), out = $('.dac-out', el);
+      lab.innerHTML = '<label>N bits <input class="num nb" type="number" value="12" min="1" max="16"></label>' +
+        '<label>V<sub>ref</sub> (V) <input class="num vref" value="3.3"></label>' +
+        '<label>Code D <input class="num d" type="number" value="2048" min="0"></label>';
+      const upd = () => {
+        const n = Math.min(16, Math.max(1, +$('.nb', lab).value | 0)), vref = parseFloat($('.vref', lab).value.replace(',', '.'));
+        const max = Math.pow(2, n) - 1, d = Math.min(max, Math.max(0, +$('.d', lab).value | 0));
+        if (!(vref > 0)) { out.textContent = 'Entre une tension valide.'; return; }
+        const lsb = vref / max;
+        out.innerHTML = 'Codes possibles : 0 à 2<sup>' + n + '</sup> − 1 = ' + max + ' (' + (max + 1) + ' niveaux)' +
+          '<br>1 LSB = V<sub>ref</sub> / (2<sup>N</sup> − 1) = ' + (lsb * 1000).toPrecision(4) + ' mV' +
+          '<br>V = V<sub>ref</sub> × D / (2<sup>N</sup> − 1) = ' + vref + ' × ' + d + ' / ' + max + ' = <b>' + (vref * d / max).toFixed(4) + ' V</b>' +
+          '<br><span class="g">Erreur maximale si on arrondit : ½ LSB = ' + (lsb * 500).toPrecision(4) + ' mV</span>';
+      };
+      lab.oninput = upd; upd();
+    },
+    /* ---- thème 6 : trame UART ---- */
+    uart(el) {
+      const lab = $('.lab', el), out = $('.uart-out', el);
+      const st = { par: 'N', stop: '1' };
+      lab.innerHTML = '<label>Octet <input class="num by" value="0x3C" style="width:6em"></label>' +
+        '<span>Parité <span class="seg" data-k="par"><button data-v="N">aucune</button><button data-v="E">paire</button><button data-v="O">impaire</button></span></span>' +
+        '<span>Stop <span class="seg" data-k="stop"><button data-v="1">1</button><button data-v="2">2</button></span></span>' +
+        '<label>Bauds <input class="num bd" type="number" value="9600"></label>';
+      const upd = () => {
+        $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.classList.toggle('on', st[s.dataset.k] === b.dataset.v)));
+        let t = $('.by', lab).value.trim().toLowerCase(), v = t.startsWith('0x') ? parseInt(t.slice(2), 16) : parseInt(t, 10);
+        if (isNaN(v) || v < 0 || v > 255) { out.textContent = 'Entre un octet (0 à 255 ou 0x00 à 0xFF).'; return; }
+        const bits = [...Array(8)].map((_, i) => (v >> i) & 1), ones = bits.reduce((a, b) => a + b, 0);
+        const cells = [['repos', 1], ['start', 0]].concat(bits.map((b, i) => ['b' + i, b]));
+        if (st.par !== 'N') cells.push(['parité', st.par === 'E' ? ones % 2 : 1 - ones % 2]);
+        for (let k = 0; k < +st.stop; k++) cells.push(['stop', 1]);
+        cells.push(['repos', 1]);
+        const nb = cells.length - 2, baud = +$('.bd', lab).value || 9600;
+        out.innerHTML = '<div class="frame">' + cells.map(c => '<span class="fc' + (c[0].startsWith('b') ? ' d' : '') + '"><small>' + c[0] + '</small><b>' + c[1] + '</b></span>').join('') + '</div>' +
+          v + ' = ' + v.toString(2).padStart(8, '0') + ' en binaire (b7 … b0) ; sur la ligne, on envoie <b>b0 en premier</b> (LSB d\'abord).' +
+          (st.par !== 'N' ? '<br>Nombre de 1 dans les données : ' + ones + ' → bit de parité ' + (st.par === 'E' ? 'paire' : 'impaire') + ' = ' + cells.find(c => c[0] === 'parité')[1] : '') +
+          '<br>Bits par trame = ' + nb + ' → durée = ' + nb + ' / ' + baud + ' = <b>' + (nb / baud * 1000).toPrecision(4) + ' ms</b> ; débit utile = ' + (baud / nb).toFixed(1) + ' octets/s';
+      };
+      lab.oninput = upd;
+      $$('.seg', lab).forEach(s => $$('button', s).forEach(b => b.onclick = () => { st[s.dataset.k] = b.dataset.v; upd(); }));
+      upd();
+    },
+    /* ---- thème 7 : buffer circulaire du serpent ---- */
+    ring(el) {
+      const lab = $('.lab', el), out = $('.ring-out', el);
+      const st = { max: 8, head: 3, tail: 0 };
+      lab.innerHTML = '<button class="a1">Avancer (sans fruit)</button> <button class="a2">Avancer en mangeant un fruit</button>';
+      const len = () => (st.head - st.tail + st.max) % st.max + 1;
+      const occupied = i => { for (let k = 0, j = st.tail; k < len(); k++, j = (j + 1) % st.max) if (j === i) return true; return false; };
+      const upd = (msg) => {
+        let cells = '';
+        for (let i = 0; i < st.max; i++) cells += '<span class="rc' + (occupied(i) ? ' on' : '') + '"><small>' + i + '</small><b>' + (i === st.head ? 'H' : i === st.tail ? 'T' : occupied(i) ? 'C' : '') + '</b></span>';
+        out.innerHTML = '<div class="frame">' + cells + '</div>head = <b>' + st.head + '</b>, tail = <b>' + st.tail + '</b> (H = tête, T = queue, C = corps)<br>longueur = (head − tail + maxLength) % maxLength + 1 = <b>' + len() + '</b>' +
+          (msg ? '<br><span class="g">' + msg + '</span>' : '');
+      };
+      $('.a1', lab).onclick = () => { if (len() >= st.max) { upd('Le serpent remplit le tableau.'); return; } st.head = (st.head + 1) % st.max; st.tail = (st.tail + 1) % st.max; upd('head + 1 et tail + 1 (modulo ' + st.max + ') : la longueur ne change pas.'); };
+      $('.a2', lab).onclick = () => { if (len() >= st.max) { upd('Plus de place : le tableau est plein.'); return; } st.head = (st.head + 1) % st.max; upd('Seul head avance : le serpent grandit d\'une case.'); };
+      upd();
+    },
+  };
+
+  /* ---------- comparaison des réponses numériques ---------- */
+  function norm(s) { return String(s).trim().toLowerCase().replace(/[\s_']/g, '').replace(',', '.').replace(/[−–]/g, '-'); }
+  function num(s) {
+    if (/^-?0x[0-9a-f]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 16);
+    if (/^-?0b[01]+$/.test(s)) return (s[0] === '-' ? -1 : 1) * parseInt(s.replace('-', '').slice(2), 2);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  function same(v, a, tol) {
+    v = norm(v).replace(/°$/, ''); a = norm(a);
+    if (!v) return false;
+    if (v === a) return true;
+    const nv = num(v), na = num(a);
+    if (nv !== null && na !== null && nv === na) return true;
+    if (nv !== null && na !== null && tol && Math.abs(nv - na) <= tol * Math.abs(na) + 1e-9) return true;
+    // hexadécimal écrit sans 0x (ex. 200003E0) : accepté s'il contient une lettre ou s'il est long
+    if (a.startsWith('0x') && /^[0-9a-f]+$/.test(v) && (/[a-f]/.test(v) || v.length >= 5) && parseInt(v, 16) === na) return true;
+    return false;
+  }
+
+  /* ---------- chronos ---------- */
+  function setupTimer(t) {
+    const total = (+t.dataset.min || 10) * 60;
+    let left = total, id = null;
+    const tv = h('span', 'tv'), go = h('button', '', 'Démarrer le chrono'), rz = h('button', '', 'Réinitialiser');
+    const fmt = () => { tv.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Temps écoulé'; tv.classList.toggle('end', left <= 0); };
+    const stop = () => { clearInterval(id); id = null; go.textContent = left < total && left > 0 ? 'Reprendre' : 'Démarrer le chrono'; };
+    go.onclick = () => {
+      if (id) { stop(); return; }
+      if (left <= 0) return;
+      go.textContent = 'Pause';
+      id = setInterval(() => { left--; fmt(); if (left <= 0) stop(); }, 1000);
+    };
+    t._reset = () => { stop(); left = total; fmt(); go.textContent = 'Démarrer le chrono'; };
+    rz.onclick = t._reset;
+    t.append(tv, go, rz); fmt();
+  }
+
+  /* ---------- démarrage ---------- */
+  numberAll();
+  $$('.ix').forEach(setup);
+  $$('.timer').forEach(setupTimer);
+  let rt = null;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => $$('.ix.match').forEach(m => m._redraw && m._redraw()), 80); });
+
+  /* liste de contrôle mémorisée */
+  const KEY = document.body.dataset.checks || 'ele3312-checks';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const cbs = $$('ul.check input');
+  const save = () => localStorage.setItem(KEY, JSON.stringify(saved));
+  cbs.forEach(cb => {
+    cb.checked = !!saved[cb.id];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => { saved[cb.id] = cb.checked; save(); cb.closest('li').classList.toggle('done', cb.checked); });
+  });
+  window.resetChecks = () => cbs.forEach(cb => { cb.checked = false; saved[cb.id] = false; cb.closest('li').classList.remove('done'); save(); });
+
+  /* barre du haut : section courante */
+  const cur = document.getElementById('cur');
+  const hs = $$('h2[id]');
+  function upd() { let t = ''; for (const x of hs) { if (x.getBoundingClientRect().top < 90) t = x.textContent; } cur.textContent = t ? '› ' + t : ''; }
+  document.addEventListener('scroll', upd, { passive: true }); upd();
+})();
+</script>
+<script>
+/* Infobulles de vocabulaire : un seul encadré, placé au-dessus du mot survolé */
+(function () {
+  var box = document.createElement('div'); box.id = 'vtbox'; document.body.appendChild(box);
+  var cur = null;
+  function show(el) {
+    cur = el;
+    var tip = el.querySelector('.vtip');
+    box.className = el.classList.contains('voc') ? 'voc' : '';
+    box.innerHTML = '<b class="vth">' + el.getAttribute('data-t') + '</b>' + tip.innerHTML;
+    var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, m = 8;
+    var x = r.left + r.width / 2 - bw / 2;
+    x = Math.max(m, Math.min(x, window.innerWidth - bw - m));
+    var up = r.top - bh - 10 > 50;  /* 50 px : barre du haut fixe */
+    var y = up ? r.top - bh - 9 : r.bottom + 9;
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    box.style.setProperty('--ax', Math.max(12, Math.min(bw - 12, r.left + r.width / 2 - x)) + 'px');
+    box.classList.add(up ? 'up' : 'down', 'on');
+  }
+  function hide() { cur = null; box.classList.remove('on'); }
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target.closest && e.target.closest('.vt');
+    if (el && el !== cur) show(el); else if (!el && cur) hide();
+  });
+  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('vt')) show(e.target); });
+  document.addEventListener('focusout', function (e) { if (e.target === cur) hide(); });
+  window.addEventListener('scroll', hide, { passive: true });
+})();
+</script>
+</body>
+</html>

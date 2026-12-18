@@ -5,11 +5,11 @@
 - **Examen final : samedi 19 décembre 2026.** Dossier préparé le 10 décembre 2026.
 - Langue : **français**. Professeur : Alex Mouapi.
 - Préférences complètes : `Mes_revisions-commun-methode/PREFERENCES_ET_METHODE.md`. En bref : HTML autonomes hors ligne, **dark mode**, aucun emoji ni ASCII art, couleurs sombres teintées / bordures vives / texte pastel, sigles expliqués + lexique, diaporamas animés pas à pas avec QCM et petits calculs, **au plus 2 diapos de révision** par diaporama, correction : seule la bonne réponse en vert, jamais de rouge. Pas de documents claude.ai (artifacts / Claude Docs).
-- Documents déjà créés (refaits le 15 décembre 2026 à partir des seules notes du prof ; ch. 6 et révision ch. 1-5 supprimés à la demande de l'étudiant) : diaporamas courts d'introduction visuelle ch. 3, 4, 5, 7, 8 dans `résumés Diaporama/` ; notes de cours interactives ch. 3, 4, 5, 7, 8 dans `notes de cours/` (accent sur l'examen formatif, simulateurs) ; exercices ch. 7, 8 et examen formatif corrigé dans `exercices/` ; page d'accueil `00_COMMENCER_ICI.html`.
+- Documents déjà créés (refaits le 15 décembre 2026 à partir des seules notes du prof ; ch. 6 et révision ch. 1-5 supprimés à la demande de l'étudiant) : diaporamas courts d'introduction visuelle ch. 3, 4, 5, 7, 8 dans `résumés Diaporama/` ; notes de cours interactives ch. 3, 4, 5, 7, 8 dans `notes de cours/` (accent sur l'examen formatif, simulateurs) ; exercices ch. 7, 8 et examen formatif corrigé dans `exercices/` ; guide corrigé du devoir récapitulatif (8 questions, 16 déc.) dans `recapitulatif/devoir_recapitulatif.html` ; ancien examen final corrigé au même format (17 déc. ; même questionnaire que l'examen formatif) dans `recapitulatif/ancien_examen_corrige.html` ; aide-mémoire interactif (17 déc. ; recopie fidèle du PDF, fond blanc par exception voulue, variables cliquables : contexte, définition, représentation, unités) dans `recapitulatif/aide_memoire.html` ; page d'accueil `00_COMMENCER_ICI.html`.
 
 ## Conditions de l'examen
 
-- Aide-mémoire (pas dans le dossier actuellement) : ch. 3 section 5 (transformateur monophasé), ch. 4, 5, 7, 8. **Le ch. 6 (machine CC) n'y est pas.**
+- Aide-mémoire (`recapitulatif/Aide_Memoire_Examen_Final_ELE3400_A2026.pdf`, aussi dans `notes du prof/`) : ch. 3 section 5 (transformateur monophasé), ch. 4, 5, 7, 8. **Le ch. 6 (machine CC) n'y est pas.**
 - Examen formatif (recopié dans `exercices/examen_formatif_final_corrige.html`) : ne pas recopier ses données dans les exercices de révision.
 
 ## Structure du dossier
@@ -21,9 +21,10 @@
 | `notes de cours/` | Notes de cours `notes_chN_*.html` (N = 3, 4, 5, 7, 8) |
 | `documents prof/` | Chapitres 3, 4, 5, 7, 8 du professeur en PDF (jamais sur GitHub) |
 | `exercices/` | `exercices_ch7/8_*.html`, `examen_formatif_final_corrige.html` |
+| `recapitulatif/` | `devoir_recapitulatif.html` (construit par `outils/construire_devoir_recapitulatif.py`), `ancien_examen_corrige.html` (par `outils/construire_ancien_examen.py`, figures reprises de `construire_examen_formatif.py`), aide-mémoire du prof en PDF (jamais sur GitHub) et `aide_memoire.html` (par `outils/construire_aide_memoire.py`) |
 | `outils/` | `diapo_commun.py` (diaporamas), `doc_commun.py` (documents : CSS + moteur du gabarit, tolérance numérique data-tol), `diapo_intro.py` (aides des diaporamas courts), `notes_commun.py` (notes : repères, simulateurs JS), `construire_diaporama_chN.py`, `construire_notes_chN.py`, `construire_exercices.py`, `construire_examen_formatif.py` (lancer avec `python -X utf8`) |
 
-**Git** : branche `ELE3400-electrotechnique` du dépôt public `github.com/ouicmoijim/Mes_revisions`. À chaque nouvelle branche de cours, adapter les README (ligne du cours dans le tableau du README de `main` + `README.md` propre au cours sur sa branche). Commit et push seulement sur demande. Ne jamais publier les documents du prof. `examen_formatif_final_corrige.html` recopie l'énoncé du prof : demander avant de le pousser sur le dépôt public.
+**Git** : branche `ELE3400-electrotechnique` du dépôt public `github.com/ouicmoijim/Mes_revisions`. À chaque nouvelle branche de cours, adapter les README (ligne du cours dans le tableau du README de `main` + `README.md` propre au cours sur sa branche). Commit et push seulement sur demande. Ne jamais publier les documents du prof. `examen_formatif_final_corrige.html`, `recapitulatif/ancien_examen_corrige.html` et `recapitulatif/aide_memoire.html` recopient l'énoncé du prof : demander avant de les pousser sur le dépôt public.
 
 ## Notation du cours
 
