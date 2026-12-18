@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE3400 · Examen formatif de l’examen final</title>
+<style>
+:root{color-scheme:dark;--desk:#0c0e11;--sheet:#16191e;--ink:#e4e6ea;--soft:#9aa3af;--line:#7d8590;--hair:#31363f;--band:#22262d;--ok:#7ee787;--okb:#12291a;--com:#e3c57a;--haut:58px;
+--sans:Calibri,Carlito,"Segoe UI",system-ui,sans-serif;--serif:Cambria,Caladea,Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--haut) + 12px);background:var(--desk)}
+body{margin:0;color:var(--ink);font:16.5px/1.42 var(--serif)}
+math{font-family:"Cambria Math","STIX Two Math",Cambria,math;font-size:1.02em}
+.ov{border-top:1.2px solid currentColor;padding-top:2px}
+[hidden]{display:none!important}
+button{font:600 13.5px var(--sans);color:var(--ink);background:#262b33;border:1px solid #454c57;border-radius:4px;padding:4px 10px;cursor:pointer}
+button:hover{background:#323844}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #8fb8ea;outline-offset:1px}
+/* barre du haut */
+#top{position:sticky;top:0;z-index:5;min-height:var(--haut);background:#111418;border-bottom:1px solid var(--line);font-family:var(--sans);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 22px;padding:7px 16px}
+#tot{position:relative;display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tot span{font-size:14px;color:var(--soft)}
+#score{font-size:29px;line-height:1;font-weight:700;display:inline-block;min-width:2.1em;text-align:right;transition:color .5s}
+#tot.up #score{color:var(--ok);animation:pop .55s}
+@keyframes pop{40%{transform:scale(1.28)}}
+#tot .fly{position:absolute;right:0;top:-6px;color:var(--ok);font-weight:700;font-size:16px;pointer-events:none;animation:fly 1.3s forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(12px)}25%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+#jauge{position:absolute;left:0;right:0;bottom:-1px;height:3px}
+#jauge i{display:block;height:100%;width:0;background:var(--ok);transition:width .8s}
+#sous{display:flex;gap:4px}
+#sous a{color:var(--ink);text-decoration:none;font-size:13px;line-height:1.15;text-align:center;padding:3px 9px;border:1px solid var(--hair);border-radius:4px;font-variant-numeric:tabular-nums}
+#sous a:hover{border-color:var(--line)}#sous b{display:block}#sous span{color:var(--soft)}
+#chrono{display:flex;align-items:center;gap:6px}
+#t{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;min-width:4.3em;text-align:center}
+#t.fin{color:#f0b860}
+#out{display:flex;gap:6px}
+/* feuilles */
+.sheet{width:816px;max-width:100%;min-height:1056px;margin:26px auto;background:var(--sheet);border:1px solid #2a2f37;padding:44px 60px 34px;display:flex;flex-direction:column}
+.hd{display:flex;justify-content:space-between;gap:12px;font:12px var(--sans);color:var(--soft);margin-bottom:10px}
+.hd i{font-style:normal;display:inline-block;min-width:60px;border-bottom:1px solid var(--soft);color:var(--ink);padding:0 3px}
+.ft{margin-top:auto;padding-top:20px;text-align:center;font:12px var(--sans);color:var(--soft)}
+.sheet p{margin:0 0 9px;text-align:justify}
+.titre{border:1.5px solid var(--line);border-left:5px solid var(--ink);background:var(--band);padding:8px 10px;margin:12px 0 24px;font-family:var(--sans)}
+.titre h2{font-size:18px;margin:0 0 3px;line-height:1.25}.titre div{font-size:13.5px;color:var(--soft)}.titre span{margin-left:20px}
+figure{margin:12px 0;text-align:center}
+figure img{display:block;margin:0 auto 4px;max-width:100%;filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen}
+.fig1 img{width:634px}.fig2 img{width:540px}.fig3 img{width:600px}.fig4 img{width:430px}.fig5 img{width:420px}
+figcaption{font:12.5px var(--sans);color:var(--soft)}
+.data{border:1px solid var(--line);background:var(--band);padding:6px 8px;font:15.5px/1.6 var(--sans)}
+.bt,.rl{font:700 13px var(--sans);color:#a9b6c9;margin:14px 0 5px}
+.bar{border-collapse:collapse;width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15.5px}
+.bar td{padding:4px 6px;border-top:1px solid var(--hair)}.bar td:first-child{width:78px;font:700 15px var(--sans)}.bar td:last-child{width:82px;font-family:var(--sans);white-space:nowrap}
+.bar a{color:inherit;text-decoration:none}.bar a:hover{text-decoration:underline}
+/* question */
+.q{flex:1;display:flex;flex-direction:column}
+.sheet p.en{padding-left:34px;text-indent:-34px;margin:0}
+.en math{text-indent:0}
+.q .rl{margin:7px 0 4px}
+.rep{flex:1;display:flex;flex-direction:column;border:1.5px solid var(--line);min-height:420px}
+.rep textarea{flex:1;min-height:300px;width:100%;resize:vertical;border:0;background:transparent;color:var(--ink);font:16.5px/1.5 var(--serif);padding:10px 12px;outline-offset:-2px}
+.res{border-top:1.5px solid var(--line);background:var(--band);padding:11px 10px;min-height:76px;font-family:var(--sans);font-size:15.5px}
+.ch{display:flex;flex-wrap:wrap;gap:9px 24px;margin-top:8px;align-items:center}
+.f{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.f .u{color:var(--soft)}
+.f input[type=text],.f select{font:15.5px var(--sans);color:var(--ink);background:#0f1114;border:1px solid #59616d;border-radius:3px;height:29px;padding:0 7px}
+.f input[type=text]{width:102px}.f input.ang{width:88px}
+.f input.ok,.f select.ok{border-color:var(--ok);background:var(--okb);color:var(--ok)}
+.f input.no,.f select.no{border-style:dashed;color:var(--soft)}
+.ju{display:flex;gap:6px;align-items:center;cursor:pointer}.ju input{width:17px;height:17px;accent-color:#3fa452}
+.gain{color:var(--ok);font-weight:700;font-size:13.5px}.gain:empty{display:none}.gain.new{animation:pop .5s}
+.gain.r{color:var(--soft);font-weight:400}
+.note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:14.5px var(--sans);padding-top:9px}
+.note label{font-weight:700;font-size:16px}
+.pt{width:62px;height:31px;text-align:center;font:700 17px var(--sans);color:var(--ink);background:#0f1114;border:1.5px solid var(--line);border-radius:3px}
+.man .pt{border-color:var(--com)}
+.mode{color:var(--soft)}.bc{margin-left:auto;display:flex;gap:6px;align-items:center}.bc span{font-weight:700}
+/* corrigé */
+.cor{margin-top:16px}
+.rm{font:14.5px var(--sans);color:#a9b6c9;margin-bottom:5px}
+.cb{border:1.5px solid var(--line);padding:9px 10px 0}
+.eq{margin:7px 0;overflow-x:auto;overflow-y:hidden;padding:1px 0}
+.com{border-left:2px solid var(--com);padding:1px 0 1px 11px;margin:7px 0 13px;font:15px/1.45 var(--sans);color:#dccfa9}
+.com>b:first-child{color:var(--com)}
+.nocom .com{display:none}
+.rf{margin:6px -10px 0;border-top:1.5px solid var(--line);background:var(--band);padding:13px 10px;font:15.5px/1.5 var(--sans)}
+@media(max-width:860px){.sheet{padding:26px 16px 22px;min-height:0;margin:14px auto}.rep{min-height:300px}.rep textarea{min-height:210px}.note .bc{margin-left:0;flex-wrap:wrap}.hd{font-size:11px}
+.f{flex-wrap:wrap;white-space:normal}.titre span{margin-left:0;display:block}
+ #top{gap:5px 12px;padding:6px 8px}#sous a{padding:3px 6px}#out button,#chrono button{font-size:12.5px;padding:3px 7px}}
+/* animation des points jouée même si Windows réduit les animations : demandée explicitement */
+</style>
+</head>
+<body>
+<header id="top">
+ <div id="tot"><b id="score">0</b><span>/ 100 points</span></div>
+ <nav id="sous" aria-label="Problèmes"></nav>
+ <div id="chrono"><span id="t" role="timer">2:30:00</span><button id="go">Démarrer</button><button id="rz" title="Remettre la minuterie à 2 h 30">Remettre</button></div>
+ <div id="out"><button id="call">Afficher le corrigé</button><button id="ccom">Masquer les commentaires</button><button id="raz">Recommencer</button></div>
+ <div id="jauge"><i></i></div>
+</header>
+<main>
+<!--CORPS-->
+</main>
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const CLE = 'ele3400-cahier-examen-formatif', DUREE = 9000;
+const neuf = () => ({a: {}, m: {}, n: {}, c: {}, com: true, t: {reste: DUREE, dep: 0}});
+let S = neuf();
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} };
+const arr = x => Math.round(x * 100) / 100, fmt = x => String(arr(x));
+
+/* ---- vérification ---- */
+function nombre(v, u) {
+  const m = v.trim().replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-').replace(',', '.').match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(.*)$/i);
+  if (!m) return null;
+  const n = +m[1], r = m[2].replace(/[·.*]/g, '').toLowerCase(), U = u.replace(/·/g, '').toLowerCase();
+  if (!r || r === U) return n;
+  if (r === 'k' + U) return n * 1000;
+  if ('k' + r === U) return n / 1000;
+  if (r === '%' && !U) return n / 100;
+  return null;
+}
+function juste(e) {
+  const k = e.dataset.k, a = e.dataset.a;
+  if (k === 'c') return e.checked;
+  if (!e.value.trim()) return false;
+  if (k === 's') return e.value === a;
+  if (k === 't') return e.value.replace(/\s/g, '') === a;
+  const n = nombre(e.value, e.dataset.u);
+  if (n === null) return false;
+  let d = Math.abs(n - +a);
+  if (k === 'g') { d %= 360; d = Math.min(d, 360 - d); }
+  return d <= +e.dataset.t + 1e-9;
+}
+const qs = $$('.q').map(el => ({el, id: el.dataset.q, p: +el.dataset.p, max: +el.dataset.max, ch: $$('.a', el), pt: $('.pt', el)}));
+const auto = q => arr(q.ch.reduce((s, e) => s + (e.bon ? +e.dataset.w : 0), 0));
+const pts = q => q.id in S.m ? S.m[q.id] : auto(q);
+
+/* ---- tableaux de points ---- */
+const MAX = [25, 20, 20, 25, 10];
+$('#sous').innerHTML = MAX.map((m, i) => `<a href="#p${i + 1}"><b>P${i + 1}</b><span><span id="s${i + 1}">0</span>/${m}</span></a>`).join('');
+
+/* ---- affichage des points ---- */
+const score = $('#score'), tot = $('#tot');
+let vu = 0, anim = 0, finAnim = 0;
+function total(direct) {
+  const v = arr(qs.reduce((s, q) => s + pts(q), 0)), de = vu, d = arr(v - de);
+  for (let p = 1; p <= 5; p++) {
+    const x = fmt(qs.filter(q => q.p === p).reduce((s, q) => s + pts(q), 0));
+    $('#s' + p).textContent = x;
+  }
+  $('#jauge i').style.width = v + '%';
+  if (!d) return;
+  vu = v; cancelAnimationFrame(anim); clearTimeout(finAnim);
+  if (direct) { score.textContent = fmt(v); return; }
+  const t0 = performance.now();
+  (function pas(t) {
+    const k = Math.min(1, Math.max(0, (t - t0) / 750));
+    score.textContent = k < 1 ? (de + d * (1 - (1 - k) ** 3)).toFixed(1) : fmt(v);
+    if (k < 1) anim = requestAnimationFrame(pas);
+  })(t0);
+  finAnim = setTimeout(() => { cancelAnimationFrame(anim); score.textContent = fmt(v); tot.classList.remove('up'); }, 950);
+  tot.classList.remove('up');
+  if (d > 0) {
+    void tot.offsetWidth; tot.classList.add('up');
+    const f = document.createElement('span'); f.className = 'fly'; f.textContent = '+' + fmt(d); tot.append(f); setTimeout(() => f.remove(), 1400);
+  }
+}
+function question(q) {
+  const man = q.id in S.m;
+  q.el.classList.toggle('man', man);
+  q.pt.value = fmt(pts(q));
+  $('.mode', q.el).textContent = man ? 'noté par toi (automatique : ' + fmt(auto(q)) + ')' : 'pointage automatique';
+  $('.auto', q.el).hidden = !man;
+}
+function champ(e, ferme) {
+  const avant = e.bon; e.bon = juste(e);
+  const plein = e.dataset.k !== 'c' && e.value.trim() !== '';
+  if (e.dataset.k !== 'c') { e.classList.toggle('ok', e.bon); e.classList.toggle('no', plein && !e.bon && !!ferme); }
+  const f = e.closest('.f'), g = $('.gain', f), l = $$('.a', f), w = arr(l.reduce((s, x) => s + (x.bon ? +x.dataset.w : 0), 0));
+  const revoir = !w && l.some(x => x.classList.contains('no'));
+  g.textContent = w ? '+' + fmt(w) : revoir ? 'à revoir' : ''; g.classList.toggle('r', revoir);
+  if (e.bon && !avant) { g.classList.remove('new'); void g.offsetWidth; g.classList.add('new'); }
+}
+const call = $('#call');
+const global = () => call.textContent = qs.every(q => S.c[q.id] === q.n) ? 'Masquer le corrigé' : 'Afficher le corrigé';
+qs.forEach(q => {
+  q.ch.forEach((e, i) => {
+    const k = q.id + i; let att = 0;
+    if (e.type === 'checkbox') e.checked = !!S.a[k]; else e.value = S.a[k] || '';
+    const verifie = ferme => { clearTimeout(att); champ(e, ferme); question(q); total(); };
+    e.addEventListener('input', () => { S.a[k] = e.type === 'checkbox' ? e.checked : e.value; garder(); e.classList.remove('no'); clearTimeout(att); att = setTimeout(() => verifie(false), 600); });
+    e.addEventListener('change', () => verifie(true));
+    e.addEventListener('keydown', ev => { if (ev.key === 'Enter') verifie(true); });
+    champ(e, true);
+  });
+  q.pt.addEventListener('input', () => {
+    const brut = q.pt.value, b = brut.trim().replace(',', '.');
+    if (b === '') delete S.m[q.id];
+    else if (/^(\d+\.?\d*|\.\d+)$/.test(b)) S.m[q.id] = arr(Math.min(q.max, +b));
+    else return;
+    garder(); question(q); q.pt.value = brut; total();
+  });
+  q.pt.addEventListener('blur', () => question(q));
+  q.pt.addEventListener('keydown', ev => { if (ev.key === 'Enter') q.pt.blur(); });
+  q.pt.addEventListener('focus', () => q.pt.select());
+  $('.auto', q.el).onclick = () => { delete S.m[q.id]; garder(); question(q); total(); };
+  /* corrigé, étape par étape */
+  const st = $$('.st', q.el), nx = $('.nx', q.el), al = $('.al', q.el), hi = $('.hi', q.el);
+  q.n = st.length;
+  q.voir = n => {
+    n = Math.max(0, Math.min(q.n, n)); S.c[q.id] = n;
+    st.forEach((x, i) => x.hidden = i >= n);
+    $('.cor', q.el).hidden = !n; nx.disabled = al.disabled = n === q.n; hi.disabled = !n;
+    nx.textContent = n ? 'Étape suivante (' + n + '/' + q.n + ')' : 'Première étape';
+  };
+  const va = n => { q.voir(n); garder(); global(); };
+  nx.onclick = () => va(S.c[q.id] + 1); al.onclick = () => va(q.n); hi.onclick = () => va(0);
+  q.voir(S.c[q.id] || 0);
+});
+$$('textarea').forEach((e, i) => { e.value = S.n[i] || ''; e.addEventListener('input', () => { S.n[i] = e.value; garder(); }); });
+call.onclick = () => {
+  const n = qs.every(q => S.c[q.id] === q.n) ? 0 : 99, ref = $$('.sheet').find(s => s.getBoundingClientRect().bottom > 90), y = ref.getBoundingClientRect().top;
+  qs.forEach(q => q.voir(n)); scrollBy(0, ref.getBoundingClientRect().top - y); garder(); global();
+};
+const com = () => { document.body.classList.toggle('nocom', !S.com); $('#ccom').textContent = S.com ? 'Masquer les commentaires' : 'Afficher les commentaires'; };
+$('#ccom').onclick = () => { S.com = !S.com; garder(); com(); };
+
+/* ---- minuterie ---- */
+const T = $('#t'), go = $('#go');
+const reste = () => S.t.reste - (S.t.dep ? (Date.now() - S.t.dep) / 1000 : 0);
+function tic() {
+  const r = reste(), x = r >= 0 ? Math.ceil(r) : Math.floor(-r), z = n => String(n).padStart(2, '0');
+  T.textContent = (r < 0 ? '+' : '') + Math.floor(x / 3600) + ':' + z(Math.floor(x / 60) % 60) + ':' + z(x % 60);
+  T.classList.toggle('fin', r <= 600); T.title = r < 0 ? 'Temps dépassé' : 'Temps restant';
+  go.textContent = S.t.dep ? 'Pause' : S.t.reste < DUREE ? 'Reprendre' : 'Démarrer';
+}
+go.onclick = () => { S.t = S.t.dep ? {reste: reste(), dep: 0} : {reste: S.t.reste, dep: Date.now()}; garder(); tic(); };
+$('#rz').onclick = () => { S.t = {reste: DUREE, dep: 0}; garder(); tic(); };
+setInterval(tic, 250);
+$('#raz').onclick = () => {
+  if (!confirm('Effacer toutes tes réponses et tous tes points, et remettre la minuterie à 2 h 30 ?')) return;
+  S = neuf(); garder(); location.reload();
+};
+const haut = () => document.documentElement.style.setProperty('--haut', $('#top').offsetHeight + 'px');
+addEventListener('resize', haut); haut();
+qs.forEach(question); com(); global(); tic(); total(true);
+})();
+</script>
+</body>
+</html>
