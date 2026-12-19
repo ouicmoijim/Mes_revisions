@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construit « recapitulatif/aide_memoire.html » : l'aide-mémoire du prof (7 pages), recopié le plus fidèlement possible.
+"""Construit « aide_memoire.html » : l'aide-mémoire du prof (7 pages), recopié le plus fidèlement possible.
 
 Mise en page reprise de l'original (pages lettre, Calibri/Cambria remplacés par Carlito/Caladea, rouge, encadrés,
 renvois gris). Chaque variable est cliquable : un encadré temporaire donne le contexte (section, sous-section,
@@ -11,7 +11,7 @@ import json
 import os
 import re
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'recapitulatif', 'aide_memoire.html')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'aide_memoire.html')
 
 
 # ======================================================================= définitions des variables

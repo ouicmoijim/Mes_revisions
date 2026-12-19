@@ -478,5 +478,4 @@ B.append(lexique([('AR, AV', 'arrière (inductif, Q &gt; 0), avant (capacitif, Q
                   ('composantes symétriques', 'décomposition d\'un système déséquilibré en directe, inverse et homopolaire'), ('Boucherot', 'méthode : on additionne les P et les Q séparément')]))
 
 if __name__ == '__main__':
-    tb = '<span id="examtop"><span id="ptsbox">Points vérifiés : <b id="ptsnum">0</b> / <span id="ptstot">100</span></span></span>'
-    ecrire(OUT, page('ELE3400 – Examen formatif final, corrigé intégré', 'Examen formatif final (corrigé)', '\n'.join(B), 'ele3400-examen-formatif', exam=True, toolbar_extra=tb))
+    sys.exit('Remplacé par construire_examen_cahier.py (ce fichier fournit seulement les figures de construire_ancien_examen.py).')
